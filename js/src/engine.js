@@ -888,9 +888,9 @@ export class Turn {
   }
 }
 
-/** The engine for the bytes of a model file. `kernels` and `compiled` ones: see findKernels in kernels.js. */
-export async function loadEngine(bytes, kernels = '', compiled = null) {
-  const { info, tensor } = openFile(bytes), { kind, short, make } = await findKernels(kernels, compiled);
+/** The engine for the bytes of a model file. `kernels`: what findKernels in kernels.js gives, or a wish for it. */
+export async function loadEngine(bytes, kernels = '') {
+  const { info, tensor } = openFile(bytes), { kind, short, make } = await (typeof kernels === 'string' ? findKernels(kernels) : kernels);
   const plan = new Plan(tensor, short), engine = new Engine(plan, info), spare = plan.room(plan.spare);
   const { F, kernels: k } = await make(plan.size);
   for (const fill of plan.fill) fill(F, k);

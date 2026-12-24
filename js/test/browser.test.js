@@ -44,7 +44,9 @@ before(async () => {
     } else if (path.startsWith('/mixed/')) { // a cache has kept this file of an older version
       const code = readFileSync(new URL(`../src/${path.slice(7)}`, import.meta.url), 'utf8');
       response.writeHead(200, { 'content-type': 'text/javascript' }).end(path.endsWith('remote.js') ? code.replace(/const VERSION = '[^']*/, "const VERSION = '0.9.0") : code);
-    } else if (path.startsWith('/site/')) { // the package, moved by a bundler that knows nothing of Workers
+    } else if (path === '/late/model.bin') setTimeout(() => response.writeHead(404).end(), 500); // when the Worker has long been at work
+    else if (path.startsWith('/late/')) response.writeHead(200, { 'content-type': path.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }).end(readFileSync(new URL(`../src/${path.slice(6)}`, import.meta.url)));
+    else if (path.startsWith('/site/')) { // the package, moved by a bundler that knows nothing of Workers
       const file = new URL(`../src/${path.slice(6)}`, import.meta.url);
       if (!existsSync(file)) return false;
       response.writeHead(200, { 'content-type': path.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }).end(readFileSync(file));
@@ -640,4 +642,17 @@ test('a laugh is heard in a page, too, and its recording is asked for once', opt
     if (path === '/') assert.deepEqual(page.errors, []);
     await page.close();
   }
+});
+
+test('a model that does not come ends the loading, although the Worker is at work with the other files', options, async () => {
+  const page = await browser.open(server.url, { before: 'const Real = Worker; window.workers = []; window.Worker = class extends Real { constructor(...a) { super(...a); workers.push(this); } terminate() { this.over = true; super.terminate(); } };' });
+  const seen = await page.evaluate(async (text) => {
+    const error = await get({ baseUrl: '/late/' }).catch((e) => e.message), tts = await get(), { duration } = await tts.speak(text);
+    return { error, over: workers.map((worker) => Boolean(worker.over)), duration };
+  }, TEXT);
+  assert.match(seen.error, /late\/model\.bin could not be loaded: 404/);
+  assert.deepEqual(seen.over, [true, false]); // the first one is gone, and the next load() has its own
+  assert.ok(seen.duration > 1);
+  assert.deepEqual(page.errors.filter((e) => !/404/.test(e)), []);
+  await page.close();
 });

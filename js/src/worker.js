@@ -1,7 +1,7 @@
 /** The engine in a Worker, so that the page never stops while it works. remote.js talks to it. */
 import { breather } from './clock.js';
 import { Core, Speech } from './core.js';
-import { loader } from './files.js';
+import { loader, NEEDED } from './files.js';
 // All that these need in turn: named here, they come together, and not one after the other with a trip to the server each.
 import './engine.js';
 import './fft.js';
@@ -28,7 +28,17 @@ const VERSION = '1.0.0'; // tools/version.mjs writes it
 const AHEAD = 20; // seconds of sound that are made before the listener needs them
 const QUIET = 1000; // milliseconds without a wish after which there is time to practise
 const speeches = new Map(); // id -> { speech, resume }
+const files = new Map(); // name -> { bytes, arrive }, a promise and what keeps it: the page sends every file as soon as it has it
 let core;
+
+function file(name) {
+  if (!files.has(name)) {
+    let arrive;
+    const bytes = new Promise((resolve) => (arrive = resolve));
+    files.set(name, { bytes, arrive });
+  }
+  return files.get(name);
+}
 
 /** An error as a message: only its name and its words arrive for sure. */
 const told = (error) => ({ name: error?.name ?? 'Error', message: error?.message ?? String(error) });
@@ -61,11 +71,11 @@ async function speak({ id, options, text }) {
 }
 
 const actions = {
-  async load({ files, urls, kernels }) {
-    const get = loader(urls);
+  async load({ urls, kernels }) {
+    const get = loader(urls); // for the recordings that a text may want later
     try {
-      core = await Core.load((name) => files[name] ?? get(name), kernels, () => postMessage({ type: 'step' })); // the page wants signs of life
-      files = {}; // the memory is free, and the recordings that a text may want later are asked for
+      core = await Core.load((name) => (NEEDED.includes(name) ? file(name).bytes : get(name)), kernels, () => postMessage({ type: 'step' })); // the page wants signs of life
+      files.clear(); // that is 1.3 MB
       postMessage({ type: 'ready', voices: core.voices, sampleRate: core.sampleRate, kernels: core.engine.kind });
       // Whoever has just pressed a button speaks at once, and practising would only be in the way.
       await new Promise((resolve) => setTimeout(resolve, QUIET));
@@ -74,6 +84,7 @@ const actions = {
       postMessage({ type: 'failed', error: told(error) });
     }
   },
+  file: ({ name, bytes }) => file(name).arrive(bytes),
   open: speak,
   push: ({ id, text }) => speeches.get(id)?.speech.push(text),
   close: ({ id }) => speeches.get(id)?.speech.close(),

@@ -124,7 +124,7 @@ export class Remote {
   async #load() {
     const { folder, urls, kernels, onProgress, patience } = this.#setup, get = loader(urls, onProgress);
     // The data comes while the Worker is still starting: that saves a phone several trips to the server.
-    const data = Promise.all(NEEDED.map(async (name) => [name, await get(name)]));
+    const files = NEEDED.map(async (name) => [name, await get(name)]), data = Promise.all(files);
     data.catch(() => {}); // it is waited for below
     let worker;
     try {
@@ -133,19 +133,13 @@ export class Remote {
       if (error.code === 'NO_WORKER') error.files = Object.fromEntries(await data); // if there is no data, that is the error to tell
       throw error;
     }
-    const files = await data.catch((error) => {
-      worker.terminate();
-      throw error;
-    });
     this.#worker = worker;
-    let clock;
+    let clock = null, over = false;
     try {
       await new Promise((resolve, reject) => {
         this.#fail = reject;
-        // It reports every part of the work. That it answers would be no proof: it may wait for something that never comes.
-        clock = watch(patience, () => this.#bury(worker, new Error(SILENT)));
         worker.onmessage = ({ data: message }) => {
-          if (message.type === 'step') clock.heard();
+          if (message.type === 'step') clock?.heard();
           else if (message.type === 'failed') this.#bury(worker, errorOf(message.error));
           else if (message.type === 'ready') {
             Object.assign(this, { voices: message.voices, sampleRate: message.sampleRate, kernels: message.kernels });
@@ -159,10 +153,15 @@ export class Remote {
           event.preventDefault?.();
           this.#bury(worker, new Error(`The Worker of ViVut stopped: ${event.message || 'the browser did not say why'}. Try again, that starts a new one.`));
         };
-        worker.postMessage({ type: 'load', files: Object.fromEntries(files), urls, kernels }, files.map(([, bytes]) => bytes.buffer));
+        worker.postMessage({ type: 'load', urls, kernels });
+        // Every file goes on as soon as it is here: with the small ones the Worker has something to do while the large one is on its way.
+        for (const file of files) file.then(([name, bytes]) => worker.postMessage({ type: 'file', name, bytes }, [bytes.buffer]), () => {});
+        // Once it has all of them, it reports every part of the work. That it answers would be no proof: it may wait for something that never comes.
+        data.then(() => over || (clock = watch(patience, () => this.#bury(worker, new Error(SILENT)))), (error) => this.#bury(worker, error));
       });
     } finally {
-      clock.stop();
+      over = true;
+      clock?.stop();
       this.#fail = null;
     }
   }

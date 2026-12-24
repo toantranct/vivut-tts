@@ -1,13 +1,16 @@
 /** The model with its voices and its language, in the thread that does the work. */
-import { now, queue } from './clock.js';
+import { breather, now, queue } from './clock.js';
 import { loadEngine, RATE, Turn } from './engine.js';
 import { openFile, openVoices, unzip } from './file.js';
 import { NEEDED, provided } from './files.js';
+import { findKernels } from './kernels.js';
 import { Language, LiveSpeech } from './live.js';
 import { readSounds } from './sounds.js';
 import { voiceId } from './options.js';
 import { hasTags } from './tags.js';
 import { cleaned, loadText } from './text/text.js';
+
+const PRACTICE = ['Xin chào các bạn, hôm nay trời đẹp quá!', 'Ngày 5/3 mình mua iPhone giá 5 triệu.', 'Hẹn 8h30, gọi 0912 345 678.'];
 
 export class Core {
   /** `get(name)` gives (a promise of) the bytes of a data file; `step` is called after every part of the work. */
@@ -24,8 +27,22 @@ export class Core {
         throw new Error(`${name} cannot be used (${bytes.byteLength} bytes): ${error.message} Was it cut on its way, or is it of another version?`, { cause: error });
       }
     };
-    const engine = await open('model.bin', (model) => loadEngine(model, kernels, provided('kernels.wasm')));
-    return new Core(engine, await open('voices.bin', openVoices), await open('text.bin', loadText), get);
+    let hasModel = false;
+    files.get('model.bin').then(() => (hasModel = true), () => {});
+    // The model takes the longest on its way from a server, and the processor has nothing to do meanwhile. So the kernels are
+    // made ready, and the text part is opened as soon as it is here and gets some practice: its first sentences take it twenty
+    // times as long as all others. When the model is here, too, nobody practises.
+    const ready = findKernels(kernels, provided('kernels.wasm')), text = open('text.bin', loadText).then(async (text) => {
+      for (const sentence of PRACTICE) {
+        await breather();
+        if (hasModel) break;
+        text.split(sentence);
+      }
+      return text;
+    });
+    for (const early of [ready, text]) early.catch(() => {}); // it is waited for below
+    const engine = await open('model.bin', (model) => loadEngine(model, ready));
+    return new Core(engine, await open('voices.bin', openVoices), await text, get);
   }
 
   constructor(engine, voices, text, get) {

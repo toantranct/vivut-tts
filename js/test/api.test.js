@@ -8,8 +8,10 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as vivut from '../src/index.js';
+import { Core } from '../src/core.js';
 import { unzip } from '../src/file.js';
 import { SIZES } from '../src/sizes.js';
+import { TextFrontend } from '../src/text/text.js';
 import { data, join, same } from './helpers.js';
 
 const { normalize, ViVut } = vivut, tts = await ViVut.load();
@@ -392,5 +394,27 @@ test('packed files are read where a Blob is no stream, as in the jsdom of many t
     assert.equal((await ViVut.load()).voices.length, 4);
   } finally {
     globalThis.Blob = Blob;
+  }
+});
+
+test('while the model is on its way, the text part is opened and practises, and not when all is here', async () => {
+  const { split } = TextFrontend.prototype, read = [], wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  TextFrontend.prototype.split = function (text, ...rest) {
+    read.push(text);
+    return split.call(this, text, ...rest);
+  };
+  try {
+    await Core.load(data);
+    assert.deepEqual(read, []);
+    let arrive;
+    const steps = [], model = new Promise((resolve) => (arrive = resolve)), core = Core.load((name) => (name === 'model.bin' ? model : data(name)), '', () => steps.push(read.length));
+    for (let i = 0; i < 500 && read.length < 3; i++) await wait(10);
+    assert.ok(read.length >= 3 && read.some((text) => /\d/.test(text)), read.join());
+    arrive(data('model.bin'));
+    assert.equal((await core).voices.length, 4);
+    assert.deepEqual(steps, [0, 3, 3]); // the text, then the model and the voices: signs of life for the page
+    await assert.rejects(Core.load((name) => (name === 'text.bin' ? Promise.reject(new Error('no text')) : data(name))), /no text/);
+  } finally {
+    TextFrontend.prototype.split = split;
   }
 });
