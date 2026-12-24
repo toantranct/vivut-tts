@@ -169,7 +169,7 @@ async function sentences() {
 
 /** Every text on every ground of src/css/tokens.css has 4.5:1, what is to be seen of a control 3:1 (WCAG AA). */
 function colours() {
-  const [dark, light] = readFileSync(join(WEB, 'src/css/tokens.css'), 'utf8').split(':root[data-theme=light]');
+  const [light, dark] = readFileSync(join(WEB, 'src/css/tokens.css'), 'utf8').split(':root[data-theme=dark]');
   for (const [theme, css] of Object.entries({ dark, light })) {
     const colour = (name) => new RegExp(`--${name}: #(\\w{6})`).exec(css)[1];
     const bright = (name) => [0, 2, 4].map((at) => parseInt(colour(name).slice(at, at + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);

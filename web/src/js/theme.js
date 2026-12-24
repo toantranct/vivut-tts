@@ -1,4 +1,4 @@
-// Light or dark. A small script that runs before the style sheet, so that no page flashes in the other theme. Dark is the default.
+// Light or dark. A small script that runs before the style sheet, so that no page flashes in the other theme. Light is the default.
 (function () {
   var root = document.documentElement, KEY = 'theme';
   function kept() {
@@ -15,7 +15,7 @@
     var button = document.querySelector('.theme');
     if (button) button.setAttribute('aria-label', button.getAttribute(theme === 'light' ? 'data-dark' : 'data-light'));
   }
-  function again() { set((kept() || root.getAttribute('data-theme')) === 'light' ? 'light' : 'dark'); }
+  function again() { set((kept() || root.getAttribute('data-theme')) === 'dark' ? 'dark' : 'light'); }
 
   again();
   document.addEventListener('DOMContentLoaded', again);

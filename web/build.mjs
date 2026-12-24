@@ -205,7 +205,7 @@ for (const file of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-
   write(`/${file}`, readFileSync(join(brand, file)));
 }
 write('/site.webmanifest', JSON.stringify({
-  name: config.name, short_name: config.name, lang: 'vi', start_url: '/', display: 'standalone', background_color: '#0d1117', theme_color: '#0d1117',
+  name: config.name, short_name: config.name, lang: 'vi', start_url: '/', display: 'standalone', background_color: '#ffffff', theme_color: '#ffffff',
   description: 'Giọng đọc tiếng Việt chạy ngay trên máy của bạn',
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

@@ -55,8 +55,8 @@ ${missing ? '<meta name="robots" content="noindex">' : `<meta name="description"
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">`}
-<meta name="theme-color" content="#0d1117">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
 <script src="${site.assets}/js/theme.js"></script>
 <link rel="preload" href="${site.assets}/fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${site.assets}/fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -82,7 +82,7 @@ ${structured ? `<script type="application/ld+json">${JSON.stringify(structured).
     ${kind === 'home' ? '' : `<a class="wide" href="${home}docs/measurements/"${here('/docs/measurements/')}>${t.measured}</a>`}
     <a href="${site.repository}" aria-label="${t.source}">GitHub<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
     <a class="language" href="${other}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.other}</a>
-    <button type="button" class="theme" aria-label="${t.light}" data-light="${t.light}" data-dark="${t.dark}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
+    <button type="button" class="theme" aria-label="${t.dark}" data-light="${t.light}" data-dark="${t.dark}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
   </nav>
 </div>
 </header>
