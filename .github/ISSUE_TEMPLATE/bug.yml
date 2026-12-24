@@ -1,0 +1,18 @@
+name: Bug report / Báo lỗi
+description: The program stops, is slow or does not work as documented. Chương trình bị dừng, chạy chậm hoặc không đúng tài liệu.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what happened, what did you expect? / Bạn đã làm gì, kết quả ra sao, kết quả mong đợi là gì?
+      description: >-
+        The shortest program that shows it, and the whole error message. Please no keys or private texts.
+        Đoạn mã ngắn nhất gây ra lỗi và toàn bộ nội dung lỗi. Không gửi khoá API và văn bản riêng tư.
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version and system / Phiên bản và hệ điều hành
+      placeholder: "vivut 1.0.0, Python 3.12, Windows 11"
+    validations: { required: true }

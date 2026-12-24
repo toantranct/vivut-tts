@@ -1,0 +1,90 @@
+---
+title: Measurements
+description: Clarity and speed of ViVút compared with other Vietnamese speech systems, accuracy of text normalization and a listening test, with methods and dates.
+---
+# Measurements
+
+This page compares the clarity and speed of ViVút with other Vietnamese speech systems. The measurements were made on {{date}} on one Windows computer with a Core i7-13700F. The programs are in the [repository]({{repository}}).
+
+## Clarity {#clarity}
+
+Method:
+
+1. Every system reads the same {{n.clarity.sentences}} sentences, which are not in the training data of ViVút. ViVút reads them in all four voices.
+2. A speech recognition model transcribes the audio.
+3. The original text and the transcript are converted to phonemes and compared. Two spellings with the same pronunciation do not count as an error.
+
+The tables show the share of misrecognized syllables. Lower is clearer. The thin lines are {{n.clarity.confidence}}% confidence intervals. In the column with noise, the noise is as loud as the voice.
+
+### Recognized by Whisper large-v3
+
+{{chart:whisper}}
+
+### Recognized by PhoWhisper medium
+
+{{chart:pho}}
+
+### Notes on the results
+
+- **Both recognition models were used in making ViVút.** They removed misread sentences from the training data, and PhoWhisper helped to choose the version of the model. The results may therefore favour ViVút. The {{n.clarity.sentences}} test sentences were used for neither.
+- Clarity is not naturalness. A small model can be recognized better than the model that created its training data, because it reads every sentence in the most common way.
+- The input text was already written out in words. Reading of numbers and abbreviations is measured separately, see [Text normalization](#text).
+- Systems with fewer voices read all sentences with the voices they have.
+
+Compared sentence by sentence, the difference to these systems is within the margin of error of at least one of the two recognition models:
+
+| Condition | Systems |
+|---|---|
+| Quiet | {{equal:any:quiet}} |
+| Noise | {{equal:any:noise}} |
+
+## Speed {#speed}
+
+Every system reads the same {{n.speed.sentences}} sentences, from short to long, on the same computer. The systems take turns after each sentence, so the load of the computer affects all of them alike. Each sentence is read three times and the fastest run counts. The table shows the median of the sentences.
+
+All systems are limited to **one CPU thread**. The other systems get faster with more threads. Systems with an ONNX version run on the same release of ONNX Runtime, and sanoTTS runs with the NumPy program of its own project.
+
+Systems without streaming have to finish the whole sentence before there is any audio, so their first audio comes later.
+
+{{speed}}
+
+The page [System requirements](/docs/devices/) has a button that measures the speed on your device.
+
+## Text normalization {#text}
+
+The test set has {{n.text.of}} sentences in {{n.text.categories}} categories: numbers, money, dates and times, phone numbers, addresses, units, abbreviations, chat messages and others. A sentence counts as correct only if every word is right. Each program ran only **once** on this set, on {{date}}.
+
+{{texts}}
+
+Conditions:
+
+- The project wrote this test set itself. The rules of ViVút were improved with {{n.text.development}} sentences of the same kind, which the other programs have never seen, so the results favour ViVút.
+- Every sentence contains something to normalize, and all categories have the same number of sentences. This is not the share of correct sentences in ordinary text.
+- The answers were written before the run. No linguist has checked them yet.
+- vinorm, NeMo and soe-vinorm have not been measured.
+
+The results for each category, the scoring program and the reasons for the three missing programs are in [benchmarks/text]({{repository}}/tree/main/benchmarks/text). The page [Text normalization](/docs/text/) has examples.
+
+## Listening test {#listening}
+
+Recognition models measure clarity, not naturalness. Automatic scores for naturalness are not reliable for Vietnamese yet, so this page does not include any.
+
+The first listening test had **one listener, who belongs to the project**. The listener compared 13 pairs of sentences without knowing the names of the systems, and chose the one that sounds more like a person:
+
+| System compared with ViVút | ViVút chosen | No difference | Other system chosen |
+|---|---|---|---|
+| VieNeu-TTS v3 Turbo, the model that created the training data of ViVút | {{n.listening.ours}} | {{n.listening.equal}} | {{n.listening.teacher}} |
+| VoxCPM2 | 1 | 3 | 0 |
+| ZeroTTS | 0 | 0 | 1 |
+| tiny-voca-vi 0.2.1 | 0 | 1 | 0 |
+| Piper, vais1000 medium | 1 | 0 | 0 |
+
+One listener and so few sentences do not allow a conclusion.
+
+For moods, the same listener recognized {{n.moods.heard}} of {{n.moods.of}} sentences. Guessing gives about {{n.moods.guess}}, so moods are marked as experimental.
+
+## Known weaknesses {#weak}
+
+- {{n.hard.failed}} of {{n.hard.of}} difficult sentences are read wrongly, most of them single syllables on their own.
+- Of the four voices, Kim Thanh is the least natural compared with the corresponding voice of VieNeu-TTS.
+- The same text with the same parameters is always read in the same way.

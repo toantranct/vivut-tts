@@ -1,0 +1,22 @@
+# From the root of the repository:   docker compose -f docker/compose.yaml up --build
+# A key for everybody who asks:      VIVUT_API_KEY=... docker compose -f docker/compose.yaml up
+services:
+  vivut:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: vivut
+    ports:
+      - "127.0.0.1:8040:8040" # only this computer; "8040:8040" is everybody, then set a key
+    environment:
+      VIVUT_API_KEY: ${VIVUT_API_KEY:-}
+      VIVUT_CORS: ${VIVUT_CORS:-}
+      VIVUT_WORKERS: ${VIVUT_WORKERS:-1}
+      # Answers at the same time. 0 is twice the number of cores; set it if the container gets only a share of them.
+      VIVUT_PARALLEL: ${VIVUT_PARALLEL:-0}
+      # All settings: docker run --rm vivut vivut serve --help
+    restart: unless-stopped
+    stop_grace_period: 15s # streams that are running get their last words
+    read_only: true # it writes nothing
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

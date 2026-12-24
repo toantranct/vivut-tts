@@ -1,0 +1,4 @@
+# Cloudflare Pages. Nothing is deployed from here by itself: see "Going online" in README.md.
+name = "vivut"
+pages_build_output_dir = "dist/site"
+compatibility_date = "2026-12-01"

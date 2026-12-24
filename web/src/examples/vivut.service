@@ -1,0 +1,12 @@
+[Unit]
+Description=ViVut
+After=network.target
+
+[Service]
+ExecStart=/opt/vivut/bin/vivut serve --host 127.0.0.1 --port 8040
+Environment=VIVUT_API_KEY=mot-khoa-that-dai
+DynamicUser=yes
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

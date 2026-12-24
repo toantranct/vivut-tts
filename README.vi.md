@@ -1,0 +1,90 @@
+<p align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/readme-header-dark.svg">
+  <img src="brand/readme-header.svg" width="600" alt="ViVút. Nhẹ tựa gió, nhanh như chớp, rõ từng dấu.">
+</picture></p>
+
+<p align="center"><a href="https://vivut.org/">Nghe thử trong trình duyệt</a> · <a href="https://vivut.org/docs/">Tài liệu</a> · <a href="README.md">English</a></p>
+
+ViVút chuyển văn bản tiếng Việt thành giọng nói trên CPU, dùng được qua Python, JavaScript, dòng lệnh và REST API. Mã nguồn mở theo giấy phép Apache 2.0.
+
+## Cài đặt
+
+```sh
+pip install vivut
+```
+
+```python
+from vivut import ViVut
+
+tts = ViVut()
+tts.speak("Xin chào! Hôm nay bạn thế nào?").save("chao.wav")
+```
+
+| Môi trường | Cài đặt | Hướng dẫn |
+|---|---|---|
+| Python 3.10 trở lên | `pip install vivut` | [Python](https://vivut.org/docs/#python) |
+| Trình duyệt, Node.js, Deno, Bun | `npm install vivut` | [JavaScript](js/README.vi.md) |
+| REST API và WebSocket | `pip install "vivut[server]"`, sau đó `vivut serve` | [REST API](https://vivut.org/docs/rest/) |
+
+REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và Gemini. Với thư viện OpenAI, chỉ cần đổi `base_url`.
+
+## Tính năng
+
+- Model nằm sẵn trong gói cài đặt: 3,8 MB cho Python, 1,3 MB cho trình duyệt. Không cần GPU, khoá API hay kết nối mạng khi chạy.
+- Bốn giọng: `mai-anh` (nữ, miền Bắc), `duc-tri` (nam, miền Bắc), `kim-thanh` (nữ, miền Nam), `adam` (nam, miền Nam).
+- Đọc số, ngày giờ, đơn vị, địa chỉ và chữ viết tắt, ví dụ "Giá 1,5tr/tháng, hẹn 7h30 T2 ngày 25/12 tại Q.1".
+- Streaming từ LLM: `tts.stream()` nhận trực tiếp stream của OpenAI, Gemini, Anthropic hoặc model chạy trên máy, và tạo âm thanh trong khi LLM đang trả lời.
+- Thẻ trong văn bản cho tiếng cười, tiếng thở dài và khoảng nghỉ: `[cười]`, `[thở dài]`, `[nghỉ 2s]`.
+- Thời điểm bắt đầu và kết thúc của từng từ, phụ đề `.srt` và `.vtt`.
+
+## Kết quả đo
+
+Đo ngày 24/12/2026 trên một luồng CPU của Intel Core i7-13700F. Hai cột cuối là tỷ lệ âm tiết bị Whisper large-v3 nhận sai trong 60 câu, khi yên tĩnh và khi có tiếng ồn to bằng giọng đọc. Tỷ lệ càng thấp, giọng đọc càng rõ.
+
+| Hệ thống | Tốc độ so với thời gian thực | Độ trễ | Model | Yên tĩnh | Có tiếng ồn |
+|---|---|---|---|---|---|
+| **ViVút 1.0** | ×99 | 10 ms | 3,8 MB | 1,6% | 7,9% |
+| sanoTTS vi-nano | ×105 | 28 ms | 0,2 MB | 4,8% | 32,8% |
+| tiny-voca-vi 0.2.1 | ×57 | 70 ms | 14 MB | 1,7% | 10,7% |
+| Piper vais1000 medium | ×9,0 | 351 ms | 63 MB | 3,9% | 22,1% |
+| VieNeu-TTS v3 Turbo int8 | ×1,6 | 378 ms | 211 MB | 2,5% | 12,4% |
+
+- Tốc độ là số liệu tạm thời, đo khi máy còn chạy tác vụ khác.
+- Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1 và VieNeu-TTS v3 Turbo int8 nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
+- Hai model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.
+- Bảng này không cho biết giọng đọc có tự nhiên hay không. Trong bài nghe thử đầu tiên, một thành viên của dự án so ViVút với VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện: VieNeu-TTS được chọn 4 lần, ngang nhau 2 lần, ViVút được chọn 0 lần.
+
+**Chuẩn hoá văn bản:** ViVút đọc đúng mọi từ của 332/351 câu kiểm tra (94,6%, khoảng tin cậy 95% từ 91,7 đến 96,5), sea-g2p đạt 68,7%. Mỗi thư viện chỉ chạy một lần trên bộ câu này. Bộ câu do dự án tự soạn, quy tắc của ViVút đã được sửa theo 637 câu cùng loại, nên kết quả có lợi cho ViVút. Đáp án chưa được nhà ngôn ngữ học kiểm tra. Xem [benchmarks/text](benchmarks/text/README.vi.md).
+
+Cách đo, khoảng tin cậy và các hệ thống khác: [Kết quả đo](https://vivut.org/docs/measurements/) và [docs/evaluation.md](docs/evaluation.md).
+
+## Giới hạn
+
+- Chỉ đọc tiếng Việt, không có phiên bản tiếng Anh. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng.
+- Không hát, không sao chép giọng nói của người khác.
+- Thẻ cảm xúc như `[vui]`, `[buồn]` là tính năng thử nghiệm: trong bài nghe đầu tiên, người nghe nhận đúng 5/22 câu.
+- Âm tiết đứng riêng khó nghe hơn khi nằm trong câu.
+- Cùng một văn bản và cùng tham số luôn cho cùng một cách đọc.
+- Gói Python không chạy trên Alpine Linux và hệ điều hành 32 bit, chưa được thử trên Windows dùng chip ARM.
+
+Không dùng ViVút để mạo danh hoặc lừa đảo. Cho người nghe biết đây là giọng tổng hợp khi thông tin đó quan trọng với họ.
+
+## Kho mã nguồn
+
+| Thư mục | Nội dung |
+|---|---|
+| `src/vivut` | Gói Python và máy chủ |
+| `js` | Gói JavaScript |
+| `web` | Trang vivut.org |
+| `benchmarks` | Bộ câu kiểm tra và chương trình đo |
+| `training`, `data`, `scripts` | Dữ liệu và chương trình [huấn luyện](docs/training.md) |
+
+Đọc thêm: [cách hoạt động](docs/how-it-works.md), [hướng dẫn đóng góp](CONTRIBUTING.md).
+
+Câu bị đọc sai: gửi qua [mẫu báo lỗi](../../issues/new?template=misreading.yml). Nội dung khác: contact@vivut.org.
+
+## Giấy phép
+
+Apache 2.0, cho phép sử dụng thương mại. ViVút được phát triển từ [Chotu-TTS](https://github.com/KingNish24/chotu-tts) của KingNish. Dữ liệu huấn luyện và các đoạn tiếng cười, tiếng thở được tạo bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) của Phạm Nguyễn Ngọc Bảo. Danh sách đầy đủ nằm trong tệp [NOTICE](NOTICE).
+
+OpenAI, Google Cloud và Gemini là nhãn hiệu của chủ sở hữu tương ứng. ViVút không liên kết với các công ty này.

@@ -1,0 +1,38 @@
+# How fast the packages are on GitHub's computers, which everybody can use and which are of other kinds than ours.
+# Started by hand: "Actions" -> "speed" -> "Run workflow". The numbers are on the page of the run.
+name: speed
+
+on: workflow_dispatch
+
+permissions: { contents: read }
+
+jobs:
+  speed:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: uv venv && uv pip install -e .
+      - name: Python
+        run: uv run --no-sync python benchmarks/speed/python.py --json python.json | tee python.txt
+        env: { PYTHONUTF8: "1" }
+      - name: JavaScript
+        run: node js/bench/bench.mjs | tee javascript.txt
+      - name: Show the numbers
+        if: always()
+        run: |
+          {
+            echo "## ${{ matrix.os }}"
+            for part in python javascript; do echo; echo "### $part"; echo '```'; cat "$part.txt"; echo '```'; done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "speed-${{ matrix.os }}", path: "*.txt\npython.json" }

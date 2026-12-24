@@ -1,0 +1,65 @@
+{
+  "name": "vivut",
+  "version": "1.0.0",
+  "description": "ViVút: Vietnamese text to speech that runs in the browser, in Node, Deno, Bun and workers. 1.3 MB in a page, no dependencies, faster than real time, speaks while a language model is still writing.",
+  "keywords": [
+    "text-to-speech",
+    "tts",
+    "vietnamese",
+    "speech-synthesis",
+    "streaming",
+    "llm",
+    "browser",
+    "webassembly",
+    "tieng-viet"
+  ],
+  "homepage": "https://vivut.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toantranct/vivut-tts.git",
+    "directory": "js"
+  },
+  "bugs": "https://github.com/toantranct/vivut-tts/issues",
+  "license": "Apache-2.0",
+  "author": "The ViVút contributors",
+  "type": "module",
+  "main": "./src/index.js",
+  "module": "./src/index.js",
+  "types": "./index.d.ts",
+  "jsdelivr": "./src/global.js",
+  "unpkg": "./src/global.js",
+  "bin": {
+    "vivut": "bin/vivut.js"
+  },
+  "mcpName": "io.github.toantranct/vivut",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "workerd": "./src/workerd.js",
+      "default": "./src/index.js"
+    },
+    "./worker": "./src/worker.js",
+    "./*.bin": "./src/*.bin",
+    "./package.json": "./package.json",
+    "./*.wasm": "./src/*.wasm"
+  },
+  "files": [
+    "src",
+    "bin",
+    "index.d.ts",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "./src/worker.js",
+    "./src/global.js"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "bench": "node bench/bench.mjs",
+    "endurance": "node --expose-gc bench/endurance.mjs",
+    "prepack": "node tools/build_kernels.mjs && node tools/sizes.mjs"
+  }
+}

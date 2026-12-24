@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViVút: đọc một đoạn văn bản</title>
+<style>
+  body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 system-ui, sans-serif }
+  textarea { box-sizing: border-box; width: 100%; font: inherit }
+  mark { background: #ffe08a }
+</style>
+
+<h1>Đọc một đoạn văn bản</h1>
+<textarea id="text" rows="4">Chào bạn! Đơn hàng 1234 trị giá 1.250.000đ sẽ được giao trước 17h30 ngày 25/12.</textarea>
+<p>
+  <select id="voice" aria-label="Giọng đọc"></select>
+  <button id="play" disabled>Đọc</button>
+  <button id="stop">Dừng</button>
+</p>
+<p id="words" aria-live="off"></p>
+
+<script type="module">
+  // Without this server: 'https://cdn.jsdelivr.net/npm/vivut@1/src/index.js', or 'vivut' with a bundler.
+  import { ViVut } from './vivut/index.js';
+
+  const [text, voice, play, stop, words] = ['text', 'voice', 'play', 'stop', 'words'].map((id) => document.getElementById(id));
+  const tts = await ViVut.load({ onProgress: ({ loaded, total }) => (words.textContent = `Đang tải ${Math.round((100 * loaded) / total)}%`) });
+  voice.append(...tts.voices.map(({ id, name, region }) => new Option(`${name} (${region === 'north' ? 'miền Bắc' : 'miền Nam'})`, id)));
+  words.textContent = '';
+  play.disabled = false;
+
+  let playing;
+  play.onclick = () => {
+    playing = tts.play(text.value, { voice: voice.value }); // it ends the one before it
+    follow(playing);
+  };
+  stop.onclick = () => playing?.stop();
+
+  /** Shows the words, and marks the last one that has begun. */
+  function follow(mine) {
+    if (mine !== playing) return;
+    const now = mine.words.findLast(({ start }) => start <= mine.currentTime);
+    words.replaceChildren(...mine.words.flatMap((word) => {
+      const element = document.createElement(word === now ? 'mark' : 'span');
+      element.textContent = word.text;
+      return [element, ' '];
+    }));
+    requestAnimationFrame(() => follow(mine));
+  }
+</script>
+</html>

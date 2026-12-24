@@ -1,0 +1,550 @@
+# Words that are read on their own or in lists.
+# single: one line per rime. words: compounds. tones and finals: words that differ in one sound.
+# series: words that belong together, in their usual order. Only real words.
+
+## single
+đặc mặc giặc sặc tặc bắc sắc chắc khắc tắc mắc nhắc rắc hắc thắc
+bảy xảy chảy nhảy nảy vảy gảy này ngày mày dày bày cày đày chày tày chạy dạy nhạy lạy cạy hãy dãy gãy nãy hay nay tay thay ngay bay may say vay gay máy cháy đáy váy láy gáy ngáy nháy cáy
+thẳm nằm nhằm chằm cằm rằm tằm bằm đằm dặm gặm bặm ẵm năm trăm lăm thăm căm hăm băm găm tăm lắm nắm mắm tắm cắm ngắm sắm nhắm đắm gắm
+hẳn vằn cằn rằn lằn dằn hằn nhằn chặn mặn lặn dặn vặn nặn cặn sẵn nhẵn chẵn ăn văn khăn căn ngăn săn chăn lăn nhăn răn ngắn bắn gắn chắn hắn rắn cắn nhắn nắn đắn
+gặp cặp lặp khắp sắp đắp lắp cắp bắp nắp thắp chắp ắp
+mặt đặt chặt vặt nhặt gặt lặt giặt ngặt bặt bắt mắt cắt sắt tắt đắt thắt gắt dắt chắt
+màu tàu giàu bàu làu hàu nhàu sau nhau đau rau lau mau thau trau cau sáu máu cháu báu cáu náu láu
+chẳng thẳng phẳng cẳng lẳng bằng rằng hằng đằng thằng chằng giằng tằng nhằng vằng nặng tặng lặng đặng rặng chặng lẵng bẵng sẵng năng tăng băng răng thăng lăng trăng đăng căng măng trắng thắng gắng lắng nắng vắng mắng đắng ắng
+hoặc ngoặc
+quày quay xoáy ngoáy
+quặm
+ngoẳn oẳn oằn quặn xoăn quăn xoắn khoắn
+quặp quắp
+ngoặt quặt ngoắt hoắt
+quạu
+quẳng quặng hoẵng quăng
+cả giả trả khả tả thả hả ả vả và là nhà mà bà hà à gà cà già hạ dạ ạ xạ lạ tạ vạ bạ mạ nạ đã xã mã ngã dã rã nhã lã gã ra ba ta gia xa ca cha đa la cá giá đá lá phá khá bá á xá má
+nhạc lạc mạc bạc ngạc sạc thạc tạc hạc nạc các khác tác xác bác giác thác ác rác
+phải giải hải cải vải trải tải thải rải dài tài bài vài đài hài ngài cài mài gài lại tại đại bại hại trại mại ngại dại nại bãi mãi rãi hãi đãi cãi lãi sãi dãi hai ai sai mai trai khai vai tai giai thai cái thái trái gái mái lái tái phái khái ái
+cảm giảm đảm thảm khảm trảm nhảm làm hàm sàm tàm chạm tạm hạm lạm đạm dạm vạm nạm cạm lãm hãm nam tham tam lam cam giam ham đam am sam tám giám đám xám khám bám thám cám trám
+bản sản phản giản cản thản trản bàn đàn tàn ngàn hàn màn tràn sàn làn nàn bạn hạn nạn đạn vạn mạn cạn sạn rạn dạn mãn giãn nhãn vãn gian ban an lan tan đan can than san phan bán án tán chán khán gián cán phán ván lán
+tạp đạp lạp rạp nạp cạp chạp mạp sạp hạp pháp áp giáp đáp tháp sáp cáp ráp nháp táp
+hạt đạt phạt nhạt lạt bạt sạt mạt gạt tạt phát sát hát cát mát bát nát lát khát nhát
+bảo đảo thảo khảo ảo chảo hảo xảo tảo giảo vào nào đào tào bào hào trào rào lào tạo đạo gạo bạo dạo mạo ngạo cạo thạo bão não lão mão nhão são hão cao bao sao giao lao trao thao tao đao giáo áo báo cáo pháo tháo táo đáo sáo ráo
+bảng đảng giảng mảng cảng lảng thảng khảng hàng làng vàng càng nàng chàng dàng ràng sàng màng dạng mạng trạng hạng lạng vạng rạng nạng bạng lãng đãng đang mang trang sang ngang thang giang hang bang vang tháng sáng đáng dáng kháng tráng táng láng cáng
+quả hỏa thỏa tỏa khỏa hòa tòa quà nhòa lòa xòa họa dọa quạ tọa ngọa ngõa xõa qua hoa khoa loa toa xoa thoa oa quá hóa khóa xóa góa đóa lóa
+toạc khoác
+thoải oải ngoài loài hoài xoài đoài loại ngoại thoại hoại choãi khoai quai oai ngoai ngoái quái thoái khoái oái
+ngoạm
+quản khoản toàn hoàn đoàn đoạn loạn soạn hoãn quan loan oan ngoan hoan khoan toan đoan xoan toán quán đoán oán khoán hoán
+hoạt loạt đoạt quạt thoạt thoát soát quát khoát toát
+khoảng quảng hoảng thoảng hoàng choàng quàng quãng loãng quang hoang loang khoáng choáng quáng thoáng loáng
+để thể kể bể rể tể nể về đề nghề bề tề hề nề thề kề ghề hệ nghệ vệ lệ tệ đệ kệ bệ nệ trệ lễ dễ rễ trễ hễ lê phê mê kê ghê đê tê chê ê dê thế tế chế kế đế phế ghế bế vế dế
+lệch kệch ếch nghếch
+mềm thềm đềm kềm đệm nệm thêm đêm êm nêm têm đếm nếm ếm
+nền đền bền kền mền dền rền bện nện trên nên lên bên tên phên rên đến bến mến hến nến
+tệp rệp xếp nếp bếp thếp kếp
+mệt dệt rệt hệt sệt trệt vệt hết kết chết vết tết nết phết rết thết lết
+đểu đều lều rệu phễu giễu kêu nêu thêu trêu rêu nghêu bêu khêu nếu sếu
+vểnh bệnh lệnh mệnh kênh chênh nghênh sênh vênh đênh thênh
+uể huề huệ duệ quê thuê khuê xuê thuế huế quế
+quện quên
+quệt quết
+chỉ kỷ nghỉ nhỉ tỉ khỉ rỉ bỉ mỉ thì vì gì kỳ trì mì xì phì bị vị trị nghị dị kỵ nhị tị sĩ nghĩ kỹ vĩ khi đi thi di chi vi phi nghi ghi ý lý khí trí ký bí phí ví thí
+lịch dịch địch kịch nghịch bịch mịch nịch thích tích kích đích ích xích khích trích bích phích
+mỉm bỉm tỉm tìm chìm kìm dìm ghìm lìm lịm mĩm chim phim kim tim im lim ghim tím phím nhím thím
+xỉn nghìn nhìn gìn mìn thìn mịn nhịn vịn tin xin in chín tín kín nín ín mín
+kịp dịp nhịp bịp kíp píp
+thịt vịt bịt mịt xịt ít lít mít bít hít khít tít chít vít rít
+cửu tửu xỉu cừu trừu rìu dìu chịu dịu tựu cựu lựu hữu cữu trĩu lưu mưu ưu bưu sưu hưu cưu thiu cứu xíu líu khứu díu níu víu thứu
+tỉnh đỉnh chỉnh thỉnh mình hình tình trình đình bình sình lình rình phình định thịnh vịnh nịnh lĩnh tĩnh vĩnh đĩnh sinh kinh minh tinh binh linh ninh dinh đinh chính tính kính lính dính thính đính
+thủy hủy ủy quỷ tủy chủy tùy thùy quỳ chùy lụy quỹ lũy tuy quy suy duy huy nguy truy uy khuy quý úy túy thúy
+huých
+tuýp
+quỵt buýt quýt huýt suýt
+khuỷu
+huỳnh quỳnh huynh khuynh
+tỉa đỉa vỉa mỉa rỉa chìa rìa bìa kìa thìa lìa địa nghĩa đĩa chĩa dĩa nĩa chia kia bia thia ia mia phía khía mía vía tía thía
+khuya
+việc tiệc diệc chiếc tiếc liếc thiếc xiếc biếc điếc
+điểm kiểm hiểm yểm niềm tiềm điềm diềm hiềm kiềm liềm nhiệm nghiệm niệm kiệm tiệm nhiễm nghiêm viêm xiêm tiêm chiêm khiêm diêm niêm kiêm kiếm chiếm hiếm liếm biếm yếm khiếm tiếm phiếm
+triển biển điển khiển tiển tiền miền liền thiền phiền điền hiền nghiền viền triền hiện điện viện diện kiện thiện tiện biện miện nghiện diễn miễn viễn tiễn liễn nhiên viên tiên liên thiên nghiên yên niên biên kiên chiến biến tiến khiến kiến hiến phiến miến yến nghiến
+nghiệp hiệp điệp thiệp diệp tiệp tiếp diếp kiếp liếp thiếp
+việt biệt nhiệt liệt diệt kiệt thiệt tiệt phiệt miệt biết tiết viết thiết triết khiết yết kiết
+hiểu biểu tiểu kiểu thiểu điểu yểu nhiều điều triều kiều liều diều tiều liệu hiệu triệu điệu thiệu diệu kiệu nhiễu tiêu yêu nhiêu siêu chiêu miêu liêu điêu kiêu thiêu yếu thiếu chiếu hiếu miếu phiếu tiếu điếu biếu khiếu
+kiểng yểng giềng xiềng kiềng miệng liệng kiễng riêng thiêng kiêng nghiêng chiêng liêng khiêng siêng viêng giêng tiếng miếng giếng biếng viếng
+chuyển quyển tuyển quyền truyền thuyền huyền nguyền tuyền chuyện huyện luyện nguyện nguyễn nguyên chuyên xuyên khuyên tuyên duyên tuyến chuyến khuyến luyến quyến xuyến
+tuyệt nguyệt duyệt huyệt quyết thuyết tuyết huyết khuyết
+cổ tổ phổ đổ hổ thổ nổ khổ bổ sổ đồ hồ mồ bồ ồ gồ vồ cồ rồ thồ bộ độ hộ lộ mộ ngộ tộ nộ rộ cộ chỗ gỗ lỗ đỗ hỗ nỗ dỗ vỗ cỗ cô vô mô ô lô khô tô đô ngô số phố cố bố tố hố đố khố thố ố
+nổi đổi thổi phổi ổi chổi bổi rồi hồi ngồi mồi đồi bồi nồi dồi nhồi chồi hội đội nội tội vội bội dội gội cội lội mỗi lỗi nỗi rỗi cỗi dỗi trỗi đỗi tôi ngôi đôi thôi môi sôi trôi vôi hôi đối tối mối nối lối khối phối rối chối hối
+độc tộc mộc lộc bộc hộc cộc gộc gốc tốc ốc đốc cốc dốc bốc ngốc hốc chốc
+gồm mồm chồm trộm nộm hôm tôm ôm chôm nhôm nôm gôm đốm ốm gốm cốm
+ổn tổn tồn đồn hồn bồn cồn ồn dồn chồn phồn vồn trộn lộn độn hỗn ngôn tôn môn hôn côn thôn chôn ôn nôn đôn bốn vốn trốn tốn khốn rốn đốn ngốn
+hộp nộp gộp chộp lốp ốp
+một đột bột cột lột ngột hột tột dột tốt mốt đốt sốt cốt nốt chốt nhốt rốt bốt
+tổng khổng cổng bổng hổng ổng đồng trồng hồng rồng bồng nồng cồng lồng giồng động rộng cộng mộng lộng nhộng bỗng rỗng ngỗng không ông công thông sông đông tông lông nông trông sống thống giống chống ống tống cống đống khống bống
+chủ thủ phủ đủ ngủ củ hủ tủ mủ ủ dù phù tù mù thù trù gù xù hù phụ vụ cụ dụ trụ tụ thụ ngụ nụ mụ vũ cũ ngũ mũ lũ hũ phũ chũ giũ khu thu du chu tu phu nhu xu ngu vu chú thú phú cú tú hú mú bú rú
+phục tục mục lục dục trục cục đục thục lúc trúc thúc phúc xúc khúc úc đúc túc
+rủi ủi củi tủi phủi lủi sủi mủi mùi bùi lùi sùi cùi dùi vùi đùi chùi gùi bụi tụi rụi lụi trụi mũi gũi cũi chũi vui lui chui tui xui mui cui rui thui đui núi túi búi chúi múi xúi cúi
+chùm tùm hùm cùm lùm đùm giùm xùm cụm chụm dụm ngụm chum tum rum cúm túm núm nhúm
+bùn mùn đùn cùn lùn phùn ùn chùn hùn mụn vụn sụn phun đun giun hun run mun thun vun chun bún nhún lún cún phún
+chụp sụp giúp úp cúp núp túp búp súp lúp
+hụt cụt lụt sụt rụt thụt bụt tụt nhụt phút chút rút hút bút nút sút út gút đút
+ủng chủng khủng củng thủng lủng cùng dùng vùng trùng hùng tùng sùng đùng mùng bùng dụng bụng phụng rụng đụng tụng vụng lụng thụng cũng dũng lũng trũng trung cung dung sung thung ung nhung nung rung chúng đúng súng cúng lúng thúng phúng nhúng rúng
+của sủa rủa tủa ủa bủa mùa chùa đùa rùa bùa lùa ùa thùa hùa lụa bụa đũa giũa vua mua thua chua đua cua xua khua tua chúa lúa múa búa úa túa
+cuộc thuộc buộc luộc chuộc tuộc quốc thuốc chuốc đuốc ruốc guốc
+tuổi buổi đuổi ruồi cuội muội chuỗi muỗi duỗi nuôi đuôi chuôi xuôi cuối muối suối chuối đuối
+giuộc
+buồm nhuộm cuỗm muỗm
+nguồn buồn chuồn luồn cuồn muộn cuộn luôn buôn khuôn muôn suôn thuôn tuôn muốn cuốn uốn
+ruột chuột thuột suốt nuốt vuốt chuốt tuốt buốt
+luồng buồng cuồng tuồng chuồng guồng thuồng xuồng ruồng ruộng chuộng muỗng vuông chuông buông luông nuông xuống uống muống
+sử tử cử thử khử hử nhử từ trừ ừ ngừ cừ nhừ gừ sự tự dự cự chữ nữ giữ như tư thư sư cư dư lư hư thứ cứ chứ sứ tứ ứ
+thực lực vực cực trực mực đực ngực bực dực chức thức sức đức bức tức mức ức nức
+gửi ngửi cửi
+dứt đứt nứt mứt vứt bứt sứt rứt
+lửng sửng ửng từng rừng đừng mừng dừng ngừng chừng sừng thừng dựng đựng những vững sững chững nhưng trưng lưng hưng xưng ngưng bưng dưng cưng ứng chứng đứng cứng hứng xứng
+cửa lửa sửa nửa rửa ngửa thửa vừa thừa lừa dừa bừa ngừa chừa ngựa dựa lựa nhựa tựa cựa vựa rựa giữa nữa bữa chữa sữa vữa rữa chưa đưa mưa xưa ưa dưa thưa cưa nưa chứa đứa hứa sứa lứa ngứa nứa dứa khứa cứa
+được ngược lược dược nhược cược tược thược vược trược nước trước bước ước thước tước phước rước cước hước
+bưởi sưởi rưởi người mười cười lười lưỡi rưỡi cưỡi mươi tươi rươi ngươi dưới cưới lưới tưới rưới
+cườm chườm lượm đượm gươm ươm bươm bướm
+vườn sườn trườn lườn mượn lượn vượn vươn lươn ươn mướn phướn rướn
+cướp ướp mướp
+vượt lượt trượt rượt mượt dượt ướt lướt
+rượu hươu bướu khướu
+trưởng tưởng hưởng thưởng xưởng thường đường trường tường cường phường giường nhường mường lượng tượng thượng phượng nhượng vượng dượng gượng ngượng trượng dưỡng ngưỡng lưỡng cưỡng phương thương tương vương dương hương lương trương xương tướng hướng nướng vướng xướng bướng chướng
+mạch sạch bạch thạch gạch rạch hạch vạch lạch ngạch cách sách khách trách tách thách vách rách bách nách
+ảnh cảnh mảnh rảnh sảnh thảnh lảnh thành hành dành ngành cành lành đành nành vành mạnh cạnh lạnh hạnh tạnh ngạnh chạnh lãnh rãnh mãnh hãnh anh tranh thanh nhanh danh xanh canh ranh manh nanh đánh bánh cánh tránh ánh thánh khánh gánh nhánh
+hoạch
+khoảnh ngoảnh hoành quạnh quanh doanh oanh khoanh loanh quánh
+nhỏ bỏ đỏ vỏ cỏ tỏ mỏ thỏ ngỏ nỏ trò bò lò cò dò mò sò tò phò họ bọ thọ ngọ lọ nọ cọ đọ nhọ rọ rõ võ gõ ngõ bõ cho do to so lo kho đo co nho po có đó nó khó gió chó bó phó ngó mó
+khỏi hỏi giỏi mỏi sỏi thỏi gỏi tỏi lỏi đòi còi ngòi vòi mòi nòi tòi chòi lòi thòi gọi mọi lọi chọi dõi cõi lõi coi voi soi moi thoi noi roi choi doi nói đói khói gói thói sói ngói chói
+học đọc ngọc mọc dọc bọc lọc cọc sọc nhọc tóc khóc góc sóc bóc móc nóc cóc vóc lóc
+vòm chòm hòm nhòm dòm lõm mõm tom bom gom đom hom nom om com nhóm xóm tóm đóm khóm hóm
+còn tròn hòn đòn mòn gòn giòn bòn chọn bọn ngọn nhọn dọn gọn mọn con ngon non thon bon son lon ron hon don món đón ngón nón bón
+họp cọp góp bóp tóp
+ngọt gọt bọt nhọt giọt lọt mọt vọt đọt trọt sót lót chót hót vót ngót tót rót cót
+lỏng mỏng hỏng phỏng bỏng phòng lòng dòng vòng ròng nòng sòng tròng thòng còng trọng vọng giọng họng đọng gọng mọng lọng bọng cọng võng lõng cõng trong phong long xong mong cong vong ong rong đóng bóng nóng chóng phóng sóng móng cóng gióng óng
+bậc giấc gấc nấc bấc nhấc tấc
+phẩy đẩy tẩy bẩy vẩy rẩy nẩy lẩy đầy thầy lầy bầy rầy vầy cầy gầy nhầy vậy dậy gậy cậy đậy bậy sậy ngậy lậy bẫy lẫy rẫy vẫy đẫy đây cây gây tây xây dây bây vây mây lây ấy thấy lấy đấy mấy giấy bấy cấy chấy sấy
+phẩm ẩm thẩm cẩm tẩm cầm tầm trầm lầm ngầm mầm hầm đầm ầm nhầm thậm chậm đậm rậm ngậm sẫm thẫm đẫm ngẫm giẫm tâm âm lâm xâm đâm châm ngâm thâm mâm khâm tấm chấm ấm cấm thấm sấm bấm nhấm nấm ngấm
+ẩn cẩn bẩn khẩn lẩn ngẩn chẩn mẩn vẩn thẩn phần cần lần gần thần trần dần tần sần vần nhận trận vận phận giận cận thận tận hận bận vẫn dẫn lẫn nhẫn mẫn phẫn dân nhân thân phân chân sân tân ngân cân vân tấn vấn trấn ấn phấn lấn nhấn cấn
+tập lập nhập thập đập ngập mập dập chập sập cấp thấp chấp hấp gấp lấp ấp nhấp tấp dấp
+vật thật mật bật tật giật lật cật gật trật rất nhất đất chất mất bất thất cất ngất phất
+khẩu cẩu mẩu đẩu tẩu ẩu lẩu đầu cầu hầu dầu bầu trầu sầu lầu gầu rầu hậu cậu đậu chậu lậu mậu nhậu tậu bậu mẫu ngẫu phẫu dẫu nẫu đâu câu châu lâu sâu âu nâu râu mâu đấu cấu dấu nấu xấu gấu ấu thấu
+ngẩng tầng vầng hẫng cẫng dâng nâng vâng tâng lâng đấng nấng
+quẩy quầy quậy quây quấy khuấy
+chuẩn khuẩn tuần quần thuần luận thuận quận quân xuân luân tuân khuân huấn tuấn quấn
+thuật luật xuất khuất quất
+quầng
+ở trở mở sở thở nở lở hở vở giờ nhờ thờ bờ cờ chờ ngờ mờ tờ vờ sợ vợ trợ thợ nợ bợ lợ mợ đỡ vỡ cỡ mỡ gỡ rỡ lỡ nhỡ sỡ ngỡ cơ thơ sơ mơ tơ lơ bơ rơ khơ trơ nhớ tớ cớ sớ vớ mớ ngớ bớ thớ chớ
+bởi khởi cởi gởi thời lời trời đời rời mời vời dời bời ngời lợi đợi sợi gợi ngợi hợi nơi chơi hơi rơi bơi ơi phơi ngơi dơi khơi với mới tới giới đới bới nới thới xới phới
+bờm đờm gờm cơm thơm rơm bơm đơm sớm gớm chớm
+sởn hờn nhờn đờn vờn lợn tợn gợn rợn trợn giỡn bỡn hơn đơn sơn cơn ơn trơn nhơn lơn mơn bơn lớn đớn
+hợp lợp chợp rợp ngợp lớp khớp chớp đớp hớp
+đợt vợt nhợt bớt hớt ớt nhớt phớt rớt vớt thớt ngớt nớt
+thuở quở quờ huơ quơ
+trẻ kẻ lẻ vẻ đẻ sẻ thẻ rẻ bẻ mẻ bè hè chè đè nghè mè vè kè rè dè mẹ nhẹ bẹ hẹ lẹ sẽ lẽ vẽ mẽ rẽ kẽ chẽ đẽ bẽ nhẽ xe nghe che đe khe phe le ghe e bé nhé vé xé mé ghé hé té né
+hẻm kèm thèm rèm chèm gièm nhẹm kẽm em xem đem tem kem nem lem khem kém ném lém xém ghém ém
+lẻn bèn đèn hèn rèn chèn khèn kèn lèn mèn hẹn vẹn thẹn nghẹn chẹn bẹn nghẽn đen ven xen men khen ghen len ren chen nén chén lén kén xén bén én vén hén
+đẹp hẹp dẹp kẹp xẹp bẹp nẹp phép ép thép chép ghép mép dép khép kép tép
+kẹt dẹt nghẹt nẹt vẹt bẹt mét xét nét ghét hét rét két vét bét
+dẻo kẻo xẻo lẻo hẻo nẻo trẻo mèo nghèo chèo đèo xèo lèo bèo kèo kẹo sẹo mẹo ghẹo ẹo vẹo đẽo lẽo nhẽo bẽo theo đeo treo leo heo gieo kheo eo neo keo kéo béo khéo xéo léo méo chéo héo éo réo
+xẻng
+khỏe quẻ xòe què lòe ọe que khoe loe ngoe hoe oe lóe khóe
+quen
+quẹt quét khoét loét
+quẹo queo
+
+## words
+hôm nay, quê hương, thiêng liêng, xi măng, xung quanh, công viên, tham gia, ô tô, thông minh, tương lai, siêng năng, con nai, lung lay
+vai trò, chương trình, bây giờ, nhu cầu, môi trường, thăm dò, con đường, hoa hồng, khăn quàng, công bằng, xe bò, chân thành, cây dừa
+nghiên cứu, nhanh chóng, may mắn, lo lắng, khiêm tốn, hăng hái, xe máy, cô giáo, tin nhắn, con cháu, trăng sáng, ăn tối, thư ký
+chăm sóc, thưa thớt, cung cấp, ghi chép, then chốt, tam giác, hoa cúc, xe đạp điện, đôi dép, công tắc, khô khốc, thơm phức
+thay đổi, căng thẳng, dai dẳng, nguy hiểm, đơn giản, lơ lửng, chia sẻ, vui vẻ, trôi chảy, thong thả, con thỏ, quanh quẩn
+thung lũng, ngôn ngữ, xen kẽ, dinh dưỡng, cơn bão, tranh cãi, suy nghĩ, ông lão, anh dũng, con muỗi, chia rẽ, hoang dã
+xây dựng, giai đoạn, ngăn chặn, hy vọng, đơn vị, khen ngợi, im lặng, lân cận, siêu thị, công việc, ngon miệng, cam chịu
+khu vực, chênh lệch, du lịch, khôi phục, khoa học, nghiêm ngặt, sinh nhật, thân mật, ăn vặt, công cộng, trang phục, cây thốt nốt
+đầu tiên, thời gian, cà phê, mùa xuân, trò chơi, mồ hôi, thường xuyên, bình tâm, đồng quê, mèo con, đường đi, hiền khô, nhà quê
+dồi dào, thằn lằn, đầm lầy, tò mò, gồ ghề, cồng kềnh, hoàn toàn, mùa hè, ồn ào, bình thường, nhà trường, buồn cười, đàng hoàng
+thành phố, tìm kiếm, truyền thống, tình huống, đèn sáng, trời nắng, nhà máy, dòm ngó, bàn ghế, cành lá, người lớn, làng xóm
+hầu hết, nguồn gốc, hài hước, tầng lớp, giày dép, bài hát, cần thiết, đường tắt, nhà khách, màu sắc, lời chúc
+rò rỉ, bùng nổ, đòi hỏi, đầy đủ, nền tảng, bờ biển, bày tỏ, hòn đảo, phòng thủ, đồng cỏ, bình thản
+bền vững, nhầm lẫn, gần gũi, trì hoãn, dòng dõi, lần nữa, tàn nhẫn, bồi dưỡng, buồn bã, tầm cỡ, bầu sữa, bình tĩnh
+tình trạng, điều kiện, chờ đợi, tồn tại, đào tạo, tài liệu, đề nghị, toàn bộ, dòng họ, nhà trọ, hàng chợ, cầu nguyện
+ồ ạt, chằng chịt, dè dặt, trồng trọt, đề cập, lần lượt, phù hợp, rời rạc, trường hợp, tuần lộc, bài học, đường mật
+khó khăn, đám mây, trớ trêu, thói quen, hiếm hoi, máy bay, bánh chưng, cá thu, thú vui, áo bông, chín cây, sáng trưng
+láng giềng, kéo dài, quá trình, cuối cùng, bánh mì, món quà, kính chào, áo dài, cháo gà, trái dừa, sấm rền
+khéo léo, cố gắng, choáng váng, thế giới, ánh sáng, lúng túng, yếu tố, bóng đá, khám phá, bối rối, cá chép, bí đỏ
+khuyến khích, kiến trúc, ráo riết, xoắn ốc, lén lút, đóng góp, cuốn sách, tóm tắt, tiếng hát, áo khoác, cá mập
+ngớ ngẩn, đáng kể, có thể, bối cảnh, đứa trẻ, ngắn ngủi, núi lửa, chán nản, cá cảnh, bánh dẻo, tháng bảy
+quyến rũ, ý nghĩa, có lẽ, trống rỗng, hướng dẫn, lối cũ
+ví dụ, khái niệm, rối loạn, khía cạnh, thí nghiệm, nhấn mạnh, giá trị, hứa hẹn, bí mật
+kế hoạch, giáo dục, cánh quạt, trái ngược, hóa thạch, cá mực, chính trực, bánh ngọt, quá chật, thức giấc sớm, núm vặn
+quốc gia, búp bê, khắt khe, khác nhau, giấc mơ, gắt gao, đất đai, gấp đôi, tốc ký, cắt tỉa hoa, khát khao
+phớt lờ, bắt đầu, bất ngờ, bức tường, chúc mừng, góp phần, rất nhiều, nước ngoài, lấp đầy, các bà, đất liền
+chắc chắn, rắc rối, thiết kế, đáp ứng, khép kín, tiếc nuối, kết nối, ướt áo, hát đối
+kích thước, nhút nhát, sắp xếp, lắp ráp, chót vót, dứt khoát, ướt nhẹp, thắp sáng, hút bụi, tất bật, sốt sắng, khít khao
+phát triển, vất vả, tất cả, sức khỏe, thúc đẩy, tác phẩm, giấc ngủ, nhắc nhở, bác bỏ, đắt đỏ, sắt gỉ
+giúp đỡ, hấp dẫn, cốt lõi, tắc nghẽn, kích cỡ, tích lũy, khúc gỗ, cất giữ, đất cũ, viết chữ
+thất bại, trách nhiệm, quyết định, khách sạn, tiết kiệm, tốc độ, tức giận, xuất hiện, sức mạnh, đất nặn
+phức tạp, tấp nập, tiếp tục, khắc nghiệt, bước ngoặt, tích cực, khốc liệt, mắc kẹt, xúc xích, cút bắt, ngột ngạt quá
+khả năng, bổ sung, nghỉ ngơi, kiểm tra, trẻ em, trải qua, trở nên, củ khoai, quả cam, thảnh thơi, lủi thủi đi, mỏi chân
+khổng lồ, đẩy lùi, trả lời, bảo tàng, mỉm cười, điển hình, vỉa hè, cửa hàng, thủy triều, quả dừa, giả vờ
+phổ biến, quản lý, nổi tiếng, chủ yếu, thoải mái, hẻo lánh, phản ứng, ẩn náu, giải trí, quả ớt cay, cảm ứng, hỏi thử
+rải rác, thử thách, ẩm ướt, giải thích, cải cách, sửng sốt, mở mắt, giảm bớt, rửa bát, tủ sách, cổ tích, hiểu biết
+thỉnh thoảng, ảnh hưởng, lỏng lẻo, cửa sổ, cổ điển, tỉ mỉ, lẻ tẻ, sửa đổi, mở cửa, thủ thỉ, bảo đảm, nhỏ nhẻ, lảnh lót
+sửa chữa, sở hữu, thỏa mãn, bẻ gãy, rảnh rỗi, biểu diễn, triển lãm, buổi lễ, tỏ rõ, cổng ngõ, mở vở, kể lể, nhảy múa
+ủng hộ, sử dụng, cẩn thận, chẳng hạn, mở rộng, giảng dạy, cải thiện, tủ lạnh, củ nghệ, chủ nhật, giở lại
+vở kịch, nhảy vọt, vẻ đẹp, ẩm thực, hải sản, củ lạc, mảnh đất, bảo vệ
+diễn ra, cũng như, ngẫu nhiên, vẫn chưa, lẫn nhau, bữa ăn, sữa chua, ngã tư, đã qua, mũ nan, kẽ tay, vỗ tay
+dễ dàng, sẵn sàng, rõ ràng, những người, lẫy lừng, vẫn còn, giữ gìn, bữa chiều, vẽ hình, sữa bò
+vũ khí, dãy núi, miễn phí, lãng phí, chữ cái, vẽ tranh, lỗi lớn, ngõ xóm, đỗ đen, bữa tối
+vững chắc, ngũ cốc, rõ nét, chữ viết, nhã nhặn, mũ sắt, đã hết, bãi cát, lễ phép, võ thuật, đũa bếp, sĩ quan
+vĩnh cửu, dũng cảm, chẵn lẻ, mỡ hành, dễ bảo, lỡ hẹn, mãi mãi, lễ hội, cũ kỹ, ngỡ ngàng
+vĩnh viễn, dũng mãnh, lỡ dở, bỡ ngỡ, lững lờ, mũm mĩm, chễm chệ, dễ dãi, kỹ lưỡng, rõ rệt, nhõng nhẽo, lã chã
+hỗ trợ, dữ dội, xã hội, dữ liệu, trỗi dậy, mũi nhọn, lưỡng lự, chữa bệnh, bãi đậu, mẫu mực, giữ trọn, ngã bệnh
+kỹ thuật, lũ lụt, nỗ lực, bữa tiệc, đã đặt, mũ nồi, vẽ bậy, ngã sấp, chữ nhật, mỡ lợn, lễ vật
+nội dung, bộ phim, dựa trên, tự do, chị em, rượu vang, bạn thân, cậu ta, lợn con, đậu xanh, vị chua, mẹ con
+nặng nề, nhẹ nhàng, dạ dày, đậu nành, vợ chồng, nụ cười, hẹn hò, bạn bè, cộng đồng, chợ chiều, trại hè, bụi bặm
+thậm chí, hệ thống, vị trí, thị trấn, dự án, trạng thái, hạn chế, cậu bé, chị gái, mận chín, dạo phố
+hạnh phúc, lợi ích, biện pháp, giọng hát, nhận xét, đậu bắp, chịu khó, bụi đất, hộp bút, mệt nhọc, vị ngọt
+hiệu quả, nhạy cảm, cụ thể, điện ảnh, loại bỏ, ngọn lửa, bụng đói, mệnh lệnh, nụ hoa nở, chậu cảnh, dịu bớt, hội thảo
+rộng rãi, sợ hãi, vội vã, phụ nữ, chậm trễ, lạnh lẽo, lặng lẽ, dạy dỗ, bệnh cũ, lợn sữa, họa sĩ
+lựa chọn, bận rộn, lộn xộn, trọn vẹn, sự kiện, đại diện, chịu đựng, lận đận, bịn rịn, hội họa, cậu mợ, dịu dàng
+chậm chạp, cạn kiệt, nhộn nhịp, chọn lọc, rậm rạp, động vật, dọn dẹp, nhận thức, bụi rậm, thực vật, họp chợ, nhiệt tình
+mục tiêu, đặc trưng, tập trung, vượt qua, dọc theo, mật ong, đặt tên, thịt kho, một hôm, học sinh, ngọc trai, hộp cơm
+mặc dù, tuyệt vời, phục hồi, mặt trời, ngọt ngào, một vài, bột mì, lạc đường, học trò, vịt trời, cột đèn, ngập ngừng
+độc đáo, tạp chí, tuyệt đối, vật lý, mặc áo, lạc lối, hạt giống, bật khóc, một chút, thật thà
+trực tiếp, dập tắt, lập tức, cột mốc, bọt nước, thịt nướng, học hát, vật chất, mập ú, ngọc bích, nhật ký
+mệt mỏi, sụp đổ, lịch sử, sạt lở, đặc điểm, kịch bản, giặt giũ, học hỏi, một nửa, thật khổ, đột quỵ, cặp vở
+chặt chẽ, rực rỡ, sặc sỡ, gặp gỡ, đẹp đẽ, thực tiễn, bật ngã, học kỹ, thịt mỡ, hộp sữa
+hoạt động, thiệt hại, vượt trội, nhiệt độ, trật tự, nghịch ngợm, thịt lợn, học bạ, bạc hà, mập mạp, đợt nghỉ
+đột ngột, bạch tuộc, trục trặc, chật hẹp, cập nhật, lật đật, tập tục, thực đơn, ngột ngạt, vặt vãnh, dập dìu
+cơm chiên, bông lúa, lấp lánh, hớn hở, thắc mắc, sắc nét, chất phác, ổ khóa, mít mật, chất chứa, đám cưới, thợ mộc, cá vàng, chó con, con mèo, bàn tay, ngón tay, bàn chân, đầu gối, bờ vai, mái tóc, đôi mắt, cái mũi, cái miệng, khuỷu tay, móng tay
+cái chổi, cái thang, cái nồi, cái chảo, cái thớt, con dao, đôi đũa, cái rổ, cái xô, cái búa, cái kìm, cái cưa, cái đinh, sợi dây, cuộn chỉ, cây kim, cái khuy, cái túi, cái ví, cái ô, cái gương, cái lược, cái gối, cái chăn, tấm nệm
+con trâu, con bò, con lợn, con ngựa, con vịt, con ngỗng, con ếch, con cua, con ốc, con ong, con kiến, con bướm, con nhện, con khỉ, con hổ, con voi, con gấu, con cáo, con hươu, con sóc, con dế, con cò, con sáo, con vẹt
+quả bưởi, quả ổi, quả mận, quả nhãn, quả vải, quả lê, quả táo, quả chuối, quả dưa, quả bầu, quả bí, quả mướp, củ hành, củ tỏi, củ gừng, củ cải, rau muống, rau cải, rau ngót, rau thơm, hạt tiêu, hạt điều, hạt sen
+bánh cuốn, bánh xèo, bánh rán, bánh giò, bún chả, bún riêu, phở gà, xôi gấc, cháo sườn, canh chua, canh cải, thịt gà, cá kho, tôm rang, trứng rán, nước mắm, nước chè, chè đậu, kẹo dừa, mứt gừng, dưa muối
+đi học, đi làm, đi ngủ, đi chợ, nấu cơm, rửa mặt, đánh răng, chải tóc, gội đầu, đội mũ, xỏ giày, quét nhà, lau bàn, giặt đồ, phơi áo, tưới cây, cho gà ăn, đọc sách, viết thư, chơi cờ, đá bóng, thả diều, câu cá, trèo cây, bơi lội, chạy bộ, leo núi
+máy vi tính, sân vận động, nhà hàng xóm, bến xe buýt, cầu thang máy, nồi cơm điện, tủ quần áo, kem đánh răng, khăn rửa mặt, bưu thiếp cũ, hiệu sách nhỏ, trường tiểu học, lớp mẫu giáo, sân trường rộng, phòng thí nghiệm, đèn giao thông, vạch sang đường, ngã tư đường, vòng đu quay, công viên nước, vườn bách thú, rạp chiếu phim
+nhà văn hóa, đài phun nước, chợ đầu mối, bãi giữ xe, xe cứu hỏa, tàu cánh ngầm, thuyền thúng nhỏ, cầu bập bênh, xích đu gỗ, trò trốn tìm, ô ăn quan, nhảy dây thun, kéo co, bịt mắt bắt dê, rước đèn, múa sư tử, bánh trung thu, bánh chưng xanh, hoa đào nở, hoa mai vàng, cây quất cảnh, câu đối đỏ
+mùa nước nổi, ruộng bậc thang, đồi chè xanh, rừng cao su, vườn cà phê, đầm sen hồng, bãi cát trắng, hòn non bộ, giếng nước cổ, mái nhà tranh, cổng làng cũ, lũy tre xanh, bến đò ngang, cầu treo gỗ, thác nước lớn, hang động đẹp, ngọn hải đăng, cánh đồng lúa, đàn cò trắng, chú bộ đội
+cô y tá, bác nông dân, thợ sửa xe, thợ cắt tóc, người đưa thư, chị bán hàng, cậu học trò, em bé gái, ông bà ngoại, anh chị em, bạn cùng lớp, thầy hiệu trưởng, người dẫn đường, khách du lịch, họa sĩ trẻ, nhạc sĩ già, ca sĩ nhí
+buổi sáng sớm, buổi trưa hè, buổi chiều tà, đêm giao thừa, tháng mười hai, tuần trăng mật, mùa thu hoạch, giờ tan tầm, phút giải lao, ngày nhà giáo, năm học mới, kỳ nghỉ hè, lễ khai giảng, tiệc sinh nhật, trận chung kết, cuộc thi vẽ, bài tập về nhà, quyển vở mới, hộp bút chì, cặp sách nặng
+tạm nghỉ, kỹ càng, bảy sắc cầu vồng, chẵn bảy ngày, nửa quả bưởi, mỗi buổi sáng, cả buổi chiều, giữa ngã tư, ngõ nhỏ hẹp, vỏ quả bưởi, chõng tre cũ, võng đay, gõ nhẹ, đỗ lại, nghĩ kỹ, ngã ngửa, lưỡng cực, dễ vỡ, rỗng tuếch, vỡ vụn, sẫm màu, nghễnh ngãng, tưởng tượng, giỏi giang, kỷ niệm, chỉ dẫn
+
+## tones
+ma má mà mả mã mạ
+la lá là lả lã lạ
+ta tá tà tả tã tạ
+gia giá già giả giã
+xa xá xà xả xã xạ
+ba bá bà bả bã bạ
+ca cá cà cả
+đa đá đà đả đã
+nga ngà ngả ngã
+tra trá trà trả
+na ná nà nã
+hai hái hài hải hãi hại
+mai mái mài mải mãi mại
+bái bài bãi bại
+bao báo bào bảo bão bạo
+lao láo lào lão
+đao đáo đào đảo đạo
+mào mão mạo
+thao tháo thào thảo thạo
+lang láng làng lảng lãng lạng
+mang máng màng mảng mãng mạng
+đang đáng đàng đảng đãng
+trang tráng tràng trảng trạng
+tang táng tàng tảng tạng
+bang báng bàng bảng
+sang sáng sàng sảng
+ngang ngáng ngàng
+can cán càn cản cạn
+ban bán bàn bản bạn
+man màn mãn mạn
+van ván vãn vạn
+tan tán tàn tản
+gian gián giàn giãn
+lam làm lãm lạm
+tam tám tạm
+cam cám cảm cạm
+nhám nhàm nhảm nham
+quan quán quản
+hoa hóa hòa hỏa họa
+loa lóa lòa
+khoan khoán khoản
+bo bó bò bỏ bõ bọ
+mo mó mò mỏ mõ
+vo vó vò vỏ võ
+ngó ngò ngỏ ngõ ngọ
+to tò tỏ
+do dó dò
+cô cố cồ cổ cỗ cộ
+đô đố đồ đổ đỗ độ
+hô hố hồ hổ hỗ hộ
+lô lố lồ lỗ lộ
+tô tố tổ tộ
+bô bố bồ bổ bộ
+ngô ngố ngổ ngộ
+tu tú tù tủ tụ
+mu mú mù mủ mũ mụ
+lu lú lù lũ
+tư tứ từ tử tự
+sư sứ sử sự
+như nhừ nhử
+mơ mớ mờ mở mỡ mợ
+lơ lờ lở lỡ lợ
+bơ bớ bờ bở bỡ
+thơ thớ thờ thở thợ
+cơ cớ cờ cỡ
+nhơ nhớ nhờ nhỡ
+thi thí thì thị
+chi chí chì chỉ chị
+di dí dì dĩ dị
+ti tí tì tỉ tị
+bi bí bì bỉ bị
+vi ví vì vĩ vị
+nghi nghỉ nghĩ nghị
+kê kế kề kể kệ
+đê đế đề để đệ
+lê lề lễ lệ
+bê bế bề bể bệ
+tê tế tề tể tệ
+nôi nối nồi nổi nỗi nội
+đôi đối đồi đổi đỗi đội
+tôi tối tồi tội
+lôi lối lồi lỗi lội
+bôi bối bồi bội
+môi mối mồi mỗi
+dây dấy dậy
+lây lấy lầy lẩy lẫy
+bây bấy bầy bẩy bẫy bậy
+vây vấy vầy vẩy vẫy vậy
+tây tấy tẩy
+cay cáy cày cạy
+may máy mày
+bay bày bảy
+vân vấn vần vẩn vẫn vận
+lân lấn lần lẩn lẫn lận
+cân cấn cần cẩn cận
+tân tấn tần tận
+phân phấn phần phẫn phận
+nhân nhấn nhẫn nhận
+trân trấn trần trận
+mân mần mẩn mẫn mận
+câu cấu cầu cẩu cậu
+đâu đấu đầu đẩu đậu
+bâu bấu bầu bậu
+lâu lầu lẩu
+tinh tính tình tỉnh tĩnh tịnh
+đinh đính đình đỉnh đĩnh định
+bình bính binh bỉnh bịnh
+linh lính lĩnh lình
+vinh vịnh vĩnh
+tranh tránh trạng tràng
+canh cánh cành cảnh cạnh
+manh mánh mành mảnh mãnh mạnh
+lanh lánh lành lảnh lãnh lạnh
+tiên tiến tiền tiễn tiện
+điên điền điển điện
+biên biến biển biện
+miên miến miền miễn miện
+viên viền viễn viện
+liên liền liễn
+tiêu tiếu tiều tiểu
+liêu liều liễu liệu
+chiêu chiếu chiều
+kiêu kiếu kiều kiểu kiệu
+tương tướng tường tưởng tượng
+trương trướng trường trưởng trượng
+thương thường thưởng thượng
+dương dường dưỡng dượng
+lương lường lưỡng lượng
+hương hướng hường hưởng
+sương sướng sượng
+chung chúng chùng chủng
+dung dùng dũng dụng
+cung cúng cùng củng cũng
+trung trúng trùng trũng
+lung lúng lùng lủng lũng
+mong móng mòng mỏng mọng
+long lóng lòng lỏng lõng lọng
+bong bóng bòng bỏng bọng
+phong phóng phòng phỏng
+trong tròng tròn trọng
+công cống cồng cổng cộng
+đông đống đồng động
+tông tống tổng
+trông trống trồng
+bông bống bồng bổng bỗng
+lông lồng lộng
+xoa xóa xòa xõa
+khoe khóe khỏe
+mèo méo meo mẹo
+kéo kẻo keo kèo kẹo
+đeo đèo đẽo
+cưa cứa cửa cựa
+chưa chứa chừa chữa
+lứa lừa lửa lựa
+sửa sữa sứa
+ngửa ngứa ngừa ngựa
+đưa đứa đũa
+tua túa tủa
+mua múa mùa
+lúa lùa lụa
+xe xé xẻ
+che ché chè chẻ
+ve vé vè vẻ vẽ
+be bé bè bẻ bẽ bẹ
+le lè lẻ lẽ lẹ
+me mé mè mẻ mẽ mẹ
+nghe nghé nghè
+mũi mùi múi mủi mui
+chui chúi chùi chũi
+đúng đùng đụng
+muốn muộn muôn
+cuốn cuộn cuồn
+ngâm ngấm ngầm ngẫm ngậm
+châm chấm chầm chậm
+tâm tấm tầm tẩm
+thâm thấm thầm thẩm thẫm thậm
+chèn chén chen chẹn
+hen hèn hẹn
+màu máu mau
+trâu trấu trầu
+nâu nấu nẫu
+
+## finals
+bát bác mát mác
+cát các lát lác
+hát hác tát tác
+tát tác táp
+mặt mặc bật bậc
+bắt bắc bắp
+tắt tắc mắt mắc
+cắt cắc cắp
+sắt sắc sắp
+đắt đắc đắp
+nhất nhấc nhấp
+tất tấc tấp
+cất cấp thất thấp
+một mộc tốt tốc
+lột lộc hột hộc
+cột cộc nốt nóc
+hút húc húp
+bút búp nút núp
+lụt lục tụt tục
+cúc cúp chút chúc
+lướt lược nước nướng
+mướt mướp ướt ướp
+việt việc tiết tiếc
+tiết tiếc tiếp
+thiết thiếc thiếp
+biết biếc viết xiếc
+lan lam lang
+tan tam tang
+can cam cang
+than tham thang
+ban bang man mang
+lân lâm lâng
+tân tâm tâng
+cân câm dân dâng
+trăn trăm trăng
+năn năm năng
+chăn chăm chăng
+con com cong
+non nom nong
+son song lon long
+tôn tôm tông
+hôn hôm hông
+cùn cùm cùng
+chùn chùm chùng
+run rung thun thung
+tin tim tinh
+sim sinh kim kinh
+bên bênh lên lênh
+hai hay tai tay
+mai may sai say
+cai cay cao cau
+lao lau sao sau
+mao mau cáo cáu
+đào đầu tay tây
+bay bây sáu sấu
+đen đem khen khem
+
+## series
+một, hai, ba
+bốn, năm, sáu, bảy
+tám, chín, mười
+hai, bốn, sáu, tám, mười
+một, ba, năm, bảy, chín
+mười, hai mươi, ba mươi, bốn mươi
+hai mươi mốt, hai mươi hai, hai mươi ba
+ba mươi lăm, bốn mươi lăm, năm mươi lăm
+một trăm, hai trăm, ba trăm
+thứ hai, thứ ba, thứ tư
+thứ năm, thứ sáu, thứ bảy, chủ nhật
+xuân, hạ, thu, đông
+sáng, trưa, chiều, tối
+hôm qua, hôm nay, ngày mai
+hôm kia, ngày kia, tuần sau
+đông, tây, nam, bắc
+trên, dưới, trái, phải
+trước, sau, trong, ngoài
+đỏ, cam, vàng, lục, lam, chàm
+đen, trắng, xám, nâu
+xanh, đỏ, tím, vàng
+to, nhỏ, dài, ngắn
+cao, thấp, béo, gầy
+nóng, lạnh, ấm, mát
+chua, cay, mặn, ngọt, đắng
+xoài, ổi, mận, nhãn
+cam, quýt, bưởi, chanh, quất
+chuối, dứa, dưa hấu, đu đủ
+hành, tỏi, ớt, gừng, sả
+rau muống, cải bẹ, mồng tơi, rau ngót
+gà, vịt, ngan, ngỗng
+chó, mèo, lợn, gà
+trâu, bò, dê, ngựa
+hổ, báo, gấu, voi, khỉ
+chim sẻ, chim cu, chim én
+tôm, cua, cá, mực, ốc
+kiến, ong, bướm, muỗi, ruồi
+mắt, mũi, miệng, tai
+đầu, vai, gối, chân
+tóc, trán, má, cằm
+ông, bà, cha, mẹ
+cô, dì, chú, bác, cậu, mợ
+anh, chị, em, cháu
+bàn, ghế, tủ, giường
+bát, đũa, thìa, đĩa, cốc
+nồi, chảo, dao, thớt
+áo, quần, mũ, giày, tất
+bút, vở, sách, thước, tẩy
+mưa, nắng, gió, bão
+núi, sông, biển, hồ, suối
+mây, trăng, sao, trời
+cơm, canh, cá, thịt, rau
+phở, bún, miến, mì
+trà, nước lọc, sữa, nước cam
+muối, đường, mắm, giấm, dầu
+đi, đứng, nằm, ngồi
+ăn, ngủ, học, chơi
+nghe, nói, đọc, viết
+hát, múa, vẽ, đàn
+cười, khóc, giận, hờn
+vui, buồn, yêu, ghét
+nhanh, chậm, vừa phải
+đúng, sai, không biết
+có, không, chưa, rồi
+dạ, vâng, ạ
+xe đạp, xe máy, ô tô, tàu hỏa
+Hà Nội, Huế, Đà Nẵng
+Sài Gòn, Cần Thơ, Cà Mau
+ngang, huyền, sắc, hỏi, ngã, nặng
+gỗ, đá, sắt, nhựa, giấy
+hoa hồng, hoa cúc, hoa sen, hoa đào
+mặt trăng, mặt trời, trái đất
+trứng, sữa, bánh mì
+bật, tắt, mở, đóng
+lên, xuống, vào, ra
+thêm, bớt, nhân, chia

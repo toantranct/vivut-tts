@@ -1,0 +1,38 @@
+name: Misreading / Đọc sai
+description: A text that is read wrongly. No programming needed. Văn bản bị đọc sai. Không cần biết lập trình.
+title: "[đọc sai] "
+labels: [reading]
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: The whole sentence / Nguyên văn cả câu
+      description: Exactly as you gave it to ViVút. Đúng như văn bản đã đưa vào ViVút.
+      placeholder: "Giá 1,5tr/tháng"
+    validations: { required: true }
+  - type: input
+    id: heard
+    attributes:
+      label: What did you hear? / Phần nghe được
+    validations: { required: true }
+  - type: input
+    id: right
+    attributes:
+      label: How should it be read? / Cách đọc đúng
+    validations: { required: true }
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of mistake / Loại lỗi
+      options:
+        - Number, date, unit or abbreviation / Số, ngày tháng, đơn vị, chữ viết tắt
+        - Foreign word or name / Từ nước ngoài, tên riêng
+        - Unclear Vietnamese word or wrong tone / Từ tiếng Việt đọc không rõ hoặc sai thanh
+        - Pause in the wrong place / Ngắt nghỉ sai chỗ
+        - Other / Khác
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Voice, version, where / Giọng, phiên bản, nơi dùng
+      placeholder: "kim-thanh, 1.0.0, vivut.org"

@@ -1,0 +1,128 @@
+---
+title: Bắt đầu nhanh
+description: Cài đặt ViVút và tạo giọng nói tiếng Việt bằng Python, dòng lệnh, JavaScript hoặc REST API. Model nằm sẵn trong gói, chạy trên CPU.
+---
+# Bắt đầu nhanh
+
+ViVút chuyển văn bản tiếng Việt thành giọng nói trên CPU của máy bạn. Model nằm sẵn trong gói cài đặt, không cần khoá API, GPU hay kết nối mạng khi chạy.
+
+ViVút chỉ đọc tiếng Việt. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng.
+
+Nghe thử: [Chào bạn, mình đang nói ngay trong trình duyệt của bạn.](say:)
+
+## Python {#python}
+
+```sh
+pip install vivut
+```
+
+Yêu cầu Python 3.10 trở lên, trên [Windows, macOS hoặc Linux](/docs/devices/#python).
+
+{{example:start.py}}
+
+`speak` trả về một đối tượng `Audio`. Gọi `audio.play()` để phát ra loa. Trong Jupyter Notebook, đặt `audio` ở dòng cuối của ô để hiện trình phát.
+
+`save` chọn định dạng theo đuôi tệp. MP3, FLAC, OGG và Opus cần cài thêm `pip install "vivut[audio]"`.
+
+Với văn bản dài, dùng `stream` để nhận âm thanh từng phần. Phần đầu tiên có sau vài mili giây:
+
+{{example:stream.py}}
+
+Tạo một đối tượng `ViVut` và dùng chung cho cả chương trình, kể cả khi có nhiều luồng hoặc nhiều tác vụ asyncio.
+
+## Dòng lệnh {#command-line}
+
+Gói Python cài kèm lệnh `vivut`:
+
+```sh
+vivut "Xin chào!"                                 # phát ra loa
+vivut "Xin chào!" -o chao.wav --voice adam        # ghi ra tệp
+vivut - -o truyen.wav < truyen.txt                # đọc văn bản trong một tệp
+vivut normalize "Giá 1,5tr/tháng"                 # xem văn bản sau khi chuẩn hoá
+```
+
+PowerShell không hỗ trợ `<`. Dùng hai lệnh sau để đọc một tệp:
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new()
+Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
+```
+
+`vivut --help` liệt kê mọi tuỳ chọn.
+
+## JavaScript trong trình duyệt {#javascript}
+
+Trang HTML dưới đây không cần công cụ build:
+
+{{example:page.html}}
+
+Trình duyệt chỉ phát âm thanh sau khi người dùng bấm chuột, chạm hoặc gõ phím. Vì vậy, gọi `play` trong hàm xử lý sự kiện của một nút.
+
+Với Vite, webpack hoặc Next.js, cài gói từ npm:
+
+```sh
+npm install vivut
+```
+
+{{example:start.js}}
+
+Các công cụ này tự đóng gói tệp dữ liệu của ViVút. Với esbuild, chép thư mục `node_modules/vivut/src` vào trang web và truyền đường dẫn của thư mục đó qua `baseUrl`.
+
+### Tuỳ chọn khi tải model {#load}
+
+Lần đầu mở trang, trình duyệt tải model ({{web_mb}} MB). `ViVut.load` nhận giọng mặc định, vị trí các tệp dữ liệu và hàm theo dõi tiến độ tải:
+
+{{example:load.js}}
+
+### Content-Security-Policy {#csp}
+
+ViVút tính toán trong một Worker nên không chặn giao diện của trang. Nếu trang có Content-Security-Policy, cần cho phép:
+
+```http
+script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'
+```
+
+### iPhone ở chế độ im lặng {#iphone}
+
+Khi iPhone ở chế độ im lặng, Safari tắt tiếng Web Audio, API mà ViVút dùng để phát âm thanh ([WebKit 237322](https://bugs.webkit.org/show_bug.cgi?id=237322)). Từ iOS 17, đặt `navigator.audioSession.type` thành `playback` để vẫn phát được. Không đặt giá trị này trên trang có dùng micro, vì việc ghi âm sẽ dừng lại.
+
+{{example:iphone.js}}
+
+## Node.js, Deno, Bun {#node}
+
+Cài gói `vivut` từ npm. `speak` trả về toàn bộ âm thanh, `toWav` chuyển âm thanh thành tệp WAV:
+
+{{example:node.js}}
+
+`play` chỉ có trong trình duyệt. Để nhận âm thanh từng phần, dùng `stream`.
+
+## REST API {#rest}
+
+Cài đặt và chạy máy chủ:
+
+```sh
+pip install "vivut[server]"
+vivut serve
+```
+
+Ở cửa sổ dòng lệnh khác, gửi yêu cầu:
+
+{{tabs}}
+#### Linux, macOS
+
+{{example:start.sh}}
+
+#### PowerShell
+
+{{example:start.ps1}}
+{{/tabs}}
+
+API tương thích với OpenAI, Google Cloud Text-to-Speech và Gemini. Với thư viện OpenAI, chỉ cần đổi `base_url`. Xem [REST API](/docs/rest/).
+
+## Xem tiếp {#next}
+
+- [Giọng đọc](/docs/voices/): danh sách giọng, tốc độ, cao độ, tiếng cười, khoảng nghỉ, phụ đề.
+- [Chuẩn hoá văn bản](/docs/text/): cách đọc số, ngày giờ, đơn vị và chữ viết tắt.
+- [Streaming từ LLM](/docs/streaming/): OpenAI, Gemini, Anthropic, Vercel AI SDK và model chạy trên máy.
+- [Tham chiếu API](/docs/reference/): mọi hàm và tham số của gói Python và JavaScript.
+- [Ví dụ JavaScript]({{repository}}/tree/main/examples/js): chương trình và trang web mẫu.

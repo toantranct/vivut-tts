@@ -1,0 +1,26 @@
+"""Where the words of a text are in its sound."""
+from __future__ import annotations
+
+from collections.abc import Iterable
+from itertools import islice
+
+from ..audio import Word
+from ..text.split import load_vocab
+from ..text.textnorm_vi import text_to_vi_ids
+from ..text.written import spoken_words, written_words
+from .base import ChunkedBackend, Clock, Spoken
+
+
+def find_words(pieces: Iterable[tuple[str, list[str]]], spoken: list[Spoken], backend: ChunkedBackend) -> list[Word]:
+    """The words as they were written. ``pieces``: a part of the text and its sentences as they are said;
+    ``spoken``: where every word that was said begins and ends, in samples."""
+    vocab, out, rest = load_vocab(backend.vocab_path), list[Word](), iter(spoken)
+    clock = Clock(vocab)
+    for text, sentences in pieces:
+        said = [w for s in sentences for w in spoken_words(s, clock.count(text_to_vi_ids(s, vocab, normalized=True)[0]))]
+        for word, count in written_words(text, said):
+            own = list(islice(rest, count))
+            if len(own) < count:
+                return out  # it has not been said yet
+            out.append(Word(word, own[0][0] / backend.sample_rate, own[-1][1] / backend.sample_rate))
+    return out

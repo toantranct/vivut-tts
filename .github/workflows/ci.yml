@@ -1,0 +1,77 @@
+name: ci
+
+on:
+  push: { branches: [main] }
+  pull_request:
+
+permissions: { contents: read }
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.13"]
+        include:
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.12" }
+          - { os: ubuntu-24.04-arm, python: "3.12" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "${{ matrix.python }}", enable-cache: true }
+      - run: uv venv && uv pip install -e ".[dev]"
+      - run: uv run --no-sync ruff check src tests benchmarks
+      - run: uv run --no-sync pytest -q tests/unit/text tests/unit/engine tests/sdk tests/server
+        env: { PYTHONUTF8: "1" }
+
+  package:  # what a user gets: the wheel alone, in an empty environment, without a network
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "3.12" }
+      - run: uv build
+      - run: uv venv /tmp/clean && uv pip install --python /tmp/clean dist/*.whl
+      - run: sudo unshare --net /tmp/clean/bin/vivut "Xin chào, đây là bản vừa cài." -o /tmp/chao.wav && test -s /tmp/chao.wav
+      - uses: actions/upload-artifact@v7
+        with: { name: python, path: dist/ }
+
+  training:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "3.12", enable-cache: true }
+      - run: uv venv && uv pip install --torch-backend cpu -e ".[dev,train]"
+      - run: uv run --no-sync pytest -q tests/unit/data tests/unit/training
+
+  javascript:
+    strategy:
+      matrix: { node: [20, 22, 24] }
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: js } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm test
+      - run: npm pack --dry-run
+
+  site:  # every example runs, every letter is in its font, no page is without its other language
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run check -- --pages

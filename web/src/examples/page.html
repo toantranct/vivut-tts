@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<title>Xin chào</title>
+<button>Nghe</button>
+
+<script type="module">
+  import { ViVut } from "https://cdn.jsdelivr.net/npm/vivut@1/src/index.js";
+
+  const voice = ViVut.load();
+  document.querySelector("button").onclick = async () =>
+    (await voice).play("Xin chào!");
+</script>

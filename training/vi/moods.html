@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nghe cảm xúc</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fafaf8; --panel: #ffffff; --text: #1c1e21; --muted: #5c6168; --line: #d9dce0;
+  --accent: #0b6b4d; --on-accent: #ffffff; --soft: #e4f1ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141618; --panel: #1c1f22; --text: #e9eaec; --muted: #a3a9b1; --line: #34393f;
+    --accent: #63cfa8; --on-accent: #0c1a15; --soft: #1f3530;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.55 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 12px; }
+h2 { font-size: 1.2rem; margin: 32px 0 8px; }
+p { margin: 0 0 12px; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); font-size: .94rem; }
+.bar { height: 6px; border-radius: 3px; background: var(--line); margin: 8px 0 28px; overflow: hidden; }
+.bar div { height: 100%; width: 0; background: var(--accent); }
+.question { font-size: 1.15rem; font-weight: 600; margin: 24px 0 12px; }
+.sentence { font-size: 1.15rem; min-height: 1.6em; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+button {
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 18px; min-height: 48px; cursor: pointer;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { color: var(--muted); cursor: not-allowed; opacity: .55; }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.play { display: inline-flex; align-items: center; gap: 10px; min-width: 150px; justify-content: center; }
+.play::before {
+  content: ""; width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent currentColor;
+}
+.play[aria-pressed="true"] { background: var(--soft); border-color: var(--accent); }
+.play[aria-pressed="true"]::before { width: 12px; height: 14px; border-width: 0 4px; border-color: currentColor; }
+.scroll { overflow-x: auto; margin-bottom: 16px; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 18px 8px 0; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; font-size: .92rem; }
+td.hit { font-weight: 700; }
+input {
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 14px; min-height: 48px; width: min(100%, 320px);
+}
+label { display: block; margin: 0 0 6px; }
+.verdict { font-weight: 600; }
+textarea {
+  width: 100%; height: 12em; font: 14px/1.5 ui-monospace, Consolas, monospace; color: inherit;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+
+  <section id="start">
+    <p id="intro"></p>
+    <p>Hãy đeo tai nghe hoặc ngồi chỗ yên tĩnh, và chọn theo cảm nhận đầu tiên.</p>
+    <p class="muted">Kết quả chỉ nằm trên máy này, không có gì được gửi đi. Dừng giữa chừng cũng được, lần sau mở lại sẽ nghe tiếp.</p>
+    <label for="who">Tên hoặc biệt danh (không bắt buộc)</label>
+    <p><input id="who" maxlength="40" autocomplete="off"></p>
+    <div class="row">
+      <button class="main" id="short"></button>
+      <button id="full"></button>
+      <button id="merge">Gộp kết quả của nhiều người</button>
+    </div>
+  </section>
+
+  <section id="test" hidden>
+    <p class="muted" id="progress" role="status"></p>
+    <div class="bar" aria-hidden="true"><div id="done"></div></div>
+    <div id="name">
+      <button class="play" id="play" aria-pressed="false">Nghe</button>
+      <p class="question">Người nói đang thế nào?</p>
+      <div class="row" id="moods"></div>
+    </div>
+    <div id="pair" hidden>
+      <p class="sentence" id="sentence"></p>
+      <div class="row">
+        <button class="play" id="play-0" aria-pressed="false">Bản A</button>
+        <button class="play" id="play-1" aria-pressed="false">Bản B</button>
+      </div>
+      <p class="question">Với câu này, bản nào nghe tự nhiên hơn?</p>
+      <div class="row" id="votes">
+        <button data-vote="0">Bản A</button>
+        <button data-vote="same">Như nhau</button>
+        <button data-vote="1">Bản B</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div id="findings"></div>
+    <h2>Gửi lại kết quả</h2>
+    <p>Bấm nút dưới đây rồi dán vào tin nhắn. Dòng cuối cùng để máy gộp kết quả của nhiều người, xin đừng xóa.</p>
+    <div class="row" style="margin-bottom:12px">
+      <button class="main" id="copy">Chép kết quả</button>
+      <button id="again">Làm lại từ đầu</button>
+      <button id="merge-2">Gộp kết quả của nhiều người</button>
+    </div>
+    <p class="muted" id="copied" role="status"></p>
+    <textarea id="text" readonly aria-label="Kết quả dạng chữ"></textarea>
+  </section>
+
+  <section id="together" hidden>
+    <p>Dán kết quả của mọi người vào đây, người này tiếp sau người kia. Thứ tự và chữ thừa không sao cả.</p>
+    <textarea id="pasted" aria-label="Kết quả của nhiều người"></textarea>
+    <div class="row" style="margin:12px 0 4px">
+      <button class="main" id="count">Gộp</button>
+      <button id="back">Quay lại</button>
+    </div>
+    <div id="merged"></div>
+  </section>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+};
+const UNSURE = "khong_ro";
+const moodName = Object.fromEntries([...D.moods, [UNSURE, "Không rõ"]]);
+const shuffled = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// {id, who, order: [["name" | "pair", index, first clip of the pair on the left]], answers: [...]}
+const storeKey = `vivut-moods-${D.key}`;
+let S = null, merging = false;
+try { S = JSON.parse(localStorage.getItem(storeKey)); } catch { /* no storage: keep it in memory */ }
+const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(S)); } catch { /* see above */ } };
+const begin = ([picks, pairs]) => { // the lists are balanced from the front
+  S = {
+    id: Math.random().toString(36).slice(2, 10), who: $("who").value.trim(), answers: [],
+    order: [
+      ...shuffled(D.picks.slice(0, picks).map((_, i) => ["name", i, 0])),
+      ...shuffled(D.pairs.slice(0, pairs).map((_, i) => ["pair", i, Math.random() < 0.5 ? 0 : 1])),
+    ],
+  };
+  save();
+  show();
+};
+
+const player = new Audio();
+let playing = null, heard = new Set();
+const mark = (b, on) => b && b.setAttribute("aria-pressed", String(on));
+function stop() { player.pause(); mark(playing, false); playing = null; }
+player.addEventListener("ended", stop);
+function toggle(button, source, side) {
+  const same = playing === button;
+  stop();
+  if (same) return;
+  player.src = source;
+  playing = button;
+  mark(button, true);
+  heard.add(side);
+  unlock();
+  player.play().catch(() => { if (playing === button) stop(); });
+}
+
+const now = () => S.order[S.answers.length];
+function unlock() {
+  const need = now()[0] === "pair" ? 2 : 1;
+  for (const b of [...$("moods").children, ...$("votes").children]) b.disabled = heard.size < need;
+}
+function show() {
+  stop();
+  heard = new Set();
+  const finished = S && S.answers.length >= S.order.length;
+  $("start").hidden = merging || Boolean(S);
+  $("test").hidden = merging || !S || finished;
+  $("result").hidden = merging || !finished;
+  $("together").hidden = !merging;
+  if (!S || merging) return;
+  if (finished) return results();
+  const [kind, i, left] = now(), all = S.order.length, at = S.answers.length;
+  $("progress").textContent = `Câu ${at + 1} trong ${all}`;
+  $("done").style.width = `${100 * at / all}%`;
+  $("name").hidden = kind !== "name";
+  $("pair").hidden = kind !== "pair";
+  unlock();
+  if (kind === "name") {
+    $("play").onclick = () => toggle($("play"), D.picks[i].clip, 0);
+    $("play").focus();
+  } else {
+    $("sentence").textContent = `“${D.pairs[i].text}”`;
+    for (const side of [0, 1]) {
+      const b = $(`play-${side}`);
+      b.onclick = () => toggle(b, D.pairs[i].clips[side === 0 ? left : 1 - left], side);
+    }
+    $("play-0").focus();
+  }
+}
+function answer(value) {
+  S.answers.push(value);
+  save();
+  show();
+}
+
+// Buttons
+for (const [mood, name] of [...D.moods, [UNSURE, "Không rõ"]]) {
+  const b = el("button", { textContent: name });
+  b.addEventListener("click", () => answer(mood));
+  $("moods").append(b);
+}
+for (const b of $("votes").children) {
+  b.addEventListener("click", () => {
+    const left = now()[2], vote = b.dataset.vote;
+    // 0 = the first of D.names sounds more natural, 1 = the second, "same"
+    answer(vote === "same" ? "same" : vote === "0" ? left : 1 - left);
+  });
+}
+$("short").addEventListener("click", () => begin(D.short.size));
+$("full").addEventListener("click", () => begin(D.full.size));
+for (const id of ["merge", "merge-2"]) $(id).addEventListener("click", () => { merging = true; show(); $("pasted").focus(); });
+$("back").addEventListener("click", () => { merging = false; show(); });
+$("again").addEventListener("click", () => {
+  if (!confirm("Xóa kết quả này và làm lại?")) return;
+  S = null;
+  try { localStorage.removeItem(storeKey); } catch { /* no storage */ }
+  show();
+});
+
+// Numbers
+const percent = (x) => `${Math.round(100 * x)}%`;
+function wilson(share, n) { // 95% interval of a share
+  const z = 1.96, mid = (share + z * z / (2 * n)) / (1 + z * z / n);
+  const half = z * Math.sqrt(share * (1 - share) / n + z * z / (4 * n * n)) / (1 + z * z / n);
+  return [Math.max(0, mid - half), Math.min(1, mid + half)];
+}
+const span = (share, n) => `${percent(share)} [${wilson(share, n).map(percent).join("–")}]`;
+// The smallest number of hits in n tries that luck alone reaches in at most ``risk`` of all cases.
+function needed(n, luck, risk) {
+  let p = (1 - luck) ** n, above = 1; // P(exactly k), P(k or more)
+  for (let k = 0; k <= n; k++) {
+    if (above <= risk) return k;
+    above -= p;
+    p *= (n - k) / (k + 1) * luck / (1 - luck);
+  }
+  return null; // too few tries: even all hits could be luck
+}
+
+// What one or several people answered. A session: {k: page, c: choices, n: names of the two
+// versions, m: [[clip, mood, answer]], p: [[pair, mood, 0 | 1 | "same"]]}
+function findings(sessions) {
+  const named = sessions.flatMap((x) => x.m), all = sessions.flatMap((x) => x.p);
+  const [one, two] = sessions[0].n, luck = 1 / sessions[0].c;
+  const text = [], parts = [];
+  const table = (head, rows) => parts.push(el("div", { className: "scroll" }, el("table", {},
+    el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { textContent: h, scope: "col" })))),
+    el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c) =>
+      el("td", { textContent: c.hit ?? c, className: c.hit === undefined ? "" : "hit" }))))))));
+  const say = (line, className = "") => { parts.push(el("p", { textContent: line, className })); text.push(line); };
+  const moods = Object.keys(moodName).filter((m) => m !== UNSURE);
+
+  if (named.length) {
+    const n = named.length, right = named.filter(([, want, said]) => want === said).length;
+    const least = needed(n, luck, 0.05);
+    parts.push(el("h2", { textContent: "Có nghe ra cảm xúc không" }));
+    say(`Đúng ${right} trong ${n} câu, ${span(right / n, n)}. Chọn bừa thì được khoảng ${percent(luck)}.`);
+    say(least === null ? `${n} câu là quá ít để biết có hơn chọn bừa hay không.`
+      : `Với ${n} câu, cần đúng ít nhất ${least} câu mới hơn chọn bừa: ` +
+        (right >= least ? "đạt." : "chưa đạt."), "verdict");
+    if (!D.fair) say("Nhiều câu có lời gợi ý sẵn cảm xúc, nên kết quả này có thể cao hơn thật.", "muted");
+    const columns = [...moods.filter((m) => named.some(([, a, b]) => a === m || b === m)), UNSURE];
+    const rows = [];
+    for (const mood of columns.slice(0, -1)) {
+      const mine = named.filter(([, want]) => want === mood);
+      if (!mine.length) continue;
+      const count = columns.map((c) => mine.filter(([, , said]) => said === c).length);
+      const enough = needed(mine.length, luck, 0.05);
+      rows.push([moodName[mood], ...count.map((x, k) => (columns[k] === mood ? { hit: x } : x)), enough ?? "–"]);
+      text.push(`  ${moodName[mood]}: ` + count.map((x, k) => (x ? `${moodName[columns[k]]} ${x}` : ""))
+        .filter(Boolean).join(", ") + (enough ? ` (cần đúng ${enough}/${mine.length})` : ""));
+    }
+    table(["", ...columns.map((c) => moodName[c]), "Cần đúng ít nhất"], rows);
+    parts.push(el("p", { className: "muted", textContent: "Hàng: cảm xúc được yêu cầu đọc. Cột: người nghe chọn. In đậm là trùng nhau." }));
+  }
+
+  if (all.length) {
+    const count = (list, v) => list.filter(([, , a]) => a === v).length;
+    const line = (list) => [count(list, 0), count(list, "same"), count(list, 1)];
+    const [a, same, b] = line(all), n = a + b, least = needed(n, 0.5, 0.025);
+    const different = new Set(all.map(([i]) => i)).size;
+    parts.push(el("h2", { textContent: "Bản nào nghe tự nhiên hơn" }));
+    say(`Bản ${one}: ${a} lần. Bản ${two}: ${b} lần. Như nhau: ${same} lần. Có ${different} cặp khác nhau.`);
+    say(least === null ? `${n} lần chọn là quá ít để kết luận.`
+      : `Không tính “như nhau” thì có ${n} lần chọn, một bản cần thắng ít nhất ${least} lần mới hơn may rủi: ` +
+        (Math.max(a, b) >= least ? `bản ${a > b ? one : two} thật sự được thích hơn.` : "chưa bản nào đạt."), "verdict");
+    const groups = moods.map((m) => [moodName[m], all.filter(([, mood]) => mood === m)]).filter(([, l]) => l.length);
+    table(["", `Bản ${one}`, "Như nhau", `Bản ${two}`],
+      [...groups.map(([name, l]) => [name, ...line(l)]), ["Tất cả", ...line(all)]]);
+    for (const [name, l] of groups) text.push(`  ${name}: ${line(l).join(" / ")}`);
+  }
+  return { parts, text };
+}
+
+const session = () => ({
+  k: D.key, s: D.source, id: S.id, who: S.who, c: D.moods.length, n: D.names,
+  m: S.order.flatMap(([kind, i], j) => (kind === "name" ? [[i, D.picks[i].mood, S.answers[j]]] : [])),
+  p: S.order.flatMap(([kind, i], j) => (kind === "pair" ? [[i, D.pairs[i].mood, S.answers[j]]] : [])),
+});
+const MARK = "#VIVUT ";
+function results() {
+  const mine = session(), { parts, text } = findings([mine]);
+  $("findings").replaceChildren(...parts);
+  $("text").value = [`${D.title}, bộ ${D.source}, ${mine.who || "không ghi tên"}, ${new Date().toLocaleString("vi-VN")}`,
+    ...text, MARK + JSON.stringify(mine)].join("\n");
+  $("copied").textContent = "";
+}
+
+$("count").addEventListener("click", () => {
+  const found = new Map();
+  let broken = 0;
+  for (const line of $("pasted").value.split("\n")) {
+    const at = line.indexOf(MARK);
+    if (at < 0) continue;
+    try {
+      const x = JSON.parse(line.slice(at + MARK.length));
+      found.set(x.id, x); // the same result pasted twice counts once
+    } catch { broken++; }
+  }
+  const pages = new Map();
+  for (const x of found.values()) pages.set(x.k, [...(pages.get(x.k) ?? []), x]);
+  const out = [];
+  if (broken) out.push(el("p", { textContent: `${broken} kết quả bị cắt mất một phần nên không đọc được. Hãy chép lại cả dòng cuối.` }));
+  if (!pages.size) out.push(el("p", { textContent: "Chưa thấy kết quả nào. Mỗi kết quả phải có dòng cuối bắt đầu bằng #VIVUT." }));
+  for (const people of pages.values()) {
+    out.push(el("h2", { textContent: `${people.length} người, bộ ${people[0].s}` }));
+    out.push(el("p", { className: "muted", textContent: people.map((x) => {
+      const right = x.m.filter(([, a, b]) => a === b).length;
+      return `${x.who || "không ghi tên"} ${right}/${x.m.length}`;
+    }).join(", ") + (people.length > 1 ? ". Nhiều người nghe cùng một câu không bằng nhiều câu khác nhau." : ".") }));
+    out.push(...findings(people).parts);
+  }
+  $("merged").replaceChildren(...out);
+});
+$("copy").addEventListener("click", async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText($("text").value); ok = true; } catch {
+    $("text").select();
+    try { ok = document.execCommand("copy"); } catch { /* the text stays selected */ }
+  }
+  $("copied").textContent = ok ? "Đã chép." : "Chưa chép được: hãy bấm Ctrl+C, chữ đã được chọn sẵn.";
+});
+
+$("title").textContent = document.title = D.title;
+const size = ([picks, pairs]) => [picks && `${picks} câu`, pairs && `${pairs} cặp`].filter(Boolean).join(" và ");
+const same = String(D.short.size) === String(D.full.size);
+$("intro").textContent = [
+  D.picks.length && "Nghe từng câu rồi chọn người nói đang thế nào.",
+  D.pairs.length && "Sau đó nghe hai bản của cùng một câu rồi chọn bản tự nhiên hơn.",
+  same ? `Có ${size(D.short.size)}.` : `Bản ngắn có ${size(D.short.size)}, bản đầy đủ có ${size(D.full.size)}.`,
+].filter(Boolean).join(" ");
+$("short").textContent = same ? `Bắt đầu (khoảng ${D.short.minutes} phút)` : `Bản ngắn (khoảng ${D.short.minutes} phút)`;
+$("full").textContent = `Bản đầy đủ (khoảng ${D.full.minutes} phút)`;
+$("full").hidden = same;
+show();
+</script>
+</body>
+</html>

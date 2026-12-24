@@ -1,0 +1,151 @@
+/**
+ * The voice of this site: the package `vivut` as everybody gets it, loaded once for the whole page.
+ *
+ *     load();                                    // may be called at any time, more than once
+ *     const speech = say(text, { voice, mood, speed }, { first, chunk, frame, end });
+ *     speech.stop();
+ */
+const RATE = 24000;
+const listeners = new Set();
+/** `loaded` and `total` are bytes. */
+export const state = { ready: false, loading: false, failed: null, loaded: 0, total: 0 };
+let library = null, promise = null;
+
+export function onState(listener) {
+  listeners.add(listener);
+  listener(state);
+}
+
+function change(values) {
+  Object.assign(state, values);
+  for (const listener of listeners) listener(state);
+}
+
+export function load() {
+  return (promise ??= (async () => {
+    change({ loading: true, failed: null });
+    try {
+      library = await import(document.documentElement.dataset.package);
+      const tts = await library.ViVut.load({ onProgress: ({ loaded, total }) => change({ loaded, total }) });
+      change({ ready: true, loading: false });
+      // The service worker keeps the files, so that the page speaks without a network next time.
+      navigator.serviceWorker?.ready.then(({ active }) => active?.postMessage('keep everything'));
+      return tts;
+    } catch (error) {
+      promise = null;
+      change({ loading: false, failed: error });
+      throw error;
+    }
+  })());
+}
+
+/** Whether this browser cannot run the voice, so that another attempt would not help. A network that is gone is a TypeError, too. */
+export const tooOld = ({ name, message }) => name === 'SyntaxError' || name === 'ReferenceError' || (name === 'TypeError' && !/fetch|import|load|network/i.test(message));
+
+/** Load when the page has nothing else to do, unless the visitor pays for every byte. */
+export function loadWhenIdle() {
+  const { saveData, effectiveType = '4g' } = navigator.connection ?? {};
+  if (saveData || effectiveType !== '4g') return;
+  const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 500));
+  const go = () => setTimeout(() => idle(() => load().catch(() => {}), { timeout: 5000 }), 1200);
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go, { once: true });
+}
+
+/** A WAV file of the chunks that were heard. */
+export function wav(chunks) {
+  const samples = new Float32Array(chunks.reduce((n, chunk) => n + chunk.length, 0));
+  chunks.reduce((at, chunk) => (samples.set(chunk, at), at + chunk.length), 0);
+  return new library.Audio(samples, RATE).toWav();
+}
+
+const PATIENCE = 4000; // milliseconds without a sound after which something is wrong
+const REST = 10000; // milliseconds after which the loudspeaker is switched off: an open one costs a phone its battery
+let context = null, current = null, resting = 0;
+
+/** The way to the loudspeaker. Browsers want it to be opened while a click or a key is being handled. */
+function speaker() {
+  clearTimeout(resting);
+  if (!context) {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: heard like a video, whatever the switch says
+    context = new AudioContext({ sampleRate: RATE, latencyHint: 'interactive' });
+  }
+  context.resume();
+  return context;
+}
+
+// Opening the loudspeaker takes a tenth of a second: begin when the mouse button goes down, not when it comes up.
+document.addEventListener('pointerdown', ({ target, pointerType }) => {
+  if (pointerType === 'mouse' && target.closest?.('.speak, .say, #write, .staff button, .examples button')) speaker();
+});
+
+const nothing = () => {};
+
+/**
+ * Speak a text, or a stream of text pieces, in the handler of a click. What is being said elsewhere on
+ * the page stops. `first(numbers)`: it can be heard; `chunk(samples)`: more sound, before it is heard;
+ * `frame(seconds)`: for every picture, how far the voice is; `end(numbers)`: over, or stopped. `silent(why)`: nothing
+ * can be heard after some seconds, because the engine does not answer ("stuck") or the browser plays nothing ("blocked").
+ */
+export function say(source, options, { first = nothing, chunk = nothing, frame = nothing, end = nothing, silent = nothing } = {}) {
+  current?.stop();
+  const pressed = performance.now(), { destination } = speaker(), waited = !state.ready;
+  // Milliseconds, and seconds of speech. `compute` is the work of the model alone.
+  const numbers = { waited, load: 0, first: 0, compute: 0, seconds: 0, stopped: false, failed: null };
+  let playing = null, over = false, asked = pressed, told = false;
+
+  const finish = () => {
+    if (over) return;
+    over = true;
+    if (current === speech) current = null;
+    resting = setTimeout(() => context.suspend(), REST);
+    end(numbers);
+  };
+  const late = () => context.outputLatency || context.baseLatency || 0; // seconds until it leaves the loudspeaker
+  const tick = () => {
+    if (over) return;
+    const seconds = playing.currentTime - late();
+    if (playing.currentTime > 0) {
+      if (!numbers.first) {
+        numbers.first = performance.now() - seconds * 1000 - asked;
+        first(numbers);
+      }
+      frame(Math.max(seconds, 0));
+    } else if (!told && performance.now() - asked > PATIENCE) {
+      told = true;
+      silent(numbers.seconds ? 'blocked' : 'stuck');
+    }
+    requestAnimationFrame(tick);
+  };
+  const speech = {
+    stop() {
+      if (over) return;
+      numbers.stopped = true;
+      playing?.stop();
+      finish();
+    },
+  };
+  (async () => {
+    const tts = await load();
+    if (over) return;
+    if (waited) asked = performance.now();
+    numbers.load = asked - pressed;
+    playing = tts.play(source, {
+      ...options,
+      destination,
+      onChunk(samples) {
+        numbers.seconds += samples.length / RATE;
+        numbers.compute += samples.work ?? 0;
+        chunk(samples);
+      },
+    });
+    tick();
+    await playing.finished;
+    finish();
+  })().catch((error) => {
+    numbers.failed = error;
+    finish();
+  });
+  current = speech;
+  return speech;
+}

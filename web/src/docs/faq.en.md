@@ -1,0 +1,62 @@
+---
+title: Frequently asked questions
+short: FAQ
+description: Limits of ViVút and answers about languages, cost, network, privacy, phones, length of texts and misreadings. Contact addresses.
+---
+# Frequently asked questions
+
+This page lists the limits of ViVút, frequently asked questions and contact addresses.
+
+## Limits {#limits}
+
+- Reads Vietnamese only, with four built-in voices.
+- Foreign words and names inside a Vietnamese sentence are read approximately.
+- Does not sing and does not clone voices.
+- Moods are an [experimental](/docs/voices/#moods) feature.
+- A syllable on its own is harder to understand than inside a sentence.
+- The same text with the same parameters is always read in the same way.
+- The voices are less lively than those of large models.
+
+## Does it read English? {#languages}
+
+No. ViVút reads Vietnamese only, and there is no English version. English words inside a Vietnamese sentence are read approximately.
+
+## Does it cost anything? {#price}
+
+No. ViVút is licensed under Apache 2.0, which allows commercial use. See [Licence](/docs/licence/).
+
+## Does it need a network connection? {#network}
+
+The Python package, the JavaScript package in Node.js and the server contain the model and make no network calls at run time. In a browser, the model is downloaded once. After the first visit, the site vivut.org can still create speech without a network.
+
+## Is the text sent anywhere? {#privacy}
+
+No. The audio is created on the machine that runs ViVút: your computer, the browser of your users or your server. The site vivut.org uses no cookies and does not track visits.
+
+## Does it run on phones? {#phones}
+
+Phone browsers since about 2023 have the features that ViVút needs, but it has not been tried on a real phone yet. The page [System requirements](/docs/devices/) has a button that measures the speed on the device in use. You can send your result and any errors to [GitHub Issues]({{repository}}/issues).
+
+## Why is the first playback slower? {#first-time}
+
+The browser has to download the model ({{web_mb}} MB) the first time. After that, audio starts within some tens of milliseconds. In your own program, call `ViVut.load()` when the page opens, so that the model is ready before it is needed.
+
+## How long can a text be? {#length}
+
+The Python and JavaScript packages have no limit. By default, the server accepts at most 4,096 characters per request, like OpenAI's API. Change the limit with the [environment variable](/docs/server/#settings) `VIVUT_MAX_CHARS`.
+
+## What can I do when a text is misread? {#misreading}
+
+Use `normalize` to see the text after normalization and write the misread part out in words, as described in [Preview and correct a reading](/docs/text/#preview). Report the sentence with the [issue form]({{repository}}/issues/new?template=misreading.yml).
+
+## Will there be more voices? {#more-voices}
+
+There are four voices at the moment. New voices, if any, will be announced in the [repository]({{repository}}).
+
+## Contact {#contact}
+
+| Topic | Address |
+|---|---|
+| Misreadings, bugs, feature requests | [GitHub Issues]({{repository}}/issues) |
+| Everything else | [{{email}}](mailto:{{email}}) |
+| Security vulnerabilities | [{{security}}](mailto:{{security}}). Do not publish them before they are fixed |

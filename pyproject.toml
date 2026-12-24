@@ -1,0 +1,130 @@
+[build-system]
+requires = ["hatchling>=1.25", "hatch-fancy-pypi-readme>=24.1"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vivut"
+dynamic = ["version", "readme"]
+description = "Vietnamese speech at lightning speed: a small, clear voice that runs offline on any computer, also while a language model is still writing."
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "The ViVút contributors" }]
+keywords = ["tts", "text-to-speech", "speech-synthesis", "vietnamese", "tiếng việt", "streaming", "onnx", "offline", "llm"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Vietnamese",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+  "Typing :: Typed",
+]
+dependencies = [
+  "numpy>=1.26",
+  "onnxruntime>=1.18",
+  "sea-g2p>=0.13,<0.14",
+]
+
+[project.optional-dependencies]
+audio = ["soundfile>=0.12.1"]
+play = ["sounddevice>=0.4.6"]
+server = ["starlette>=0.40", "uvicorn>=0.30", "websockets>=13", "soundfile>=0.13"]
+aac = ["av>=12"]  # AAC and M4A from the server; everything else works without
+# How the model was made, see training/ and data/.
+train = [
+  "huggingface_hub>=0.24",
+  "vieneu>=3.9",
+  "faster-whisper>=1.2",
+  "torch>=2.2",
+  "torchaudio>=2.2",
+  "torchfcpe>=0.0.4",
+  "pyworld>=0.3.5",
+  "numba>=0.60",
+  "onnx>=1.16",
+  "pyarrow>=15.0",
+  "rapidfuzz>=3.0",
+  "soundfile>=0.12.1",
+  "soxr>=0.5",
+  "markdown-it-py>=3.0",
+  "transformers>=4.50",
+]
+dev = ["vivut[audio,server,aac]", "httpx>=0.27", "onnx>=1.16", "pyright>=1.1.380", "pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+vivut = "vivut.cli:main"
+
+[project.urls]
+Homepage = "https://vivut.org"
+Documentation = "https://vivut.org/docs/"
+Repository = "https://github.com/toantranct/vivut-tts"
+Issues = "https://github.com/toantranct/vivut-tts/issues"
+Changelog = "https://github.com/toantranct/vivut-tts/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/vivut/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vivut"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/vivut", "/tests/sdk", "/tests/unit/engine", "/tests/unit/text", "/tests/server", "/benchmarks/speed", "/README*.md",
+           "/CHANGELOG.md", "/LICENSE", "/NOTICE"]
+
+[tool.hatch.metadata.hooks.fancy-pypi-readme]
+content-type = "text/markdown"
+fragments = [{ path = "README.md" }]
+
+# Links from one file of the repository to another lead nowhere on PyPI.
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\(\.\./\.\./issues/'
+replacement = '](https://github.com/toantranct/vivut-tts/issues/'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '(src|srcset)="(?!https?:)([^"]+)"'
+replacement = '\1="https://raw.githubusercontent.com/toantranct/vivut-tts/main/\2"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = 'href="(?!https?:|#|mailto:)([^"]+)"'
+replacement = 'href="https://github.com/toantranct/vivut-tts/blob/main/\1"'
+
+[[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
+pattern = '\]\((?!https?:|#|mailto:)([^)]+)\)'
+replacement = '](https://github.com/toantranct/vivut-tts/blob/main/\1)'
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "I", "B", "UP"]
+ignore = ["B905"]  # zip of lists that may have different lengths
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["E402"]  # imports after pytest.importorskip
+# These come from the project where the model is trained, as they are.
+"src/vivut/text/{textnorm_vi,textnorm_vi_rules,phrasing}.py" = ["I", "E731", "F541", "UP"]
+"tests/unit/{data,text,training}/**" = ["I", "E731", "F401", "UP", "B"]
+
+[tool.pyright]
+include = ["src/vivut", "tests/sdk/typed.py"]
+ignore = ["src/vivut/text/textnorm_vi.py", "src/vivut/text/textnorm_vi_rules.py", "src/vivut/text/phrasing.py"]  # as above
+pythonVersion = "3.10"
+typeCheckingMode = "standard"
+
+[tool.pytest.ini_options]
+markers = [
+  "integration: tests that hit the Hugging Face Hub or run the ONNX model",
+  "long: endurance and fuzz tests of some minutes, left out unless asked for with -m long",
+]
+addopts = "-m 'not long'"
+testpaths = ["tests"]
+pythonpath = [".", "src"]

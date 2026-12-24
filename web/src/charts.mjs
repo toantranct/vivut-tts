@@ -1,0 +1,180 @@
+/**
+ * The measurements as pictures that are tables. Every number comes from src/data/*.json, also those in the
+ * sentences, and a sentence that new numbers would make wrong is left out.
+ *
+ * The bars are SVG without a viewBox: positions are per cent of the width, so nothing is distorted, and
+ * src/js/speed.js can move everything with `data-x` when the device of the visitor needs a longer scale.
+ */
+const WORDS = {
+  vi: {
+    system: 'Hệ thống', fast: 'Tốc độ', rtf: 'RTF', first: 'Độ trễ', memory: 'Bộ nhớ', files: 'Model', runtime: 'Môi trường chạy', commercial: 'Dùng thương mại',
+    calm: 'Yên tĩnh', noise: 'Tiếng ồn to bằng giọng đọc', here: 'Máy của bạn', browser: 'ViVút trong trình duyệt', seconds: 'giây', none: 'chưa đo', misheard: 'nhận sai',
+  },
+  en: {
+    system: 'System', fast: 'Speed', rtf: 'RTF', first: 'First audio', memory: 'Memory', files: 'Model', runtime: 'Runtime', commercial: 'Commercial use',
+    calm: 'Quiet', noise: 'Noise as loud as the voice', here: 'Your device', browser: 'ViVút in this browser', seconds: 's', none: 'not measured', misheard: 'misheard',
+  },
+};
+const say = (x, lang, digits = 0) => x.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const times = (x, lang) => `×${say(x, lang, x < 9.95 ? 1 : 0)}`;
+const long = (ms, lang) => (ms < 995 ? `${say(ms, lang)}\u00a0ms` : `${say(ms / 1000, lang, 1)}\u00a0${WORDS[lang].seconds}`);
+const megabytes = (x, lang) => `${say(x, lang, x < 9.95 ? 1 : 0)}\u00a0MB`;
+const date = (day, lang) => new Date(`${day}T12:00`).toLocaleDateString(lang === 'vi' ? 'vi' : 'en-GB', lang === 'vi' ? {} : { day: 'numeric', month: 'long', year: 'numeric' });
+const local = (x, lang) => (typeof x === 'object' ? x[lang] : x);
+/** The name of the model files is plain ("ViVut-1.0-Nano"), that of the voice has its accent. */
+export const name = (s) => s.name.replace(/^ViVut-([\d.]+)-?/, 'ViVút $1 ').trim();
+/** In a sentence: names are not broken at their hyphens. */
+const whole = (s) => `<span class="whole">${name(s)}</span>`;
+const text = (x, lang) => (lang === 'vi' ? x.replace(/(\d)\.(\d)/g, '$1,$2') : x);
+const main = ({ systems }) => systems.find(({ id }) => id === 'vivut');
+const provisional = (data, lang) => (data.provisional
+  ? { vi: '<strong>Số liệu tạm thời.</strong> Máy còn chạy tác vụ khác khi đo, kết quả sẽ được cập nhật.', en: '<strong>Provisional.</strong> Other tasks were running during the test. The results will be updated.' }[lang] : '');
+const threads = (n) => `${n} CPU thread${n === 1 ? '' : 's'}`;
+
+// Keep the nearest comparisons in view, including the faster and smaller model.
+// Both views use one sorted tbody, so the visitor's own row never needs duplicating.
+const featured = new Set(['vivut', 'vivut-js', 'sano-nano', 'voca', 'piper', 'nano']);
+function more(systems, id, lang, explanation, open = false) {
+  if (systems.every((o) => featured.has(o.id))) return '';
+  const count = say(systems.length, lang);
+  const [show, hide] = lang === 'vi' ? [`Xem đủ ${count} hệ thống`, 'Thu gọn bảng'] : [`Show all ${count} systems`, 'Show fewer systems'];
+  return `<details class="more"${open ? ' open' : ''}><summary aria-controls="${id}"><span>${show}</span><span>${hide}</span></summary><p>${explanation}</p></details>`;
+}
+
+/** The overview below the demo. */
+export function facts(data, lang) {
+  const s = main(data), web = data.systems.find(({ id }) => id === 'vivut-js');
+  const speed = times(s.times_real_time, lang), first = long(s.first_sound_ms, lang), size = megabytes(s.files_mb, lang);
+  const work = long(s.rtf * 1000, lang), download = megabytes(web.files_mb, lang);
+  const list = {
+    vi: [
+      [speed, 'Tốc độ so với thời gian thực', `${work} để tạo một giây âm thanh`],
+      [first, 'Độ trễ', 'Đến phần âm thanh đầu tiên'],
+      [size, 'Kích thước model', `Bản cho trình duyệt: ${download}`],
+      [`${data.threads} luồng`, 'CPU', 'Không cần GPU và kết nối mạng'],
+    ],
+    en: [
+      [speed, 'Speed relative to real time', `${work} per second of audio`],
+      [first, 'First audio', 'Time until the first chunk'],
+      [size, 'Model size', `In the browser: ${download}`],
+      [`${data.threads} thread${data.threads === 1 ? '' : 's'}`, 'CPU', 'No GPU or network needed'],
+    ],
+  }[lang];
+  const how = `Python · ${data.cpu} · ${s.runtime} · ${date(data.date, lang)}`;
+  return `<dl class="facts">${list.map(([figure, label, more]) => `<div><dt>${label}</dt><dd><b>${figure.replace(' ', '&nbsp;')}</b><small>${more}</small></dd></div>`).join('\n')}</dl>
+<div class="how"><p>${how}. ${provisional(data, lang)}</p><a href="#measured">${lang === 'vi' ? 'So sánh với hệ thống khác' : 'Compare with other systems'}</a></div>`;
+}
+
+/** How fast every system is. The hidden row is the device of the visitor (src/js/speed.js); `device: false` leaves it out. `open`: all rows from the start. */
+export function speed(data, lang, { labelledby = 'speed-title', device = true, open = false } = {}) {
+  const t = WORDS[lang], web = data.systems.find(({ id }) => id === 'vivut-js');
+  const max = Math.ceil(Math.max(...data.systems.map((o) => o.times_real_time)) / 10) * 10, step = max > 500 ? 200 : max > 200 ? 100 : 50;
+  const x = (value) => `${((value / max) * 100).toFixed(2)}%`;
+  const ticks = [1]; for (let at = step; at <= max; at += step) ticks.push(at);
+  const line = (at) => `<line class="${at === 1 ? 'one' : 'grid'}" data-x="${at}" x1="${x(at)}" x2="${x(at)}" y2="100%"/>`;
+  const bar = (value) => `<svg aria-hidden="true">${ticks.slice(1).map(line).join('')}<rect data-x="${value}" width="${x(value)}" height="12" y="50%" rx="2"/>${line(1)}</svg>`;
+  const KEYS = ['rtf', 'first', 'memory', 'files', 'runtime', 'commercial'];
+  const row = (o, extra) => `<tr role="row"${extra}><th role="rowheader" scope="row">${o.name}${o.about ? ` <small>${o.about}</small>` : ''}</th>
+<td role="cell" class="fast">${o.times}</td><td role="presentation" class="bar">${bar(o.value)}</td>
+${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[key]}</i> ${o[key]}</td>`).join('')}</tr>`;
+  const rows = [...data.systems].sort((a, b) => b.times_real_time - a.times_real_time).map((o) => row({
+    name: name(o), about: o.about?.[lang], value: o.times_real_time, times: times(o.times_real_time, lang), rtf: say(o.rtf, lang, 3), first: long(o.first_sound_ms, lang), memory: megabytes(o.memory_mb, lang), files: megabytes(o.files_mb, lang),
+    runtime: o.runtime, commercial: `${o.commercial[lang].split(',')[0]} <small>${local(o.licence, lang)}</small>`,
+  }, ` data-times="${o.times_real_time}"${featured.has(o.id) ? '' : ' data-extra'}${o.ours ? ' class="ours"' : ''}`));
+  if (device) rows.push(row({ name: t.here, about: t.browser, value: 0, times: '', rtf: '', first: '', memory: t.none, files: megabytes(web.files_mb, lang), runtime: web.runtime, commercial: `${web.commercial[lang]} <small>${web.licence}</small>` }, ' class="ours here" id="here" hidden'));
+  // What the table does not say of itself: who is missing, and who was timed in another way.
+  const only = [...data.systems.filter((o) => o.timed_streaming).map((o) => ({
+    vi: `${whole(o)} được đo khi streaming, các hệ thống khác được đo khi tạo cả câu.`,
+    en: `${whole(o)} was timed while streaming, the others with whole sentences.`,
+  }[lang])), ...data.gpu_only.map((g) => ({
+    vi: `${g.name} được đo trên GPU nên không có trong bảng này.`,
+    en: `${g.name} was measured on a GPU, so it is not in this table.`,
+  }[lang]))].join(' ');
+  const conditions = {
+    vi: `Trung vị của ${data.sentences} câu trên ${data.threads} luồng CPU ${data.cpu}, ngày ${date(data.date, lang)}. `,
+    en: `Median across ${data.sentences} sentences on ${threads(data.threads)} of an ${data.cpu}, ${date(data.date, lang)}. `,
+  }[lang];
+  const note = {
+    vi: 'Vạch ×1 là thời gian thực. <strong>RTF</strong> là thời gian xử lý chia cho thời lượng âm thanh. <strong>Độ trễ</strong> là thời gian đến phần âm thanh đầu tiên.',
+    en: 'The ×1 line marks real time. <strong>RTF</strong> is processing time divided by audio duration. <strong>First audio</strong> is the time until the first chunk of audio is ready.',
+  }[lang];
+  const extra = {
+    vi: 'Bảng đầy đủ gồm cả môi trường chạy và giấy phép của từng hệ thống.',
+    en: 'The full table includes the runtime and licence for each system.',
+  }[lang];
+  const head = (key) => `<th role="columnheader" scope="col" class="${key}">${t[key]}</th>`;
+  return `<p class="about">${conditions}${provisional(data, lang)}</p>
+<div class="measure">${more(data.systems, 'speed-table', lang, extra, open)}<table id="speed-table" class="speeds" role="table" aria-labelledby="${labelledby}" data-max="${max}">
+<thead role="rowgroup"><tr role="row">${head('system')}${head('fast')}<td role="presentation" class="bar"><svg aria-hidden="true">${ticks.map((at) => `<text data-x="${at}" x="${x(at)}" y="1em"${at === 1 ? '' : ' text-anchor="middle"'}>×${at}</text>`).join('')}</svg></td>${KEYS.map(head).join('')}</tr></thead>
+<tbody role="rowgroup">${rows.join('\n')}</tbody>
+</table></div>
+<div class="notes"><p>${note}</p><p>${only}</p></div>`;
+}
+
+/** Speed and clarity in one picture: up is clearer, right is faster. */
+export function map(data, lang) {
+  const t = WORDS[lang], all = data.systems.filter((o) => o.misheard).map((o) => ({ ...o, wrong: o.misheard.whisper.noise[0] }));
+  const wide = Math.max(...all.map((o) => o.times_real_time)) * 1.08, deep = Math.ceil(Math.max(...all.map((o) => o.wrong)) / 10) * 10;
+  const TOP = 48, HIGH = 360, GAP = 21;
+  const x = (value) => `${((value / wide) * 100).toFixed(2)}%`, y = (wrong) => Math.round(TOP + (wrong / deep) * HIGH);
+  // The slow ones stand so close together that their names are written beside them, in a column.
+  const slow = all.filter((o) => o.times_real_time < wide / 6).sort((a, b) => a.wrong - b.wrong), column = Math.max(0, ...slow.map((o) => o.times_real_time)) + wide / 50;
+  let last = 0;
+  for (const o of slow) last = o.label = Math.max(y(o.wrong), last + GAP);
+  // Shorten only the plotted labels on phones. Keep the complete name in the title and table.
+  const label = (o) => name(o).replace('-TTS', '').replace(/-vi(?= \d)| Turbo(?= int8)/, '<tspan class="detail">$&</tspan>');
+  const point = (o) => {
+    const at = x(o.times_real_time), level = y(o.wrong), beside = o.label !== undefined, left = o.times_real_time > wide * 0.7;
+    const words = o.id === 'vivut' ? `<text class="name" x="${at}" y="${level - 18}" dx="8" text-anchor="end">ViVút</text>`
+      : `<text x="${beside ? x(column) : at}" y="${(beside ? o.label : level) + 4}" dx="${left ? -11 : beside ? 4 : 11}"${left ? ' text-anchor="end"' : ''}>${label(o)}</text>`;
+    return `<g${o.ours ? ' class="ours"' : ''}>${beside ? `<line x1="${at}" y1="${level}" x2="${x(column)}" y2="${o.label}"/>` : ''}<circle cx="${at}" cy="${level}" r="${o.ours ? 7 : 5}"><title>${name(o)}: ${times(o.times_real_time, lang)}, ${t.misheard} ${say(o.wrong, lang, 1)}%</title></circle>${words}</g>`;
+  };
+  const lines = []; for (let at = 0; at <= deep; at += 20) lines.push(`<line class="grid" x2="100%" y1="${y(at)}" y2="${y(at)}"/><text class="tick" x="100%" y="${y(at) - 5}" text-anchor="end">${at}%</text>`);
+  const steps = [1]; for (let at = 50; at <= wide; at += wide > 250 ? 100 : 50) steps.push(at);
+  const own = main(data), wrong = own.misheard.whisper.noise, others = all.filter((o) => !o.ours);
+  const v = (o) => ({ times: times(o.times_real_time, lang), wrong: `${say(o.wrong, lang, 1)}%` }), mine = v({ ...own, wrong: wrong[0] });
+  const sentences = [];
+  const equal = others.find((o) => Math.abs(o.times_real_time / own.times_real_time - 1) < 0.15 && o.files_mb < own.files_mb && o.wrong > wrong[2]);
+  if (equal) sentences.push({
+    vi: `${whole(equal)} nhỏ hơn và có tốc độ gần ViVút (${v(equal).times} so với ${mine.times}). Khi có tiếng ồn, tỷ lệ nhận sai là ${v(equal).wrong} với ${whole(equal)} và ${mine.wrong} với ViVút.`,
+    en: `${whole(equal)} is smaller and runs at a similar speed to ViVút (${v(equal).times} vs ${mine.times}). In noise, its error rate is ${v(equal).wrong} compared with ${mine.wrong} for ViVút.`,
+  }[lang]);
+  const near = others.filter((o) => o.misheard.whisper.noise[1] <= wrong[2] && o.misheard.whisper.noise[2] >= wrong[1] && o.times_real_time < own.times_real_time * 0.85).sort((a, b) => b.times_real_time - a.times_real_time)[0];
+  if (near) sentences.push({
+    vi: `${whole(near)} đạt ${v(near).times} với tỷ lệ nhận sai ${v(near).wrong}. Khoảng tin cậy của hệ thống này và của ViVút trùng nhau một phần.`,
+    en: `${whole(near)} runs at ${v(near).times} with a ${v(near).wrong} error rate. Its confidence interval overlaps with ViVút’s.`,
+  }[lang]);
+  const title = { vi: 'Tốc độ và độ rõ khi có tiếng ồn', en: 'Speed and clarity in noise' }[lang];
+  const read = { vi: 'Mỗi chấm là một hệ thống. Càng sang phải, tốc độ càng cao. Càng lên trên, tỷ lệ nhận sai càng thấp.', en: 'Each dot is one system. Further right means faster. Higher means a lower error rate.' }[lang];
+  const axis = { vi: ['Tỷ lệ nhận sai khi có tiếng ồn', 'Tốc độ so với thời gian thực'], en: ['Error rate in noise', 'Speed relative to real time'] }[lang];
+  return `<div class="both"><div>
+<h3>${title}</h3>
+<p>${read}</p>
+${sentences.map((p) => `<p>${p}</p>`).join('\n')}
+</div>
+<svg class="map" height="${TOP + HIGH + 48}" role="img" aria-label="${title}. ${read}">
+${lines.join('')}
+<text class="tick" x="100%" y="14" text-anchor="end">${axis[0]}</text>
+${steps.map((at) => `<text class="tick" x="${x(at)}" y="${TOP + HIGH + 20}"${at === 1 ? '' : ' text-anchor="middle"'}>×${at}</text>`).join('')}<text class="tick" y="${TOP + HIGH + 42}">${axis[1]}</text>
+${[...others, all.find((o) => o.id === 'vivut')].map(point).join('\n')}
+</svg></div>`;
+}
+
+/** The two files of data say it differently: { misheard: { whisper } } and { whisper }. */
+const heard = (o, machine) => (o.misheard ?? o)[machine];
+
+/** How many syllables were misheard, for each system, the clearest first. `machine`: whisper or pho. */
+export function clarity({ systems }, lang, { machine = 'whisper', labelledby } = {}) {
+  const t = WORDS[lang], all = systems.filter((o) => heard(o, machine)).sort((a, b) => heard(a, machine).noise[0] - heard(b, machine).noise[0]);
+  const max = Math.max(...all.map((o) => heard(o, machine).noise[2])) * 1.02, x = (value) => `${((value / max) * 100).toFixed(2)}%`;
+  const cell = ([value, low, high], key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[key]}</i><b>${say(value, lang, 1)}%</b><svg aria-hidden="true"><rect width="${x(value)}" height="8" y="50%" rx="2"/><line x1="${x(low)}" x2="${x(high)}" y1="50%" y2="50%"/></svg><small>${say(low, lang, 1)}–${say(high, lang, 1)}</small></td>`;
+  const extra = lang === 'vi' ? 'Các hàng được xếp theo tỷ lệ nhận sai khi có tiếng ồn, từ thấp đến cao.' : 'Rows are sorted by error rate in noise, lowest first.';
+  const toggle = labelledby ? more(all, 'clarity-table', lang, extra) : '';
+  return `<div class="measure">${toggle}<table class="clarity"${labelledby ? ' id="clarity-table"' : ''} role="table"${labelledby ? ` aria-labelledby="${labelledby}"` : ''}>
+<thead role="rowgroup"><tr role="row">${['system', 'calm', 'noise'].map((key) => `<th role="columnheader" scope="col">${t[key]}</th>`).join('')}</tr></thead>
+<tbody role="rowgroup">${all.map((o) => {
+    const more = [o.about?.[lang], o.size && text(local(o.size, lang), lang)].filter(Boolean).join(', ');
+    return `<tr role="row"${toggle && !featured.has(o.id) ? ' data-extra' : ''}${o.id === 'vivut' ? ' class="ours"' : ''}><th role="rowheader" scope="row">${name(o)}${more ? ` <small>${more}</small>` : ''}</th>${cell(heard(o, machine).quiet, 'calm')}${cell(heard(o, machine).noise, 'noise')}</tr>`;
+  }).join('\n')}</tbody>
+</table></div>`;
+}

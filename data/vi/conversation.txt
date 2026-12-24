@@ -1,0 +1,251 @@
+Dạ.
+Vâng.
+Ừ.
+Ờ.
+À.
+Ồ.
+Ủa.
+Hả?
+Không.
+Có.
+Được.
+Đúng.
+Sai.
+Rồi.
+Chưa.
+Thôi.
+Chào.
+Này.
+Đây.
+Đấy.
+Sao?
+Gì?
+Ai?
+Đâu?
+Mấy?
+Xong.
+Tốt.
+Hay.
+Đẹp.
+Nhanh.
+Chậm.
+Một.
+Hai.
+Ba.
+Bốn.
+Năm.
+Sáu.
+Bảy.
+Tám.
+Chín.
+Mười.
+Nghe.
+Nói.
+Đi.
+Đứng.
+Ngồi.
+Ngủ.
+Dậy.
+Vào.
+Ra.
+Lên.
+Xuống.
+Trái.
+Phải.
+Bật.
+Tắt.
+Mở.
+Đóng.
+Dừng.
+Tiếp.
+Dạ vâng.
+Dạ được.
+Dạ không.
+Dạ có.
+Dạ rồi.
+Vâng ạ.
+Được ạ.
+Đúng rồi.
+Không sao.
+Không có.
+Có chứ.
+Chưa đâu.
+Xin lỗi.
+Cảm ơn.
+Xin chào.
+Chào bạn.
+Chào anh.
+Chào chị.
+Chào em.
+Tạm biệt.
+Thế à?
+Vậy hả?
+Thật à?
+Thật không?
+Thế nào?
+Sao vậy?
+Sao thế?
+Tại sao?
+Khi nào?
+Ở đâu?
+Bao nhiêu?
+Bao giờ?
+Mấy giờ?
+Ai đấy?
+Gì cơ?
+Gì thế?
+Cái gì?
+Đi thôi.
+Đi nào.
+Chờ chút.
+Khoan đã.
+Từ từ.
+Nhanh lên.
+Dừng lại.
+Tiếp tục.
+Quay lại.
+Bắt đầu.
+Kết thúc.
+Xong rồi.
+Hết rồi.
+Đủ rồi.
+Tốt lắm.
+Giỏi quá.
+Hay quá.
+Đẹp quá.
+Vui quá.
+Buồn quá.
+Mệt quá.
+Đói quá.
+Tuyệt vời.
+Chắc chắn.
+Có lẽ.
+Tất nhiên.
+Dĩ nhiên.
+Đồng ý.
+Không thể.
+Không biết.
+Biết rồi.
+Hiểu rồi.
+Nhớ rồi.
+Quên rồi.
+Đến rồi.
+Về rồi.
+Hôm nay.
+Hôm qua.
+Ngày mai.
+Bây giờ.
+Lát nữa.
+Buổi sáng.
+Buổi chiều.
+Buổi tối.
+Bên trái.
+Bên phải.
+Phía trước.
+Phía sau.
+Ở đây.
+Ở kia.
+Một ít.
+Nhiều lắm.
+Rẻ thôi.
+Đắt quá.
+Nóng quá.
+Lạnh ghê.
+Ngủ ngon.
+Chúc mừng.
+Cẩn thận.
+Yên tâm.
+Bình tĩnh.
+Cố lên.
+Thử đi.
+Kệ đi.
+Bỏ đi.
+Nghỉ thôi.
+Ăn chưa?
+Khỏe không?
+Hiểu chưa?
+Được chưa?
+Xong chưa?
+Đi đâu?
+Làm gì?
+Với ai?
+Nữa không?
+Dạ em nghe đây ạ.
+Dạ em chào anh.
+Dạ em chào chị.
+Dạ vâng ạ.
+Dạ không có gì ạ.
+Dạ đúng rồi ạ.
+Dạ để em xem.
+Vâng, tôi hiểu.
+Vâng, đúng vậy.
+Ừ, đúng rồi.
+Ừ, được thôi.
+Ừ, mình biết rồi.
+Ờ, để xem đã.
+À, tôi nhớ ra rồi.
+Ồ, hay quá!
+Ủa, sao kỳ vậy?
+Không, cảm ơn.
+Không sao đâu.
+Không phải vậy.
+Không vấn đề gì.
+Có, tôi đây.
+Tôi không chắc.
+Tôi hiểu ý bạn.
+Tôi đang nghe đây.
+Để tôi kiểm tra.
+Để tôi nghĩ đã.
+Chờ tôi một chút.
+Bạn chờ chút nhé.
+Bạn nói lại được không?
+Bạn cần gì nữa không?
+Bạn tên là gì?
+Bạn khỏe không?
+Bạn đang ở đâu?
+Bạn muốn nghe tiếp không?
+Mình giúp gì được cho bạn?
+Mình chưa nghe rõ.
+Mình xin lỗi nhé.
+Rất vui được gặp bạn.
+Cảm ơn bạn nhiều nhé.
+Chúc bạn một ngày tốt lành.
+Chúc ngủ ngon nhé.
+Hẹn gặp lại bạn sau.
+Tạm biệt, hẹn gặp lại.
+Xin lỗi, tôi chưa hiểu.
+Xin lỗi, bạn nói gì cơ?
+Xin lỗi vì đã để bạn chờ.
+Thật vậy sao?
+Thế thì tốt quá.
+Vậy thì thôi nhé.
+Vậy mai gặp nha.
+Được rồi, bắt đầu nhé.
+Được rồi, tôi làm ngay.
+Đúng rồi, chính xác.
+Chưa, tôi chưa làm.
+Rồi, xong hết rồi.
+Đợi xíu nha.
+Hông sao đâu nha.
+Dạ, con nghe nè má.
+Trời ơi, dễ thương quá!
+Ủa, vậy hả?
+Vậy hén, mai gặp.
+Thế nhé, mai gặp.
+Có gì gọi lại nhé.
+Cứ từ từ thôi.
+Nghe hay đấy chứ.
+Cũng được, tùy bạn.
+Tùy bạn thôi.
+Thử lại lần nữa nhé.
+Còn gì nữa không?
+Hôm nay thứ mấy?
+Bây giờ là mấy giờ?
+Trời hôm nay thế nào?
+Bật đèn lên đi.
+Tắt nhạc giúp mình.
+Mở bài khác đi.
+Nói nhỏ thôi.
+Nói to lên chút.
+Đọc lại giúp tôi.
+Ngừng ở đây nhé.

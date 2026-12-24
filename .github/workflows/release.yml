@@ -1,0 +1,63 @@
+# Publishes a version when a tag such as v1.0.0 is pushed. PyPI and npm trust this workflow (trusted publishing), so there are no passwords.
+# Each registry has an environment of its own ("pypi", "npm") in the settings of the repository, where a person has to approve.
+name: release
+
+on:
+  push: { tags: ["v[0-9]+.[0-9]+.[0-9]+*"] }
+
+permissions: { contents: read }
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: The tag, the Python package and the JavaScript package have the same version
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          test "$v" = "$(node -p 'require("./js/package.json").version')"
+          test "$(sed -E 's/-(a|b|rc)\.?/\1/' <<< "$v")" = "$(uv run --no-project python -c 'import re; print(re.search(r"__version__ = \"(.+)\"", open("src/vivut/_version.py").read())[1])')"
+      - run: uv build && (cd js && npm test && npm pack --pack-destination ../dist)
+      - uses: actions/upload-artifact@v7
+        with: { name: dist, path: dist/ }
+
+  pypi:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions: { id-token: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: dist, path: dist }
+      - run: rm dist/*.tgz
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  npm:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions: { id-token: write }
+    steps:
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
+      - uses: actions/download-artifact@v8
+        with: { name: dist, path: dist }
+      # The first version of a package has to be published by hand (docs/releasing.md): then there is nothing left to do here.
+      - run: |
+          if npm view "vivut@${GITHUB_REF_NAME#v}" version 2>/dev/null | grep -q .; then echo "already on npm"; exit 0; fi
+          npm publish ./dist/*.tgz --access public --tag ${{ contains(github.ref_name, '-') && 'next' || 'latest' }}
+
+  github:
+    needs: [pypi, npm]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: dist, path: dist }
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --notes "See CHANGELOG.md" ${{ contains(github.ref_name, '-') && '--prerelease' || '' }}
+        env: { GH_TOKEN: "${{ github.token }}" }

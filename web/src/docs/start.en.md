@@ -1,0 +1,128 @@
+---
+title: Quick start
+description: Install ViVút and create Vietnamese speech with Python, the command line, JavaScript or a REST API. The model is inside the package and runs on the CPU.
+---
+# Quick start
+
+ViVút turns Vietnamese text into speech on the CPU of your own computer. The model is inside the package. It needs no API key, no GPU and no network at run time.
+
+ViVút reads Vietnamese only. English words inside a Vietnamese sentence are read approximately.
+
+Listen: [Chào bạn, mình đang nói ngay trong trình duyệt của bạn.](say:) (“Hello, I am speaking right inside your browser.”)
+
+## Python {#python}
+
+```sh
+pip install vivut
+```
+
+Requires Python 3.10 or later on [Windows, macOS or Linux](/docs/devices/#python).
+
+{{example:start.py}}
+
+`speak` returns an `Audio` object. Call `audio.play()` to play it. In a Jupyter notebook, put `audio` on the last line of a cell to show a player.
+
+`save` chooses the format by the file extension. MP3, FLAC, OGG and Opus need `pip install "vivut[audio]"`.
+
+For long texts, use `stream` to receive the audio in chunks. The first chunk is ready after a few milliseconds:
+
+{{example:stream.py}}
+
+Create one `ViVut` object and share it across the whole program, including threads and asyncio tasks.
+
+## Command line {#command-line}
+
+The Python package installs the command `vivut`:
+
+```sh
+vivut "Xin chào!"                                 # play it
+vivut "Xin chào!" -o chao.wav --voice adam        # write a file
+vivut - -o truyen.wav < truyen.txt                # read the text in a file
+vivut normalize "Giá 1,5tr/tháng"                 # show the text after normalization
+```
+
+PowerShell does not support `<`. Use these two commands to read a file:
+
+```powershell
+$OutputEncoding = [Text.UTF8Encoding]::new()
+Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
+```
+
+`vivut --help` lists all options.
+
+## JavaScript in the browser {#javascript}
+
+This HTML page needs no build tool:
+
+{{example:page.html}}
+
+Browsers play audio only after a click, a tap or a key press, so call `play` in the event handler of a button.
+
+With Vite, webpack or Next.js, install the package from npm:
+
+```sh
+npm install vivut
+```
+
+{{example:start.js}}
+
+These tools bundle the data files of ViVút automatically. With esbuild, copy the folder `node_modules/vivut/src` into your site and pass its path as `baseUrl`.
+
+### Loading options {#load}
+
+On the first visit, the browser downloads the model ({{web_mb}} MB). `ViVut.load` takes the default voice, the location of the data files and a progress callback:
+
+{{example:load.js}}
+
+### Content-Security-Policy {#csp}
+
+ViVút computes in a Worker, so it does not block the page. If the page has a Content-Security-Policy, allow:
+
+```http
+script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'
+```
+
+### iPhones in silent mode {#iphone}
+
+When an iPhone is in silent mode, Safari mutes Web Audio, the API that ViVút uses to play audio ([WebKit 237322](https://bugs.webkit.org/show_bug.cgi?id=237322)). From iOS 17, set `navigator.audioSession.type` to `playback` to play anyway. Do not set it on a page that uses the microphone, because the recording would stop.
+
+{{example:iphone.js}}
+
+## Node.js, Deno, Bun {#node}
+
+Install the package `vivut` from npm. `speak` returns the whole audio, and `toWav` converts it to a WAV file:
+
+{{example:node.js}}
+
+`play` exists only in browsers. To receive the audio in chunks, use `stream`.
+
+## REST API {#rest}
+
+Install and start the server:
+
+```sh
+pip install "vivut[server]"
+vivut serve
+```
+
+Send a request from a second terminal:
+
+{{tabs}}
+#### Linux, macOS
+
+{{example:start.sh}}
+
+#### PowerShell
+
+{{example:start.ps1}}
+{{/tabs}}
+
+The API is compatible with OpenAI, Google Cloud Text-to-Speech and Gemini. With the OpenAI library, only `base_url` has to change. See [REST API](/docs/rest/).
+
+## Read next {#next}
+
+- [Voices](/docs/voices/): list of voices, speed, pitch, laughter, pauses, subtitles.
+- [Text normalization](/docs/text/): how numbers, dates, times, units and abbreviations are read.
+- [Streaming from an LLM](/docs/streaming/): OpenAI, Gemini, Anthropic, the Vercel AI SDK and local models.
+- [API reference](/docs/reference/): all functions and parameters of the Python and JavaScript packages.
+- [JavaScript examples]({{repository}}/tree/main/examples/js): sample programs and web pages.

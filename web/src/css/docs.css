@@ -1,0 +1,93 @@
+/* The documentation: a menu at the side, one column of text. Everything shared with the first page is in site.css. */
+
+.manual { display: grid; grid-template-columns: 14rem minmax(0, 46rem); gap: var(--space-8); align-items: start; padding-top: var(--space-5); }
+/* The menu is a popover on phones, opened by a button. On a wide screen it always stands at the side, so what browsers do with a closed popover is undone. */
+.menu { display: block; position: sticky; inset: var(--space-5) auto auto; width: auto; height: auto; max-height: calc(100vh - 2 * var(--space-5)); margin: 0; padding: 0; overflow: auto; border: 0; background: none; color: inherit; font-size: var(--size-s); }
+.open-menu { display: none; }
+.menu ul { margin: 0; padding: 0; list-style: none; }
+.menu p { margin-top: var(--space-4); padding-bottom: var(--space-1); color: var(--ink); font-weight: var(--weight-strong); }
+.menu p:first-child { margin-top: 0; }
+/* The number is a part of the text, so it can be copied; what does not fit on the line goes on behind it. */
+.menu a { --n: 1.75em; display: block; padding: .3rem 0 .3rem var(--n); text-indent: calc(-1 * var(--n)); color: var(--ink-soft); text-decoration: none; line-height: 1.4; }
+.menu .n { display: inline-block; min-width: calc(var(--n) - .3em); text-indent: 0; }
+.menu a[aria-current] { color: var(--ink); font-weight: var(--weight-strong); }
+.menu ul ul { margin: var(--space-1) 0 var(--space-3); padding-left: var(--space-3); border-left: 1px solid var(--line); }
+.menu ul ul a { --n: 2.4em; padding-block: .2rem; font-size: var(--size-xs); }
+@media (hover: hover) { .menu a:hover { color: var(--ink); text-decoration: underline; } }
+
+.manual h1 { font-size: var(--size-2xl); line-height: var(--leading-tight); letter-spacing: var(--tracking-tight); }
+.manual h2 { margin-top: var(--space-7); font-size: var(--size-xl); line-height: var(--leading-snug); letter-spacing: var(--tracking-snug); }
+.manual h3 { margin-top: var(--space-6); font-size: var(--size-l); }
+.manual article > :is(p, ul, ol, .code, .tabs, .scroll, .stacked) { margin-top: var(--space-4); }
+.manual :is(h2, h3) + * { margin-top: var(--space-3); }
+.manual article > h1 + p { font-size: var(--size-l); line-height: 1.55; color: var(--ink-soft); }
+.manual article ul, .manual article ol { padding-left: 1.25rem; }
+.manual article li + li { margin-top: var(--space-2); }
+.manual :not(pre) > code { padding: .12em .35em; border-radius: var(--radius-s); background: var(--sunken); font: .875em var(--font-code); }
+.manual td, .manual th { padding: var(--space-2) var(--space-4) var(--space-2) 0; height: auto; vertical-align: top; }
+.manual thead th { color: var(--ink-soft); }
+.manual .tabs { margin-top: var(--space-4); }
+.manual [role=tabpanel] { display: block; padding-top: var(--space-3); }
+.manual [role=tabpanel][hidden] { display: none; }
+.manual [role=tabpanel] > * + * { margin-top: var(--space-3); }
+.prose pre { padding-right: var(--space-7); white-space: pre-wrap; overflow-wrap: anywhere; font: var(--size-s)/var(--leading-text) var(--font-text); }
+.manual :is(h1, h2) .n { margin-right: .1em; color: var(--ink-faint); font-weight: var(--weight-text); }
+.over-title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); color: var(--ink-soft); font-size: var(--size-s); }
+.over-title a { color: var(--ink-soft); font-size: var(--size-xs); }
+.over-title .for-ai:not([data-trouble]) [role=status] { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.over-title + h1 { margin-top: var(--space-3); }
+.anchor { user-select: none; color: var(--control); font-weight: var(--weight-text); text-decoration: none; opacity: 0; }
+:is(h2, h3):hover .anchor, .anchor:focus { opacity: 1; }
+
+/* On a phone the cells of a row stand below each other */
+@media (max-width: 34rem) {
+  .stacked thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stacked, .stacked tbody, .stacked tr, .stacked td { display: block; width: auto; }
+  .stacked tr { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+  .stacked td { padding: 0; border: 0; }
+  .stacked td + td { margin-top: var(--space-1); color: var(--ink-soft); }
+  .stacked td[data-head]::before { content: attr(data-head) ": "; content: attr(data-head) ": " / ""; color: var(--ink-faint); }
+}
+
+/* The device of the reader */
+.device { margin-top: var(--space-5); padding: var(--space-5); border-radius: var(--radius-m); background: var(--sunken); }
+.device > button { min-height: 3rem; padding: 0 1.5rem; border: 1px solid var(--ink); border-radius: var(--radius-round); background: var(--ink); color: var(--paper); font-weight: var(--weight-strong); }
+.device > button[aria-disabled] { opacity: .6; cursor: default; }
+.device > button:last-child { min-height: 0; margin-top: var(--space-4); padding: 0; border: 0; border-radius: 2px; background: none; color: var(--ink-soft); font-size: var(--size-s); font-weight: var(--weight-text); text-decoration: underline; text-underline-offset: .2em; }
+.device p { min-height: 1.65em; margin-top: var(--space-4); font-weight: var(--weight-strong); }
+.device table { margin-top: var(--space-3); }
+.device td { text-align: right; padding-right: 0; }
+
+/* What is written and how it is read */
+@media (min-width: 34.01rem) { .reads td { width: 50%; } }
+
+/* A sentence that can be heard */
+.say { display: inline; padding: .1em 0; border: 0; background: none; color: var(--voice); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.say::before { content: ""; display: inline-block; width: 0; height: 0; margin-right: .45em; border: solid transparent; border-width: .32em 0 .32em .52em; border-left-color: currentColor; }
+.trouble:not(:empty) { display: block; color: var(--ink-soft); font-size: var(--size-s); }
+.say[data-state=loading] { text-decoration-color: transparent; background: linear-gradient(currentColor, currentColor) left bottom / calc(var(--loaded, 0) * 100%) 2px no-repeat; }
+.say[data-state=speaking]::before { width: .52em; height: .56em; border: 0; background: currentColor; }
+@media (hover: hover) { .say:hover { color: var(--voice-strong); text-decoration-thickness: 2px; } }
+
+.around { display: flex; justify-content: space-between; gap: var(--space-5); margin-top: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+.around a { color: var(--ink); font-weight: var(--weight-strong); text-decoration: none; }
+.around a:last-child { text-align: right; }
+.around small { display: block; color: var(--ink-soft); font-weight: var(--weight-text); }
+@media (hover: hover) { .around a:hover { text-decoration: underline; } }
+
+@media (max-width: 52rem) {
+  .manual { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+  .open-menu { display: flex; justify-content: space-between; align-items: center; min-height: 3rem; padding: 0; border: solid var(--line); border-width: 1px 0; background: none; color: inherit; text-align: left; }
+  .open-menu::after { content: ""; width: .5rem; height: .5rem; margin-right: .3rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-25%) rotate(45deg); }
+  .menu:popover-open { position: fixed; inset: 0 0 auto; max-height: 85dvh; padding: var(--space-4) var(--gutter) var(--space-5); background: var(--paper); box-shadow: var(--shadow-2); }
+  .menu::backdrop { background: rgb(8 14 34 / .45); }
+  .manual article > h1 + p { font-size: var(--size-m); line-height: var(--leading-text); }
+  .menu a { padding-block: .5rem; }
+  .menu ul ul a { padding-block: .4rem; font-size: var(--size-s); }
+  .manual :not(pre) > code { overflow-wrap: break-word; }
+}
+/* Only browsers that know popovers may hide it, otherwise nobody could open it. */
+@supports selector(:popover-open) {
+  @media (max-width: 52rem) { .menu:not(:popover-open) { display: none; } }
+}
+@supports not selector(:popover-open) { .open-menu { display: none; } .menu { position: static; } }

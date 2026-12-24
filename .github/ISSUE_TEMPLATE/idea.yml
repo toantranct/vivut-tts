@@ -1,0 +1,9 @@
+name: Feature request / Đề xuất tính năng
+description: Something that is missing. Tính năng còn thiếu.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What do you want to do, and what is missing today? / Bạn muốn làm gì, hiện còn thiếu gì?
+    validations: { required: true }

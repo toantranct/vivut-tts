@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ViVút: đọc câu trả lời khi nó còn đang được viết</title>
+<style>
+  body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 system-ui, sans-serif }
+  input { width: 60%; font: inherit }
+</style>
+
+<h1>Hỏi một câu</h1>
+<form id="form">
+  <input id="question" value="Hôm nay trời thế nào?" aria-label="Câu hỏi">
+  <button>Hỏi</button>
+</form>
+<p id="answer" aria-live="polite"></p>
+
+<script type="module">
+  import { ViVut } from './vivut/index.js';
+
+  const form = document.getElementById('form'), question = document.getElementById('question'), answer = document.getElementById('answer');
+  const loading = ViVut.load({ voice: 'kim-thanh' });
+  let playing;
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    playing?.stop(); // that ends its request, too
+    try {
+      const tts = await loading, response = await fetch('/chat', { method: 'POST', body: question.value });
+      answer.textContent = '';
+      playing = tts.play(response, { onChunk: ({ words }) => answer.append(words.map(({ text }) => `${text} `).join('')) });
+      await playing.finished;
+    } catch (error) {
+      answer.textContent = error.message;
+    }
+  };
+</script>
+</html>

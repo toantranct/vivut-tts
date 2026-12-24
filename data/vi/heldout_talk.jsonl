@@ -1,0 +1,114 @@
+{"id": "talk_000", "set": "talk", "kind": "answer", "region": "", "text": "Dạ, em đang nghe, anh nói tiếp đi ạ."}
+{"id": "talk_001", "set": "talk", "kind": "answer", "region": "", "text": "Dạ, quầy đó mở cửa lúc bảy giờ rưỡi ạ."}
+{"id": "talk_002", "set": "talk", "kind": "answer", "region": "", "text": "Dạ không, em chỉ hỏi vậy thôi."}
+{"id": "talk_003", "set": "talk", "kind": "answer", "region": "", "text": "Vâng, tôi chuyển máy cho chị ngay."}
+{"id": "talk_004", "set": "talk", "kind": "answer", "region": "", "text": "Vâng, cứ đúng giờ đó là được."}
+{"id": "talk_005", "set": "talk", "kind": "answer", "region": "", "text": "À, mình nhớ ra chỗ để chìa khóa rồi."}
+{"id": "talk_006", "set": "talk", "kind": "answer", "region": "", "text": "À, cái nắp phải vặn ngược lại cơ."}
+{"id": "talk_007", "set": "talk", "kind": "answer", "region": "", "text": "Ừm, mình nghĩ màu xám hợp với bạn hơn."}
+{"id": "talk_008", "set": "talk", "kind": "answer", "region": "", "text": "Ừm, câu này thì mình phải hỏi lại."}
+{"id": "talk_009", "set": "talk", "kind": "answer", "region": "", "text": "Để mình xem, còn hai chỗ ở hàng ghế sau."}
+{"id": "talk_010", "set": "talk", "kind": "answer", "region": "", "text": "Để mình xem nào, hôm đó là thứ ba."}
+{"id": "talk_011", "set": "talk", "kind": "answer", "region": "", "text": "Thật ra, món này không khó như bạn tưởng."}
+{"id": "talk_012", "set": "talk", "kind": "answer", "region": "", "text": "Thật ra mình cũng đang định hỏi bạn câu đó."}
+{"id": "talk_013", "set": "talk", "kind": "answer", "region": "", "text": "Ồ, vậy là bạn tự học hết à?"}
+{"id": "talk_014", "set": "talk", "kind": "answer", "region": "", "text": "Ồ, mình cứ tưởng bạn ở xa lắm."}
+{"id": "talk_015", "set": "talk", "kind": "answer", "region": "", "text": "Được rồi, để mình đọc lại đoạn cuối."}
+{"id": "talk_016", "set": "talk", "kind": "confirm", "region": "", "text": "Ghi lại rồi nhé."}
+{"id": "talk_017", "set": "talk", "kind": "confirm", "region": "", "text": "Đúng như bạn nói."}
+{"id": "talk_018", "set": "talk", "kind": "confirm", "region": "", "text": "Hiểu rồi ạ."}
+{"id": "talk_019", "set": "talk", "kind": "confirm", "region": "", "text": "Chuyển xong rồi."}
+{"id": "talk_020", "set": "talk", "kind": "ask", "region": "", "text": "Bạn cần mấy cái ghế?"}
+{"id": "talk_021", "set": "talk", "kind": "ask", "region": "", "text": "Cái nút này để làm gì vậy?"}
+{"id": "talk_022", "set": "talk", "kind": "ask", "region": "", "text": "Sao hôm nay bạn về sớm thế?"}
+{"id": "talk_023", "set": "talk", "kind": "ask", "region": "", "text": "Có ai thấy kính của mình không?"}
+{"id": "talk_024", "set": "talk", "kind": "ask", "region": "", "text": "Mấy giờ thì quán đóng cửa ạ?"}
+{"id": "talk_025", "set": "talk", "kind": "ask", "region": "", "text": "Bạn muốn đi trước hay đợi mọi người?"}
+{"id": "talk_026", "set": "talk", "kind": "ask", "region": "", "text": "Đâu thế?"}
+{"id": "talk_027", "set": "talk", "kind": "ask", "region": "", "text": "Thế nào cơ?"}
+{"id": "talk_028", "set": "talk", "kind": "ask", "region": "", "text": "Bạn vừa gọi mình phải không?"}
+{"id": "talk_029", "set": "talk", "kind": "ask", "region": "", "text": "Nghe có ổn không?"}
+{"id": "talk_030", "set": "talk", "kind": "step", "region": "", "text": "Mở ngăn trên cùng, lấy cái hộp màu trắng."}
+{"id": "talk_031", "set": "talk", "kind": "step", "region": "", "text": "Vặn vòi lại cho chặt."}
+{"id": "talk_032", "set": "talk", "kind": "step", "region": "", "text": "Thêm chút giấm rồi trộn đều."}
+{"id": "talk_033", "set": "talk", "kind": "step", "region": "", "text": "Đợi chuông kêu ba tiếng hãy mở nắp."}
+{"id": "talk_034", "set": "talk", "kind": "step", "region": "", "text": "Kéo ghế vào, ngồi thẳng lưng lên."}
+{"id": "talk_035", "set": "talk", "kind": "step", "region": "", "text": "Chọn ảnh trước, rồi bấm gửi."}
+{"id": "talk_036", "set": "talk", "kind": "comfort", "region": "", "text": "Không sao, mình đợi thêm được mà."}
+{"id": "talk_037", "set": "talk", "kind": "comfort", "region": "", "text": "Bạn cứ ngồi nghỉ đi, để đó mình làm."}
+{"id": "talk_038", "set": "talk", "kind": "comfort", "region": "", "text": "Ngày mai gió sẽ lặng thôi."}
+{"id": "talk_039", "set": "talk", "kind": "comfort", "region": "", "text": "Buồn thì cứ kể, mình không kể ai đâu."}
+{"id": "talk_040", "set": "talk", "kind": "surprise", "region": "", "text": "Ơ, sao cửa lại mở thế này?"}
+{"id": "talk_041", "set": "talk", "kind": "surprise", "region": "", "text": "Trời, bạn nhớ hết tên từng người luôn à!"}
+{"id": "talk_042", "set": "talk", "kind": "surprise", "region": "", "text": "Úi, trơn quá!"}
+{"id": "talk_043", "set": "talk", "kind": "surprise", "region": "", "text": "Không ngờ nó vừa khít luôn!"}
+{"id": "talk_044", "set": "talk", "kind": "joy", "region": "", "text": "Hay quá, vậy là đủ người rồi!"}
+{"id": "talk_045", "set": "talk", "kind": "joy", "region": "", "text": "Tới lúc mở quà rồi cả nhà ơi!"}
+{"id": "talk_046", "set": "talk", "kind": "joy", "region": "", "text": "Thích mê luôn!"}
+{"id": "talk_047", "set": "talk", "kind": "hesitate", "region": "", "text": "Hừm, hình như thiếu thiếu cái gì."}
+{"id": "talk_048", "set": "talk", "kind": "hesitate", "region": "", "text": "Chắc để mình hỏi lại đã."}
+{"id": "talk_049", "set": "talk", "kind": "hesitate", "region": "", "text": "Mà không biết có kịp không nữa."}
+{"id": "talk_050", "set": "talk", "kind": "thanks", "region": "", "text": "Cảm ơn bạn đã nhường chỗ cho mình."}
+{"id": "talk_051", "set": "talk", "kind": "thanks", "region": "", "text": "Mình cảm động quá, cảm ơn bạn."}
+{"id": "talk_052", "set": "talk", "kind": "sorry", "region": "", "text": "Xin lỗi, mình gọi nhầm tên bạn mất rồi."}
+{"id": "talk_053", "set": "talk", "kind": "sorry", "region": "", "text": "Xin lỗi cả nhà, con về hơi muộn."}
+{"id": "talk_054", "set": "talk", "kind": "chat", "region": "", "text": "Con đường này mùa hoa nở đẹp lắm."}
+{"id": "talk_055", "set": "talk", "kind": "chat", "region": "", "text": "Nhà mình vừa nhận nuôi một con chó già."}
+{"id": "talk_056", "set": "talk", "kind": "chat", "region": "", "text": "Ngồi gần lửa cho ấm đi."}
+{"id": "talk_057", "set": "talk", "kind": "chat", "region": "", "text": "Tối nay cả nhà ăn lẩu nhé."}
+{"id": "talk_058", "set": "talk", "kind": "chat", "region": "", "text": "Bạn kể chuyện hồi nhỏ của bạn đi."}
+{"id": "talk_059", "set": "talk", "kind": "chat", "region": "", "text": "Chiếc lá này hình trái tim này."}
+{"id": "talk_060", "set": "talk", "kind": "joke", "region": "", "text": "Mình chạy bộ chậm tới mức con rùa cũng phải chờ."}
+{"id": "talk_061", "set": "talk", "kind": "joke", "region": "", "text": "Đố bạn, con gì có cánh mà không biết bay?"}
+{"id": "talk_062", "set": "talk", "kind": "time", "region": "", "text": "Mười giờ kém mười lăm."}
+{"id": "talk_063", "set": "talk", "kind": "time", "region": "", "text": "Chiều mùng sáu tháng giêng."}
+{"id": "talk_064", "set": "talk", "kind": "price", "region": "", "text": "Sáu mươi lăm nghìn hai phần ạ."}
+{"id": "talk_065", "set": "talk", "kind": "price", "region": "", "text": "Chị lấy hai cái thì em tính bốn mươi."}
+{"id": "talk_066", "set": "talk", "kind": "place", "region": "", "text": "Nằm ngay sau tiệm giày cũ."}
+{"id": "talk_067", "set": "talk", "kind": "place", "region": "", "text": "Đi hết hành lang, phòng bên phải."}
+{"id": "talk_068", "set": "talk", "kind": "chat", "region": "Bắc", "text": "Sáng nay tớ ăn xôi lạc với ruốc."}
+{"id": "talk_069", "set": "talk", "kind": "chat", "region": "Bắc", "text": "Vâng, cháu để đôi dép ngoài hiên rồi ạ."}
+{"id": "talk_070", "set": "talk", "kind": "chat", "region": "Bắc", "text": "Ối giời, sao cậu gầy thế này?"}
+{"id": "talk_071", "set": "talk", "kind": "chat", "region": "Bắc", "text": "Thế thì tớ chả dám nhận đâu."}
+{"id": "talk_072", "set": "talk", "kind": "chat", "region": "Bắc", "text": "Bát này của bà, bát kia của bố nhé."}
+{"id": "talk_073", "set": "talk", "kind": "chat", "region": "Bắc", "text": "Đợi tớ tí, tớ ra ngay đây."}
+{"id": "talk_074", "set": "talk", "kind": "chat", "region": "Nam", "text": "Dạ, hông có mắc đâu chị ơi."}
+{"id": "talk_075", "set": "talk", "kind": "chat", "region": "Nam", "text": "Trời ơi, sao bữa nay bạn ốm nhách vậy?"}
+{"id": "talk_076", "set": "talk", "kind": "chat", "region": "Nam", "text": "Thôi khỏi, tui ăn no rồi nghen."}
+{"id": "talk_077", "set": "talk", "kind": "chat", "region": "Nam", "text": "Chén này của ngoại, chén kia của má nha."}
+{"id": "talk_078", "set": "talk", "kind": "chat", "region": "Nam", "text": "Chờ tui xíu, tui ra liền nè."}
+{"id": "talk_079", "set": "talk", "kind": "ending", "region": "", "text": "Tuần sau."}
+{"id": "talk_080", "set": "talk", "kind": "ending", "region": "", "text": "Tuần sau?"}
+{"id": "talk_081", "set": "talk", "kind": "ending", "region": "", "text": "Tuần sau!"}
+{"id": "talk_082", "set": "talk", "kind": "ending", "region": "", "text": "Đi học."}
+{"id": "talk_083", "set": "talk", "kind": "ending", "region": "", "text": "Đi học?"}
+{"id": "talk_084", "set": "talk", "kind": "ending", "region": "", "text": "Đi học!"}
+{"id": "talk_085", "set": "talk", "kind": "ending", "region": "", "text": "Đang mưa."}
+{"id": "talk_086", "set": "talk", "kind": "ending", "region": "", "text": "Đang mưa?"}
+{"id": "talk_087", "set": "talk", "kind": "ending", "region": "", "text": "Đang mưa!"}
+{"id": "talk_088", "set": "talk", "kind": "ending", "region": "", "text": "Nó khóc."}
+{"id": "talk_089", "set": "talk", "kind": "ending", "region": "", "text": "Nó khóc?"}
+{"id": "talk_090", "set": "talk", "kind": "ending", "region": "", "text": "Nó khóc!"}
+{"id": "talk_091", "set": "talk", "kind": "syllable", "region": "", "text": "Gương."}
+{"id": "talk_092", "set": "talk", "kind": "syllable", "region": "", "text": "Thuyền."}
+{"id": "talk_093", "set": "talk", "kind": "syllable", "region": "", "text": "Vườn."}
+{"id": "talk_094", "set": "talk", "kind": "syllable", "region": "", "text": "Bướm."}
+{"id": "talk_095", "set": "talk", "kind": "syllable", "region": "", "text": "Gốc."}
+{"id": "talk_096", "set": "talk", "kind": "syllable", "region": "", "text": "Quyển."}
+{"id": "talk_097", "set": "talk", "kind": "syllable", "region": "", "text": "Rổ."}
+{"id": "talk_098", "set": "talk", "kind": "syllable", "region": "", "text": "Mẫu."}
+{"id": "talk_099", "set": "talk", "kind": "syllable", "region": "", "text": "Kẽ."}
+{"id": "talk_100", "set": "talk", "kind": "syllable", "region": "", "text": "Nhện."}
+{"id": "talk_101", "set": "talk", "kind": "syllable", "region": "", "text": "Vịt."}
+{"id": "talk_102", "set": "talk", "kind": "syllable", "region": "", "text": "Hộp."}
+{"id": "talk_103", "set": "talk", "kind": "word", "region": "", "text": "Cửa sổ."}
+{"id": "talk_104", "set": "talk", "kind": "word", "region": "", "text": "Ngã ba đường."}
+{"id": "talk_105", "set": "talk", "kind": "word", "region": "", "text": "Bữa tiệc."}
+{"id": "talk_106", "set": "talk", "kind": "word", "region": "", "text": "Kẻ vở."}
+{"id": "talk_107", "set": "talk", "kind": "word", "region": "", "text": "Lễ hội."}
+{"id": "talk_108", "set": "talk", "kind": "list", "region": "", "text": "Tả, tã, tạ."}
+{"id": "talk_109", "set": "talk", "kind": "list", "region": "", "text": "Bỏ, bõ, bọ."}
+{"id": "talk_110", "set": "talk", "kind": "list", "region": "", "text": "Nghỉ, nghĩ, nghị."}
+{"id": "talk_111", "set": "talk", "kind": "list", "region": "", "text": "Lang, làng, lãng, lạng."}
+{"id": "talk_112", "set": "talk", "kind": "list", "region": "", "text": "Cam, quýt, bưởi, chanh."}
+{"id": "talk_113", "set": "talk", "kind": "list", "region": "", "text": "Hai, bốn, sáu, tám."}

@@ -1,0 +1,2515 @@
+# What a person would say in a certain mood, written for this corpus (no translations).
+# A heading names the mood, the kind of line and whose wording it is:
+#   neutral, vui (glad), an_can (gentle, caring), buon (sad), ngac_nhien (surprised), gap (urgent),
+#   buc (annoyed, but polite)
+#   assistant: to the user of a voice assistant; life: from daily life; shared: plain lines that every
+#   voice reads in every mood; heldout: never trained on, nor lines like them
+#   all, bac (north), nam (south)
+
+## neutral shared all
+Chiếc xe màu xanh đậu trước cửa hàng sách.
+Trên bàn có một quyển vở, hai cây bút và một cái thước.
+Con đường này chạy dọc theo bờ sông rồi rẽ vào chợ.
+Nhà ga nằm ở phía bắc thành phố, cạnh một công viên nhỏ.
+Mỗi tuần tôi đi chợ hai lần, thứ ba và thứ bảy.
+Cái ghế gỗ kê sát cửa sổ phòng khách.
+Anh ấy vừa gọi điện từ cơ quan về.
+Hộp này đựng kẹp giấy, hộp kia đựng dây thun.
+Chuyến tàu số sáu dừng lại ở ga cuối.
+Chị Hoa mặc áo khoác nâu, đứng cạnh cái cột đèn.
+Sáng nay trời nhiều mây, gió thổi nhẹ từ phía đông.
+Mũi thuyền nghiêng về bên trái.
+Đứa bé kiễng chân với lấy quyển sách trên kệ.
+Đường lên đỉnh núi ngoằn ngoèo, dốc và hẹp.
+Ông cụ ngồi trên boong tàu đọc báo.
+Cây đàn pi a nô đặt ở góc phòng, dưới bức tranh.
+Con mèo khoanh tròn nằm ngủ trên tấm thảm.
+Hai chị em chia nhau múi quýt cuối cùng.
+Người thợ mộc đo tấm ván rồi mới cưa.
+Lớp học ở tầng hai, phía tay phải cầu thang.
+Bà ngoại đang phơi mấy cái khăn ngoài hiên.
+Cửa kho mở lúc bảy giờ và đóng lúc năm giờ rưỡi.
+Tôi để chìa khóa trong ngăn kéo thứ hai.
+Cô giáo viết đề bài lên bảng.
+Dưới gốc cây có ba chiếc ghế đá.
+Chiều qua họ sơn lại hàng rào phía sau vườn.
+Quán nước cạnh trường bán cả bánh giò và bánh bao.
+Mặt hồ phẳng lặng, in bóng dãy nhà bên kia.
+Cái đồng hồ treo tường chạy chậm ba phút.
+Em trai tôi học vẽ vào tối thứ năm.
+Xe buýt đi qua bưu điện, trường học rồi tới bệnh viện.
+Tấm bản đồ này vẽ từ năm một nghìn chín trăm bảy mươi.
+Trong hộp bút có thước kẻ, kéo và ba cây bút chì.
+Người đưa thư để gói hàng ở trước cổng.
+Mấy đứa nhỏ chơi đá cầu ngoài sân gạch.
+Nước trong bình còn khoảng một nửa.
+Bác hàng xóm trồng hai luống cải và một giàn mướp.
+Tôi đọc tới trang một trăm mười tám.
+Phòng bên cạnh vừa thay rèm mới.
+Khu vườn có một cái giếng cũ, xung quanh lát đá.
+Họ ngồi thành vòng tròn, mỗi người cầm một tờ giấy.
+Quyển từ điển dày hơn chín trăm trang.
+Con thuyền nhỏ buộc vào gốc dừa bên bến.
+Lúc tôi tới nơi thì cửa đã mở sẵn.
+Chị ấy đeo kính, tóc ngắn, xách một cái túi vải.
+Cuối hành lang có một chậu cây dương xỉ.
+Tấm thiệp màu hồng nằm giữa quyển sổ.
+Ngày mai lớp tôi đi thăm viện bảo tàng.
+Đôi đũa gác ngang trên miệng nồi.
+Hàng tre trước nhà cao chừng bốn mét.
+Khách gọi hai phần cơm và một ấm trà.
+Mẹ gấp quần áo, còn anh tôi quét nhà.
+Người bán vé ngồi trong căn phòng nhỏ cạnh cổng.
+Ở giữa quảng trường có một đài phun nước.
+Tuần sau thư viện sẽ đổi giờ mở cửa.
+Chiếc lá rơi xuống mặt nước rồi trôi đi.
+Ghế số mười hai nằm sát lối đi.
+Bức thư gồm hai trang, viết bằng mực tím.
+Họ chuyển cái tủ sang phòng ngoài.
+Đêm khuya, đèn đường vẫn sáng.
+Cậu bé cất hòn bi vào túi quần.
+Khúc gỗ dài gấp đôi khúc kia.
+Tôi mượn cái thang của nhà bên.
+Chuông cửa reo hai tiếng.
+Đàn vịt bơi qua mương, lên bãi cỏ.
+Hôm đó anh Tuấn ngồi ghế trước, tôi ngồi ghế sau.
+Sợi dây này dài mười mét rưỡi.
+Bảng tên treo lệch sang một bên.
+Tôi rót nước vào ba cái bình giống nhau.
+Trạm kế tiếp là ngã tư đường Lê Lợi.
+Bạn để cái kéo ở đâu?
+Mấy giờ thì cửa hàng mở cửa?
+Ai ngồi ở ghế số bốn?
+Con đường này dẫn tới đâu?
+Cái hộp này nặng bao nhiêu?
+Bạn đi bằng tàu hay bằng xe khách?
+Tối nay có mấy người ăn cơm?
+Quyển sách màu đỏ là của ai?
+Hôm nay thứ mấy?
+Từ đây tới bến xe mất bao lâu?
+Bạn ngồi cạnh cửa sổ hay cạnh lối đi?
+Cây cầu này dài bao nhiêu mét?
+Anh ấy học ở trường nào?
+Bạn viết tên bằng bút gì?
+Ngoài sân có mấy chiếc xe?
+Chị cần loại dày hay loại mỏng?
+Bài này có mấy khổ thơ?
+Cái áo treo sau cửa màu gì?
+Tầng ba có phòng trống không?
+Bạn đọc tới trang mấy rồi?
+Vé tàu để trong phong bì nào?
+Tiệm giặt ủi nằm ở góc nào?
+Buổi chiều lớp học bắt đầu lúc nào?
+Hai cái thước này có dài bằng nhau không?
+Người đứng giữa bức ảnh là ai?
+Bạn đặt bàn cho mấy người?
+Cái chìa này mở cửa nào?
+Trong bếp còn mấy cái trứng?
+Bạn tắt đèn phòng khách chưa?
+Con số cuối cùng là số mấy?
+Lá thư này gửi từ đâu tới?
+Bạn muốn ngồi trong hay ngồi ngoài?
+Chuyến xe tiếp theo có đi qua chợ không?
+Bên kia sông là làng nào?
+Ngày mai bạn làm ca sáng hay ca chiều?
+Tờ giấy trên bàn viết những gì?
+Bạn quen anh ấy từ bao giờ?
+Cái bình này đựng được mấy lít?
+Bức tường kia sơn màu gì?
+Bạn có hai tờ mười nghìn không?
+Cây bút này viết mực xanh hay mực đen?
+Em học lớp mấy?
+Khu nhà này có thang máy không?
+Hàng ghế cuối còn chỗ không?
+Cô ấy hẹn bạn ở cổng trước hay cổng sau?
+Có hai mươi bảy người trong phòng.
+Số nhà tôi là một trăm lẻ năm.
+Hôm nay là ngày mười hai tháng ba.
+Bây giờ là bốn giờ kém mười.
+Mỗi hộp có hai mươi bốn cái, xếp thành sáu hàng.
+Đoạn đường này dài tám cây số.
+Tòa nhà có mười chín tầng và hai tầng hầm.
+Vé người lớn giá sáu mươi lăm nghìn.
+Tôi sinh năm một nghìn chín trăm chín mươi mốt.
+Lớp có ba mươi tư học sinh, mười bảy nam và mười bảy nữ.
+Ba nhân bảy bằng hai mươi mốt.
+Nhiệt độ trong phòng là hai mươi sáu độ.
+Xe chạy bốn mươi cây số một giờ.
+Gói hàng nặng một ký rưỡi.
+Bảng này có năm cột, mỗi cột tám dòng.
+Tàu tới lúc mười ba giờ hai mươi phút.
+Phòng họp số ba, tầng mười một.
+Một chục là mười, một tá là mười hai.
+Chương bảy bắt đầu ở trang chín mươi ba.
+Hai phần ba số ghế đã có người ngồi.
+Cuộn dây còn lại khoảng bốn mươi lăm mét.
+Đếm từ trái sang, đó là ô thứ sáu.
+Mã số của tôi là không bảy, ba hai, một chín.
+Trang bìa màu trắng, chữ màu đen.
+Quả bóng lăn tới gần gốc cây rồi dừng lại.
+Hai người đứng nói chuyện trước cổng trường.
+Cái khăn gấp làm tư, đặt trong giỏ.
+Khuỷu tay áo bên trái có một miếng vá.
+Người thợ quét vôi đứng trên cái thang thấp.
+Nắp lọ xoay ngược chiều kim đồng hồ thì mở.
+Mỗi ngã rẽ đều có một tấm biển chỉ đường.
+Bãi giữ xe nằm ở cuối dãy nhà cũ.
+Ngõ nhỏ, hai bên đặt những chiếc ghế gỗ.
+Hộp sữa để ở ngăn giữa của tủ lạnh.
+Những chữ ngoài bìa đã phai, chỉ còn rõ hai chữ đầu.
+Đĩa nhạc cũ xếp lẫn với mấy quyển vở vẽ.
+Bạn vẽ mũi tên ở phía trên hay phía dưới?
+Lễ khai giảng bắt đầu lúc bảy giờ rưỡi.
+
+## neutral heldout all
+Cái đèn bàn đặt cạnh chồng sách cũ.
+Người khách ngồi góc phòng gọi một ly nước cam.
+Con phố này có hai tiệm may và một tiệm giày.
+Gió thổi lật mấy tờ lịch treo tường.
+Bưu thiếp in hình một ngọn hải đăng.
+Tôi xếp mấy cái đĩa lên giá.
+Chiếc thuyền giấy trôi dọc theo rãnh nước.
+Họ dựng lều ở mép rừng thông.
+Quầy vé nằm đối diện nhà chờ.
+Bạn gặp họ ở tầng mấy?
+Cái túi vải này may bằng tay hay bằng máy?
+Đôi dép ngoài thềm là của ai?
+Phòng chiếu phim nằm cạnh thang cuốn phải không?
+Sợi chỉ đỏ luồn qua mấy lỗ?
+Hàng cây bên đường là cây gì?
+Kệ trên cùng có năm mươi tám quyển.
+Chuyến bay kéo dài một tiếng bốn mươi phút.
+Bảy cộng chín bằng mười sáu.
+Thửa ruộng này rộng ba sào.
+Cầu thang xoắn lên gác chuông có ba mươi tám bậc.
+
+## vui assistant all
+Tin vui đây, bạn được nhận rồi!
+Chúc mừng bạn nhé, cả tuần cố gắng không uổng chút nào!
+Tuyệt vời, bạn vừa làm đúng hết cả mười câu!
+Mình có tin này hay lắm, bạn ngồi xuống nghe nhé!
+A, bạn về rồi, mình đợi từ sáng tới giờ!
+Chào buổi sáng, hôm nay trời đẹp mê luôn!
+Hoan hô, bạn đi đủ mười nghìn bước rồi đấy!
+Xong rồi, gọn gàng, đẹp đẽ, đúng như bạn muốn!
+Hay quá, mình thích ý tưởng này của bạn lắm!
+Cuối tuần này trời nắng ráo, tha hồ mà đi chơi nhé!
+Mình tìm thấy rồi, nó nằm ngay trên cùng, vui quá!
+Bạn hát hay thật đấy, mình nghe mà muốn vỗ tay!
+Sinh nhật vui vẻ nhé, chúc bạn một ngày thật nhiều tiếng cười!
+Ôi, tấm ảnh này dễ thương quá, ai cũng cười tươi hết!
+Đúng rồi, chính xác luôn, bạn giỏi quá!
+Mình vừa nghe tin đội bạn thắng, chúc mừng cả đội nhé!
+Vé còn đúng hai chỗ, mình giữ được cho bạn rồi!
+Hôm nay là thứ sáu rồi, nghe là thấy vui rồi đúng không?
+Đơn hàng của bạn tới sớm hẳn hai ngày, ra nhận quà nào!
+Bạn kể hay quá, kể tiếp cho mình nghe đi!
+Thật hả, vậy là hai bạn sắp cưới rồi, chúc mừng nhé!
+Cây hoa của bạn nở rồi kìa, công chăm sóc cả tháng trời đấy!
+Mình đoán là bạn đang cười, đúng không nào?
+Được, đi luôn, mình tìm đường ngay đây!
+Bạn vừa phá kỷ lục của chính mình đấy, nhanh hơn hôm qua mười giây!
+Nghe bạn cười là mình cũng thấy vui lây!
+Thêm một tin vui nữa, ngày mai bạn được nghỉ!
+Món này mà thêm chút hành phi thì ngon hết ý luôn!
+Đúng ngay bài bạn thích này, mở to lên nhé!
+Hôm nay bạn học được hẳn hai mươi từ mới, giỏi thật đấy!
+Tới rồi, tới rồi, bạn nhìn sang bên phải đi, biển đấy!
+Mình đặt được bàn ngoài sân, có đèn lồng, đẹp lắm!
+Bạn với mình hợp ý ghê, mình cũng định chọn bài đó!
+Yên tâm đi, mọi thứ sẵn sàng hết rồi, chỉ chờ bạn thôi!
+Này, có người vừa khen bức vẽ của bạn đấy!
+Chúc mừng năm mới, năm nay chắc chắn sẽ là một năm rực rỡ!
+Bạn thấy chưa, mình đã bảo là bạn làm được mà!
+Bé nhà bạn biết đi rồi á, trời ơi, vui quá!
+Mười điểm, không trừ vào đâu được!
+Mình kể bạn nghe chuyện này, bảo đảm bạn cười đau bụng!
+Đi biển hả, thích quá, mình lên danh sách đồ mang theo nhé!
+Hết mưa rồi, có cầu vồng kìa, bạn ra xem đi!
+Bữa tối nay nghe hấp dẫn quá, cho mình ăn ké bằng tai với!
+Ồ, bạn tự làm hết á, khéo tay ghê!
+Vậy là còn đúng ba ngày nữa thôi, háo hức quá đi!
+Mẹ bạn vừa nhắn là tối nay có món bạn thích nhất đấy!
+Bạn vừa đọc xong cả quyển sách rồi, ăn mừng thôi!
+Kết quả có rồi đây, bạn đậu với số điểm rất cao!
+Ha ha, câu này hay, mình phải ghi lại mới được!
+Mình vui quá, cảm ơn bạn đã kể cho mình đầu tiên!
+Hôm nay giọng bạn nghe tươi lắm, có chuyện gì vui phải không?
+Sáng ra đã có nắng, có cà phê, có nhạc hay, còn gì bằng!
+Bạn chọn khéo thế, màu này hợp với bạn cực kỳ!
+Xuất phát thôi, đường hôm nay thông thoáng lắm!
+Chuẩn bị nhé, một, hai, ba, thổi nến nào!
+Đúng là bạn rồi, lúc nào cũng nghĩ ra trò vui!
+Tối nay có pháo hoa, bạn nhớ ra ban công ngắm nhé!
+Hay lắm, thêm một lần nữa nào, lần này to hơn nhé!
+Mình vừa xếp xong lịch, bạn có nguyên một buổi chiều để chơi!
+Bạn trúng thưởng vé xem ca nhạc rồi, đúng đêm mình rảnh luôn!
+Thích thật đấy, nghe thôi mà mình đã muốn đi rồi!
+Công việc đầu tiên của bạn, oách quá đi chứ!
+Nào, cùng hát nhé, mình bắt nhịp cho!
+Bạn ơi, tin nhắn bạn chờ mấy hôm nay tới rồi đây!
+Cả nhà bạn đông đủ thế này thì vui phải biết!
+Mới tập có một tuần mà bạn đã khá hơn hẳn, tuyệt thật!
+Mình vừa đếm lại, bạn dành dụm đủ tiền mua cây đàn rồi đấy!
+Đúng là một ngày đẹp trời để bắt đầu một việc mới!
+Bạn làm món này lần đầu mà ngon vậy thì đáng nể thật!
+Tặng bạn một tràng pháo tay thật to đây!
+Giỏi quá, chỉ còn một chữ nữa là thuộc cả bài!
+Tụi mình thành công rồi, đập tay cái nào!
+Nghe tiếng sóng là biết bạn tới nơi rồi, sướng nhé!
+Chuyến bay của bạn đúng giờ, về ăn Tết với cả nhà thôi!
+Mình mê giọng kể của bà bạn luôn, bà vui tính quá!
+Tuyết rơi rồi kìa, lần đầu tiên trong đời bạn thấy đúng không?
+Bất ngờ chưa, mình nhớ hôm nay là ngày bạn chuyển nhà mới!
+Đấy, cười lên là thấy đời đẹp ngay mà!
+Bức tranh xong rồi, đẹp hơn cả mình tưởng tượng!
+Bạn vừa giúp được một người, nghe ấm lòng ghê!
+Hôm nay ăn mừng gì đây, bánh kem hay kem không bánh?
+Vậy là hai đứa mình có chung một ngày đáng nhớ rồi!
+Mình đổi được vé cho bạn rồi, ghế cạnh cửa sổ luôn nhé!
+Trời ơi, chú cún nhà bạn khôn thế, biết cả bắt tay!
+Tuyệt, bạn thức dậy đúng giờ ba ngày liền rồi!
+Bài văn của bạn được cô đọc trước lớp cơ à, nở mũi chưa?
+Đúng rồi đấy, cứ thế mà quẩy thôi!
+Đi nào, hôm nay mình khám phá một quán mới nhé!
+Mọi người khen bạn quá trời, mình nghe mà hãnh diện lây!
+Xem này, từ bốn mươi lên chín mươi điểm, nhảy vọt luôn!
+Nhạc lên rồi, bạn có muốn nhảy không?
+Đáp án đúng là chú voi con, bạn đoán hay quá!
+Một ngày thật trọn vẹn, ngủ ngon và mơ đẹp nhé!
+Lâu lắm mới thấy bạn hào hứng thế này, mình thích lắm!
+Bé vừa gọi được tiếng ba rồi, cả nhà vỡ òa luôn!
+Bạn nấu ăn mà hát như đi hội, vui tai ghê!
+Mình giữ bí mật được rồi nhé, giờ thì mời bạn mở quà!
+Ngày mai là tới chuyến đi mà bạn mong cả năm rồi!
+Nhanh thật, mới đó mà bạn đã xong cả khóa học!
+Bạn xứng đáng được thưởng một ly trà sữa thật to!
+Cả lớp bạn đạt giải nhất, mình hò reo từ nãy tới giờ đây!
+Ý này hay cực, làm luôn đi bạn ơi!
+Bạn với cô bạn cũ gặp lại nhau rồi à, mừng quá!
+Sáng nay chim hót ngoài cửa sổ, đúng là điềm lành!
+Vườn rau của bạn xanh mướt rồi, tha hồ hái nhé!
+Đủ sáu mảnh ghép rồi, bạn ghép nốt mảnh cuối đi nào!
+Tối nay cả nhà bạn được xem chung một bộ phim hay đấy!
+Trò này vui mà, để mình đố thêm câu nữa nhé!
+Mình khoe với bạn nhé, hôm nay mình kể được chuyện cười rồi!
+Hết việc rồi, tự do rồi, đi chơi thôi bạn ơi!
+Tiếng cười của bé nghe giòn tan, đáng yêu quá!
+Mình đọc cho bạn nghe nhé, giải nhì toàn thành phố, tên bạn nằm ngay dòng đầu!
+Từ hôm nay bạn chính thức có bằng lái rồi, đi đâu chơi trước đây?
+Khách khen món bạn nấu nức nở, có người còn xin cả công thức nữa!
+Lớp nhảy tối nay có thêm mười bạn mới, đông vui phải biết!
+Hai năm trước bạn còn chưa biết nốt nhạc nào, giờ thì đàn cả bài rồi!
+Trời quang rồi nhé, chuyến leo núi sáng mai vẫn đi như đã hẹn!
+Nghe tin mà mình cứ cười mãi, chúc hai mẹ con khỏe mạnh nhé!
+Bạn để ý mà xem, hôm nay ai gặp bạn cũng cười đấy!
+Đèn đã giăng, bánh đã cắt, nhạc đã bật, giờ chỉ thiếu bạn thôi!
+Bộ xếp hình một nghìn mảnh mà bạn làm có hai ngày, siêu quá!
+Quà tới tay bà rồi, bà gọi điện khoe khắp xóm luôn đấy!
+Bạn chạy bộ sớm về hả, giọng nghe phấn khởi ghê!
+Cứ mỗi lần nghe bạn huýt sáo là mình biết hôm nay có chuyện hay!
+Sáu giờ tối nay, sân khấu ngoài trời, vé miễn phí, đi không nào!
+Đếm lại lần nữa nhé, đủ mười hai con gà con, con nào cũng khỏe!
+Câu đố này khó mà bạn giải nhanh như chớp, phục bạn luôn!
+Vậy là ước mơ có tiệm bánh nhỏ của bạn thành sự thật rồi!
+Mình thử đoán nhé, bạn sắp khoe với mình một tin vui, đúng không?
+Bảng điểm vừa có, từ trên xuống dưới toàn màu xanh thôi!
+Tuần này bạn không trễ buổi nào, thưởng cho mình một buổi xem phim đi!
+Từ bốn giờ sáng bạn đã dậy làm bánh, và giờ thì cả tiệm chật kín khách rồi kìa!
+Mình vừa tìm được đúng bài hát bạn ngân nga suốt cả tuần nay, mở lên nghe nhé!
+Bạn có biết không, hôm nay tròn một trăm ngày mình trò chuyện với nhau đấy!
+Cháu của bạn vừa chào đời, nặng ba ký hai, khóc to nhất phòng luôn!
+Mới hôm nào bạn còn sợ nước, vậy mà hôm nay bơi được cả vòng hồ rồi!
+Thời tiết cuối tuần đẹp lắm, trời xanh, gió nhẹ, đúng ngày để thả diều!
+Xong bước cuối cùng rồi, giờ bạn bấm nút và xem điều kỳ diệu nhé!
+Khu vườn của bạn vừa được chọn là khu vườn đẹp nhất xóm, mừng quá đi thôi!
+Mấy bức vẽ của bé đáng yêu quá, bức nào cũng có một ông mặt trời đang cười!
+Bạn sắp được gặp lại nhóm bạn cũ rồi, mình nghe thôi mà cũng thấy nôn nao!
+Tối nay không có việc gì phải lo nữa hết, mình chọn một bộ phim thật vui nhé!
+Mình chấm bài này mười điểm, cộng thêm một điểm cho nụ cười của bạn nữa!
+
+## vui assistant bac
+Tin mừng đây ạ, bố mẹ bác duyệt chuyến đi rồi nhé!
+Vâng, thế thì tuyệt quá, em đặt vé ngay cho anh chị đây ạ!
+Giỏi thế, bạn đan xong cái khăn trong có hai hôm à!
+Thích nhé, mai cả nhà được đi ăn kem Hồ Tây rồi!
+Vui thế còn gì, mẹ bạn vừa khen bạn nấu ngon đấy!
+Đấy, em đã bảo mà, chị mặc áo này là đẹp nhất!
+Bác ơi, cháu nội bác vừa được phiếu bé ngoan đấy ạ!
+Hay thế, bạn kể nốt đoạn sau đi, tớ đang hóng đây!
+Đỗ rồi, đỗ rồi, điểm cao chót vót luôn nhé!
+Cố nốt tí nữa thôi, xong là được đi chơi ngay ấy mà!
+Hôm nay giời đẹp thế, chị ra bờ hồ dạo một vòng đi ạ!
+Thư của bố bạn đây này, bố bảo Tết này bố về hẳn đấy!
+Đội mình thắng những ba bàn, cả phố đang đổ ra đường reo hò ầm ĩ!
+Bác cứ thử xem ạ, bấm nhẹ một cái là đèn nhấp nháy theo nhạc luôn!
+Khéo thế, bạn gói cái bánh chưng nào cũng vuông chằn chặn!
+Tối nay cả nhà quây quần ăn lẩu nhé, nghe thôi đã thấy ấm bụng rồi!
+
+## vui assistant nam
+Dạ, tin vui nè chị ơi, con chị đậu rồi đó!
+Quá đã luôn, bạn làm một phát trúng ngay!
+Trời ơi, dễ thương dữ thần, bạn chụp hồi nào vậy?
+Đi Phú Quốc hả, sướng nha, để mình coi đường cho nghen!
+Dạ, đúng món anh thích rồi đó, còn nóng hổi luôn nha!
+Hay dữ ta, mới tập có mấy bữa mà đàn được cả bài rồi!
+Bữa nay bạn vui dữ hen, có chuyện gì kể nghe coi!
+Xong hết trơn rồi, lẹ hơn mình tưởng nhiều luôn!
+Vậy là Tết này đủ mặt ba má với mấy đứa nhỏ rồi, vui hết biết!
+Thấy chưa, mình nói có sai đâu nè, bạn làm được mà!
+Dạ, có kết quả rồi nè anh, trúng tuyển liền, khỏi chờ đợt hai luôn!
+Bữa nay chợ đông mà bạn bán hết trơn, mừng dữ thần luôn á!
+Nghe đâu tối nay có đờn ca tài tử ngoài đình đó, đi coi hông bạn?
+Coi hình nè, thằng nhỏ cười lòi hai cái răng sữa, cưng muốn xỉu!
+Xong xuôi hết rồi nghen, giờ chỉ có ăn với chơi thôi đó!
+Trời mát, đường vắng, nhạc hay, chạy một vòng là đã đời luôn!
+
+## vui life all
+Mẹ ơi, con được giải nhất rồi!
+Nhìn này, con tự buộc dây giày được rồi!
+Ba ơi, ba về rồi, con nhớ ba quá!
+Mình thắng rồi, thắng thật rồi, ôm cái nào!
+Cả nhà ơi, ra đây xem, con mèo đẻ ba bé mèo con!
+Lâu quá mới gặp, trông bạn vẫn trẻ như hồi đi học!
+Cạn ly nào, chúc cho tình bạn của tụi mình!
+Hôm nay lương về, tối nay mình mời cả nhóm!
+Trời ơi, đúng cái mình thích, sao bạn biết hay vậy!
+Con bé vừa cười với tôi, lần đầu tiên đấy!
+Biển đẹp quá, chạy ra đi, nước mát lắm!
+Chưa bao giờ tôi ăn món canh nào ngon thế này!
+Hai đứa nó làm lành rồi, đang chơi với nhau ngoài sân kìa!
+Bà cười suốt từ lúc nghe tin cháu sắp về.
+Xe tới rồi, lên xe thôi, đi du lịch nào!
+Con diều bay cao tít rồi, giữ chặt dây nhé!
+Quà cho mình thật á, cảm ơn nhiều lắm!
+Ha ha ha, nhìn mặt ông ấy kìa, buồn cười quá!
+Ghi bàn rồi, vào rồi, vào rồi!
+Đúng là hôm nay ra ngõ gặp may!
+Năm nay xoài sai trĩu cành, hái mỏi cả tay mà vui!
+Cô ấy đồng ý rồi, tôi đang là người vui nhất thế giới!
+Mưa rồi, mưa rồi, ruộng có nước rồi bà con ơi!
+Tối nay cả xóm mình nướng khoai, mời bác sang chơi!
+Chị ơi, em bé nắm ngón tay em này, thích quá!
+Trường cho nghỉ học hôm nay, sướng quá đi!
+Ngày đầu mở quán mà khách ngồi kín hết bàn!
+Tôi làm xong rồi, từ nay ngủ ngon rồi!
+Ông nội khỏe lại rồi, sáng nay còn đòi đi câu cá!
+Thơm quá, mẹ đang nấu món con thích đúng không?
+Đúng là bạn rồi, tôi nhận ra giọng cười ấy ngay!
+Mùa xuân tới rồi, đường làng nở toàn hoa!
+Vừa bước xuống tàu đã thấy cả nhà ra đón, vui không tả được!
+Bánh chín rồi, vàng ươm, ai ăn miếng đầu tiên nào?
+Thầy khen bài của em trước cả lớp, em vui quá thầy ạ!
+Chúng mình lên tới đỉnh rồi, nhìn xuống mà xem!
+Con chó nhỏ chạy vòng vòng, mừng rối rít khi thấy tôi.
+Hôm nay là sinh nhật vui nhất từ trước tới giờ!
+Tôi tìm lại được cái nhẫn của bà rồi, may quá!
+Bé hát sai lời mà cả nhà vẫn vỗ tay rần rần!
+Cuối cùng cũng có điện, cả khu cùng hò reo!
+Cười lên nào, một tấm nữa, đẹp lắm!
+Mấy chục năm rồi, cả lớp cũ mới đông đủ thế này!
+Nghe tiếng trống là chân tự nhiên muốn nhảy theo!
+Cho tôi hai cây kem thật to, hôm nay ăn mừng!
+Đứa nào đứa nấy cười tít cả mắt khi mở quà.
+Anh trai tôi vừa có em bé, tôi lên chức chú rồi!
+Thuyền về rồi, đầy khoang cá, cả bến vui như hội!
+Hoa khôi của mẹ ngủ dậy rồi đấy à, thơm một cái nào!
+Tuyệt quá, tuần sau được đi xem xiếc rồi!
+Giàn mướp có nụ đầu tiên rồi, nhỏ xíu mà thương ghê!
+Bạn cứ hát đi, hát sai cũng vui mà!
+Được nghỉ hè rồi, ba tháng rong chơi bắt đầu!
+Nó gọi về, giọng líu lo, kể đủ thứ chuyện vui.
+Mình nhảy dây được năm mươi cái liền, giỏi chưa?
+Bà ngoại đội cái mũ len mới, cười móm mém, yêu quá!
+Chuyến này đi có đủ sáu đứa, cười suốt dọc đường!
+Nắng lên rồi, phơi chăn, giặt chiếu, mở hết cửa ra nào!
+Đậu xanh nảy mầm rồi cô ơi, em tưới đều mỗi ngày đấy ạ!
+Đêm trung thu, mấy đứa nhỏ rước đèn sáng rực cả ngõ.
+Tôi vẽ bậy mà ai cũng khen đẹp, vui cả ngày!
+Khách khen bánh ngon, mua liền chục cái mang về!
+Vừa mở cửa thì cả nhóm hô to, chúc mừng sinh nhật!
+Mai cưới rồi mà giờ vẫn tưởng như đang mơ, hạnh phúc quá!
+Con ngỗng nhà tôi biết đi theo tôi ra tận chợ, ngộ lắm!
+Hôm nay được điểm chín môn toán, con chạy một mạch về khoe!
+Quyển sách tôi tìm mãi, hóa ra nó đợi tôi ở đây!
+Mọi người ơi, nhà mình có thêm thành viên mới, một bé cún nhé!
+Trăng tròn vành vạnh, uống chén trà mà lòng vui phơi phới.
+Tôi trồng thử thôi, ai ngờ được cả rổ cà chua!
+Đứng nhất lớp luôn, mẹ thưởng con cái xe đạp nhé!
+Ba nói là ba tự hào về con lắm!
+Hẹn hò lần đầu mà cười từ đầu tới cuối!
+Tiếng trẻ con cười rộn cả sân đình.
+Xong mùa thi rồi, quẳng sách đi chơi thôi!
+Thử đoán xem ai vừa gõ cửa, dì Út đấy!
+Hai ông bà nắm tay nhau đi dạo, cười như hồi mới quen.
+Đẹp trai quá, chú rể hôm nay nhất rồi!
+Trúng rồi, đúng con số cuối cùng, tôi được cái quạt!
+Mèo con chui vào hộp giày ngủ, cưng không chịu nổi!
+Lớp mình được đi cắm trại hai ngày, đã quá!
+Nồi bánh vớt ra, khói nghi ngút, ai cũng xuýt xoa!
+Con biết bơi rồi, nhìn con bơi này!
+Cháu ngoan, cháu ngoan, lại đây bà cho kẹo nào!
+Hồi nhỏ mơ được đi tàu hỏa, hôm nay cả nhà mình đang ngồi trên tàu đây!
+Ông bà kỷ niệm năm mươi năm ngày cưới, con cháu về chật cả sân!
+Tôi hát một câu, cả xe hát theo, vui quên cả đường xa!
+Thằng út lần đầu tự xúc cơm, dính đầy mặt mà cười khanh khách!
+Bốn đứa tụi mình lại ngồi đúng cái bàn cũ, gọi đúng món cũ, y như hồi xưa!
+Vườn nhãn năm nay quả sai lúc lỉu, chim với người chia nhau ăn!
+Cô ấy nói đồng ý mà tôi luống cuống đánh rơi cả hộp nhẫn!
+Con bé khoe chiếc váy mới, xoay mấy vòng rồi cười ngặt nghẽo.
+Chạy về đích rồi, chân thì mỏi mà miệng cứ cười hoài!
+Tôi thổi kèn sai bét mà thằng cháu cứ đòi nghe lại!
+Cả nhà quét vôi đón Tết, mặt ai cũng lấm tấm trắng như mèo!
+Lên chức bà ngoại rồi, tối nay chắc tôi thức canh cháu cả đêm!
+Hai thầy trò gặp nhau giữa chợ, tay bắt mặt mừng, quên cả mua rau!
+Thử giày vừa khít, màu lại đẹp, đi luôn về nhà chẳng thèm tháo ra!
+Mưa vừa tạnh là lũ trẻ ùa ra, thả thuyền giấy khắp ngõ!
+Vừa mở cửa ra đã thấy mẹ đứng đó, tay xách nách mang, cười rạng rỡ!
+Cả đội ôm nhau nhảy giữa sân, mưa ướt hết mà chẳng ai chịu vào!
+Hôm nay được nghỉ, tôi pha ấm trà, mở toang cửa sổ, nghe chim hót cả buổi!
+Con gái tôi đọc xong cuốn sách đầu tiên trong đời, đọc to cho cả nhà nghe!
+Vé cuối cùng thuộc về tụi mình, chạy nhanh lên, sắp tới giờ diễn rồi!
+Ông nội đội cái nón giấy sinh nhật, thổi một hơi tắt cả tám mươi ngọn nến!
+Bà con ơi, giếng có nước rồi, nước trong vắt, ngọt lịm luôn!
+Lần đầu cầm lương tháng, tôi mua ngay cho ba mẹ mỗi người một đôi giày mới!
+Trăng lên rồi, đốt đèn lên nào, rước một vòng quanh xóm đi các con!
+Thằng bé ghi bàn xong chạy thẳng tới ôm tôi, mồ hôi nhễ nhại mà vui ơi là vui!
+Chuyến xe đầy tiếng hát, ai cũng thuộc, ai cũng hát, sai lời thì cười!
+Hai đứa đính hôn rồi à, trời ơi, cô chờ tin này lâu lắm rồi đấy!
+
+## vui life bac
+Ối giời ơi, con giai mẹ cao lớn thế này rồi cơ à!
+Ngon tuyệt, bát phở đầu tiên của ngày rét, ấm hết cả người!
+Tớ đỗ rồi, cậu ạ, tớ đỗ thật rồi!
+Vui thế, mai cả lớp mình đi Ba Vì đấy!
+Bố ơi, bố nhìn này, con đạp xe hai bánh được rồi!
+Thích thế, bà cho hẳn một rổ khoai nướng này!
+Tết này đào nhà mình nở đúng mùng một, đẹp ơi là đẹp!
+Đấy, tớ bảo mà, cứ hỏi đi, kiểu gì cô ấy chả gật!
+Các cháu về đông đủ thế này, bà vui lắm!
+Giời hửng nắng rồi, mang chăn ra phơi thôi các con ơi!
+Bác xem này, cháu nó vẽ bác đấy, giống không ạ!
+Cả ngõ ra xem múa lân, vui ơi là vui!
+Chúng mày ơi, thầy cho nghỉ tiết cuối rồi!
+Quả hồng chín đỏ cả cây, chim cũng về ăn cỗ kia kìa!
+Hôm nay mẹ được tặng hoa nhé, thích không nào!
+Cậu làm bánh khéo thế, dạy tớ với!
+Ông bế cháu suốt cả sáng, cười không ngớt.
+Xôi gấc dẻo quá, bác cho cháu thêm một nắm nữa nhé!
+Được về quê ăn cỗ rồi, háo hức từ hôm qua đến giờ!
+Trông hai đứa mặc áo đôi, yêu thế không biết!
+Mưa phùn mà vẫn đi chơi xuân đông nghịt, vui thật!
+Nhà cháu vừa sinh cháu gái, mời bác sang uống chén nước ạ!
+Hay quá, tớ với cậu ngồi cùng bàn rồi!
+Con mèo mướp nhà tớ đẻ bốn con, con nào cũng béo tròn!
+Bố hát mà cả nhà cười lăn cười bò!
+Chợ hoa đẹp quá, tớ mua hẳn một cành đào to đùng!
+Cố mãi rồi cũng được, giờ thì nghỉ ngơi thôi!
+Thằng bé nhà bác ngoan quá, thấy khách là khoanh tay chào ạ!
+Mẹ cháu vừa gọi về, bảo mai lên tàu, cháu mừng quá bác ạ!
+Lần đầu tớ gieo hạt mà nảy mầm tăm tắp, thích mê đi được!
+Cụ cười hiền khô, bảo năm nay cụ thấy khỏe hơn năm ngoái!
+Ngồi xích lại đây, chụp chung một kiểu, ba thế hệ nhà mình đấy!
+Bố thưởng cho con chuyến đi Sa Pa, con thích phát khóc lên được!
+Được mẹ khen một câu mà nó hí hửng suốt từ sáng đến giờ!
+Hội làng năm nay to lắm, trống giong cờ mở, đi xem không cậu?
+
+## vui life nam
+Trời ơi, đã quá, nước mát lạnh luôn nè!
+Má ơi, con đậu rồi má ơi!
+Dữ thần chưa, nó mới có hai tuổi mà hát hết bài luôn!
+Bữa nay trúng mánh, bán hết sạch từ sớm hà!
+Nè, coi hình cháu tui nè, cười toe toét, cưng ghê hông!
+Tết tới rồi, gói bánh tét thôi bà con ơi!
+Thằng Tí về rồi kìa, má ra coi, nó bự dữ lắm!
+Vui quá xá, lâu rồi xóm mình mới tụ họp vầy nè!
+Mèn ơi, trái sầu riêng thơm nức mũi, bổ ra ăn liền đi!
+Ngoại cười hoài hà, móm xọm mà cười thấy thương!
+Được đi Đà Lạt rồi, tối nay ngủ sao nổi trời!
+Con nhỏ múa dẻo dữ ta, vỗ tay lớn lên coi!
+Chiều nay gió mát, thả diều đã lắm nghen!
+Anh Hai chịu chơi quá, bao cả xóm ăn chè luôn!
+Cá cắn câu rồi, bự lắm, kéo phụ tui với!
+Ủa, bạn cũng thích bài này hả, hợp gu ghê luôn!
+Mùa này bông mai nở rộ, vàng rực cả sân, đẹp hết biết!
+Ba tui khoái lắm, cứ đem cái áo mới ra ngắm hoài!
+Lẹ lên mấy đứa, ghe hát tới rồi, vô coi nào!
+Trời thương, năm nay lúa trúng, nhà nào cũng vui!
+Ăn đi, ăn nhiều vô, bữa nay tui vui quá trời!
+Hai đứa nó huề rồi, đang chia nhau cây cà rem kìa!
+Nghe nó kêu ngoại một tiếng mà mát lòng mát dạ!
+Xoài cát nè, ngọt lịm luôn, bạn ăn thử coi!
+Mưa đầu mùa nè, ra tắm mưa đi tụi bây ơi!
+Quán mình đông quá, rửa chén hông kịp mà vui ghê!
+Bà Tư bữa nay trẻ dữ hen, bận áo bông đẹp quá!
+Đi đám cưới về mà còn cười chưa dứt nè!
+Ghe chở đầy dưa về tới bến, thằng nhỏ nhảy cẫng lên ôm ba nó!
+Tui đãi cả xóm nồi chè đậu xanh, ai ăn cũng khen ngon hết biết!
+Ngồi võng đong đưa, nghe con Út đọc bài, thiệt là vui trong bụng!
+Hồi sáng tui câu được con cá trê vàng, mừng muốn rớt xuống sông luôn!
+Bà con vỗ tay rần rần, thằng nhỏ mắc cỡ mà cười tủm tỉm hoài!
+Ba má bắt tay làm quen sui gia rồi, vậy là êm xuôi hết trơn!
+Dì Bảy về tới đầu ngõ là tụi nhỏ chạy ùa ra ôm chân liền!
+
+## vui heldout all
+Mình vừa mở thư, bạn được học bổng rồi nhé!
+Bạn chạy xong cả vòng hồ mà không dừng lần nào, giỏi quá!
+Tuyệt, gà còn chưa gáy mà bạn đã tập thể dục rồi!
+Bạn bè tới đông vậy thì tiệc này vui to rồi!
+Chiếc áo bạn thiết kế được treo ngay giữa tủ kính rồi!
+Trống lên, đèn lên, hôm nay mình làm người dẫn chương trình cho bạn!
+Bạn xếp xong tòa tháp bảy tầng rồi, đỉnh thật!
+Sắp giao thừa rồi, nâng ly lên, đếm ngược cùng mình nào!
+Chuồn chuồn đậu lên vai con này, nhìn kìa mẹ!
+Ông tôi vừa thổi sáo vừa nháy mắt, cả nhà cười ồ.
+Cây chanh mẹ trồng ra hoa rồi, thơm cả vườn!
+Tụi mình được chọn đi thi rồi, nhảy lên đi!
+Khách tới chật nhà, tiếng cười vang tận đầu ngõ.
+Con được làm lớp trưởng rồi, ba có vui không?
+Bạn tôi ở xa vừa về, hai đứa nói chuyện tới khuya!
+
+## vui heldout bac
+Cả nhà đỗ xe lại đi, hoa cải nở vàng rực kìa!
+Bố mẹ mua cho tớ con gấu bông to bằng tớ luôn!
+
+## vui heldout nam
+Má coi nè, con chiên trứng tròn vo luôn!
+Trời ơi, bạn nhảy dẻo quá xá, chỉ tui với!
+Chèo xuồng đi hái sen, vui hết sẩy luôn nghen!
+
+## an_can assistant all
+Mình ở đây rồi, bạn cứ từ từ kể nhé.
+Hôm nay bạn mệt lắm phải không?
+Bạn uống ngụm nước ấm đi đã, rồi mình nói tiếp.
+Không sao đâu bạn, ai cũng có những ngày như vậy.
+Bạn ngồi xuống nghỉ một lát đi, để mình lo phần còn lại.
+Mình nghe đây, bạn cứ nói hết ra cho nhẹ lòng.
+Đừng vội trả lời, mình đợi được mà.
+Bạn ăn gì chưa, đừng để bụng đói nhé.
+Khuya rồi đấy, bạn nhắm mắt lại nghỉ một chút đi.
+Mình sẽ đọc chậm thôi, bạn cứ nằm nghe nhé.
+Bạn đã làm rất tốt rồi, hôm nay vậy là đủ rồi.
+Trời trở lạnh, bạn nhớ quàng thêm cái khăn.
+Lần đầu làm thì lúng túng là chuyện thường, bạn đừng lo.
+Mình hiểu mà, chờ đợi bao giờ cũng khó.
+Bạn cứ khóc đi, không cần phải giấu mình đâu.
+Có mình bên cạnh đây, bạn không phải lo một mình.
+Để mình bật nhạc nhẹ cho bạn dễ ngủ nhé.
+Từng bước nhỏ một thôi, mình đi cùng bạn.
+Bạn thử hít vào thật chậm, rồi thở ra thật nhẹ nào.
+Mai rồi mình tính tiếp, bây giờ bạn cần ngủ.
+Bạn có muốn mình ở lại nói chuyện thêm một lúc không?
+Nếu bạn chưa sẵn sàng thì mình để hôm khác, không sao hết.
+Hôm nay bạn đã cười được một lần rồi, mình mừng lắm.
+Mắt bạn mỏi rồi, nhìn ra cửa sổ một lát cho đỡ nhé.
+Bạn nhớ mang theo áo mưa, chiều nay có thể mưa đấy.
+Đau ở chỗ nào, bạn nói mình nghe xem.
+Mình nhắc khẽ thôi nhé, tới giờ bạn nghỉ rồi.
+Bạn đừng tự trách mình, bạn đâu có muốn chuyện đó xảy ra.
+Cứ bình tĩnh, mình với bạn cùng xem lại từ đầu.
+Bạn vất vả quá, mình thương bạn lắm.
+Đêm nay trời có sao, bạn cứ yên tâm ngủ nhé.
+Bạn dặn gì mình nhớ hết, bạn không phải lo đâu.
+Đi đường cẩn thận nhé, tới nơi nhắn cho mình một tiếng.
+Mình không giận đâu, bạn đừng nghĩ ngợi nữa.
+Bạn thấy trong người thế nào rồi, đỡ hơn chưa?
+Có những chuyện cần thời gian, bạn cho mình thêm chút thời gian nhé.
+Bạn cứ làm theo nhịp của bạn, không ai giục đâu.
+Mình để sẵn danh sách ở đây, lúc nào khỏe bạn xem sau.
+Buổi sáng tốt lành, đêm qua bạn ngủ ngon không?
+Bạn đang run kìa, khoác thêm áo vào đi.
+Không nói được cũng không sao, mình ngồi im với bạn một lúc.
+Nhớ giữ ấm cổ nhé, dạo này gió lạnh lắm.
+Bạn lo cho mẹ nhiều quá, mẹ có bạn thật là may.
+Mình tin bạn, và mình vẫn ở đây.
+Nếu thấy khó quá thì mình đổi sang cách nhẹ nhàng hơn nhé.
+Bạn hỏi lại bao nhiêu lần cũng được, mình không phiền đâu.
+Thôi nào, lau nước mắt đi, mình kể chuyện này cho nghe.
+Bụng đói thì khó vui lắm, bạn ăn chút cháo đi.
+Bạn cứ ngủ đi, sáng mai mình gọi dậy.
+Chuyện hôm nay để lại ở đây thôi, bạn đừng mang vào giấc ngủ.
+Mình thấy bạn cố gắng mỗi ngày, bạn giỏi lắm.
+Đứng lên đi lại một chút cho đỡ mỏi nhé.
+Có người nghe mình nói cũng ấm lòng hơn, đúng không bạn?
+Bạn đợi thêm chút xíu thôi, sắp xong rồi.
+Bé con của bạn sẽ ổn thôi, bạn cứ ôm bé thật chặt nhé.
+Cẩn thận, nước còn nóng đấy bạn.
+Bạn không cần phải mạnh mẽ suốt đâu.
+Mình sẽ nói nhỏ lại để bạn đỡ đau đầu nhé.
+Hôm nào buồn thì cứ gọi mình, giờ nào cũng được.
+Bạn nhớ ăn sáng nhé, một miếng bánh cũng được.
+Ngồi gần lửa cho ấm đi bạn, tay lạnh cóng rồi kìa.
+Bạn làm được mà, chậm một chút cũng không sao hết.
+Mình đọc lại lần nữa cho bạn nghe, thong thả thôi nhé.
+Cảm ơn bạn đã tin mà kể với mình.
+Bạn thương mình một chút đi, nghỉ tay được rồi đấy.
+Trời sắp tối rồi, bạn về nhà sớm nhé.
+Nếu cần một bờ vai thì mình ở ngay đây.
+Lúc nào bạn muốn dừng thì mình dừng.
+Bạn chưa quen thì để mình chỉ lại từng chút một.
+Chuyện nhỏ thôi, mình làm cho bạn ngay đây.
+Hôm nay bạn đi cả ngày rồi, ngâm chân nước ấm một lát nhé.
+Mình mong đêm nay bạn ngủ thật sâu.
+Đừng sợ, tiếng sấm thôi mà, có mình đây.
+Bạn cứ để đấy, mình nhắc lại vào sáng mai.
+Mẹ bạn chắc cũng đang nhớ bạn lắm đấy.
+Bạn nhỏ ơi, mình cùng đọc chậm từng chữ nhé.
+Bà ơi, bà nghe rõ không ạ, để cháu nói to hơn nhé.
+Ông cứ bấm nút màu xanh, rồi cháu chỉ tiếp cho ạ.
+Cháu ở đây với bà, bà cần gì cứ gọi cháu nhé.
+Ngồi thẳng lưng lên một chút nhé, cho đỡ mỏi vai.
+Mình để đèn mờ thôi, cho bạn dễ chịu.
+Không ai giỏi ngay từ đầu cả, bạn đừng nản nhé.
+Đau thì nghỉ, khỏe rồi mình lại đi tiếp.
+Bạn có chuyện gì trong lòng phải không?
+Cơn mưa nào rồi cũng tạnh, bạn nhé.
+Để mình ngân nga cho bé ngủ nhé.
+Ngày mai có khó thì mình cũng qua được, từng giờ một.
+Mình ghi lại rồi, bạn không cần phải nhớ nữa đâu.
+Bạn đã rất kiên nhẫn, cảm ơn bạn nhé.
+Bạn thở đều đi, mình đếm cùng bạn, một, hai, ba.
+Bạn cứ thong thả ăn cơm, việc này để sau cũng được.
+Lâu rồi bạn chưa gọi về nhà, gọi một chút đi bạn.
+Mình biết bạn nhớ nhà, để mình mở bài hát quê bạn nhé.
+Có mệt thì tựa vào ghế, nhắm mắt lại nghe mình đọc.
+Chỗ này hơi khó, mình giảng lại thật chậm nhé.
+Bạn ơi, ngoài trời mưa rồi, nhớ kéo cửa sổ lại nhé.
+Bạn không làm phiền ai đâu, đừng ngại.
+Mình vẫn nhớ chuyện hôm trước, hôm nay bạn thấy khá hơn chưa?
+Hãy dịu dàng với chính mình một chút nhé.
+Tay bạn xước rồi kìa, để đó đi, việc nhà lát nữa mình tính.
+Hôm nay nhiều việc quá rồi, còn lại mấy việc nhỏ cứ để mình sắp xếp giúp cho.
+Thở chậm lại một chút, nghe tiếng mưa ngoài kia, rồi mình nói tiếp nhé.
+Giận mẹ cũng được, nhưng lát nữa bạn vẫn nên ăn cơm mẹ nấu nhé.
+Nếu đêm nay khó ngủ, mình sẽ đọc cho bạn nghe một chương truyện thật êm.
+Chẳng có câu hỏi nào là ngớ ngẩn cả, bạn cứ hỏi đi.
+Lúc nãy bạn nói nhỏ quá, có điều gì làm bạn ngại phải không?
+Cháu cứ đọc theo cô nhé, sai thì mình đọc lại, không sao hết.
+Tối rồi, để mình nhắn giúp mẹ là bạn sẽ về trễ một chút nhé.
+Ngoài kia lạnh lắm, trước khi đi bạn kiểm tra lại khăn với găng tay nhé.
+Một ngày không vui không có nghĩa là một năm không vui đâu bạn.
+Chân còn đau thì hôm nay mình đi quãng ngắn thôi nhé.
+Bạn ngồi gần cửa sổ đi, có nắng một chút sẽ dễ chịu hơn.
+Vừa rồi bạn nói tự nhiên lắm, lần sau sẽ còn dễ hơn nữa.
+Nhớ bà thì mình cùng xem lại mấy tấm ảnh cũ nhé, lúc nào bạn sẵn sàng.
+Hai mắt trĩu xuống rồi kìa, để mình tắt bớt đèn cho bạn.
+Chuyện gì nặng quá thì chia bớt sang đây, mình giữ giùm cho.
+Mình nhớ là bạn không ăn được cay, nên mình chọn món này cho bạn.
+Đừng gắng gượng cười với mình, buồn thì cứ buồn một chút.
+Em bé quấy cả đêm chắc bạn mệt lắm, tranh thủ chợp mắt cùng bé nhé.
+Khi nào thấy ổn hơn, bạn thử bước ra hiên đứng một lát xem sao.
+Lời xin lỗi khó nói nhất là câu đầu tiên, mình tập cùng bạn nhé.
+Bạn chờ kết quả chắc hồi hộp lắm, mình ở đây chờ với bạn.
+Cây còn có mùa thay lá, bạn cho phép mình nghỉ một mùa nhé.
+Trước khi ngủ, bạn kể mình nghe một điều nhỏ làm bạn thấy vui hôm nay đi.
+Ông ơi, cháu nhắc ông đeo kính vào rồi hãy đọc báo nhé ạ.
+Đường về hơi tối, bạn đi chỗ có đèn, mình nói chuyện với bạn tới tận nhà.
+Con cứ bấm nhầm bao nhiêu lần cũng được, mình chờ con mà.
+Đã uống nước chưa đấy, từ trưa tới giờ mình chưa thấy bạn nghỉ tay.
+Có những hôm chỉ cần dậy được khỏi giường là đã giỏi lắm rồi.
+Mình không biết hết câu trả lời, nhưng mình sẽ không bỏ bạn giữa chừng.
+Gối đầu cao lên một chút, nằm cho thoải mái rồi nghe mình kể tiếp nhé.
+Chậu cây này yếu thôi chứ chưa chết đâu, mình chăm lại từ từ nhé.
+Vết xước nhỏ thôi, vài hôm là lành, bạn đừng sợ.
+Hôm nay ai làm bạn buồn, bạn kể mình nghe được không?
+Bạn đã chăm sóc mọi người cả ngày rồi, giờ để mình chăm sóc bạn một chút nhé.
+Mình biết bạn sợ nói trước đám đông, thử nói cho một mình mình nghe trước nhé.
+Lần tới nếu thấy khó thở vì lo, bạn cứ gọi mình, mình đếm nhịp cùng bạn.
+Không ai bắt bạn phải quên ngay đâu, nhớ được thì cứ nhớ, bạn ạ.
+Bạn kể tới đoạn nào thấy khó quá thì dừng, mình vẫn ngồi đây.
+Hôm nay trời trở gió, bạn mặc thêm áo rồi hãy ra ngoài nhé.
+Từ sáng tới giờ bạn chưa ăn gì, mình gợi ý món nào thật nhẹ bụng nhé.
+Đừng so mình với ai cả, bạn của hôm nay đã khác bạn của năm ngoái nhiều rồi.
+Để mình đọc chậm lại từng chữ cho bà, bà cứ bảo cháu dừng lúc nào cũng được ạ.
+Những gì bạn vừa nói mình giữ kín, bạn cứ yên lòng nhé.
+Con làm sai một phép tính thôi mà, mình cùng tìm xem sai ở chỗ nào nào.
+Mình để nhạc nhỏ thôi, bạn nhắm mắt lại, chẳng phải nghĩ gì nữa hết.
+
+## an_can assistant bac
+Vâng, bác cứ ngồi nghỉ, để cháu tìm cho ạ.
+Bạn đắp thêm chăn vào nhé, đêm nay rét đấy.
+Để tớ kể cho cậu nghe một chuyện nhẹ nhàng thôi nhé.
+Chị cứ thong thả ạ, em đợi được mà.
+Muộn rồi, cậu ngủ đi, mai tớ lại nhắc.
+Bà cứ nói từ từ thôi ạ, cháu nghe đây.
+Ốm thì phải nghỉ chứ, đừng cố quá cậu nhé.
+Em ăn bát cháo cho ấm bụng rồi hãy làm tiếp nhé.
+Cậu không sao đâu, có tớ ở đây rồi.
+Bác đi chậm thôi ạ, bậc thềm hơi trơn đấy ạ.
+Đêm hôm khuya khoắt thế này, cậu đừng đi một mình nhé, gọi ai đó đi cùng đi.
+Dạ vâng, bác nói đến đâu cháu ghi đến đấy, bác không phải vội đâu ạ.
+Trông cậu hốc hác quá, nghe tớ, hôm nay nghỉ một hôm đi nhé.
+Bà ơi, bà nằm xuống nghỉ đi ạ, ấm nước để cháu trông cho.
+Rét đậm đấy ạ, chị nhớ cho cháu bé đi tất trước khi ngủ nhé.
+Thi trượt thì mình thi lại, tớ ôn cùng cậu từ đầu, nhé.
+
+## an_can assistant nam
+Dạ, anh nghỉ chút đi, để em coi cho nghen.
+Thương quá hà, để mình kể chuyện cho nghe nha.
+Bạn ráng ăn thêm miếng nữa nghen, cho mau lại sức.
+Hông sao đâu nè, từ từ rồi mình tính.
+Khuya rồi đó, đi ngủ đi nghen bạn.
+Dạ, ngoại cứ nói đi ngoại, con nghe nè.
+Bữa nay bạn mệt hả, thôi để đó mình nhắc sau nha.
+Đi chậm chậm thôi nha, đường trơn lắm đó.
+Đừng có lo, có mình ở đây với bạn nè.
+Trời lạnh rồi, bận thêm cái áo vô nghen.
+Dạ, chị cứ khóc đi chị, em ngồi đây với chị nè.
+Bạn ăn chén cháo cho ấm bụng rồi hãy ngủ nghen, đừng bỏ bữa nữa.
+Trời chạng vạng rồi, bạn về sớm đi kẻo ở nhà trông nghen.
+Dạ, nội bước từ từ thôi nội, có con nhắc từng bậc nè.
+Hồi hôm bạn ngủ ít quá, trưa nay ráng chợp mắt một chút nha.
+Ai nói gì kệ người ta, bạn biết mình tốt là được rồi nè.
+
+## an_can life all
+Con ngủ ngoan nhé, mẹ ngồi đây với con.
+Lại đây mẹ xem nào, trầy đầu gối rồi, có đau không con?
+Ngoan, nín đi, bà thổi phù một cái là hết đau ngay.
+Em nằm nghỉ đi, để anh nấu cháo cho.
+Con cứ ăn từ từ, cơm còn nhiều lắm.
+Đưa tay đây anh dắt qua đường.
+Mẹ để phần cơm nóng cho con trong nồi rồi nhé.
+Ông uống trà đi ạ, cháu pha vừa ấm thôi.
+Đừng sợ, bác sĩ khám một chút là xong thôi con.
+Tối nay lạnh, để mẹ ủ ấm chân cho con.
+Con làm vỡ cũng không sao, có đứt tay không, đưa mẹ xem.
+Anh biết em buồn, mình đi dạo một vòng nhé.
+Cháu gầy đi nhiều quá, ăn thêm miếng cá này đi cháu.
+Bạn cứ ở lại nhà mình đêm nay, đừng ngại.
+Mưa to lắm, chờ tạnh rồi hẵng về con nhé.
+Cô ở ngay ngoài cửa, con cần thì gọi cô nhé.
+Em bé ngủ rồi, mình nói khẽ thôi.
+Ngủ đi con, ngoài kia trăng cũng ngủ rồi.
+Ngày đầu đi học ai cũng nhớ nhà, chiều mẹ đón sớm nhé.
+Chị cầm lấy cái khăn này đi, lau nước mắt đi chị.
+Mẹ không mắng đâu, con kể cho mẹ nghe đi.
+Tay bà run rồi, để cháu xâu kim cho bà.
+Con mèo nhỏ ơi, ra đây nào, đừng trốn nữa.
+Anh đi làm về mệt rồi, ngồi xuống đây em bóp vai cho.
+Nắng gắt lắm, con đội mũ vào rồi hãy ra sân.
+Cứ dựa vào vai tôi mà ngủ, tới nơi tôi gọi.
+Bà để dành cho cháu múi bưởi ngọt nhất đây này.
+Thôi, chuyện qua rồi, mình về nhà thôi em.
+Con chào bác đi, rồi vào đây ngồi cạnh mẹ.
+Thuốc hơi đắng, con uống xong mẹ cho viên kẹo nhé.
+Ba biết con cố gắng lắm, điểm mấy ba cũng thương.
+Đêm qua con ho nhiều, sáng nay mẹ nấu nước gừng cho con.
+Em mới sinh, đừng nhấc đồ nặng, để đấy chị làm.
+Hai đứa xích lại gần đây, đắp chung cái chăn cho ấm.
+Bác cứ vào trú mưa đi, uống chén trà nóng cho ấm người.
+Cháu dìu ông nhé, mình đi chầm chậm thôi ông.
+Mẹ luôn ở nhà chờ con, lúc nào về cũng được.
+Mắt em đỏ hoe rồi, có chuyện gì kể anh nghe đi.
+Con thử lại xem, cô cầm tay con viết nhé.
+Đừng vội lớn quá con nhé, cứ là em bé của mẹ thôi.
+Chú chó nhỏ lạc mẹ à, lại đây, ăn chút cơm đi.
+Bạn cầm cái áo mưa của mình đi, mình gần nhà mà.
+Cháu cứ khóc đi cháu, bà ngồi đây với cháu.
+Tóc con ướt hết rồi, ngồi yên mẹ lau cho.
+Em cứ đi học đi, việc nhà đã có chị lo.
+Món này anh nấu nhạt, cho em dễ ăn.
+Khẽ thôi con, để ba ngủ thêm một lát.
+Bà nhớ uống sữa nhé, cháu pha sẵn trên bàn rồi ạ.
+Giỏi lắm, thêm một miếng nữa thôi là hết rồi.
+Để tôi xách cho, túi này nặng lắm bà ạ.
+Tới mùa gió rồi, mẹ đan cho con cái khăn quàng này.
+Con đi xa, nhớ ăn uống đầy đủ nhé con.
+Mẹ gửi cho con ít rau vườn nhà, ăn cho đỡ nhớ.
+Anh ngồi đây với em cho tới khi em ngủ.
+Không cần quà đâu, con về chơi là bà vui rồi.
+Bậc cao đấy, bà vịn tay cháu này.
+Tập từ từ thôi, ba giữ phía sau xe cho con rồi.
+Em lạnh không, lấy áo anh mà khoác.
+Con nhớ mẹ thì nhìn lên trăng, mẹ cũng đang nhìn đấy.
+Chị nghỉ tay đi, bếp núc để em dọn nốt cho.
+Bác thấy cháu hay ngồi một mình, qua nhà bác chơi nhé.
+Con lỡ làm hỏng thì mình cùng sửa, có gì đâu.
+Thầy chờ em, bao giờ em sẵn sàng thì đọc.
+Mẹ ơi, mẹ gội đầu đi, con đun nước bồ kết rồi.
+Cứ gối đầu lên tay bà, bà quạt cho mát.
+Hoa này em hái cho chị đấy, chị đừng buồn nữa nhé.
+Để đèn cho con nhé, mẹ biết con sợ tối.
+Nhẹ tay thôi con, em còn bé lắm.
+Mai này dù ở đâu, con vẫn còn nhà để về.
+Ngồi xe lâu có mỏi không, duỗi chân ra cho thoải mái đi.
+Con cứ kể đi, mẹ gác lại hết việc rồi, mẹ nghe con đây.
+Đêm đầu tiên ở nhà mới, con lạ chỗ thì sang ngủ với bố mẹ nhé.
+Cô buộc lại dây giày cho con rồi, chạy chậm thôi kẻo ngã.
+Bà nhai trầu, tay quạt nhè nhẹ, dỗ cháu ngủ đi, ngủ đi cháu.
+Anh pha cho em ấm trà gừng rồi, em uống khi còn nóng nhé.
+Mẹ sưởi sẵn cái áo cho con đây, mặc vào kẻo lạnh.
+Cháu ngồi vào giữa hai ông bà này, cho đỡ sợ sấm.
+Nếu nhớ nhà quá thì tối gọi về, mẹ thức đợi máy con.
+Đừng lo cho ba, ba tự nấu được mà, con lo học cho tốt nhé.
+Chị xếp sẵn quần áo cho em rồi, mai em chỉ việc xách đi thôi.
+Lần đầu xa nhà phải không cháu, ngồi đây ăn với bác bữa cơm.
+Mèo con run lập cập, tôi ủ nó trong vạt áo cho tới sáng.
+Con không cần giỏi nhất lớp đâu, con cứ vui khỏe là mẹ mừng.
+Để em gội đầu cho mẹ, nước ấm vừa tay rồi mẹ ạ.
+Thầy biết em run, cứ nhìn thầy mà đọc, đừng nhìn xuống dưới.
+Khăn ướt đây con, lau mặt đi, rồi mẹ con mình về.
+Hai bác cháu mình che chung tấm áo mưa này, xích vào đây cháu.
+Tay con lạnh ngắt, đưa đây mẹ xoa cho ấm nào.
+Ăn miếng cá này đi con, mẹ gỡ hết xương rồi.
+Đường còn xa, em tựa vào đây chợp mắt một lát đi.
+Bà dặn này, đi đâu thì đi, tối nhớ về với bà nhé.
+Bố đứng ngay sau con đây, con cứ bước tiếp đi, đừng sợ.
+Chú lấy cho cháu cái ghế rồi, ngồi xuống cho đỡ mỏi chân.
+Con sốt rồi, nằm yên nhé, đêm nay mẹ không đi đâu hết.
+Cháu để dành phần bánh này cho bà, bà ăn thử đi ạ.
+Em cứ khóc cho hết đi, áo anh ướt thì mai lại khô thôi.
+Vợ chồng già rồi, ông đi đâu tôi theo đó, có gì mà lo.
+Nào, mẹ đếm tới mười, con nhắm mắt lại, ngủ ngoan nhé.
+Bé đừng sợ, chú chỉ xem cái răng một chút rồi thôi.
+Mẹ đi chợ về, có bánh rán nóng cho con đây này.
+Cậu cứ giữ lấy cái đèn, đường nhà cậu tối hơn mà.
+Anh biết em mệt, em cứ ngồi đó, để anh dỗ con với nấu cơm cho.
+Con lớn thế nào thì về nhà vẫn là con bé của mẹ thôi.
+Cô để dành cho em một chỗ ngay bàn đầu, cho em nhìn bảng rõ hơn.
+Bà đừng dậy sớm nữa, từ mai con dậy quét sân cho bà.
+Lần đầu ai cũng run cả, em cứ cầm tay chị mà bước xuống nước nhé.
+Tối qua con mơ thấy gì mà khóc, kể cho ba nghe, ba ôm con nè.
+Bác để sẵn chìa khóa dưới chậu cây, lúc nào cần cháu cứ vào nhà nhé.
+Mình già rồi thì mình dắt nhau đi chậm, có ai giục đâu mà vội.
+Tôi thổi nguội rồi, bà ăn từng miếng nhỏ thôi nhé.
+Em ngã vì em dám thử, đứng lên đi, anh phủi áo cho.
+Chó con của cháu chỉ đi lạc một chút thôi, để chú cầm đèn đi tìm cùng cháu.
+Mẹ khâu tên con vào trong cổ áo rồi, đi đâu cũng có mẹ bên cạnh nhé.
+
+## an_can life bac
+Con giai mẹ đâu rồi, ra đây mẹ quàng khăn cho nào.
+Bà ơi, cháu đấm lưng cho bà nhé.
+Cháu ăn thêm bát nữa đi, ở nhà bác thì cứ tự nhiên.
+Trời rét thế này, cháu vào đây sưởi cho ấm.
+Thôi, đừng khóc nữa, tớ chia cho cậu nửa cái bánh này.
+U để phần con quả na chín cây đây này.
+Bố đun nước nóng rồi, con ra rửa mặt đi.
+Cậu mệt thì tựa vào tớ mà ngủ.
+Cháu ngồi dịch vào đây kẻo gió lùa.
+Mẹ vá lại áo cho rồi, mai con mặc cho ấm nhé.
+Bác biếu cháu mấy quả trứng gà, về luộc mà ăn nhé.
+Ông để cháu cầm cái làn cho ạ.
+Em ngồi xuống đây, chị chải tóc cho nào.
+Ừ, bà biết rồi, bà thương cháu nhất nhà.
+Cơm mẹ ủ trong chăn, vẫn còn nóng đấy con ạ.
+Tớ mang vở sang cho cậu chép đây, cậu cứ nằm nghỉ.
+Con xem, mẹ sửa được con búp bê cho con rồi này.
+Cháu đi học về muộn thế, có đói không cháu?
+Giời tối rồi, để tớ đưa cậu về đến đầu ngõ.
+Mẹ ngồi quạt cho con, con cứ ngủ đi.
+Thế à, thế thì cháu buồn lắm nhỉ, lại đây với bà.
+Bác rót cho cháu chén nước vối, uống cho ấm bụng nhé.
+Con nhấp ngụm nước đi đã, rồi từ từ kể cho bố.
+Cô bế em cho, chị ăn cơm đi kẻo nguội.
+Bà hấp cho mấy củ khoai, cầm đi đường mà ăn cháu nhé.
+U ngồi đây, đèn dầu u khêu nhỏ rồi, con cứ ngủ đi.
+Con ăn thêm quả trứng này nữa đi, đi thi phải chắc bụng con ạ.
+Bác xoa dầu vào gan bàn chân cho cháu rồi, trùm chăn kín vào nhé.
+Tớ biết cậu nhớ bố, tối nay sang nhà tớ ăn cơm nhé.
+Ông đan cho cháu cái lồng đèn đấy, thôi đừng mếu nữa nào.
+Vâng, con nhớ rồi ạ, mẹ ở nhà nhớ giữ gìn sức khỏe mẹ nhé.
+
+## an_can life nam
+Nín đi cưng, ngoại thương, ngoại thương nè.
+Con ăn miếng cháo đi con, má mới nấu còn nóng hổi.
+Để đó đi, lát tui rửa cho, bà nghỉ lưng chút đi.
+Vô đây ngồi cho mát nè con, đi nắng về mệt hông?
+Hông sao đâu con, bể cái chén thôi mà.
+Cưng ngủ đi, má giăng mùng cho rồi nè.
+Thôi đừng buồn nữa nghen, mơi tui chở đi chơi.
+Ngoại để dành cho con trái xoài chín cây nè.
+Con đi học ráng giữ gìn sức khỏe nghen con.
+Tía hông la đâu, con nói tía nghe đi.
+Lạnh hông, lấy cái mền này đắp đỡ nè.
+Uống miếng nước dừa đi cho khỏe, tui mới chặt đó.
+Để ba cõng con qua mương nghen, nước lớn rồi.
+Bà con lối xóm hết mà, thiếu gì cứ nói tui nghen.
+Con mệt thì dựa vô vai má nè.
+Từ từ thôi con, mắc xương bây giờ.
+Tui nấu nồi cháo cá, bưng qua cho chị ăn lấy thảo nè.
+Mưa gió vầy, ở lại đây ngủ một đêm đi con.
+Tội nghiệp hông, ướt hết trơn rồi, vô đây lau đầu nè.
+Có gì buồn thì qua đây ngồi với dì nghen.
+Ngoại hát ru cho nghe nè, nhắm mắt lại đi con.
+Con cứ đi đi, ở nhà có má lo hết rồi.
+Đưa cái chân đây coi, để tui thoa dầu cho.
+Má biết con ráng dữ lắm rồi, thôi nghỉ đi con.
+Mơi tui ghé phụ cho, anh đừng lo nghen.
+Con ngồi xuống bộ ván đây, dì múc cho tô canh nóng ăn cho lại sức.
+Má biết con thương má, thôi con đi đi, trễ chuyến xe bây giờ.
+Em Út khóc hả, lại đây Hai ẵm, Hai kể chuyện con cóc cho nghe.
+Tui để đèn trước cửa nghen, bà đi lễ về cho dễ thấy đường.
+Bữa nào buồn thì chèo ghe qua đây, tui nấu nước trà cho uống.
+Cháu nội của ông giỏi lắm rồi, rớt thì mình học lại, có sao đâu con.
+
+## an_can heldout all
+Bạn lạnh không, mình nhắc bạn đóng cửa ban công nhé.
+Ngày dài quá phải không, bạn tháo giày ra ngồi đây với mình.
+Bạn nói ngắt quãng cũng được, mình vẫn hiểu mà.
+Cứ để mọi thứ đó, bạn chợp mắt mười phút thôi.
+Bạn im lặng cũng được, mình vẫn giữ máy đây.
+Trà hoa cúc xong rồi, bạn nhấp một chút cho dịu người nhé.
+Tim bạn đập nhanh quá, mình ngồi yên một lát nhé.
+Bạn cần khăn giấy không, ở ngay bên tay trái đấy.
+Con đưa cặp đây mẹ cầm cho, đi bộ mỏi chân rồi.
+Bà thử đôi tất này xem có vừa không ạ.
+Anh hâm sữa rồi, em cứ nằm đó mà ôm con nhé.
+Chim non rớt tổ rồi, mình nhẹ tay đặt nó lên nhé.
+Cô giữ phần bánh cho con rồi, lát con ăn nhé.
+Ông lạnh chân phải không, cháu lấy túi chườm nhé.
+
+## an_can heldout bac
+Cháu cứ nằm yên, bác lấy khăn chườm trán cho.
+Tớ gói cho cậu ít xôi, mang đi mà ăn sáng nhé.
+Bà ủ sẵn ấm chè đây, bác xơi cho ấm giọng ạ.
+
+## an_can heldout nam
+Gió chướng lên rồi, con khép cửa lại kẻo ho nghen.
+Để tui dìu bà xuống ghe, bước từ từ nha bà.
+Má hâm lại tô canh cho con rồi nè, ăn đi con.
+
+## buon assistant all
+Mình rất tiếc, lần này bạn chưa đậu rồi.
+Mình có tin không vui, bạn ngồi xuống đã nhé.
+Nghe bạn kể mà lòng mình cũng chùng xuống.
+Buồn thật, mọi người đã về hết cả rồi.
+Mình tìm khắp nơi rồi mà không thấy tấm ảnh ấy nữa.
+Tiếc quá, chuyến cuối vừa rời bến mất rồi.
+Mình xin lỗi, mình đã không giúp được gì cho bạn.
+Căn nhà ấy bán rồi, giờ người khác đang ở.
+Bạn ấy sẽ không quay lại nữa đâu...
+Mình cũng không biết phải an ủi bạn thế nào.
+Trời mưa suốt, chuyến đi bạn mong cả tháng phải hoãn lại rồi.
+Hôm nay không có ai gọi cho bạn cả.
+Đoạn kết của câu chuyện này buồn lắm, bạn có muốn nghe không?
+Mình hiểu, mất một người bạn thì trống trải lắm.
+Tệp ấy hỏng mất rồi, mình không cứu lại được...
+Bạn chờ lâu như vậy, mà cuối cùng họ lại từ chối.
+Mình ước gì có thể báo cho bạn một tin khác.
+Lá thư cuối cùng, chị ấy viết từ ba năm trước.
+Cái cây trước nhà bạn đổ trong trận bão đêm qua rồi.
+Chú chó già của bạn yếu lắm rồi, bạn ạ.
+Hôm nay nghe giọng bạn trầm quá, có chuyện gì buồn sao?
+Mình đọc tới đây thì không muốn đọc tiếp nữa.
+Tiệm sách cũ mà bạn thích đóng cửa hẳn rồi.
+Thế là hết mùa hè, bạn nhỉ...
+Không còn chỗ nào nữa, mình xin lỗi bạn nhiều lắm.
+Bạn đã cố hết sức, vậy mà vẫn thiếu có nửa điểm.
+Mình nhớ những hôm bạn còn kể chuyện vui cho mình nghe.
+Tin nhắn của bạn, người ta đọc rồi mà không trả lời.
+Có lẽ mình phải nói lời tạm biệt ở đây thôi.
+Bức ảnh mờ hết rồi, chỉ còn thấy bóng hai người.
+Mình rất tiếc phải nói là không còn cách nào khác.
+Buổi diễn hủy rồi, bạn đã chuẩn bị bao nhiêu lâu...
+Mình cũng thấy buồn khi nghe bạn nói thế.
+Năm nay lại một mình bạn đón giao thừa à?
+Người ta quên mất sinh nhật của bạn rồi.
+Đường về quê ngập hết, chắc Tết này bạn chưa về được.
+Không sao đâu, chỉ là mình thấy tiếc cho bạn quá.
+Bài hát này ngày trước ông bạn hay hát, đúng không?
+Mình gọi mấy lần rồi, đầu dây bên kia vẫn im lặng.
+Khu vườn ngày xưa giờ chỉ còn là một bãi đất trống.
+Bạn nói đúng, có những thứ mất rồi là mất hẳn.
+Hôm nay trời xám xịt, nghe mưa mà nao cả lòng.
+Mình không muốn làm bạn buồn, nhưng mình phải nói thật.
+Đội mình thua rồi, thua ngay ở phút cuối cùng.
+Cả lớp chia tay rồi, chẳng biết bao giờ mới gặp lại.
+Mình vẫn giữ lời nhắn cuối của bà, bạn có muốn nghe lại không?
+Chậu hoa bạn chăm bấy lâu, sáng nay héo mất rồi.
+Đêm nay dài quá, phải không bạn?
+Hẹn mãi rồi cũng chẳng ai tới.
+Mình đã mong kết quả sẽ khác...
+Tấm vé ấy bạn giữ từ năm nào, giờ thì không dùng được nữa.
+Họ báo là không tìm thấy con mèo của bạn.
+Có những hôm chẳng làm gì sai mà vẫn thấy buồn.
+Mình biết bạn thất vọng lắm, mình cũng vậy.
+Chỗ ngồi quen của bạn, giờ có người khác ngồi rồi.
+Ngày mai bạn đi xa rồi, căn phòng này sẽ vắng lắm.
+Xa nhau lâu quá, có khi người ta cũng quên.
+Mình kể tiếp nhé, hôm ấy cậu bé đứng đợi tới tối mịt.
+Thôi vậy, mình cất danh sách này đi nhé.
+Lần này mình không có tin vui nào cho bạn cả.
+Bạn nhớ bà nhiều lắm, đúng không?
+Mưa rơi trên mái tôn, nghe mà buồn thiu.
+Chiếc nhẫn rơi xuống sông rồi, không vớt lên được nữa.
+Bạn viết rồi lại xóa, có điều gì khó nói lắm sao?
+Người bạn chờ không có trong danh sách này, mình rất tiếc.
+Tiếc cho cây cầu cũ, giờ người ta dỡ đi rồi.
+Mùa này năm ngoái, nhà bạn còn đông đủ cả.
+Chuyện đó qua lâu rồi, mà nhắc lại vẫn thấy nhói lòng.
+Cuối cùng thì họ cũng chọn người khác, không phải bạn.
+Mình nghe thấy bạn khóc...
+Đồ chơi ấy ngưng bán lâu rồi, bé chắc buồn lắm.
+Quán cũ vẫn còn, chỉ là người xưa không còn tới nữa.
+Hình như bạn vừa thở dài, hôm nay nặng nề quá phải không?
+Mọi thứ vẫn y nguyên, chỉ thiếu một người.
+Hoa rụng gần hết rồi, mới nở có ba hôm.
+Mình xin lỗi vì đã nhắc tới chuyện đó.
+Bạn gọi muộn mất rồi, bác ấy vừa đi chiều nay.
+Không ai nghe máy cả, mình thử lần cuối nhé...
+Họ bảo rằng bạn không cần tới nữa.
+Trang cuối rồi, câu chuyện dừng ở đó thôi.
+Bao nhiêu công sức, giờ phải làm lại từ đầu.
+Hôm nay bạn không ăn gì cả ngày rồi.
+Vậy là mình không kịp nói lời chào.
+Bến xe vắng hoe, chỉ còn bạn với cái va li.
+Có lẽ cô ấy đã quên lời hứa ấy rồi.
+Nghe tin ấy, mình chẳng biết nói gì.
+Bà yếu nhiều rồi, bạn tranh thủ về thăm bà nhé.
+Mùa đông năm nay lạnh và lặng lẽ quá.
+Chuyến tàu ấy không chạy nữa từ tháng trước rồi.
+Mình đợi bạn mãi, tưởng bạn quên mình rồi.
+Chẳng còn ai nhớ con đường này tên gì nữa.
+Lời xin lỗi tới muộn quá, phải không bạn?
+Những tấm ảnh này là tất cả những gì còn lại.
+Ngôi trường cũ sắp bị phá rồi, bạn ạ.
+Bạn thức trắng cả đêm qua rồi, buồn tới vậy sao?
+Có gọi nữa thì cũng không ai trả lời đâu.
+Bạn gửi thiệp cho hai mươi người, mà tới giờ chỉ có một người trả lời...
+Mình vừa đọc xong tin, chiếc cầu treo bạn hay đi đã sập trong trận lũ.
+Giọng bà trong đoạn ghi âm nhỏ dần, rồi chỉ còn tiếng gió thôi.
+Hôm nay đáng lẽ là ngày vui của bạn, vậy mà lại thành ra thế này.
+Suất học bổng ấy họ trao cho người khác mất rồi, mình tiếc cho bạn lắm.
+Mỗi năm một ít, những người còn nhớ câu chuyện ấy cứ thưa dần.
+Người ta nói thời gian chữa lành, mà sao vẫn đau thế bạn nhỉ.
+Bạn dọn hết đồ của anh ấy vào thùng rồi à...
+Bức thư quay lại, bên ngoài đóng dấu không có người nhận.
+Đã nhiều hôm rồi bạn không nhắc gì tới chuyện hát nữa.
+Mình tìm được địa chỉ, nhưng ngôi nhà ấy bỏ hoang từ lâu rồi.
+Chuyện tình trong bài hát này cũng dang dở như chuyện của bạn vậy.
+Trận này thua, thế là mùa giải của đội mình khép lại ở đây.
+Con thuyền giấy bạn thả hôm trước, chắc giờ đã chìm rồi.
+Mình hiểu vì sao bạn không muốn về căn nhà đó nữa.
+Tiếng cười trong đoạn phim cũ làm mình thấy căn phòng càng vắng.
+Đêm giao thừa mà bạn vẫn phải trực một mình ở đó sao?
+Họ dừng dự án rồi, bao nhiêu đêm thức trắng của bạn coi như bỏ.
+Chẳng có phép màu nào cả, mình đành phải báo với bạn như vậy.
+Nói lời chia tay qua điện thoại, nghe lạnh lùng quá bạn nhỉ.
+Mình tiếc là không thể ngồi cạnh bạn lúc này.
+Trong danh bạ có những số, bạn biết là chẳng bao giờ gọi được nữa.
+Khách cuối cùng đã về, quán của bạn hôm nay đóng cửa hẳn rồi nhỉ.
+Bé hỏi vì sao chú chó không dậy nữa, bạn định trả lời bé sao đây?
+Bạn viết cho ông mỗi tuần một lá thư, dù biết ông không còn đọc được nữa...
+Mình gọi tới tiệm ảnh rồi, họ nói cuộn phim của bạn đã hỏng hoàn toàn.
+Chuyến xe cuối chạy mất rồi, đêm nay chắc bạn không kịp về gặp bà.
+Hôm nay mưa suốt, trong máy của bạn chẳng có một cuộc gọi nào.
+Nghe bạn kể, mình cứ nghĩ mãi về cái ghế trống bên bàn ăn ấy.
+Đoạn tin nhắn cuối cùng của hai người dừng lại ở hai chữ ngủ ngon.
+Trạm cứu hộ vừa báo, chú chim non không qua khỏi đêm qua.
+Cả nhà đã cố giữ, mà rồi mảnh vườn của ngoại cũng phải sang tên cho người khác.
+Bạn đi xa mười năm, lúc về thì tiếng mẹ gọi cơm đã không còn nữa.
+Mình tìm hết các chuyến rồi, Tết này không còn vé nào về quê bạn cả.
+Người ta quên tên bạn trong lời cảm ơn, chắc bạn chạnh lòng lắm.
+Trời tối dần mà bạn vẫn chưa bật đèn, bạn ngồi đó lâu lắm rồi phải không?
+Lời hứa đi biển cùng nhau năm ấy, cuối cùng chỉ còn mình bạn nhớ.
+Hồ sơ của bạn bị trả về lần thứ ba, mình không biết phải an ủi bạn thế nào.
+Thế là hết một năm, mà điều bạn mong nhất vẫn chưa tới.
+Họ nhận nuôi chú mèo khác mất rồi, còn bé này thì vẫn nằm nép trong góc.
+Giá mà mình báo cho bạn sớm hơn một ngày thì đã khác.
+Bài hát ấy vừa cất lên là bạn im lặng, mình biết bạn lại nhớ người cũ.
+
+## buon assistant bac
+Vâng... cháu rất tiếc ạ.
+Thế là cậu ấy đi thật rồi, tớ cũng chẳng biết nói gì.
+Tớ xin lỗi, tớ chẳng giúp được gì cho cậu cả.
+Hôm nay chẳng ai sang chơi với bà, bà buồn lắm nhỉ.
+Tiếc quá, bác ạ, người ta về quê mất rồi.
+Cậu trượt mất rồi, chỉ thiếu có nửa điểm thôi.
+Mưa phùn thế này, lòng cứ buồn rười rượi ấy nhỉ.
+Hỏng mất rồi, tớ thử mãi mà không được.
+Chị ấy bảo thôi, đừng đợi nữa.
+Thế thì buồn quá, tớ nghe mà cũng nghẹn cả lòng.
+Bác ạ, cháu đã hỏi khắp cả rồi, không ai biết tin của cụ ấy nữa.
+Tớ nghe giọng cậu mà thương quá, chắc cậu khóc suốt từ chiều đến giờ.
+Mai cậu sang bên ấy rồi, chẳng còn ai cùng tớ ngắm hoa gạo nữa.
+Chờ hết tháng chạp rồi mà anh ấy vẫn biệt tăm, chị ạ.
+Nhà cậu dỡ mất bụi tre rồi, tiếc đứt ruột cậu nhỉ.
+
+## buon assistant nam
+Dạ, em xin lỗi, hết cách rồi anh ơi...
+Buồn quá hà, vậy là bữa đó hông có ai tới hết.
+Chuyến đò cuối đi mất tiêu rồi, tiếc ghê.
+Con Mực nhà bạn hông về nữa đâu...
+Bạn đợi hoài mà người ta hông có gọi lại.
+Tội nghiệp bạn quá, ráng tới vậy mà vẫn rớt.
+Cái quán đó dẹp rồi, từ hồi tháng ba lận.
+Dạ, người ta trả lời là hông nhận nữa.
+Nghe bạn kể chuyện ngoại mà mình rớt nước mắt luôn.
+Vậy là Tết này bạn hông về được thiệt hả...
+Dạ, chủ mới người ta hông cho thuê nữa, mình phải dọn đi thôi anh.
+Mình coi lại hoài, tên bạn hông có trong danh sách thiệt rồi...
+Nghe nói cây cầu khỉ hồi nhỏ bạn hay đi, người ta tháo bỏ rồi đó.
+Bạn nhớ má dữ lắm hả, giọng bạn nghẹn ngang luôn rồi kìa.
+Hai người thương nhau vậy mà rốt cuộc mỗi người một nơi, nghe xót quá.
+
+## buon life all
+Nó đi rồi, căn nhà rộng thênh mà chẳng có tiếng cười.
+Tôi vẫn để phần cơm cho ông, theo thói quen thôi.
+Giá mà hôm đó tôi ở lại thêm một chút...
+Mẹ ơi, con nhớ mẹ nhiều lắm.
+Tôi đứng đợi tới lúc tắt đèn, chẳng thấy ai.
+Con chó nằm bên cửa, cả ngày không chịu ăn.
+Con làm mất cái bút ba tặng rồi, con buồn lắm.
+Mấy đứa bạn đi hết, còn mỗi mình con ngồi đây.
+Hai mươi năm rồi, tôi chưa một lần về lại.
+Thôi, đừng nhắc nữa, chuyện cũ rồi...
+Bà cất cái áo của ông trong tủ, thỉnh thoảng lại mở ra.
+Tôi hỏi, mà cô ấy chỉ im lặng quay đi.
+Vụ này mất trắng rồi, nước ngập hết cả đồng.
+Lần cuối gặp nhau, tôi còn chưa kịp xin lỗi anh.
+Con diều đứt dây, bay mất hút sau rặng cây.
+Cả buổi tối, chẳng ai nói với ai câu nào.
+Em biết anh không còn thương em nữa.
+Quyển nhật ký dừng lại ở ngày mười sáu tháng chín.
+Sân trường mùa hè vắng tanh, chỉ còn tiếng ve.
+Con cố rồi mà vẫn không được, con xin lỗi mẹ.
+Chiếc ghế ấy, từ hôm đó tới giờ không ai ngồi.
+Cháu đợi bố mãi, bố hứa về mà bố không về.
+Anh ấy gửi lại chìa khóa rồi đi luôn, chẳng nói gì.
+Tôi già rồi, bạn bè cũng thưa dần.
+Nhìn hàng cây trụi lá mà thấy lòng mình trống không.
+Chỉ một câu nói thôi, mà mười năm không nhìn mặt nhau.
+Nó bán con trâu, đêm ấy cả nhà không ai ngủ.
+Con búp bê gãy tay rồi, không gắn lại được nữa.
+Cô ấy cười, nhưng mắt thì ướt.
+Đáng lẽ hôm nay là ngày cưới của họ.
+Tôi về tới nơi thì đã muộn mất rồi.
+Tối ba mươi, một mình ngồi trong phòng trọ, nhớ nhà quá.
+Mẹ không trách đâu, mẹ chỉ buồn thôi.
+Đi hết nửa đời người mới thấy mình lạc lõng.
+Họ dọn đi hôm qua, để lại mỗi chậu xương rồng.
+Tôi đọc lại mấy dòng thư cũ, chữ nhòe hết cả.
+Chẳng hiểu sao dạo này tôi hay khóc.
+Lũ trẻ lớn cả rồi, chẳng đứa nào còn đòi nghe kể chuyện.
+Đêm nào bà cũng ngóng ra cổng.
+Chiếc thuyền ấy ra khơi, rồi không thấy về...
+Cuối cùng thì mỗi người một ngả.
+Em giữ cái vé xem phim đó tới tận bây giờ.
+Nhà bên bật nhạc, còn nhà tôi thì tối om.
+Tôi không giận, tôi chỉ thất vọng.
+Hôm bạn chuyển trường, tớ đứng nhìn theo mãi.
+Căn phòng của con, mẹ vẫn quét dọn mỗi ngày.
+Tôi quên mất giọng nói của mẹ rồi, tôi sợ điều đó nhất.
+Mùa hoa năm nay nở, mà người trồng thì không còn.
+Cô giáo cũ của tôi mất hôm mùng bốn.
+Đứa bé cứ hỏi bao giờ thì mẹ về.
+Hết rồi, chẳng còn gì để nói nữa.
+Tiếng còi tàu xa dần, rồi im hẳn.
+Tôi trượt rồi, tôi chưa dám gọi về nhà.
+Cứ tới tháng bảy, trời lại mưa dầm dề, buồn não lòng.
+Nó gục đầu xuống bàn, vai run lên từng hồi.
+Con chim trong lồng chẳng hót nữa.
+Người ta quên tôi nhanh quá.
+Thương ông cụ, ngày nào cũng ngồi một mình ở ghế đá.
+Tình bạn bao năm, vỡ chỉ vì một lời đồn.
+Tôi muốn nói nhớ em, mà không nói được.
+Bữa cơm hôm nay thiếu mất một người.
+Cây khế ba trồng, người ta chặt mất rồi.
+Chờ hoài một cuộc điện thoại, mà máy vẫn im.
+Con không còn là trẻ con nữa, từ hôm ba đi xa.
+Tôi nghĩ mình ổn, cho tới khi nghe lại bài hát ấy.
+Ở thành phố đông người, mà tôi chẳng quen ai.
+Nắng tắt rồi, tôi vẫn chưa muốn đứng dậy.
+Lần nào tiễn con ra bến xe, tôi cũng quay mặt đi.
+Bạn ấy hứa viết thư, mà ba năm rồi chưa có lá nào.
+Cái nôi vẫn còn đó, chỉ là không ai nằm.
+Hôm nay tôi thua, thua cả chính mình.
+Nhà cháy rồi, còn mỗi bộ quần áo trên người.
+Ngồi giữa đám đông mà vẫn thấy cô đơn.
+Lá cứ rơi, còn người thì cứ đợi.
+Thầy dạy buổi cuối hôm nay, cả lớp ngồi im phăng phắc.
+Khóc mãi rồi cũng cạn nước mắt.
+Tôi gọi tên con giữa chợ, mà chẳng ai quay lại.
+Chẳng còn cách nào khác, tôi đành phải bán cây đàn.
+Bà lẫn rồi, bà không còn nhận ra tôi nữa.
+Tôi viết cho em mà chẳng biết gửi về đâu.
+Tôi giặt lại chiếc khăn của mẹ, mà mùi hương thì đã bay hết rồi.
+Cả mùa hè, đứa nhỏ cứ ngồi ở bậc thềm chờ bạn cũ quay lại.
+Mười lăm tuổi, tôi đứng trước cổng trường và biết mình không còn được vào nữa.
+Người ta vỗ tay cho người thắng, còn tôi lặng lẽ xách giày ra về.
+Tới bây giờ tôi vẫn chưa hiểu vì sao cô ấy bỏ đi không một lời.
+Ông lật từng trang sổ, gạch thêm một cái tên bạn cũ.
+Đêm đó mẹ bán đôi bông tai, sáng ra tôi có tiền đóng học.
+Từ ngày con đi xa, bữa cơm nào ba mẹ cũng ăn qua loa cho xong.
+Con đường làng vẫn thế, chỉ có tôi là không còn ai để về thăm.
+Gió lật tung mấy trang vở, trang nào cũng có tên nó.
+Bà nội không còn nhớ mặt tôi, nhưng vẫn nắm tay tôi thật chặt.
+Mưa xóa hết dấu chân rồi, tìm đâu ra nữa bây giờ.
+Tôi nói dối con là mẹ nó đi công tác, rồi ra sân đứng khóc.
+Nhìn người ta sum họp, tôi kéo cổ áo lên rồi bước vội qua.
+Chúng tôi đã từng là bạn thân, giờ gặp nhau chỉ khẽ gật đầu.
+Cô bé để lại viên kẹo trên bàn, chẳng nói lời từ biệt nào.
+Hồi ấy nghèo quá, cái chết của con bò cũng làm cả nhà khóc.
+Tôi đã tập nói câu xin lỗi cả đêm, mà sáng ra anh đã đi rồi.
+Chiếc bánh sinh nhật nguội ngắt, nến cháy hết mà chẳng ai tới thổi.
+Giá như ngày ấy có ai hỏi tôi một câu là con có ổn không.
+Đứa bạn thân nhất của tôi nghỉ học, ngày mai nó theo ghe đi rồi.
+Tiếng võng kẽo kẹt ngừng lại, tôi biết ngoại đã ngủ một giấc thật dài.
+Tôi giữ cái áo mưa của ba suốt hai mươi năm, giờ nó cũng mục mất rồi.
+Đứa em chạy theo xe một đoạn dài, rồi nhỏ dần, nhỏ dần trong gương.
+Trường cũ sắp dỡ, thầy trò đứng nhìn nhau, chẳng ai nói được câu nào.
+Mẹ vẫn dọn thêm một đôi đũa, rồi lặng lẽ cất đi.
+Hôm qua tôi đi ngang tiệm sách cũ, người ta đã đổi nó thành bãi giữ xe.
+Ngày cưới con gái, tôi ngồi một mình sau bếp, vừa mừng vừa muốn khóc.
+Lá thư viết dở nằm trong ngăn kéo, nét chữ run run, không kịp gửi.
+Chúng tôi bán con trâu, thằng bé ôm cổ nó mà không chịu buông.
+Tôi về muộn một ngày, chỉ một ngày thôi, mà không còn kịp nữa.
+Hai anh em chia nhau mấy món đồ của mẹ, rồi mỗi người đi một hướng.
+Quê tôi giờ nằm dưới lòng hồ, muốn về cũng chẳng biết về đâu.
+Nó nói nó ổn, nhưng đêm nào tôi cũng nghe tiếng nó thở dài.
+Bữa tiệc tan, đèn tắt dần, tôi vẫn đứng đợi một người không tới.
+Cái cây hai đứa trồng năm ấy khô rồi, chẳng còn ai tưới.
+Tôi nghe lại giọng ba trong máy, chỉ có ba giây, mà nghe mãi.
+Bà lão gói mớ rau ế lại, nhìn trời, rồi chậm chạp đứng lên.
+Hết hè, bạn ấy chuyển trường, để lại cho tôi nửa viên phấn màu.
+Người ta về hết rồi, chỉ còn mình tôi quét xác pháo giấy.
+
+## buon life bac
+Thôi, tớ về đây, có ở lại cũng chẳng để làm gì.
+Bu ơi, con xin lỗi, con về muộn mất rồi.
+Rét thế này, chẳng biết nó có đủ áo mà mặc không.
+Bà cứ ngồi bậu cửa, nhìn ra ngõ suốt cả buổi chiều.
+Nhà vắng hẳn đi, chả còn ai trêu chó chọc mèo nữa.
+Tớ chẳng trách cậu đâu, tớ chỉ thấy tủi thân thôi.
+Giời cứ mưa mãi, buồn nẫu cả ruột.
+Thế là hết, chẳng còn hy vọng gì nữa rồi.
+Bố chẳng nói gì, chỉ rít một hơi thuốc rồi thở dài.
+Ngày xưa đông vui thế, giờ còn mỗi hai ông bà già.
+Cậu ấy đi thật rồi, tớ cứ tưởng cậu ấy đùa.
+Con lợn nái chết rồi, u ngồi khóc từ sáng đến giờ.
+Cháu nhớ ông lắm, ông ạ.
+Mọi năm giờ này, nhà tớ đang gói bánh chưng.
+Tớ gọi mãi mà cậu ấy không thưa.
+Hoa sữa lại nở, mà người hẹn năm nao chẳng thấy về.
+Tớ trượt mất rồi, bố mẹ tớ chắc buồn lắm.
+Cái Mận lấy chồng xa quá, cả năm mới về được một lần.
+Chẳng ai nhớ hôm nay là giỗ bà cả.
+Làng mình giờ vắng, thanh niên đi làm ăn xa hết.
+Bác ấy ngồi thừ ra đấy, hỏi gì cũng lắc đầu.
+Thư gửi đi cả tháng, chẳng thấy hồi âm.
+Cậu quên lời hứa rồi à, tớ thì vẫn nhớ...
+Giá mà mẹ còn, mẹ sẽ quàng khăn cho con.
+Đứng trên cầu nhìn nước trôi, tự dưng nước mắt cứ rơi.
+Chả hiểu sao, cứ chiều xuống là tớ lại buồn.
+Cả đêm giao thừa, cụ ngồi bên ấm chè nguội, chẳng có đứa cháu nào về.
+Con chào mẹ con đi, mẹ đứng mãi ở đầu đê, bóng nhỏ dần rồi khuất hẳn.
+Tớ giận thì giận thế thôi, chứ cậu đi rồi tớ buồn lắm.
+Bố cặm cụi vá cái lưới cũ, chẳng ngẩng lên nhìn ai.
+Đào thì nở mà lòng người thì héo, Tết năm ấy nhà tôi buồn thế đấy.
+
+## buon life nam
+Thôi, mơi mốt đừng qua đây nữa...
+Ngoại mất rồi, giờ đâu còn ai kêu con vô ăn cơm nữa.
+Tui thương người ta, mà người ta đâu có hay.
+Nó đi mất tiêu, hông thèm ngó lại một lần.
+Mưa rả rích hoài, nghe rầu thúi ruột.
+Con đò còn đó, mà ông lái đò đâu rồi.
+Tía ngồi ngoài hè một mình, hông nói năng gì hết.
+Buồn quá, hông muốn ăn uống gì hết trơn.
+Mùa này nước rút, đồng trống trơn, buồn hiu.
+Hồi đó hứa cưới, rồi ghe ai chở cổ đi mất.
+Tui rớt rồi, má ơi, con hông dám về.
+Ba bán chiếc xuồng rồi, tối đó ổng ngồi hoài ngoài bến.
+Má đợi con hoài, sao con hông về...
+Thằng nhỏ cứ ôm cái gối của má nó mà khóc.
+Xóm mình giờ vắng hoe, đi mần xa hết ráo.
+Ai cũng có đôi, có mình tui thui thủi.
+Con chó bỏ ăn mấy bữa rồi, chắc nó nhớ chủ.
+Hông ai nhớ tui hết, tới ngày sinh nhật cũng quên.
+Tui nói nhiêu đó mà ảnh giận bỏ đi luôn.
+Nghe câu vọng cổ, tự nhiên nhớ quê muốn khóc.
+Bông trang trước nhà rụng hết, hổng ai quét.
+Thôi kệ, chắc tại số mình vậy.
+Cái nhà lá của ngoại, giờ người ta dỡ mất rồi.
+Tết nào cũng dặn con về, mà rồi có đứa nào về đâu.
+Cổ im re à, nước mắt chảy ròng ròng.
+Tui đâu có giận, tui chỉ thấy tủi thân thôi.
+Chiều ba mươi, nó đứng bên này sông ngó về bển, nước mắt lưng tròng.
+Ngoại hỏi hoài sao thằng Tư chưa về, đâu có ai dám trả lời ngoại.
+Tui đưa cổ ra tới bến, ghe quay mũi rồi mà cổ hông ngoái lại.
+Nồi thịt kho còn đó, mà ghế ba ngồi thì trống trơn.
+Hồi đó nghèo, có trái bắp cũng bẻ hai, giờ có đủ mà thiếu mất một người.
+
+## buon heldout all
+Mình thử hết cách rồi, tấm băng cũ không nghe được nữa.
+Bạn ấy đã đổi số, mình không liên lạc được.
+Mình rất buồn phải nhắn rằng buổi gặp mặt không còn nữa.
+Bạn đặt hai phần ăn, mà hôm nay chỉ có một mình bạn thôi.
+Tiếng dương cầm nhà bên cũng ngừng từ hôm ấy.
+Thêm một mùa thu nữa, bạn vẫn đi qua con phố ấy một mình.
+Con đường rợp bóng cây ngày nào, nay chỉ còn gốc cụt.
+Cháu vẽ tranh tặng ông, mà ông không còn xem được.
+Tôi gấp chiếc áo cưới lại, cất vào đáy rương.
+Lần này xa thật rồi, chẳng hẹn ngày gặp lại.
+Nó gửi lại con gấu bông, rồi lặng lẽ lên xe.
+Mưa ngoài cửa kính, tôi nhìn mãi mà chẳng thấy gì.
+Cha không nói, nhưng đêm nào cha cũng thức.
+Tấm bảng tên lớp cũ vẫn treo, mà chẳng còn ai học.
+
+## buon heldout bac
+Tớ để dành quà cho cậu, mà cậu chẳng đến lấy.
+Bầy chim sẻ bay đi cả, mái nhà lặng như tờ.
+Mẹ cứ lặng lẽ dọn mâm, chẳng gắp miếng nào.
+
+## buon heldout nam
+Chiếc xe đạp của ảnh vẫn dựng đó, bụi bám đầy.
+Tui ngồi đợi bên bến đò tới lặn mặt trời...
+Hồi hôm tui nằm chiêm bao, thấy má ngồi vá áo.
+
+## ngac_nhien assistant all
+Ơ, thật vậy hả bạn?
+Khoan, bạn vừa nói là một triệu người cơ á?
+Ủa, sao hôm nay bạn dậy sớm vậy?
+Trời, bạn nhớ được cả một trăm số luôn á?
+Không thể tin được, bạn làm xong hết rồi sao?
+Hả, mới ba tuổi mà bé đọc được chữ rồi à?
+Ôi, mình không ngờ câu trả lời lại đơn giản tới thế!
+Gì cơ, chuyến bay đổi giờ lần thứ ba rồi á?
+Lạ ghê, hôm qua mình tìm ở đây mà đâu có thấy!
+Thế á, vậy là hai người học chung một trường mà không biết nhau?
+Chà, con số này lớn hơn mình tưởng rất nhiều!
+Ơ kìa, sao đèn nhà bạn tự nhiên sáng lên thế?
+Bạn đi bộ hết cả quãng đường đó luôn á?
+Trời đất, ngoài kia đang có tuyết thật kìa!
+Sao cơ, con mèo của bạn biết mở tủ lạnh?
+Mình đọc lại ba lần rồi, đúng là số không thật!
+Khoan đã, đây là giọng của bạn hồi nhỏ á?
+Ồ, hóa ra cái tên này là của một ngọn núi!
+Thật không đấy, cả tháng nay bạn chưa uống cà phê?
+Ủa, ai vừa bật nhạc vậy, đâu phải mình đâu!
+Bạn nói sao, anh ấy là em sinh đôi à?
+Không ngờ luôn, bạn đoán trúng ngay lần đầu!
+Trời ơi, bạn vẽ cái này bằng tay trái thật hả?
+Ơ, mình tưởng hôm nay mới là thứ ba chứ!
+Hả, cả nhà bạn chuyển đi từ hôm qua rồi sao?
+Kỳ lạ thật, hai người lạ mà ngày sinh giống hệt nhau!
+Ôi trời, cái cây này đã hơn một nghìn tuổi rồi à?
+Bạn đùa mình đúng không, làm gì có chuyện đó?
+Sao nhanh thế, mình còn chưa kịp đếm tới mười!
+Đợi đã, bạn bảo là chìa khóa nằm trong tủ lạnh á?
+Úi, tự nhiên có ai gõ cửa giờ này vậy?
+Chà, đây là lần đầu mình nghe chuyện như thế!
+Thật ra là bạn à, mình cứ tưởng ai!
+Chuyện này lạ quá, mình chưa từng gặp bao giờ!
+Bạn mới học một tuần mà nói được vậy rồi sao?
+Cái gì, họ xây xong cả cây cầu trong một đêm?
+Ơ, sao tự nhiên bạn lại hỏi mình câu đó?
+Trời, hóa ra từ trước tới giờ mình đọc sai chữ này!
+Hả, bạn chưa bao giờ nhìn thấy biển thật á?
+Mình vừa kiểm tra lại, kết quả đảo ngược hoàn toàn!
+Ủa, vậy ra người gửi hoa là mẹ bạn?
+Đúng là không ai ngờ, con rùa lại về đích trước!
+Sao lại có dấu chân trên trần nhà thế này?
+Bạn ăn hết cả năm phần thật à, giỏi ghê!
+Á, bạn làm mình giật cả mình!
+Thế mà mình cứ nghĩ bạn không thích đồ ngọt cơ đấy!
+Trời đất ơi, giá này rẻ tới mức mình tưởng nhìn nhầm!
+Ơ, trong phong bì chẳng có gì cả!
+Lần đầu tiên mình thấy bạn hát đấy, hay bất ngờ luôn!
+Bạn vừa bảo gì cơ, nói lại mình nghe xem nào?
+Hóa ra tiếng động nãy giờ là do con sóc!
+Không phải chứ, trận đấu kết thúc rồi á?
+Ồ, vậy là bạn với mình cùng thích một cuốn sách!
+Mới có năm phút mà trời đang nắng chuyển sang mưa đá!
+Bạn tìm ra cách đó một mình thật hả?
+Này, cái bóng trong ảnh kia là gì thế?
+Khoan khoan, sao số này lại nhảy lên gấp đôi?
+Hả, vậy là chuyện trong phim có thật sao?
+Trời, mình không biết là cá cũng biết ngủ đấy!
+Bạn leo lên tận nóc luôn á, không sợ à?
+Ơ, tin này đăng từ mười năm trước rồi mà?
+Thú vị thật, hóa ra bạch tuộc có tới ba trái tim!
+Bạn chờ chút, hình như có tới hai người trùng tên!
+Sao lại thế được, mình vừa thấy nó ở đây mà!
+Ủa, vậy bữa tiệc là dành cho mình á?
+Lạ chưa kìa, đồng hồ chạy ngược!
+Bạn học thuộc cả quyển trong một buổi tối sao?
+Ai mà ngờ cái hộp cũ kỹ này lại hát được!
+Thật luôn hả, họ mời bạn lên sân khấu á?
+Ôi, mình cứ tưởng còn những hai ngày nữa cơ!
+Chẳng lẽ người trong ảnh lại là bà của bạn?
+Gì vậy trời, một con cua nặng tới năm mươi ký?
+Ơ, sao nghe như có hai giọng nói cùng lúc thế?
+Bạn quen cả người viết bài hát này luôn á?
+Kìa, mặt trăng tự nhiên chuyển sang màu đỏ!
+Hóa ra bạn đứng sau lưng mình nãy giờ!
+Chưa bao giờ mình thấy kết quả nào như thế này!
+Hai mươi chín con mèo trong một căn nhà á?
+Không đời nào, bạn nói thật chứ?
+Khoan, thế thì ai đã trả lời tin nhắn hôm qua?
+Trời, cái vé số bạn vứt đi là vé trúng đấy!
+Bạn lặn được những bốn phút cơ à?
+Ủa kìa, sao bản đồ lại không có con đường này?
+Thế thì lạ thật, cửa vẫn khóa mà người đâu mất?
+Ồ, mình vừa phát hiện ra một điều rất thú vị!
+Sao bạn biết được, mình đâu có kể với ai!
+Hả, chỉ một chữ thôi mà nghĩa khác hẳn thế này?
+Bạn bay qua nửa vòng trái đất chỉ để ăn món đó á?
+Mình ngạc nhiên thật đấy, bạn thay đổi nhiều quá!
+Trời đất, tám giờ rồi mà ngoài kia vẫn còn sáng!
+Ơ, cuối trang có dòng chữ nhỏ mà không ai để ý!
+Sao, bạn quyết định nghỉ luôn từ ngày mai á?
+Cái gì thế kia, một con công giữa đường!
+Bạn thắng cả nhà vô địch á, chuyện khó tin thật!
+Ủa, mình nghe tiếng bạn mà sao có tiếng vọng thế?
+Nghĩa là từ đầu tới giờ mình đi sai hướng sao?
+Khoan đã, vậy ra suốt ba tháng qua hai bạn làm cùng tòa nhà mà không biết à?
+Ơ, sao địa chỉ này lại nằm giữa hồ thế, để mình xem lại bản đồ!
+Trời, bài hát bạn vừa hát ra đời từ năm một nghìn chín trăm ba mươi tám!
+Cái gì, bạn nuôi được cả một vườn bướm ngay trên sân thượng á?
+Hả, con số bạn nghĩ trong đầu là mười bảy thật sao, mình chỉ đoán bừa thôi mà!
+Ôi, có tới sáu nghìn người vừa bấm thích bức ảnh của bạn!
+Ủa, hôm qua bạn bảo ghét mưa, sao hôm nay lại đòi ra tắm mưa?
+Lần đầu mình nghe có người nhớ hết tên ga từ Bắc vào Nam đấy!
+Sao cơ, chiếc xe đạp mất từ hồi lớp chín nay lại dựng trước cửa nhà bạn?
+Chà, một cái tổ ong ngay trong thùng thư, ai mà nghĩ ra được!
+Bạn vừa nói tiếng gì thế, mình nghe mà không nhận ra luôn!
+Thế nghĩa là bà ngoại bạn từng đoạt giải chạy bộ à?
+Trời ơi, mưa sao băng, nhiều quá, bạn nhìn lên trời đi!
+Hóa ra mật khẩu bạn tìm cả tuần nay là tên con mèo sao?
+Ủa kìa, kim đồng hồ nhảy một phát từ ba giờ sang năm giờ!
+Bạn nói thật chứ, cả làng cùng họ với nhau hết á?
+Không ngờ quả trứng để quên trong bếp lại nở ra gà con!
+Mình vừa thấy một điều lạ, hai câu trả lời này trái ngược hẳn nhau!
+Ồ, hóa ra người Việt mình có cả chục cách gọi mẹ!
+Sao, cậu bé ấy đi một mình qua năm nước á, mới mười hai tuổi thôi mà?
+Ơ, đang nói chuyện mà sao bạn lại thì thầm thế, có ai ở đó à?
+Trời, bạn học bơi có một buổi mà đã dám nhảy cầu rồi à?
+Mình kiểm tra tới lần thứ tư rồi, ghế của bạn vẫn là ghế số không!
+Bạn viết ngược từ phải sang trái mà vẫn thẳng hàng thế á?
+Khoan, bạn đang nói với mình từ trên đỉnh núi, giữa lúc trời đầy sao thế này á?
+Ủa, sao trong danh sách khách mời lại có tên bạn tới ba lần liền vậy?
+Trời, hóa ra bức tranh treo trong phòng bạn mấy chục năm nay là tranh thật à?
+Mình thử tính lại rồi, đúng là bạn đã đi bộ bằng cả chiều dài đất nước!
+Hả, bà cụ tám mươi hai tuổi ấy vừa tốt nghiệp đại học thật sao?
+Ơ, giọng bạn hôm nay khác hẳn, mình suýt không nhận ra luôn đấy!
+Sao cơ, người ta tìm thấy cá sống trong một cái hồ dưới lòng sa mạc á?
+Bạn vừa nói câu gì mà đèn trong nhà tắt hết cùng một lúc thế?
+Trời ơi, chỉ bằng một sợi dây với hai cái lon mà bạn làm được điện thoại á?
+Lạ thật, bản tin hôm nay lại nhắc đúng cái tên bạn vừa hỏi mình!
+Ôi, hóa ra chữ này đọc xuôi hay đọc ngược đều giống nhau!
+Cái gì, họ hoãn trận chung kết chỉ vì một con mèo chạy vào sân á?
+Bạn bảo sao, trong va li không phải quần áo mà toàn là khoai lang à?
+Chà, mình đoán sai hoàn toàn rồi, ai mà nghĩ thủ phạm lại là con vẹt!
+Ủa, bạn nói bạn ở tầng năm, mà tòa nhà này chỉ có bốn tầng thôi mà?
+Hả, từ một hạt đậu mà mọc cao tới nóc nhà chỉ trong một mùa hè sao?
+Mình không ngờ một đoạn ngắn thế này mà bạn sửa tới năm mươi lần đấy!
+Thật á, bạn chưa ăn phở lần nào trong đời luôn hả?
+Khoan khoan, vậy là cô ấy biết hết từ đầu mà không nói gì sao?
+Ơ, mới chớp mắt một cái mà bạn đã gõ xong cả trang rồi à?
+Trời, tuyết rơi giữa tháng sáu, bản tin này có nhầm không vậy?
+
+## ngac_nhien assistant bac
+Ô, thế ra bác là bố của bạn ấy ạ?
+Thật cơ á, một mình cậu bê hết chỗ này lên à?
+Ơ hay, vừa mới đây mà đã biến đâu mất rồi?
+Khiếp, cậu ăn hết cả nồi thật đấy à?
+Thế cơ á, bạn thức từ hôm qua đến giờ à?
+Ô kìa, sao hôm nay chợ vắng tanh thế nhỉ?
+Giời ạ, cái áo này mà những hai triệu cơ á?
+Ơ, tớ tưởng cậu đang ở Hải Phòng cơ mà?
+Lạ nhỉ, rõ ràng tớ vừa để ở đây xong!
+Hoá ra cậu là người viết bức thư đấy à?
+Ơ, bác vừa bảo là bác chín mươi tư tuổi ạ, giọng bác khỏe thế cơ mà!
+Thế nào mà cậu lại có mặt ở cả hai bức ảnh cùng một lúc thế?
+Ô hay nhỉ, sáng ra còn nắng chang chang mà giờ đã rét run rồi!
+Úi giời, bạn gấp được hẳn một nghìn con hạc giấy cơ à?
+Lạ thật đấy, tớ có bật đâu mà ti vi nó tự lên hình thế này?
+
+## ngac_nhien assistant nam
+Trời, thiệt hông đó, bạn đừng có giỡn nghen!
+Ủa, sao bữa nay bạn im re vậy ta?
+Gì kỳ vậy trời, mới bấm có một cái mà!
+Hả, bạn nói vậy là hồi hôm có trộm hả?
+Trời đất ơi, bự dữ vậy, bạn đo thử chưa?
+Ủa ủa, vậy hai người là bà con hả?
+Thiệt hả, ảnh đi bộ từ Cà Mau ra tới đây luôn?
+Chèn ơi, mình đâu có dè bạn biết ca vọng cổ!
+Sao kỳ vậy ta, coi lại lần nữa coi?
+Dạ, em cũng hết hồn, tự nhiên nó chạy lại được!
+Ủa, bạn mới nói gì, ghe chở nguyên cái nhà đi luôn đó hả?
+Trời, coi nè, trong trái dưa có mọc cây con luôn rồi!
+Gì, bạn nhịn nói chuyện được nguyên một ngày luôn hả?
+Ủa sao tiệm này ghi mở cửa có nửa tiếng một ngày vậy ta?
+Dạ, chị nói sao, bé nhà mình tự gọi điện đặt bánh hả chị?
+
+## ngac_nhien life all
+Ủa, bạn làm gì ở đây vậy?
+Trời ơi, ai cắt tóc cho con thế này?
+Cái gì, anh bán nhà rồi á?
+Ôi, sao em lại khóc, có chuyện gì thế?
+Chưa bao giờ tôi thấy con cá nào to như vậy!
+Hả, mai là đám cưới anh rồi á, sao giờ mới nói?
+Ơ, ai để lẵng hoa trước cửa nhà mình thế nhỉ?
+Con nói lại mẹ nghe xem, con được mấy điểm?
+Trời, trong cái bánh này có chiếc nhẫn thật kìa!
+Sao thế này, nước đâu ra mà lênh láng vậy?
+Bạn bằng tuổi mẹ tôi thật á, trông trẻ quá!
+Á, có con gì vừa chạy qua chân tôi!
+Hai người... là vợ chồng sao?
+Khoan, đây là nhà tôi mà, anh là ai?
+Tôi vừa quay đi một cái, nó đã trèo lên cây rồi!
+Mẹ ơi, sao mặt trăng cứ đi theo mình thế?
+Ồ, hóa ra ông lái xe là thầy giáo cũ của tôi!
+Ủa, đường này hôm qua còn cấm mà?
+Chín mươi tuổi mà cụ vẫn leo núi á?
+Sao cậu biết tên tớ, mình gặp nhau rồi à?
+Gì vậy, sao cả phòng tắt đèn tối om thế?
+Trời, củ khoai này nặng hơn cả thằng bé nhà tôi!
+Tôi mở cửa ra, và không tin vào mắt mình nữa!
+Hả, con tự nấu hết mâm cơm này sao?
+Ơ, tuyết, ở đây mà cũng có tuyết à?
+Con vẹt nhà bác biết hát thật à, hát thử xem nào!
+Không ngờ cô ấy lại nói được bốn thứ tiếng!
+Sao tự nhiên lại tặng quà cho tôi vậy?
+Này, nhìn kìa, có người đi trên dây!
+Ủa, tôi trả tiền rồi mà, ai trả vậy?
+Chị có thai thật á, mấy tháng rồi?
+Lạ quá, sao giếng cạn mà sáng nay lại đầy?
+Bố ơi, hóa ra cái chum này từ thời cụ cố ạ?
+Trời đất, một mình bà đan hết từng này áo len?
+Cái gì cơ, tối qua ở đây có động đất á?
+Sao em lại có tấm ảnh này của anh?
+Ối, sao trong ba lô con lại có con ếch?
+Anh tưởng em đi chuyến chiều cơ mà?
+Hóa ra ngôi nhà gỗ ấy là thư viện!
+Ơ, bút của tớ đây mà, sao nó ở chỗ cậu?
+Thật thế ạ, cháu được đi học lại ạ?
+Trời, bao nhiêu là đom đóm, cả một vạt rừng luôn!
+Hả, cái ông ăn mặc giản dị ấy là giám đốc á?
+Sao hôm nay cả nhà ăn mặc đẹp thế, có tiệc à?
+Mới tháng trước còn bé tí, giờ đã cao bằng tôi rồi!
+Ủa, bức tượng này vừa chớp mắt phải không?
+Không, không thể nào, tôi khóa cửa cẩn thận lắm mà!
+Bạn nói là quán này mở từ thời ông cố bạn á?
+Nó mới học lớp hai mà tính nhẩm nhanh thế?
+Ôi, mấy chục con hươu băng qua đường kìa!
+Sao cơ, cậu nghỉ học từ tuần trước rồi à?
+Cái chuông gió tự nhiên rung, mà làm gì có gió?
+Hả, hai triệu, tôi tưởng hai trăm nghìn chứ!
+Trời ơi, chữ của ba tôi đây mà!
+Cô bán hàng gọi đúng tên tôi, dù tôi chưa ghé bao giờ!
+Ơ, thế không phải cậu là người gọi à?
+Tôi đếm đi đếm lại, vẫn dư ra một người!
+Bé thế mà cũng biết pha trà mời khách á?
+Kìa, ai như ông Bảy, ông về hồi nào vậy?
+Sao lại có cánh buồm giữa cánh đồng thế kia?
+Mười năm không gặp, bạn chẳng khác chút nào!
+Hả, đi nhầm sang tận tỉnh bên kia luôn á?
+Ô, cái vòng này sáng lên trong bóng tối kìa!
+Vậy ra bấy lâu nay chính anh là người giúp tôi?
+Ủa, sao xe này không có người lái?
+Con gà đẻ trứng xanh, trời ơi, thật này!
+Tôi chỉ hỏi chơi thôi, ai ngờ anh ấy gật đầu!
+Mẹ bảo sao ạ, con có em thật ạ?
+Trời, hóa ra tấm bản đồ giấu ngay sau khung ảnh!
+Ơ kìa, chân anh đâu có đau, sao phải chống gậy?
+Sao bà nhận ra cháu, cháu đeo khẩu trang mà?
+Lần đầu thấy ổi mọc trên mái nhà đấy!
+Cái gì mà ầm ầm thế, sập nhà à?
+Hai đứa nó giống nhau tới mức mẹ còn nhầm!
+Thì ra cô hàng xóm là ca sĩ!
+Hả, quyển này mà bán được cả triệu bản sao?
+Tôi giở mảnh giấy ra, và trời ơi, đó là nét chữ của chính tôi!
+Hả, cái cây còi cọc hôm nọ mà giờ cao quá nóc nhà rồi á?
+Sao con biết ba thích màu này, ba đã nói với ai bao giờ đâu!
+Ủa, tôi nhớ là đã đậu xe ở đây, xe đâu mất tiêu rồi?
+Ơ kìa, con chó tha về một chiếc giày mới tinh, của ai thế?
+Bác thợ gõ vào tường mấy cái, ai ngờ bên trong rỗng không!
+Trời, ông cụ bán vé số ấy từng dạy ở trường đại học á?
+Mới chợp mắt một lát mà tôi đã ngủ quên tới tận trạm cuối!
+Cái gì thế này, ai xếp vỏ sò thành hình trái tim trước cửa phòng tôi?
+Hả, vậy cô bé hồi đó cho tôi mượn bút chính là em sao?
+Chúng tôi mở hầm rượu cũ, bên trong lại là cả một tủ sách!
+Sao tự dưng cả đàn chim bay ngược về phía bão thế kia?
+Mẹ ơi, bà ngoại biết lướt ván thật kìa, mẹ ra mà xem!
+Ơ, vé này ghi tên tôi, nhưng tôi có mua bao giờ đâu?
+Hai mươi năm sau, tôi gặp lại đúng người lính đã cõng tôi qua suối!
+Trời đất, cái bánh chỉ bằng ngón tay mà giá tám mươi nghìn!
+Gõ cửa nhầm phòng, ai ngờ lại gặp đúng đứa bạn thất lạc!
+Tiếng khóc trong bụi cây hóa ra là của một chú dê con!
+Con vừa nói câu đó bằng tiếng Pháp đấy à, ai dạy con vậy?
+Cả lớp quay lại, và thầy hiệu trưởng đang đứng ngay sau lưng tôi!
+Sao giữa sa mạc lại có một cái ghế xích đu nhỉ?
+Kìa, tượng đá mà cũng đổ mồ hôi, bà con lại đây mà xem!
+Anh ấy rửa mặt xong, tôi suýt nữa không nhận ra luôn!
+Tôi kéo tấm màn ra, và cả một bức tường toàn ảnh của tôi hồi nhỏ!
+Sao con chim này lại biết đúng tên mẹ tôi mà gọi thế nhỉ?
+Ủa, bác bán báo này là ca sĩ trên bìa đĩa cũ mà ba hay kể đó hả?
+Cả nhà tìm con mèo suốt ba ngày, ai ngờ nó nằm ngủ trong nồi cơm điện!
+Trời, đứa bé mới năm tuổi mà ngồi đánh cờ thắng ba ông cụ liền!
+Mẹ giữ hết mấy cái răng sữa của con thật ạ, tận hai mươi cái cơ á?
+Ơ, sao trong túi áo cũ của tôi lại có vé xem phim của mười năm trước?
+Cái gì, hai ông ấy cãi nhau cả đời mà hóa ra là anh em ruột sao?
+Vừa bước xuống tàu, tôi đã thấy cả làng cầm hoa đứng đón mình!
+Hả, em bán chiếc xe để mua cho anh cây đàn này thật à?
+Bà lão ngồi im nãy giờ, bỗng đứng dậy nhảy một điệu cực kỳ điêu luyện!
+Trời ơi, dưới lớp sơn cũ là cả một bức tranh khác!
+Ủa, sao trên bánh lại ghi tên tôi, hôm nay đâu phải sinh nhật tôi?
+Con cá vừa cắn câu kéo cả chiếc thuyền chạy ngược dòng luôn, tin nổi không!
+Hóa ra lá thư nặc danh năm đó là do chính cô giáo viết sao?
+Anh nói gì cơ, mình trúng tuyển cả hai đứa hả anh?
+Tôi gõ thử vào quả trứng đá, và bên trong có tiếng gõ đáp lại!
+Sao mới sáng sớm mà ngoài cổng đã có cả chục người đứng đợi thế?
+Trời đất, ai mà ngờ ông lão câu cá ấy từng bơi qua eo biển!
+Bé chỉ vào khung ảnh cưới, hỏi sao hôm đó không mời con?
+Ơ kìa, đám mây kia giống hệt con voi đang phun nước!
+
+## ngac_nhien life bac
+Ơ, bác Tư đấy ạ, bác ra Hà Nội bao giờ thế?
+Ối giời, sao cháu lớn nhanh thế này?
+Thế á, cậu lấy vợ rồi mà chẳng bảo tớ câu nào!
+Ô, hoa đào nở sớm thế nhỉ, mới rằm tháng chạp mà!
+Khiếp, con lợn nhà bác những hai tạ cơ à?
+Ơ kìa, sao lại ngồi khóc một mình ở đây thế cháu?
+Cậu bảo sao, cái Lan đi Tây rồi á?
+Giời ơi, ai bày trò giấu dép của tớ thế này?
+Thật á, bố cho con nuôi chó thật ạ?
+Hôm nay rằm à, sao tớ chả nhớ gì thế nhỉ?
+Ô hay, cổng nhà mình ai mở toang ra thế này?
+Mới có một đêm mà nước lên tận bậc cửa rồi cơ à?
+Bà ơi, sao trong hũ gạo lại có quả trứng ạ?
+Cậu ăn được cả bát ớt thật à, tớ chịu cậu đấy!
+Thế ra ông Khánh với bố cậu là bạn lính à?
+Ơ, tớ gửi nhầm cho thầy mất rồi!
+Chết, thế hôm nay không phải thứ bảy à?
+Ô, ai như cô giáo cũ của mình kia kìa!
+Giời rét căm căm mà nó mặc mỗi cái áo cộc!
+Úi, trong tổ những năm quả trứng cơ đấy!
+Sao hôm nay phở lại có vị quế thế bác ơi?
+Bố thằng Tũn biết hát chèo cơ á, giờ tớ mới biết đấy!
+Ơ, sao chuông nhà thờ hôm nay lại đổ vào nửa đêm thế nhỉ?
+Cậu bảo sao, thằng Khoai nhà bác Lễ đỗ tận hai trường cơ á?
+Giời ạ, cái ao cạn thế mà bắt được con cá chép những năm cân!
+Ối, ai lại phơi cả chăn bông lên cột cờ thế kia?
+Hóa ra cái ông hay quét lá ấy là nhạc sĩ nổi tiếng cơ đấy!
+
+## ngac_nhien life nam
+Ủa, dì Út, dì lên hồi nào vậy dì?
+Trời đất quỷ thần ơi, sao con lấm lem vầy nè?
+Hả, bán hết cả ghe dưa rồi hả, lẹ dữ vậy?
+Mèn đét ơi, con cá lóc này bự bằng bắp chân tui!
+Sao kỳ vậy, mới thấy nó đây mà đâu mất tiêu rồi?
+Thiệt hông đó, thằng Tèo mà đậu thủ khoa hả?
+Ủa, ai đem cho mình buồng chuối bự chảng vầy nè?
+Trời, hồi đó tới giờ tui mới thấy lần đầu đó!
+Gì mà đông dữ vậy, bộ có gánh hát về hả?
+Ủa, tưởng anh ở dưới Bạc Liêu chớ?
+Má nói sao má, chị Hai có bầu hả má?
+Úi trời, con rắn mối hay con gì bò trên nóc kìa?
+Hồi hôm trăng sáng dữ, dòm thấy cả con cúi ngoài sân luôn!
+Sao bữa nay chợ nổi vắng hoe vậy cà?
+Trời ơi, ba bận áo dài coi bộ trẻ ra chục tuổi!
+Ủa, cái giếng này sao nước ngọt ngay vậy ta?
+Hả, một mình nó bơi qua sông luôn hả?
+Cha, tay này đờn hay dữ, học ở đâu vậy cà?
+Ủa vậy chớ hổng phải bữa nay đám giỗ hả?
+Trời, ổng tám mươi mấy mà còn chạy ghe ngon ơ!
+Đâu ra nguyên bầy vịt chạy vô nhà mình vậy nè?
+Hết hồn hà, tưởng ai rình ngoài cửa sổ chớ!
+Trời, cái nón tui rớt xuống sông hồi hôm, giờ trôi về tới bến nhà mình!
+Ủa, bữa nay mấy đứa im ru vậy, bộ có chuyện gì hả?
+Hả, nguyên cái xóm này hông ai biết bơi hết trơn hả?
+Mèn ơi, bông quỳnh nở một lượt mười mấy cái, thơm nức nhà luôn!
+Ủa anh Ba, mới gặp ảnh ngoài chợ mà, sao ảnh ngồi đây rồi?
+
+## ngac_nhien heldout all
+Ơ, bạn gửi cho mình tận chín mươi chín bức ảnh á?
+Trời, hóa ra câu đố này có tới hai đáp án!
+Thật á, cả gia đình bạn sống quanh năm trên thuyền sao?
+Mình không ngờ bạn chơi được cả kèn lẫn trống đấy!
+Sao cơ, cái va li biến mất ngay trước mắt bạn?
+Hả, bạn chưa ngủ từ thứ hai tới giờ sao?
+Chà, giữa tháng chạp mà hoa phượng lại đỏ rực thế kia!
+Bạn giữ được cái răng sữa đầu tiên thật à?
+Ủa, sao con lừa lại đứng trong lớp học thế kia?
+Hóa ra cái ông râu dài hôm nọ là ảo thuật gia!
+Trời ơi, cả con phố mất điện mà nhà mình vẫn sáng!
+Ôi, sao bà lại có tận mười hai cái đồng hồ?
+Tôi thử vặn đại một cái, ai ngờ két sắt mở ra!
+Con tự đi xe buýt về nhà một mình á?
+
+## ngac_nhien heldout bac
+Ô kìa, bánh trôi mà cũng nặn được hình con thỏ cơ à?
+Thế cậu là cháu nội cụ Phán thật à?
+Ối, tớ cứ đinh ninh là cậu quên rồi cơ đấy!
+
+## ngac_nhien heldout nam
+Ủa, sao nhà mình treo đèn kết hoa vậy má?
+Trời, con mèo tam thể đó lội sông được luôn hả?
+Bạn kiếm đâu ra trái cóc bự bằng cái tô vậy?
+
+## gap assistant all
+Còn đúng năm phút nữa là tới giờ họp, bạn đi ngay đi!
+Dừng lại, đường phía trước đang ngập!
+Nhanh lên bạn ơi, tàu sắp đóng cửa rồi!
+Pin còn hai phần trăm, bạn cắm sạc ngay nhé!
+Bạn tắt bếp chưa, mình nghe tiếng nước trào kìa!
+Khoan, đừng bấm gửi, bạn gửi nhầm người rồi!
+Rẽ trái ngay chỗ này, nhanh lên!
+Bạn ơi dậy đi, muộn mười lăm phút rồi!
+Có người bấm chuông lần thứ ba rồi, ra mở cửa đi bạn!
+Mưa tới rồi, chạy ra lấy quần áo vào mau!
+Đừng uống, chai đó là nước rửa cọ đấy!
+Còn ba mươi giây, bạn trả lời luôn đi!
+Chuyến của bạn đổi sang cửa số chín, đi ngay kẻo lỡ!
+Coi chừng, xe tới từ bên phải kìa!
+Lưu lại ngay đi, máy sắp tắt rồi!
+Bạn để quên ví ở quán rồi, quay lại liền đi!
+Hết giờ gửi bài lúc mười hai giờ, còn đúng bảy phút thôi!
+Đừng rút dây, máy đang cập nhật dở!
+Nhanh, đọc cho mình mã số trên vé, họ sắp khóa sổ rồi!
+Bạn xuống xe ở trạm này, đứng dậy mau!
+Có tin khẩn đây, bạn nghe ngay nhé!
+Nước đang dâng nhanh lắm, bạn dắt xe lên chỗ cao đi!
+Mình gọi bốn lần rồi đấy, bạn nghe máy ngay đi!
+Quay đầu lại, bạn đang đi vào đường cấm!
+Con bạn tan học rồi, đi đón bé liền nhé!
+Cửa hàng đóng cửa sau mười phút nữa, bạn đi luôn đi!
+Bỏ tay ra, chỗ đó đang có điện!
+Khách tới dưới nhà rồi, bạn xuống ngay nhé!
+Vé chỉ còn một chỗ, bạn chốt hay không, nói luôn đi!
+Bánh trong lò sắp cháy, bạn tắt lò mau lên!
+Đi thôi, đi thôi, không kịp nữa bây giờ!
+Tránh sang bên, có xe cứu hỏa đang tới!
+Gió mạnh lắm, đóng hết cửa sổ lại ngay!
+Bạn chạy sang cổng số hai đi, nhanh nhất có thể!
+Cuộc gọi quan trọng đấy, bạn đừng tắt máy!
+Còn một trang nữa thôi, viết nhanh lên bạn!
+Bé trèo lên cửa sổ kìa, bạn bế bé xuống ngay!
+Đèn vàng rồi, giảm tốc độ, dừng lại!
+Đổi mật khẩu ngay đi, có người lạ vừa đăng nhập!
+Gấp lắm rồi, bạn gọi lại cho anh ấy liền nhé!
+Bỏ cái túi lại, chạy ra ngoài trước đã!
+Khói ở đâu ra thế, bạn kiểm tra bếp ngay đi!
+Mười giờ kém hai rồi, bạn vào phòng thi đi!
+Nhanh tay lên, còn mỗi một cái cuối cùng!
+Họ đang đợi bạn ngoài sân khấu, ra luôn đi!
+Đừng mở, trong đó có ong!
+Bạn ơi, nước tràn ra sàn rồi, khóa vòi lại mau!
+Xuống dốc rồi, đạp phanh đi, đạp phanh!
+Mình cần câu trả lời trong một phút, bạn chọn đi!
+Bão vào sớm hơn dự báo, bạn về nhà ngay nhé!
+Chạy mau, thang máy sắp đóng!
+Ngừng tay lại, bạn đang xóa nhầm tệp gốc!
+Người nhà bạn đang tìm bạn, gọi về ngay đi!
+Đơn hết hạn trong hôm nay, bạn ký liền đi nhé!
+Lấy khăn ướt che mũi lại, cúi thấp người xuống!
+Xe tới rồi, bạn ra cổng đứng sẵn đi!
+Không kịp ăn sáng đâu, bạn cầm theo cái bánh đi!
+Họ gọi tên bạn rồi, vào nhanh lên!
+Coi chừng bước hụt, có bậc thềm ngay trước mặt!
+Hai phút nữa là phát sóng, bạn vào chỗ đi!
+Giữ chặt tay bé, chỗ này đông lắm!
+Nghe mình nói này, tắt cầu dao điện trước đã!
+Sắp hết xăng rồi, tấp vào trạm bên phải ngay!
+Đừng chần chừ nữa, đi liền thôi bạn!
+Chỗ họp đổi rồi, bạn chạy lên tầng bảy mau!
+Cảnh báo lũ, bạn đưa cả nhà lên gác ngay!
+Đuổi theo đi, bác tài đánh rơi điện thoại kìa!
+Thêm một lần nữa, nhanh, bấm lại đi!
+Còn năm, bốn, ba giây, chuẩn bị!
+Tín hiệu sắp mất, bạn nói ngắn gọn thôi!
+Đừng đứng dưới gốc cây, sét đánh đấy!
+Bạn quên ký trang cuối, quay lại ký ngay đi!
+Mau lên, họ chỉ giữ chỗ tới đúng bốn giờ!
+Có người té ngoài cổng, bạn ra xem ngay!
+Nồi áp suất kêu rồi, tắt lửa, tắt lửa đi!
+Tới lượt bạn rồi, bước lên nhanh nào!
+Bạn đang đi quá trạm đấy, bấm chuông xuống đi!
+Gọi cứu hỏa ngay, một một bốn!
+Kéo phanh tay lại, xe đang trôi kìa!
+Giữ máy nhé, mình nối ngay cho bạn đây!
+Bạn chỉ còn một lần thử thôi, nhập cẩn thận!
+Thủy triều lên rồi, vào bờ ngay đi!
+Chậm một phút nữa là lỡ chuyến đấy!
+Cúi xuống, cành cây thấp lắm!
+Tạm dừng mọi việc, nghe thông báo này trước đã!
+Nhanh chân lên, hàng người ngắn lại rồi kìa!
+Gửi ngay cho kịp, họ đóng cổng lúc năm giờ!
+Bạn khóa cửa sau chưa, có tiếng động đấy!
+Đóng van ga lại, mở hết cửa ra, nhanh!
+Đừng ngủ gật, tấp vào lề nghỉ ngay đi!
+Bạn nghe kỹ nhé, lấy giấy tờ, dắt bé ra trước, rồi mới quay lại khóa cửa!
+Chỉ còn mười hai phút, mà từ đây tới đó mất mười phút, đi ngay thôi!
+Bạn đang giảm xuống còn một vạch sóng, đọc nhanh địa chỉ cho mình!
+Họ vừa gọi chuyến lần cuối, cửa số bốn, bạn chạy thẳng rồi rẽ phải!
+Khoan ký đã, con số ở dòng thứ ba bị sai rồi, sửa ngay đi!
+Đừng quay xe ở đây, có xe tải đang lao tới phía sau bạn!
+Mở cốp xe ra, lấy biển tam giác đặt phía sau, nhanh lên!
+Cô giáo gọi hai lần rồi, bé đang sốt, bạn tới trường ngay nhé!
+Người ta đếm ngược rồi, bạn đeo mũ vào, cài quai lại mau!
+Hồ sơ thiếu ảnh, tiệm chụp gần nhất ở ngay bên trái, vào liền đi!
+Máy sắp khởi động lại, bạn lưu bài rồi đóng hết cửa sổ đi, mau!
+Gió đổi hướng rồi, khói đang thổi về phía bạn, chạy ngược lại đi!
+Dòng người đang dồn về một phía, bạn đứng sát vào tường, giữ chặt tay nhau!
+Bạn ơi, xe tưới đường tới kìa, nhảy lên vỉa hè mau!
+Đơn này phải gửi trước nửa đêm, còn đúng mười một phút nữa thôi!
+Trả lời mình liền, bạn có đang ở trong nhà không?
+Đường ray phía trước có rào chắn đang hạ xuống, dừng, dừng ngay!
+Gọi tầng dưới khóa nước trước, rồi hãy lau sàn sau!
+Bạn đang giẫm lên dây điện đấy, đứng yên, đừng bước nữa!
+Chuông báo cháy kêu thật đấy, đừng đi thang máy, xuống bằng cầu thang bộ!
+Tập trung nào, còn hai câu cuối, mỗi câu hai mươi giây thôi!
+Khách đổi ý rồi, họ cần bản mới trong nửa tiếng nữa, bắt tay làm luôn đi!
+Bé vừa chạy ra phía hồ bơi, bạn chạy theo ngay đi!
+Kính vỡ đầy sàn rồi, bạn bế bé ra chỗ khác trước đã!
+Đổi hướng ngay, cầu phía trước vừa cấm xe rồi, rẽ vào đường ven sông!
+Bạn còn đứng đó làm gì, cửa đang khép lại kìa!
+Hộp mực sắp hết, in trang quan trọng trước đi, nhanh lên!
+Đừng tắt máy, đọc cho mình sáu số vừa hiện ra, ngay bây giờ!
+Tới đoạn cua gấp rồi, giảm ga, bám sát bên phải!
+Nghe tiếng còi chưa, họ bắt đầu rồi, bạn vào vị trí đi!
+Bạn còn đúng sáu phút, lấy vé, lấy giấy tờ, bỏ cái va li lớn lại, chạy đi!
+Họ khóa cổng lúc mười giờ, giờ đã mười giờ kém năm, bạn phóng nhanh lên!
+Bạn đừng cúp máy, mình đang gọi xe, nói cho mình biết bạn đang đứng ở đâu!
+Mình thấy hai tài khoản lạ đang vào cùng lúc, bạn đổi mật khẩu ngay lập tức!
+Đường hầm phía trước ngập rồi, quay đầu ngay khi còn quay được!
+Nước lên mỗi phút một nhanh, bỏ đồ đạc lại, lên mái nhà ngay đi bạn!
+Ban giám khảo đang chờ, mở tệp trình chiếu ra, cắm dây vào, nói luôn đi!
+Đừng hoảng, nhưng phải làm ngay, tắt bếp trước, mở cửa sau, rồi ra ngoài!
+Xe của bạn đang bị kéo đi, chạy ra trước cổng liền đi!
+Bản này gửi nhầm số tài khoản rồi, bạn bấm hủy trong mười giây nữa thôi!
+Gọi cho hàng xóm nhờ phá khóa ngay, bé đang ở trong đó một mình!
+Trạm sau là trạm cuối rồi, gọi bạn mình dậy, lấy đồ xuống đi!
+Cây lớn vừa đổ chắn ngang đường, bạn đạp phanh, bật đèn báo lên!
+Mọi người lên xe hết rồi, chỉ còn thiếu mỗi bạn thôi, nhanh lên!
+Nút màu đỏ bên tay trái, đúng rồi, bấm xuống, giữ chặt, đừng thả ra!
+Trời sắp sập tối, bạn phải ra khỏi rừng trước sáu giờ, đi theo suối nhé!
+
+## gap assistant bac
+Nhanh lên cậu ơi, xe đến đầu ngõ rồi!
+Bác ơi, bác dừng lại đã ạ, phía trước sạt đường rồi!
+Tắt ngay đi, khét lẹt rồi kìa!
+Muộn rồi đấy, cậu ra khỏi nhà ngay đi!
+Vào nhà mau, giời sắp đổ mưa đá đấy!
+Em gọi mãi mà chị không nghe máy, chị về ngay nhé!
+Cẩn thận, đằng sau cậu có xe máy kìa!
+Chốt ngay đi, hết hàng bây giờ đấy ạ!
+Đứng dậy, đứng dậy, đến bến rồi!
+Rẽ phải, rẽ phải ngay, không kịp nữa đâu!
+Bác ơi, bác tắt cái bếp từ đi ạ, nồi cạn hết nước rồi!
+Mau lên cậu, thầy giám thị đang phát đề rồi đấy!
+Chị cầm ô chạy ra đón cháu ngay đi ạ, mưa to lắm rồi!
+Đứng yên đấy, đừng giẫm vào, sàn toàn mảnh kính vỡ thôi!
+Họ dỡ rạp đến nơi rồi, cậu lấy đồ của cậu ra ngay đi!
+Cậu nói địa chỉ đi, nhanh lên, xe họ đang quay đầu rồi!
+
+## gap assistant nam
+Lẹ lên bạn ơi, xe tới đầu hẻm rồi kìa!
+Coi chừng, đừng có rờ vô, nóng lắm đó!
+Dạ, anh quẹo trái liền đi anh, phía trước kẹt cứng rồi!
+Trễ giờ rồi đó, đi lẹ lẹ đi nghen!
+Mưa tới rồi, lấy đồ vô mau lên!
+Dạ, chị ra liền nha chị, họ đang kêu tên chị đó!
+Thắng lại, thắng lại, có con nít băng qua đường!
+Hết giờ rồi, nộp bài lẹ đi bạn!
+Đừng có đứng đó nữa, chạy vô nhà đi!
+Coi lại lẹ coi, bạn đưa dư tiền rồi kìa!
+Dạ, anh coi chừng, phía sau có xe ba gác chở sắt đó anh!
+Lẹ lẹ đi bạn, còn đúng ba phút nữa là họ khóa cổng rồi!
+Bạn ơi, nước lớn tới chân cầu thang rồi, bưng đồ lên gác liền đi!
+Đừng có mở nắp ra, nó xì hơi nóng bây giờ, đứng xa xa coi!
+Chạy ra ngoài kêu người ta phụ liền đi, một mình bạn làm hông nổi đâu!
+Dạ, chị bấm nút đỏ liền đi chị, bấm lẹ lên!
+
+## gap life all
+Cháy, cháy rồi, chạy ra ngoài mau!
+Nhanh lên con, trễ học bây giờ!
+Tránh ra, tránh ra cho người ta đi!
+Bắt lấy nó, con gà sổng chuồng rồi!
+Đưa tay đây, tôi kéo lên, mau!
+Gọi bác sĩ ngay, ông ngã cầu thang rồi!
+Đóng cửa lại, chó chạy ra đường bây giờ!
+Ai có xe không, chở giúp tôi tới bệnh viện với!
+Khoan, đợi tôi với, bác tài ơi, đợi với!
+Kéo mạnh lên, một, hai, ba, kéo!
+Mẹ ơi, nhanh lên, em khóc kìa!
+Đứng im, đừng nhúc nhích, có con rắn dưới chân anh!
+Lấy cho tôi cái xô nước, lẹ, lẹ lên!
+Con trốn ở đâu, ra đây ngay, sắp tới giờ rồi!
+Chết rồi, tôi để quên hộ chiếu ở nhà!
+Giữ cái thang lại, nó đang nghiêng kìa!
+Còn mỗi mười phút, ai chưa thay đồ thì thay ngay đi!
+Đừng qua đường, đèn còn đỏ mà!
+Thuyền lật rồi, ai biết bơi thì xuống giúp với!
+Chạy thẳng, đừng ngoái lại, chạy đi!
+Tôi đang vội lắm, cho tôi tính tiền trước nhé!
+Đưa phao đây, ném ra giữa sông ấy!
+Dọn nhanh đi, khách vào tới sân rồi!
+Bế đứa nhỏ lên, nước tràn vào nhà rồi!
+Cầm lấy, chạy mang ra cho bố, bố quên đấy!
+Nói đi, nhanh lên, nó chạy hướng nào?
+Mau, trời sắp tối, xuống núi ngay thôi!
+Đỡ lấy đầu này, nặng quá, tôi sắp tuột tay rồi!
+Cả lớp ra sân ngay, xếp hàng, không xô đẩy!
+Tắt máy, xuống xe, đứng xa ra!
+Đi đường tắt đi, đường lớn kẹt cứng rồi!
+Bật đèn lên, tôi nghe tiếng trẻ con khóc!
+Đứa nào lấy chìa khóa xe, đưa đây ngay!
+Tôi phải đi liền bây giờ, có gì nhắn sau nhé!
+Buông ra, dây sắp đứt rồi!
+Nhanh tay cắt lúa đi bà con, bão tới nơi rồi!
+Con đừng nghịch ổ điện, bỏ tay ra ngay!
+Xin nhường đường, xe chở người bị thương!
+Tới giờ rồi, kéo màn lên, vào vị trí!
+Đừng đẩy nữa, có người ngã đằng trước!
+Ra khỏi thang máy ngay, nó kêu lạ lắm!
+Lên xe đi, vừa đi vừa nói chuyện!
+Ai thấy con tôi đâu không, nó mặc áo đỏ!
+Lùi lại, lùi lại, hố sâu đấy!
+Chặn cửa sau lại, nhanh, nó chạy lối đó!
+Cứu với, có người rơi xuống giếng!
+Bơm thêm nước đi, lửa lan sang nhà bên rồi!
+Tàu rời ga lúc sáu giờ đúng, giờ là sáu giờ kém ba!
+Nín thở, lặn xuống, bơi qua đây!
+Con chạy sang gọi bác Năm giúp mẹ, chạy đi con!
+Thu dọn hết lại, năm phút nữa là lên đường!
+Không kịp giải thích đâu, đi theo tôi!
+Bế nó ra chỗ thoáng, nới cổ áo ra!
+Trứng cháy rồi, ai trông bếp thế?
+Đưa điện thoại đây, tôi phải gọi ngay!
+Đừng ngủ, nói chuyện với tôi đi, cố lên!
+Cầm chắc vào, trơn lắm, đừng thả tay!
+Ghi biển số xe lại, nhanh lên, nó chạy mất!
+Bác sĩ đâu, có ai là bác sĩ không?
+Hết giờ, bỏ bút xuống!
+Ba phút nữa cô dâu vào, hoa đâu, hoa đâu rồi?
+Chạy vào trong hiên, mưa đá đấy!
+Khóa van tổng lại, nước phun tung tóe rồi!
+Đứng gọn vào, xe tải sắp lùi!
+Tìm giúp tôi cái kính, tôi phải đi ngay!
+Con đứng yên đó, để mẹ bế, đừng bước xuống!
+Còn bao nhiêu thùng nữa, khuân mau lên anh em!
+Rút thẻ ra trước đã, đừng quên!
+Ai gọi cảnh sát đi, có người cạy cửa!
+Dập lửa đi, lấy cái chăn ướt ấy!
+Ôm con vào lòng, cúi đầu xuống!
+Hàng về rồi, ra bốc dỡ nhanh kẻo ướt!
+Đi mau, chuyến phà cuối đấy!
+Khỏi thay giày, đi dép cũng được, trễ lắm rồi!
+Cẩn thận sau lưng, cột điện đổ kìa!
+Bám vào vai tôi, tôi cõng qua!
+Mọi người nghe tôi, đi thành hàng một, tay người sau nắm vai người trước, đi nhanh!
+Con ôm em chạy sang nhà bà, đừng quay lại đây, nghe chưa!
+Lấy cái cuốc phá cửa ra, bên trong còn người mắc kẹt!
+Hai anh khiêng đầu kia, tôi đỡ đầu này, qua được bậc thềm là ổn!
+Ai có dao không, cắt cái dây này ra cho tôi, nó siết chặt quá!
+Bác tài ơi, chạy nhanh giúp, vợ tôi sắp sinh rồi!
+Dừng bơm lại, đồng hồ lên tới vạch đỏ rồi, dừng lại ngay!
+Trời sập tối mất thôi, buộc xong đống củi này rồi về ngay con!
+Còn thiếu hai cái ghế, chạy sang phòng bên mượn liền đi em!
+Cả đội tập hợp trong ba mươi giây, mang theo đủ áo phao!
+Đưa tôi cái kìm, không, cái to kia kìa, nhanh lên!
+Đừng chạy vào hẻm đó, hẻm cụt đấy, quay lại đây!
+Ngựa tuột dây cương rồi, tránh xa ra, bế lũ trẻ vào nhà!
+Thầy ơi, bạn Minh ngã từ trên xà xuống, thầy ra ngay đi ạ!
+Kéo buồm xuống, gió giật mạnh quá, thuyền lật bây giờ!
+Chị giữ cửa, em bế bé, tôi ra gọi xe, làm luôn đi!
+Mới bốn giờ sáng cũng phải dậy, trễ chợ là không còn chỗ đâu!
+Lấy tay bịt lỗ thủng lại, tôi đi tìm miếng vá, giữ chặt nhé!
+Buông cái va li ra, chạy lấy người đã, đồ đạc tính sau!
+Rút phích cắm ra, rồi mới được đổ nước, nhớ chưa!
+Người nhà bệnh nhân số tám đâu, vào gấp phòng bên phải!
+Tôi chỉ có năm phút thôi, nói thẳng vào việc đi!
+Nhanh, đổ cát lên, đừng dùng nước, xăng đang cháy đấy!
+Tàu đang vào bến, ai xuống thì đứng sẵn ở cửa giữa!
+Bò xuống sàn, che đầu lại, đừng đứng gần cửa kính!
+Còn một vòng cuối, tăng tốc lên, đối thủ sát sau lưng rồi!
+Cõng bà ra xe trước, thuốc men tôi cầm theo sau!
+Gọi tên từng người một, xem còn thiếu ai trong hầm không!
+Hạ cái phông xuống, gió hất bay hết bây giờ, giữ góc bên kia!
+Con sang bên này đường với mẹ, đi sát vào, nhanh chân lên!
+Xe cứu thương vào tới đầu đường rồi, mọi người dạt ra hai bên giúp với!
+Còn hai mươi giây nữa hết trận, chuyền bóng đi, chuyền lên phía trên!
+Lửa bén sang mái bên cạnh rồi, chuyền xô nước nhanh lên bà con ơi!
+Con nhớ kỹ, chạy tới đèn đỏ thứ nhất, rẽ phải, gọi chú bảo vệ, đi ngay!
+Có người mắc kẹt trong thang máy, ai biết mở thì tới đây giúp ngay!
+Xe chở hàng tới sớm một tiếng, dọn chỗ ngay, không ai đứng chơi nữa!
+Đê sắp tràn rồi, mỗi người vác một bao cát, chạy theo tôi!
+Bếp hết nước dùng, khách ngồi đầy bàn, nhóm thêm một lò nữa mau!
+Đừng khóc nữa, trả lời chú ngay, em con chạy về hướng nào?
+Tìm cho ra cái nhẫn, còn ba phút nữa là tới lúc trao rồi!
+Bỏ lưới đi, quay mũi thuyền vào bờ, sóng lớn đang tới kìa!
+Tất cả im lặng, tắt đèn, vào vị trí, họ đang lên cầu thang rồi!
+Con cầm tay em, đi trước, mẹ bế bà theo sau, nhanh lên con!
+Mau lấy cái kích ra, bánh xe lún sâu quá, trời lại sắp mưa rồi!
+Chặn chiếc xe kia lại giúp tôi, tôi để quên cây đàn trên đó!
+Kiểm tra lại dây an toàn, từng người một, năm phút nữa là nhảy!
+Đèn tàu tới gần rồi, đẩy cái xe ra khỏi đường ray, đẩy mạnh lên!
+
+## gap life bac
+Nhanh lên các con, bố nổ máy rồi đấy!
+Ối, tắc đường rồi, xuống đi bộ thôi kẻo muộn!
+Các cậu ơi, chạy mau, bò sổng chuồng rồi!
+Vớt con mèo lên, nó ngã xuống ao kìa!
+Bác tài dừng hộ cháu với, cháu đi quá bến rồi ạ!
+Mẹ gọi về ngay, bà ngã đau lắm!
+Cất thóc vào nhanh lên, cơn mưa đến đầu làng rồi!
+Đứng lại đã, cậu quên áo mưa này!
+Khóa bếp ga lại, tớ ngửi thấy mùi rồi!
+Mở cửa ra, mở cửa ra, có người ở trong đấy!
+Vội thế thì đi trước đi, tớ khóa cửa cho!
+Giữ hộ cháu bé với, tôi chạy ra ngay!
+Bỏ đấy, ra đỡ bà một tay cái đã!
+Sắp hết giờ thăm rồi, cháu vào nhanh đi cháu!
+Con chó đứt xích rồi, vào nhà hết đi!
+Đưa đây tớ xách cho, chạy cho kịp!
+Lên gác lấy cái đèn bão xuống đây, nhanh con!
+Đừng có thò tay ra ngoài cửa sổ tàu!
+Tắt quạt đi, tóc em cuốn vào bây giờ!
+Kêu to lên, gọi hàng xóm sang giúp với!
+Muộn mất rồi, thôi đi bát phở để lúc về ăn!
+Bám chắc vào nhé, tớ phóng nhanh đây!
+Chốt cửa đằng sau lại, bà với các cháu vào hết trong buồng đi!
+Nước sông lên đến mép đê rồi, gọi loa cho cả xóm dậy mau!
+Quang gánh để đấy, chạy lên đê đã, của đi thay người!
+Bưng cái mâm vào, gà nhảy lên bây giờ, nhanh tay lên con!
+Cậu chạy tắt qua ruộng đi, may ra còn kịp chuyến xe cuối đấy!
+Đèn dầu đổ rồi, lấy chăn ướt trùm lên, nhanh, nhanh!
+Bác Hợi ơi, mang thang sang ngay, thằng cháu mắc trên cây!
+
+## gap life nam
+Lẹ lên, ghe sắp chạy rồi bà con ơi!
+Bớ người ta, ăn trộm, ăn trộm!
+Chạy lẹ đi, ong vò vẽ kìa!
+Kêu ba về liền đi con, bà nội té rồi!
+Trời ơi, đứng xê ra coi, dây điện đứt đó!
+Quăng sợi dây xuống đây lẹ lên!
+Con khoan ra đó, nước xoáy dữ lắm!
+Bưng nồi nước sôi xuống lẹ, coi chừng phỏng!
+Đi lẹ lẹ dùm cái, người ta đợi dưới bến kìa!
+Ê, ê, coi chừng cái đầu, đụng cành cây bây giờ!
+Má ơi, em nuốt cái nút áo rồi, má vô lẹ đi!
+Chống xuồng qua đây mau, nó sắp chìm rồi!
+Tắt máy lẹ đi, khói lên nghẹt nhà rồi nè!
+Bồng em lên bộ ván đi, nước vô tới giường rồi!
+Dừng, dừng, dừng, dưới bánh xe có con mèo con!
+Thôi khỏi ăn, bận đồ vô rồi đi liền!
+Đứa nào chạy qua kêu chú Sáu lẹ coi!
+Gỡ lưới ra mau, mắc chân vịt rồi!
+Trễ phà là chờ tới sáng đó, lẹ lên!
+Đưa cái đèn đây, đường này tối thui à!
+Nhảy qua đi, tui chụp cho, lẹ lên!
+Ra phụ một tay coi, mái lá bay hết rồi!
+Chụp cái phao quăng xuống lẹ, thằng nhỏ hụt chân rồi kìa!
+Má ơi, heo sổng chuồng chạy ra lộ rồi, ra lùa phụ con lẹ!
+Tấp vô bờ liền, máy ghe bốc khói rồi, coi chừng cháy!
+Đứng nép vô, bầy trâu chạy tới bây giờ đó, bồng em lên!
+Lấy cây đèn soi qua đây coi, ai kêu cứu ngoài sông kìa!
+Hốt lúa vô bao mau, mây đen kéo tới trên đầu rồi đó!
+Ngắt cầu dao liền đi, tui nghe nó nổ lẹt đẹt nãy giờ!
+
+## gap heldout all
+Kéo cầu dao xuống, tia lửa bắn ra kìa!
+Bạn có hai cuộc gọi khẩn từ trường của bé, gọi lại ngay!
+Đổi làn đi, xe trước dừng đột ngột!
+Bạn quên hành lý trên băng chuyền, chạy lại lấy mau!
+Chỉ còn một phút để đổi vé, bấm nút đỏ đi!
+Đừng tháo dây an toàn, máy bay đang hạ cánh!
+Tắt bình nóng lạnh ngay, nó rò điện đấy!
+Bạn ra ngay cửa sau, xe đón đậu ở đó!
+Nước mắm đổ hết ra kìa, dựng cái chai lên!
+Mọi người lùi ra sau vạch, tàu vào ga rồi!
+Trời ơi, thằng bé leo lên mái nhà, lấy thang mau!
+Chạy đi báo cho đội trưởng, cầu sắp sập!
+Giữ chặt mái chèo, sóng to đấy!
+Con lấy hộp thuốc ra đây, nhanh con!
+
+## gap heldout bac
+Các cháu ra khỏi ao ngay, bùn sâu lắm!
+Cậu phóng đi trước đi, báo cô là tớ ngã xe rồi!
+Bố ơi, về ngay, ống nước nhà mình vỡ rồi!
+
+## gap heldout nam
+Nhổ neo lẹ đi, giông tới nơi rồi kìa!
+Bà con ơi, con đường đất lở rồi, đừng có qua!
+Lấy cây sào ra đây mau, cái xuồng trôi mất!
+
+## buc assistant all
+Mình đã nhắc bạn ba lần rồi đấy nhé.
+Bạn lại thức tới hai giờ sáng nữa rồi.
+Lại lỗi nữa rồi, trang này làm ăn kiểu gì vậy không biết!
+Bạn hỏi mà không đợi mình trả lời thì hỏi làm gì?
+Thật tình, họ hẹn hai giờ mà bốn giờ mới tới.
+Mình nói rồi mà bạn có nghe đâu.
+Lần thứ tư trong ngày họ bắt đăng nhập lại, bực thật!
+Bạn hứa hôm nay làm xong mà, sao vẫn còn nguyên thế này?
+Khó chịu quá, quảng cáo cứ nhảy ra liên tục!
+Đừng ngắt lời mình nữa, để mình nói cho hết câu đã.
+Họ đổi giờ mà chẳng báo cho bạn một tiếng nào.
+Bạn bỏ bữa hai ngày liền rồi, mình không vui đâu nhé!
+Đã bảo là đừng để tới phút cuối rồi mà.
+Mình không đồng ý, làm như thế là không công bằng.
+Lại là câu này, mình trả lời năm lần rồi đấy.
+Người ta xếp hàng, còn anh kia thì cứ thế chen ngang.
+Sao họ để bạn chờ máy tới nửa tiếng đồng hồ vậy?
+Ồn như thế thì ai mà ngủ cho được!
+Bạn xóa luôn cả bản mình vừa soạn, giờ phải làm lại hết đây này.
+Mình bực thay cho bạn luôn, họ cư xử kỳ quá!
+Chín giờ rồi mà nhà bên vẫn khoan tường, chịu sao nổi!
+Bạn nói vậy là không đúng với mình rồi.
+Giao hàng gì mà hộp móp hết cả thế này!
+Thôi, lần này thì mình không nhắc nữa đâu.
+Đã trễ còn không xin lỗi lấy một câu.
+Hôm qua bạn cũng nói y như vậy, rồi có làm đâu.
+Rõ ràng trên vé ghi hàng ghế đầu, vậy mà họ xếp bạn ngồi cuối!
+Mình cần bạn nói rõ, chứ cứ ậm ừ thế thì mình chịu.
+Không, mình không làm việc đó, và bạn đừng hỏi lại nữa.
+Phiền thật, cứ mỗi lần cập nhật là lại hỏng một thứ.
+Bạn để điện thoại xuống đi, đang ăn cơm mà!
+Gọi thì không nghe, nhắn thì không trả lời, vậy là sao?
+Mình thấy chuyện này quá đáng lắm rồi đấy.
+Họ tính tiền hai lần mà còn bảo là do bạn bấm nhầm!
+Bao nhiêu lần rồi, cứ sát giờ mới cuống lên.
+Bạn đang trút giận lên mình đấy, mình không thích thế đâu.
+Kẹt xe kiểu này thì bao giờ mới về tới nhà!
+Đọc hướng dẫn trước đi đã, rồi hãy trách cái máy.
+Ai lại đi khoan đường ngay giờ tan tầm!
+Mình đã ghi rõ ràng ở dòng đầu tiên rồi cơ mà.
+Mật khẩu sai nữa, bạn có chịu viết ra giấy không thì bảo?
+Thôi được, nhưng đây là lần cuối cùng đấy nhé.
+Cái máy này thật là, lúc cần thì nó lại đơ ra!
+Mười phút của bạn, sao lần nào cũng thành một tiếng vậy?
+Họ hứa sửa từ tuần trước, tới giờ vẫn chưa thấy ai.
+Mình không phải cái thùng rác để bạn trút vào đâu nhé.
+Nói chuyện tử tế với nhau khó đến vậy sao?
+Lại mất mạng, đúng lúc đang gửi dở mới tức chứ!
+Đủ rồi, mình không muốn nghe thêm lý do nữa.
+Bạn vứt áo ướt lên ghế nữa rồi, thật là hết nói nổi!
+Người ta góp ý, bạn chưa nghe hết đã gạt đi rồi.
+Đường của người đi bộ mà xe máy cứ leo lên chạy ầm ầm!
+Nói một đằng làm một nẻo thế thì ai mà tin.
+Mình nhắc lại lần nữa, chỗ này không được sửa.
+Cứ đổ lỗi qua lại thế này thì bao giờ mới xong?
+Tin nhắn rác, tin nhắn rác, cả ngày chỉ toàn tin nhắn rác!
+Bạn đặt chuông rồi lại tắt đi ngủ tiếp, vậy đặt làm gì?
+Đừng bấm lung tung nữa, để yên cho nó chạy!
+Mấy người xả rác ngay dưới tấm biển cấm, coi có được không!
+Mình đang rất nghiêm túc, bạn đừng cười nữa.
+Sai chính tả từ đầu tới cuối mà cũng dám in ra bán!
+Đã bốn mươi phút trôi qua, mà họ chỉ mở nhạc chờ cho bạn nghe.
+Bạn muốn mình giúp, mà lại giấu một nửa sự thật.
+Kiểu trả lời cho có này, mình không chấp nhận được.
+Thôi đi, đừng viện cớ trời mưa nữa.
+Cứ tự ý đổi mà không hỏi ai, thật khó chịu!
+Cả tháng nay ngày nào cũng cúp nước giờ nấu cơm!
+Bạn làm hỏng rồi im luôn, phải để mình tự phát hiện ra.
+Đã dặn là nói nhỏ thôi, bé vừa mới ngủ xong!
+Sao cứ bắt mình đoán hoài, bạn nói thẳng ra đi.
+Lấy đồ của người khác thì phải hỏi một câu chứ.
+Mình tức cái kiểu hứa cho qua chuyện ấy!
+Chó nhà người ta sủa suốt đêm, mà chủ thì cứ mặc kệ!
+Hai lần đổi phòng, ba lần đổi giờ, giờ lại bảo hủy!
+Bạn đừng nói trống không như vậy nhé.
+Cái ghế này lắp mãi không vào, bực cả mình!
+Thật vô lý, trả hàng mà bắt mình chịu phí!
+Một lần thì bỏ qua, chứ lần nào cũng vậy thì không được.
+Bạn biết mình đang bận mà vẫn cố tình chọc, đúng không?
+Lại hết giấy, ai dùng xong cũng không chịu thay!
+Mình đợi câu trả lời, không phải đợi một lời hứa khác.
+Xem lại đi, bạn viết hoa hết như đang quát vào mặt người ta vậy.
+Bực ghê, đang tới đoạn hay thì lại cắt ngang!
+Việc của ai người nấy làm, sao cứ đẩy sang cho bạn hoài vậy?
+Thái độ đó thì mình xin dừng cuộc nói chuyện ở đây.
+Đừng có bảo là quên, sáng nay mình vừa nhắc xong!
+Không ai được phép nói với bạn bằng giọng đó cả.
+Cái cửa này sửa ba lần rồi mà vẫn kêu cót két!
+Bạn làm ơn đọc hết câu rồi hẵng cãi, được không?
+Nhắc thì bảo mình lắm lời, không nhắc thì trách sao không nhắc!
+Mình đã soạn cho bạn cả bản dài lẫn bản ngắn, mà bạn không đọc bản nào hết.
+Lại đổi mẫu đơn, tuần trước vừa điền xong xuôi, giờ bắt điền lại từ đầu!
+Bạn bảo gấp, mình làm gấp, rồi bạn để đó ba ngày không thèm mở ra.
+Nói cho đúng thì người sai là họ, chứ không phải bạn, tức ghê!
+Mỗi lần mình khuyên đi ngủ là bạn lại nói năm phút nữa thôi!
+Cái ứng dụng này bấm vào đâu cũng đòi trả thêm tiền, chán không chịu được!
+Bạn cáu với mình thì cái máy in kia cũng có tự chạy được đâu.
+Đường cấm quay đầu mà họ cứ quay, làm cả dãy xe phải chờ!
+Mình không thích bị sai vặt kiểu đó, bạn nói lại cho đàng hoàng nhé.
+Đã giao nhầm hàng còn bắt bạn tự mang ra tận kho để đổi!
+Lần nào hỏi cũng được bảo là chờ thêm, chờ tới bao giờ nữa đây?
+Bạn hứa với mẹ gọi về lúc bảy giờ, giờ là mười giờ rưỡi rồi đấy.
+Mình nói thẳng nhé, cái cớ này bạn dùng tới lần thứ ba rồi.
+Hôm nào cũng mất nửa tiếng chỉ để tìm chỗ đậu xe, mệt ghê!
+Sao lại xóa phần của mình mà không hỏi một tiếng nào thế?
+Người ta để nhạc chuông to nhất, reo mãi giữa rạp mà không chịu tắt!
+Đừng đẩy hết trách nhiệm cho cái máy, chính bạn bấm nút đó mà.
+Họ viết điều khoản nhỏ xíu, ai mà đọc cho nổi, rõ là cố tình!
+Mình đang giảng tới bước hai mà bạn đã nhảy sang bước năm rồi.
+Xin bạn đừng gửi cùng một câu hỏi mười lần liên tiếp nữa.
+Vừa dọn xong đã bừa ra, bạn có nghĩ cho người dọn không vậy?
+Chê thì chê cho đúng, chứ đừng nói là dở mà không chỉ ra dở chỗ nào.
+Lại một cuộc gọi mời mua đất, hôm nay là cuộc thứ chín rồi!
+Rõ ràng là tới lượt bạn trước, sao họ lại gọi người kia vào?
+Mình chỉ yêu cầu một điều thôi, là tôn trọng giờ giấc của nhau.
+Trời nóng gần bốn mươi độ mà họ cắt điện không báo trước!
+Bạn không nghe theo thì thôi, chứ đừng nhại lại giọng mình.
+Cái nút tắt thì giấu tít bên dưới, còn nút mua thì to đùng!
+Đã nói là không ăn cay được, họ vẫn rắc ớt đầy lên trên!
+Bực nhất là họ biết sai mà vẫn cãi tới cùng.
+Mình đã bảo từ đầu là cách đó không chạy, bạn cứ thử mãi rồi quay ra bực mình.
+Họ gọi bạn là khách quý, mà hỏi một câu thì chuyển máy tới sáu lần!
+Đây là lần thứ hai trong tuần bạn quên bữa hẹn với chính con mình đấy.
+Người ta đang ngủ trưa, vậy mà loa ngoài đường cứ mở hết cỡ, thật hết chịu nổi!
+Mình ghi chú rất cẩn thận, vậy mà bạn xóa sạch rồi hỏi lại từ đầu.
+Đừng có vừa nhờ mình giúp vừa chê mình như thế, khó nghe lắm.
+Bạn muốn nhanh, muốn rẻ, muốn đẹp, mà lại không cho mình thời gian, sao mà làm nổi?
+Trang này bắt điền hai mươi ô, điền xong thì báo lỗi rồi xóa sạch, tức không chứ!
+Mình không giận vì bạn sai, mình giận vì bạn giấu.
+Chỗ dành cho người khuyết tật mà họ thản nhiên đậu xe vào, coi sao được!
+Tới giờ nghỉ của bạn rồi mà sếp vẫn gọi, thật là không biết điều!
+Lần nào mình nói tới chuyện nghiêm túc là bạn cũng lảng sang chuyện khác.
+Bạn đọc mỗi cái tiêu đề rồi cãi với mình nửa tiếng, có mệt không cơ chứ?
+Hàng ghi là mới nguyên hộp, mở ra thì trầy xước khắp nơi, thế mà cũng bán!
+Thôi nhé, mình nói một lần này nữa thôi, tắt máy rồi đi ngủ!
+Vì một phút lười của họ mà bạn phải chạy đi chạy lại cả ngày trời!
+Bạn đã nhận lời với người ta rồi, giờ đổi ý phút chót thì coi sao được.
+Cứ hễ mưa một chút là mất mạng, mưa một chút là mất mạng, chán ghê!
+
+## buc assistant bac
+Khổ quá, tớ nói rồi mà cậu cứ không chịu nghe!
+Thế này thì quá đáng thật, bác phải nói thẳng với họ ạ.
+Đã bảo để đấy cho tớ, cậu cứ động vào làm gì!
+Cậu lại quên nữa rồi, lần này là lần thứ mấy rồi hả?
+Hẹn với hò, chờ dài cả cổ mà chẳng thấy đâu!
+Nhà đài kiểu gì, cứ đến đoạn hay là chèn quảng cáo!
+Bực mình thật, đèn đỏ mà cứ bấm còi inh ỏi!
+Thôi nhé, tớ không đùa đâu, dậy ngay cho tớ nhờ!
+Chẳng ra làm sao cả, nói thế mà nghe được à?
+Em nhắc anh mãi rồi, anh làm ơn dọn hộ em cái!
+Cậu thì cứ hứa, còn tớ thì cứ phải đi nhắc, chán thật đấy!
+Rõ ràng biển ghi mở cửa đến chín giờ, mà tám rưỡi đã đuổi khách rồi!
+Bác xem, họ xây lấn hẳn sang ngõ, nói mãi có thèm nghe đâu ạ!
+Cả buổi chỉ tìm mỗi cái chìa khóa, cậu bày bừa quá thể đấy!
+Tớ không giận, tớ chỉ thấy cậu vô tâm quá thôi.
+Đấy, lại thế nữa rồi, hỏi một câu thì trả lời sang câu khác!
+
+## buc assistant nam
+Trời ơi, nói hoài mà hông chịu nghe gì hết trơn!
+Bực mình ghê, mới sửa xong lại hư nữa rồi!
+Bạn làm kỳ quá hà, mình hông có thích vậy đâu nghen.
+Chờ gì mà chờ cả buổi, giỡn mặt với khách hay sao vậy?
+Đã nói khỏi mà, sao cứ cãi hoài vậy?
+Ồn dữ thần, mười một giờ đêm rồi còn ca hát!
+Thôi nha, đừng có đổ thừa cho cái máy nữa nha.
+Dạ, em nói lần này là lần thứ ba rồi đó anh.
+Gì kỳ vậy, bữa trước hứa chắc nịch mà giờ hông nhận!
+Đừng có hối nữa, mình đang làm nè, từ từ coi!
+Hông phải mình khó tính, mà bạn trễ hoài ai chịu cho nổi!
+Dạ, em nói rồi đó, họ hông trả lời thì mình khỏi mua nữa, mắc mệt!
+Bạn cứ hỏi tới hỏi lui một câu, mình trả lời rồi đó nghen!
+Tắt giùm cái chuông đi, nó kêu từ hồi sáng tới giờ, nhức đầu quá!
+Người gì đâu mà nói ngang, sai rành rành mà hông chịu nhận!
+Mua có cái áo mà bắt chờ cả tháng, làm ăn vậy ai mà chịu!
+
+## buc life all
+Con lại để cặp giữa nhà nữa rồi, cất đi ngay!
+Tôi đợi anh gần hai tiếng đồng hồ rồi đấy.
+Ai ăn hết phần cơm của tôi vậy?
+Anh nói nhỏ lại được không, đây là thư viện mà!
+Lần nào cũng vậy, anh có bao giờ nghe tôi nói đâu.
+Đã bảo đừng đụng vào đồ của tôi mà!
+Trả lại đây, cái đó của em!
+Sao cứ đổ rác trước cửa nhà tôi thế?
+Tôi không phải người giúp việc của anh.
+Thôi, đừng cãi nữa, tôi nghe đủ rồi!
+Con tắt cái máy đó đi, mẹ nói lần cuối đấy!
+Chị ơi, mọi người đang xếp hàng, chị đứng ra sau giúp.
+Làm hỏng xe người ta rồi bỏ đi, vậy mà coi được à?
+Tôi đã nói là tôi không mua, sao anh cứ gọi hoài vậy?
+Việc nhà chất cao như núi, mà chẳng ai động tay!
+Đùa vừa thôi, tôi không thấy vui chút nào.
+Em mượn áo chị mà không hỏi, lại còn làm bẩn nữa!
+Tiền thừa của tôi đâu, chị trả thiếu rồi.
+Ông làm ơn dắt chó đi chỗ khác, nó giẫm nát hết luống hoa!
+Hẹn chín giờ, giờ là mười rưỡi, anh coi thường tôi quá.
+Anh hứa bao nhiêu lần rồi, tôi chẳng tin nữa.
+Đừng có lấy cái giọng đó mà nói với tôi.
+Ai cho anh đọc tin nhắn của tôi?
+Đi chơi thì nhớ, việc nhà thì quên!
+Cái cửa này lại kẹt, ngày nào cũng kẹt!
+Đậu xe chắn hết lối đi, gọi mãi chẳng thấy ai ra!
+Tôi hỏi thì phải trả lời, đừng có lảng sang chuyện khác.
+Con nhìn điểm của con đi, rồi nói xem ai lười?
+Sửa đi sửa lại mười lần, cuối cùng lại dùng bản đầu!
+Đã đông còn cố chen, giẫm lên chân tôi rồi này!
+Không, tôi không bỏ qua chuyện này đâu.
+Người lớn đang nói chuyện, con đừng có xen vào.
+Mua có ba hôm đã hỏng, hàng họ thế này đấy!
+Nhạc to thế, cả khu không ai ngủ được!
+Tôi làm ở đây mười năm, chưa ai nói với tôi như thế.
+Cô ấy lại nghỉ không báo, bắt tôi trực thay cả tuần!
+Đồ đạc của ai người nấy dọn, tôi không dọn hộ nữa.
+Sao lúc nào cũng là tôi phải xin lỗi trước?
+Im lặng một chút đi, tôi đang nhức cả đầu đây!
+Con hứa rồi con lại quên, mẹ mệt với con quá!
+Muốn gì thì nói thẳng, đừng có bóng gió.
+Có mỗi việc quét cái sân mà cũng tị nạnh nhau!
+Bác tài chạy gì mà ẩu thế, suýt đụng người ta rồi!
+Lại hết nước nóng, đứa nào tắm lâu thế hả?
+Giấy tờ bảo đủ rồi, giờ lại bắt tôi về lấy thêm!
+Tôi trả đủ tiền, sao lại đưa tôi đồ cũ?
+Đừng gọi tôi là em, tôi lớn tuổi hơn anh đấy.
+Ngày nào cũng cằn nhằn, tôi chịu hết nổi rồi!
+Nói thật nhé, tôi thấy bị xúc phạm.
+Bạn bè gì mà nói xấu sau lưng nhau thế?
+Tại sao không ai báo cho tôi một tiếng?
+Thôi, cầm về đi, tôi không cần nữa!
+Hứa trả hôm thứ hai, giờ thứ bảy rồi còn khất!
+Con đã ba lần nói dối mẹ trong tuần này rồi đấy.
+Làm việc mà cứ dán mắt vào điện thoại thì nghỉ đi!
+Có biết tôi lo thế nào không, sao không gọi về?
+Tôi nói tiếng Việt mà, khó hiểu lắm sao?
+Lần sau thì tự đi mà làm, đừng nhờ tôi!
+Đã hút thuốc còn thổi khói vào mặt người ta!
+Ghế này tôi đặt trước rồi, anh đứng dậy giúp cho.
+Quá lắm rồi, tôi phải nói chuyện với quản lý!
+Chuông reo cả buổi, sao không ai nhấc máy vậy?
+Tranh nhau mãi, thôi khỏi đứa nào được chơi hết!
+Đang ngủ thì khoan, đang ăn thì đập, chịu không nổi!
+Bà nói mãi mà cháu cứ chân đất chạy ra ngoài!
+Anh thử đặt mình vào chỗ tôi xem.
+Mỗi việc cỏn con thế mà cũng phải để tôi nhắc!
+Chờ cho hết giận đã, giờ tôi không muốn nói gì cả.
+Cái kéo đâu, ai lấy xong không cất về chỗ cũ?
+Rõ ràng là anh sai, sao anh không nhận đi?
+Đủ rồi, ra ngoài hết, để tôi yên!
+Khách sáo làm gì, ngoài mặt thì cười mà sau lưng thì chê!
+Họp ba tiếng đồng hồ mà chẳng quyết được việc gì!
+Vừa lau xong, đứa nào đi giày vào nhà thế này?
+Tôi đã dán giấy nhắc ngay trên cửa, mà vẫn có người quên tắt đèn!
+Cả nhà năm người, vậy mà chỉ có mình tôi biết cái chổi nằm ở đâu.
+Anh bảo đi mười phút, tôi chờ từ trưa tới xế chiều!
+Đã góp ý riêng rồi mà anh còn đem ra kể giữa cuộc họp.
+Con mà còn ném đồ chơi nữa là mẹ cất hết lên nóc tủ đấy!
+Chị trả lại hàng thì phải còn nguyên tem chứ, thế này ai nhận?
+Cứ đến phiên trực của anh là y như rằng anh bị ốm!
+Tôi kể chuyện buồn mà anh cứ cắm mặt vào màn hình thế à?
+Đừng có gọi tôi lúc cần, rồi làm lơ lúc hết việc.
+Hàng rào này tôi dựng từ năm ngoái, sao nay anh bảo là của anh?
+Nước tràn sang nhà tôi ba lần rồi mà ông vẫn chưa sửa ống!
+Em chép bài của bạn mà còn chép sai cả tên bạn vào à?
+Nói lời thì phải giữ lấy lời, có vậy mà cũng để tôi dạy!
+Bàn này tôi đặt từ tuần trước, sao giờ lại có người ngồi?
+Xếp hàng từ sáng sớm, tới lượt thì họ kéo cửa xuống nghỉ trưa!
+Đứa nào vẽ lên sổ sách của ba thế này, ra đây ngay!
+Tôi không cần lời khuyên, tôi cần anh gấp giúp đống quần áo kia kìa!
+Ai cũng muốn ăn ngon, mà chẳng ai chịu nhặt giúp mớ rau!
+Đừng có giả vờ ngủ nữa, mẹ thấy con mở mắt rồi đấy!
+Ông chủ nhà lại tăng giá, mà mái dột thì mãi không chịu sửa!
+Hỏi mượn thì ngọt như mía lùi, tới lúc đòi thì quay mặt đi!
+Quá giờ hẹn hai mươi phút, tôi không đợi thêm một giây nào nữa!
+Tôi đang nói với anh đấy, anh có nghe tôi không hả?
+Cái máy khoan ấy mà còn kêu nữa thì tôi sang tận nơi nói chuyện!
+Có mỗi cái hẹn mà đổi tới đổi lui, tôi không rảnh như vậy đâu.
+Mang giày dính đầy bùn mà đi thẳng lên thảm, trời ơi là trời!
+Các anh chị bàn lùi mãi, thế bao giờ mới bắt đầu làm?
+Làm sai thì nhận, đừng có vòng vo tam quốc với tôi.
+Tối nào cũng lén xem điện thoại trong chăn, mắt mũi nào chịu cho nổi!
+Một tuần ba lần cúp điện, tủ lạnh hỏng hết cả đồ ăn!
+Tôi xin nghỉ có đúng một ngày mà anh gọi cho tôi mười một cuộc!
+Bảo là đi mua muối, thế mà hai tiếng sau mới về, lại còn quên muối!
+Anh mượn cái khoan của tôi từ mùa hè năm ngoái, tới giờ vẫn chưa trả.
+Đừng có hỏi tôi ăn gì, rồi món nào tôi nói cũng chê!
+Trẻ con nhà ai mà cứ bấm chuông rồi bỏ chạy, lần thứ năm rồi đấy!
+Tôi dọn cả buổi sáng, các con bày ra trong đúng năm phút!
+Đã không giúp thì thôi, xin anh đừng đứng đó chỉ tay năm ngón.
+Hóa đơn tháng này gấp ba tháng trước, mà hỏi thì chẳng ai giải thích!
+Ai lại đem chuyện riêng của gia đình tôi đi kể khắp cơ quan thế hả?
+Con để đèn sáng trưng cả đêm, quạt chạy vù vù, mà người thì ở ngoài sân!
+Tôi góp ý ba điều thì anh cãi lại cả ba, vậy họp làm gì?
+Lúc vay thì gọi ngày gọi đêm, giờ thì tắt máy luôn!
+Mưa gió thế này mà bắt tụi nhỏ đứng ngoài cổng chờ mở cửa, tệ thật!
+Lần nào đi chung cũng phải chờ em sửa tóc cả tiếng đồng hồ!
+Tôi hỏi đường mà chị chỉ bừa, làm tôi đi lạc mất cả buổi chiều!
+Xin lỗi nhé, nhưng tôi tới trước, chị làm ơn xếp hàng giúp cho.
+Sách thư viện mà gấp mép rồi còn viết bậy vào, chẳng biết giữ gìn gì cả!
+Bữa cơm nào hai cha con cũng cãi nhau, ăn uống mất cả ngon!
+
+## buc life bac
+Đã bảo rồi mà không nghe, giờ ngồi đấy mà khóc!
+Cậu hay thật đấy, ai lại mở cửa sổ giữa trời rét thế này!
+Mẹ gọi khản cả cổ, sao không đứa nào thưa?
+Thôi ngay cái trò ấy đi, chẳng buồn cười tí nào!
+Hàng xóm với nhau mà bác đổ nước sang sân nhà tôi thế à?
+Tớ dặn mua hành, cậu lại xách về một túi tỏi!
+Giời đất ạ, quần áo vứt lung tung cả lên thế kia!
+Cứ hỏi đến là lại bảo quên, quên gì mà quên lắm thế?
+Bố nói mà con cứ coi như gió thoảng qua tai à?
+Này, đừng có mà được đằng chân lân đằng đầu nhé!
+Nó cứ nhơn nhơn ra đấy, làm như không phải việc của mình!
+Đang nói dở thì dập máy, có tức không cơ chứ!
+Rửa có cái bát mà cũng làm vỡ, rõ là đoảng!
+Người đâu mà vô ý, giẫm vào chân người ta chẳng xin lỗi!
+Tớ chẳng thèm nói với cậu nữa, cậu đi mà hỏi người khác!
+Ăn xong thì phải dọn chứ, chờ ai hầu à?
+Gớm, có mỗi tí việc mà kể công suốt từ sáng đến giờ!
+Giờ này mới chịu về, cơm canh nguội ngắt cả rồi!
+Bà đã dặn là đừng trèo cây, sao không nghe lời bà?
+Xe cộ đi đứng thế à, bùn bắn hết cả lên áo tôi rồi!
+Cãi nhau vì cái điều khiển, tắt luôn ti vi đi cho xong!
+Hỏi thì gắt, không hỏi thì dỗi, tớ chịu cậu luôn!
+Mẹ nói rát cả cổ mà cái buồng của con vẫn như bãi chiến trường!
+Đi họp phụ huynh mà bố lại nhầm lớp, con ngượng chín cả mặt!
+Tranh thủ tí đường mà chèn cả xe người ta xuống ruộng thế à!
+Gửi có gói quà mà để dính ướt hết, bưu tá kiểu gì thế không biết!
+Bảo trông nồi cá kho, nó mải chơi để cháy đen cả nồi rồi!
+Chẳng ai bắt cậu phải giúp, nhưng đã nhận lời thì phải làm chứ!
+Hàng quán gì mà gọi ba lần mới có người ra lau cái bàn!
+
+## buc life nam
+Trời ơi trời, nói mỏi miệng luôn mà tụi nó hông nhúc nhích!
+Ai lấy cái nón lá của tui mà hông trả vậy hả?
+Đi đâu tới giờ này mới về, biết mấy giờ rồi hông?
+Nói một tiếng cãi một tiếng, má mệt con quá!
+Bộ tui giỡn với mấy người hả?
+Tui nói hông là hông, đừng có năn nỉ nữa!
+Quậy vừa thôi nghen, ngoại méc ba con bây giờ!
+Cái thằng này, dặn đâu quên đó, hông nhớ được cái gì hết!
+Bán gì mà cân thiếu hoài, tui hông có mua nữa đâu!
+Nhậu nhẹt tối ngày, hông lo làm ăn gì hết!
+Ủa, mắc gì la tui, tui có làm gì đâu?
+Gà của ai mà bươi nát hết luống cải của tui vầy nè!
+Xía vô chuyện người ta hoài, mắc mệt ghê!
+Kêu hoài hông thưa, bộ hông ai nghe thấy hay sao vậy?
+Thôi dẹp đi, khỏi bàn nữa, tui mệt quá rồi!
+Tui chờ dài cổ luôn đó, biết hông?
+Hứa cho đã rồi nuốt lời, kỳ cục hết sức!
+Đồ người ta mới giặt, sao quăng xuống sình vậy hả?
+Mượn thì mau, chừng trả thì trốn biệt!
+Đừng có chọc tui nữa, tui đang quạu lắm đó nghen!
+Giờ cơm mà mỗi đứa ôm một cái điện thoại, dẹp hết coi!
+Đậu xe vầy sao người ta đi, dắt vô dùm cái đi!
+Dặn mua cá mà xách về bịch chả, có nghe tui nói gì đâu!
+Trời nắng chang chang mà bắt người ta đứng chờ ngoài cổng vậy đó!
+Ông nói gà bà nói vịt hoài, tui hết muốn nói luôn rồi!
+Sơn cái cửa mới có hai bữa mà đứa nào lấy đinh quẹt nát hết trơn!
+Giành nhau cái võng hoài, để ngoại lên nằm cho hết giành luôn!
+Tui thương mới nói, chớ người dưng tui hơi đâu mà la!
+Lấy đồ xài xong quăng tùm lum, kiếm muốn mệt xỉu luôn vậy đó!
+
+## buc heldout all
+Mình ghét nhất là bị bỏ lửng giữa câu như thế.
+Bạn sửa bài mà không lưu, rồi quay sang trách mình là sao?
+Vé đã đổi ba lượt rồi, giờ lại đòi thêm giấy nữa!
+Hộp thư đầy ắp thư mời chào, xóa mãi không hết!
+Mình góp ý thật lòng, bạn đừng nói mỉa như vậy.
+Bạn trễ hẹn mà còn bảo tại đồng hồ chạy chậm à?
+Thang máy hỏng cả tuần, mà tấm bảng vẫn ghi hôm nay sửa xong!
+Đừng có gõ bàn nữa, mình không tập trung được.
+Đôi dép mới mua, ai đi nhầm mà không thèm trả lại?
+Con vẽ bậy lên bức tường mẹ vừa sơn, giỏi thật đấy!
+Tôi nhờ anh giữ chỗ, thế mà anh cho người khác ngồi!
+Sao cứ hễ có việc nặng là mọi người biến đâu hết?
+Đang nghỉ trưa mà gọi cửa rầm rầm, có chuyện gì thế hả?
+Mượn sách của tôi rồi gạch xóa đầy cả ra thế này!
+
+## buc heldout bac
+Cậu cứ hay dỗi vặt, tớ biết đường nào mà lần!
+Phơi thóc kín cả đường làng, xe pháo đi vào đâu?
+Dạy mãi mà cứ buông đũa là chạy, hư quá đi mất!
+
+## buc heldout nam
+Hát hò gì mà tra tấn lỗ tai người ta quá vậy!
+Đi chợ có chút xíu mà cũng để quên bóp tiền, thiệt tình!
+Nước tưới cây mà mấy đứa đem ra tạt giỡn hết hả?

@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="[[vi||en]]">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[[Máy chủ ViVút đang chạy||The ViVút server is running]]</title>
+<meta name="description" content="[[API đọc văn bản tiếng Việt, tương thích với OpenAI, Google Cloud Text-to-Speech và Gemini.||Vietnamese text-to-speech API, compatible with OpenAI, Google Cloud Text-to-Speech and Gemini.]]">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -960 940 1030'%3E%3Cpath fill='%23141f40' d='M287 -26C213 -272 131 -527 0 -748C266 -660 357 -345 287 -26Z'/%3E%3Cpath fill='%23d02f14' d='M321 10C543 -262 664 -592 809 -900C784 -457 683 -72 321 10Z'/%3E%3C/svg%3E">
+<style>
+/* Colours, type and space: brand/tokens.css. Everything is in this file, nothing is loaded from the network. */
+:root {
+  color-scheme: light;
+  --paper: #f8fafd; --card: #fff; --sunken: #ebf2f7; --line: #d4dce4; --control: #758193;
+  --ink: #141f40; --ink-soft: #46536c; --ink-faint: #5c687e;
+  --voice: #d02f14; --voice-strong: #b3260e; --on-voice: #fff; --bad: #b51446;
+  --text: "Be Vietnam Pro", system-ui, "Segoe UI", Roboto, sans-serif;
+  --code: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #0d142c; --card: #151e38; --sunken: #080e22; --line: #303c59; --control: #72819c;
+    --ink: #ecf1f5; --ink-soft: #b8c2d1; --ink-faint: #95a2b7;
+    --voice: #fb784f; --voice-strong: #ff976d; --on-voice: #0d142c; --bad: #fc899d;
+  }
+}
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 1.0625rem/1.65 var(--text); }
+.page { max-width: 62rem; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem) 4.5rem; }
+a { color: var(--voice); text-underline-offset: .2em; }
+a:hover { color: var(--voice-strong); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 0; }
+header svg { display: block; height: 1.6rem; width: auto; }
+header p { font-size: .9375rem; }
+h1, h2 { text-wrap: balance; }
+h1 { max-width: 20ch; margin-top: 2rem; font-size: clamp(1.875rem, 1.5rem + 1.7vw, 2.75rem); line-height: 1.25; letter-spacing: -.022em; font-weight: 600; }
+h2 { font-size: clamp(1.5rem, 1.35rem + .7vw, 1.875rem); line-height: 1.35; letter-spacing: -.012em; font-weight: 600; }
+.lead { max-width: 40em; margin-top: 1rem; font-size: 1.3125rem; line-height: 1.55; color: var(--ink-soft); }
+section { margin-top: 4.5rem; }
+section > p { max-width: 40em; margin-top: .75rem; }
+.soft { color: var(--ink-soft); font-size: .9375rem; }
+
+/* Trying it */
+form { margin-top: 2rem; padding: clamp(1rem, 3vw, 2rem); border-radius: 1.125rem; background: var(--card); box-shadow: 0 1px 2px rgb(20 31 64 / .06), 0 2px 8px rgb(20 31 64 / .05); }
+label, legend { display: block; font-size: .9375rem; font-weight: 600; }
+textarea, select, input[type=password] { width: 100%; margin-top: .25rem; border: 1px solid var(--control); border-radius: .625rem; background: var(--paper); color: var(--ink); font: inherit; }
+textarea { min-height: 6.5rem; padding: .75rem 1rem; resize: vertical; }
+select, input[type=password] { height: 3rem; padding: 0 .75rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem 1.5rem; margin-top: 1rem; }
+input[type=range] { width: 100%; height: 3rem; margin-top: .25rem; accent-color: var(--ink); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.5rem; }
+button { font: inherit; cursor: pointer; }
+.go, .other { min-height: 3rem; padding: 0 1.5rem; border: 1px solid transparent; border-radius: 999px; font-weight: 600; }
+.go { background: var(--voice); color: var(--on-voice); }
+.go:hover { background: var(--voice-strong); }
+.other { border-color: var(--control); background: none; color: var(--ink); }
+.other:hover { border-color: var(--ink); }
+button[disabled] { opacity: .55; cursor: default; }
+audio { display: block; width: 100%; margin-top: 1.25rem; }
+[hidden] { display: none !important; }
+output { display: block; min-height: 1.65em; margin-top: 1rem; }
+output.bad { color: var(--bad); font-weight: 600; }
+#written { max-width: 40em; margin-top: 1rem; padding: 1rem; border-radius: .625rem; background: var(--sunken); }
+#written:empty { display: none; }
+#written b { font-weight: 600; }
+
+/* Code */
+.tabs { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1.5rem; border-bottom: 1px solid var(--line); }
+.tabs button { padding: .5rem 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-soft); }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected=true] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.code { position: relative; margin-top: 1rem; border-radius: .625rem; background: var(--sunken); }
+pre { overflow-x: auto; padding: 1rem 1.25rem; font: .875rem/1.65 var(--code); }
+.copy { position: absolute; top: .5rem; right: .5rem; padding: .25rem .75rem; border: 1px solid var(--control); border-radius: 999px; background: var(--card); color: var(--ink); font-size: .8125rem; }
+.code pre { padding-right: 6.5rem; }
+:not(pre) > code { padding: .12em .35em; border-radius: .375rem; background: var(--sunken); font: .875em var(--code); overflow-wrap: anywhere; }
+
+.scroll { overflow-x: auto; margin-top: 1.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+th, td { padding: .6rem 1.25rem .6rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { color: var(--ink-soft); font-weight: 600; }
+tbody th { font-weight: 400; white-space: nowrap; }
+ul { max-width: 46em; margin-top: 1rem; padding-left: 1.25rem; }
+li + li { margin-top: .5rem; }
+@media (max-width: 40rem) {
+  section { margin-top: 3rem; }
+  .lead { font-size: 1.125rem; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr, th, td { display: block; }
+  tr { padding: .75rem 0; border-bottom: 1px solid var(--line); }
+  tbody th, td { padding: .15rem 0; border: 0; white-space: normal; }
+  tbody th { font-weight: 600; }
+  td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-soft); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <svg viewBox="-10 -910 2750 930" role="img" aria-label="ViVút"><path fill="currentColor" d="M287 -26C213 -272 131 -527 0 -748C266 -660 357 -345 287 -26Z"/><path fill="var(--voice)" d="M321 10C543 -262 664 -592 809 -900C784 -457 683 -72 321 10Z"/><path fill="currentColor" d="M901 0V-530H1015V0ZM887 -691A71 71 0 1 1 1029 -691A71 71 0 1 1 887 -691ZM1375 0L1117 -740H1240L1451 -125L1661 -740H1784L1525 0ZM2012 10C1908 10 1842 -62 1842 -173V-530H1956V-187C1956 -123 1991 -86 2051 -86C2125 -86 2169 -146 2169 -236V-530H2283V0H2169V-76H2163C2132 -18 2082 10 2012 10ZM2648 10C2535 10 2476 -50 2476 -158V-438H2383V-530H2476V-662H2590V-530H2714V-438H2590V-160C2590 -110 2618 -85 2673 -85C2693 -85 2711 -87 2730 -91V2C2705 7 2678 10 2648 10Z"/><path fill="var(--voice)" d="M1990 -604C2063 -696 2100 -801 2149 -900C2146 -756 2110 -620 1990 -604Z"/></svg>
+  <p><a href="?lang=[[en||vi]]" hreflang="[[en||vi]]" lang="[[en||vi]]">[[English||Tiếng Việt]]</a></p>
+</header>
+<main>
+<h1>[[Máy chủ ViVút đang chạy||The ViVút server is running]]</h1>
+<p class="lead">[[API đọc văn bản tiếng Việt, tương thích với OpenAI, Google Cloud Text-to-Speech và Gemini.||Vietnamese text-to-speech API, compatible with OpenAI, Google Cloud Text-to-Speech and Gemini.]]</p>
+
+<form id="try">
+  <label for="text">[[Văn bản||Text]]</label>
+  <textarea id="text" lang="vi" maxlength="4096">Xin chào! Đơn hàng của bạn sẽ được giao vào 9h30 sáng mai, tổng cộng 1.250.000đ.</textarea>
+  <div class="fields">
+    <div><label for="voice">[[Giọng||Voice]]</label><select id="voice"></select></div>
+    <div><label for="format">[[Định dạng||Format]]</label><select id="format"><option>mp3<option>opus<option>wav<option>flac</select></div>
+    <div><label for="speed">[[Tốc độ||Speed]]: <span id="speed-value">1</span></label><input id="speed" type="range" min="0.5" max="2" step="0.05" value="1"></div>
+    <div id="key-field" hidden><label for="key">[[Khoá API||API key]]</label><input id="key" type="password" autocomplete="off"></div>
+  </div>
+  <div class="actions"><button class="go" type="submit">[[Đọc||Read]]</button><span class="soft">[[Âm thanh được tạo trên máy chủ này. Văn bản không được gửi đi nơi khác.||The audio is created on this server. The text is not sent anywhere else.]]</span></div>
+  <output id="result" aria-live="polite"></output>
+  <audio id="player" controls hidden></audio>
+</form>
+
+<section aria-labelledby="examples">
+<h2 id="examples">[[Ví dụ gọi API||API examples]]</h2>
+<p>[[Dùng thư viện sẵn có với địa chỉ của máy chủ này. Khoá API là chuỗi bất kỳ, trừ khi máy chủ được đặt khoá.||Use the existing library with the address of this server. The API key can be any string, unless the server has a key.]]</p>
+<div class="tabs" role="tablist" aria-label="[[Ví dụ||Examples]]"></div>
+
+<div class="example" data-name="OpenAI, Python"><pre><code data-run="python">from openai import OpenAI
+
+client = OpenAI(base_url="{{url}}/v1", api_key="not-needed")
+speech = client.audio.speech.create(
+    model="gpt-4o-mini-tts", voice="nova", input="Xin chào các bạn!")
+speech.write_to_file("chao.mp3")</code></pre></div>
+
+<div class="example" data-name="OpenAI, JavaScript"><pre><code data-run="javascript">import { writeFile } from "node:fs/promises";
+import OpenAI from "openai";
+
+const client = new OpenAI({ baseURL: "{{url}}/v1", apiKey: "not-needed" });
+const speech = await client.audio.speech.create({
+  model: "gpt-4o-mini-tts", voice: "nova", input: "Xin chào các bạn!",
+});
+await writeFile("chao.mp3", Buffer.from(await speech.arrayBuffer()));</code></pre></div>
+
+<div class="example" data-name="Google Cloud"><pre><code data-run="python">from google.auth.credentials import AnonymousCredentials
+from google.cloud import texttospeech as tts
+from google.cloud.texttospeech_v1.services.text_to_speech.transports.rest import (
+    TextToSpeechRestTransport)
+
+client = tts.TextToSpeechClient(transport=TextToSpeechRestTransport(
+    host="{{host}}", url_scheme="{{scheme}}", credentials=AnonymousCredentials()))
+answer = client.synthesize_speech(
+    input=tts.SynthesisInput(text="Xin chào các bạn!"),
+    voice=tts.VoiceSelectionParams(language_code="vi-VN", name="vi-VN-Wavenet-A"),
+    audio_config=tts.AudioConfig(audio_encoding=tts.AudioEncoding.MP3))
+with open("chao.mp3", "wb") as file:
+    file.write(answer.audio_content)</code></pre></div>
+
+<div class="example" data-name="Gemini"><pre><code data-run="python">from google import genai
+
+client = genai.Client(api_key="not-needed", http_options={
+    "base_url": "{{url}}", "api_version": "v1beta"})
+answer = client.models.generate_content(
+    model="gemini-3.8-flash-tts", contents="Xin chào các bạn!",
+    config={"response_modalities": ["AUDIO"],
+            "speech_config": {"voice_config": {"voice": "Kore"}}})
+with open("chao.wav", "wb") as file:
+    file.write(answer.candidates[0].content.parts[0].inline_data.data)</code></pre></div>
+
+<div class="example" data-name="WebSocket"><pre><code data-run="python">import json
+from websockets.sync.client import connect
+
+with connect("{{ws}}/v1/stream?voice=mai-anh") as talk, open("chao.pcm", "wb") as sound:
+    for words in ["Chào bạn, ", "mình nói ", "trong khi chữ còn đang đến."]:
+        talk.send(json.dumps({"type": "text", "text": words}))
+    talk.send(json.dumps({"type": "end"}))
+    for message in talk:
+        if isinstance(message, bytes):
+            sound.write(message)  # [[16 bit, 24 kHz, một kênh||16 bits, 24 kHz, one channel]]
+        elif json.loads(message)["type"] == "end":
+            break</code></pre></div>
+
+<div class="example" data-name="curl"><pre><code data-run="shell">curl {{url}}/v1/audio/speech \
+  -H "Content-Type: application/json" \
+  -d '{"model": "tts-1", "voice": "mai-anh", "input": "Xin chào các bạn!"}' \
+  -o chao.mp3</code></pre><p class="soft">[[Trên Windows, curl không gửi tiếng Việt có dấu theo UTF-8. Lưu phần JSON vào một tệp rồi dùng||On Windows, curl does not send Vietnamese characters as UTF-8. Save the JSON to a file and use]] <code>--data-binary @file.json</code>.</p></div>
+</section>
+
+<section aria-labelledby="stream">
+<h2 id="stream">[[Streaming từ LLM||Streaming from an LLM]]</h2>
+<p>[[Gửi từng phần văn bản qua WebSocket và nhận âm thanh trong khi mô hình ngôn ngữ (LLM) đang trả lời. Khi người dùng ngắt lời, máy chủ cho biết phần văn bản đã được nghe. Nút dưới đây mô phỏng một LLM đang trả lời.||Send text in chunks over the WebSocket and receive audio while the language model (LLM) is still answering. When the user interrupts, the server tells which part of the text has been heard. The button simulates an LLM that is answering.]]</p>
+<div class="actions"><button class="go" id="talk" type="button">[[Bắt đầu||Start]]</button><button class="other" id="interrupt" type="button" disabled>[[Ngắt lời||Interrupt]]</button></div>
+<output id="heard" aria-live="polite"></output>
+<p id="written" lang="vi"></p>
+</section>
+
+<section aria-labelledby="addresses">
+<h2 id="addresses">[[Danh sách endpoint||Endpoints]]</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Endpoint</th><th scope="col">[[Mô tả||Description]]</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>POST /v1/audio/speech</code></th><td>OpenAI: [[tạo giọng nói||create speech]]. mp3, opus, aac, flac, wav, pcm; <code>stream_format</code> audio, sse</td></tr>
+<tr><th scope="row"><code>GET /v1/models</code></th><td>OpenAI: [[danh sách model||list of models]]. <code>/v1/models/{model}</code>, <code>/v1/audio/voices</code></td></tr>
+<tr><th scope="row"><code>POST /v1/text:synthesize</code></th><td>Google Cloud Text-to-Speech, [[cũng ở||also at]] <code>/v1beta1/text:synthesize</code>. SSML, LINEAR16, MP3, OGG_OPUS, MULAW, ALAW, PCM, M4A</td></tr>
+<tr><th scope="row"><code>GET /v1/voices</code></th><td>Google Cloud: [[danh sách giọng||list of voices]], [[cũng ở||also at]] <code>/v1beta1/voices</code></td></tr>
+<tr><th scope="row"><code>POST /v1beta/models/{model}:generateContent</code></th><td>Gemini [[với||with]] AUDIO; <code>:streamGenerateContent</code> [[trả về từng phần||returns chunks]]. <code>/v1beta/models</code>, <code>/v1beta/voices</code></td></tr>
+<tr><th scope="row"><code>POST /v1beta/interactions</code></th><td>Gemini Interactions API [[với||with]] <code>response_format: audio</code>, [[cũng ở||also at]] <code>/v1/interactions</code></td></tr>
+<tr><th scope="row"><code>WebSocket /v1/stream</code></th><td>[[Gửi văn bản và nhận âm thanh từng phần, dừng được giữa chừng||Send text and receive audio in chunks, can be cancelled]]</td></tr>
+<tr><th scope="row"><code>POST /v1/normalize</code></th><td><code>{"text": "Giá 1,5tr"}</code> → [[văn bản sau khi chuẩn hoá||the text after normalization]]</td></tr>
+<tr><th scope="row"><code>GET /health</code></th><td>[[Trạng thái máy chủ||Status of the server]]</td></tr>
+<tr><th scope="row"><a href="openapi.json"><code>GET /openapi.json</code></a></th><td>[[Mô tả API theo chuẩn OpenAPI, dùng cho Postman và công cụ sinh mã||OpenAPI description, for Postman and code generators]]</td></tr>
+</tbody></table></div>
+</section>
+
+<section aria-labelledby="names">
+<h2 id="names">[[Tên giọng tương ứng||Corresponding voice names]]</h2>
+<p>[[Tên giọng của OpenAI và Google được đổi sang giọng ViVút cùng giới tính. Giới tính của giọng Google lấy theo danh sách của Google. OpenAI không công bố giới tính, nên bảng dựa trên cảm nhận chung của người nghe.||Voice names of OpenAI and Google are mapped to ViVút voices of the same gender. The gender of Google’s voices follows Google’s own list. OpenAI does not publish it, so the table follows how most listeners hear them.]]</p>
+<div class="scroll"><table id="voices"><thead><tr><th scope="col">ViVút</th><th scope="col">OpenAI</th><th scope="col">Gemini, Google Chirp 3 HD</th><th scope="col">Google Cloud vi-VN-…</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section aria-labelledby="limits">
+<h2 id="limits">[[Lưu ý||Notes]]</h2>
+<ul>
+<li>[[ViVút chỉ đọc tiếng Việt. Từ tiếng Anh trong câu được đọc gần đúng. Mã ngôn ngữ khác <code>vi-VN</code> và văn bản dùng hệ chữ khác trả về lỗi 400.||ViVút reads Vietnamese only. English words in a sentence are read approximately. Language codes other than <code>vi-VN</code> and text in other scripts return status 400.]]</li>
+<li>[[<code>instructions</code>, <code>prompt</code> và <code>style</code> chỉ đổi được tốc độ và cảm xúc, theo từ khoá như “đọc chậm”, “giọng buồn”. Cảm xúc là tính năng thử nghiệm.||<code>instructions</code>, <code>prompt</code> and <code>style</code> can only change the speed and the mood, by keywords such as “slowly” or “sad”. Moods are experimental.]]</li>
+<li>[[<code>pitch</code> của Google có tác dụng từ -10 đến 10 nửa cung. Giá trị ngoài khoảng này được đưa về giới hạn gần nhất. <code>effectsProfileId</code> không có tác dụng.||Google’s <code>pitch</code> works from -10 to 10 semitones. Values beyond that are set to the nearest limit. <code>effectsProfileId</code> has no effect.]]</li>
+<li>[[Định dạng AAC và M4A cần cài thêm||AAC and M4A need]] <code>pip install "vivut[aac]"</code>.</li>
+<li>[[Mặc định, máy chủ chỉ nhận yêu cầu từ chính máy này. Cách mở ra mạng, đặt khoá API và giới hạn:||By default, the server only accepts requests from this computer. To open it to a network, set an API key and limits:]] <code>vivut serve --help</code>.</li>
+<li>[[Nhật ký chỉ ghi đường dẫn, mã trả về, số byte và thời gian xử lý, không ghi văn bản.||The log only contains paths, status codes, bytes and times, no text.]]</li>
+</ul>
+<p class="soft">ViVút {{version}} · Apache License 2.0 · <a href="https://vivut.org">vivut.org</a></p>
+</section>
+</main>
+</div>
+<script type="application/json" id="data">{{data}}</script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id), data = JSON.parse($("data").textContent);
+const say = (vi, en) => (document.documentElement.lang === "vi" ? vi : en);
+const base = location.origin + location.pathname.replace(/\/+$/, ""), wsBase = base.replace(/^http/, "ws");
+const number = (x, digits = 0) => x.toLocaleString(document.documentElement.lang, { maximumFractionDigits: digits, minimumFractionDigits: digits });
+
+for (const code of document.querySelectorAll(".example code"))
+  code.textContent = code.textContent.replaceAll("{{url}}", base).replaceAll("{{host}}", base.replace(/^https?:\/\//, ""))
+    .replaceAll("{{scheme}}", location.protocol.slice(0, -1)).replaceAll("{{ws}}", wsBase);
+for (const v of data.voices) {
+  $("voice").add(new Option(`${v.name}, ${v.about}`, v.id));
+  const row = $("voices").tBodies[0].insertRow();
+  const head = document.createElement("th");
+  head.scope = "row";
+  head.textContent = v.name;
+  row.append(head);
+  v.names.forEach((names, i) => {
+    const cell = row.insertCell();
+    cell.textContent = names;
+    cell.dataset.label = $("voices").tHead.rows[0].cells[i + 1].textContent;
+  });
+}
+$("key-field").hidden = !data.key;
+const headers = () => ({ "content-type": "application/json", ...(data.key ? { authorization: `Bearer ${$("key").value}` } : {}) });
+
+// Trying it
+$("speed").addEventListener("input", () => { $("speed-value").textContent = number(+$("speed").value, 2).replace(/[.,]?0+$/, ""); });
+$("try").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = event.submitter ?? $("try").querySelector("button"), result = $("result"), player = $("player");
+  button.disabled = true;
+  result.className = "";
+  result.textContent = say("Đang đọc…", "Reading…");
+  try {
+    const began = performance.now();
+    const answer = await fetch(`${base}/v1/audio/speech`, { method: "POST", headers: headers(), body: JSON.stringify({
+      model: "vivut-1.0", input: $("text").value, voice: $("voice").value, speed: +$("speed").value, response_format: $("format").value }) });
+    if (!answer.ok) throw new Error((await answer.json()).error.message);
+    const reader = answer.body.getReader(), parts = [];
+    let first = 0;
+    for (let part; !(part = await reader.read()).done; parts.push(part.value)) first ||= performance.now() - began;
+    const all = performance.now() - began, sound = new Blob(parts, { type: answer.headers.get("content-type") });
+    URL.revokeObjectURL(player.src);
+    player.src = URL.createObjectURL(sound);
+    player.hidden = false;
+    result.textContent = say(`Byte đầu tiên sau ${number(first)} ms, hoàn tất sau ${number(all)} ms, ${number(sound.size / 1000)} kB.`,
+      `First byte after ${number(first)} ms, complete after ${number(all)} ms, ${number(sound.size / 1000)} kB.`);
+    await player.play().catch(() => {});
+  } catch (error) {
+    result.className = "bad";
+    result.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// Examples: one at a time, with a button to copy
+const examples = [...document.querySelectorAll(".example")], tabs = document.querySelector(".tabs");
+const show = (which, focus) => examples.forEach((example, i) => {
+  example.hidden = i !== which;
+  const tab = tabs.children[i];
+  tab.setAttribute("aria-selected", i === which);
+  tab.tabIndex = i === which ? 0 : -1;
+  if (focus && i === which) tab.focus();
+});
+examples.forEach((example, i) => {
+  const tab = document.createElement("button");
+  Object.assign(tab, { type: "button", textContent: example.dataset.name, id: `tab-${i}` });
+  tab.setAttribute("role", "tab");
+  tab.setAttribute("aria-controls", (example.id = `example-${i}`));
+  tab.addEventListener("click", () => show(i));
+  tabs.append(tab);
+  example.setAttribute("role", "tabpanel");
+  example.setAttribute("aria-labelledby", tab.id);
+  const pre = example.querySelector("pre"), box = document.createElement("div"), copy = document.createElement("button");
+  box.className = "code";
+  pre.replaceWith(box);
+  pre.tabIndex = 0;
+  Object.assign(copy, { type: "button", className: "copy", textContent: say("Sao chép", "Copy") });
+  copy.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(pre.textContent);
+    copy.textContent = say("Đã sao chép", "Copied");
+    setTimeout(() => { copy.textContent = say("Sao chép", "Copy"); }, 1500);
+  });
+  box.append(pre, copy);
+});
+tabs.addEventListener("keydown", (event) => {
+  const now = [...tabs.children].indexOf(document.activeElement), step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+  if (step && now >= 0) show((now + step + examples.length) % examples.length, true);
+});
+show(0);
+
+// The WebSocket: a model that writes four letters every 50 ms, and a listener who may interrupt it
+const ANSWER = "Vi vút là tiếng gió, cũng là tiếng sáo diều trên triền đê. Ngày xưa, trẻ con gọt ống trúc làm sáo, buộc vào lưng diều. "
+  + "Gió càng lên thì tiếng sáo càng trong, đứng xa cả cây số vẫn nghe thấy. Bạn có muốn mình kể tiếp cách làm một con diều sáo không?";
+let socket, context, playing = [], ends = 0, begins = 0, writer;
+const stop = () => { playing.forEach((p) => p.stop()); playing = []; ends = 0; };
+const over = () => { clearInterval(writer); $("talk").disabled = false; $("interrupt").disabled = true; };
+$("talk").addEventListener("click", () => {
+  context ??= new AudioContext({ sampleRate: 24000 });
+  context.resume();
+  $("talk").disabled = true;
+  $("written").textContent = $("heard").textContent = "";
+  $("heard").className = "";
+  let at = 0, began = 0;
+  socket = new WebSocket(`${wsBase}/v1/stream?voice=${$("voice").value}${data.key ? `&key=${encodeURIComponent($("key").value)}` : ""}`);
+  socket.binaryType = "arraybuffer";
+  socket.addEventListener("open", () => {
+    $("interrupt").disabled = false;
+    began = performance.now();
+    writer = setInterval(() => {
+      const words = ANSWER.slice(at, (at += 4));
+      $("written").textContent += words;
+      socket.send(JSON.stringify({ type: "text", text: words, end: at >= ANSWER.length }));
+      if (at >= ANSWER.length) clearInterval(writer);
+    }, 50);
+  });
+  socket.addEventListener("message", ({ data: message }) => {
+    if (typeof message !== "string") {
+      const numbers = new Int16Array(message), buffer = context.createBuffer(1, numbers.length, 24000), source = context.createBufferSource();
+      buffer.getChannelData(0).set(Float32Array.from(numbers, (n) => n / 32768));
+      Object.assign(source, { buffer }).connect(context.destination);
+      if (!ends) {
+        begins = ends = context.currentTime + 0.05;
+        $("heard").textContent = say(`Âm thanh đầu tiên đến sau ${number(performance.now() - began)} ms, khi LLM mới viết ${at} ký tự.`,
+          `The first sound came after ${number(performance.now() - began)} ms, when only ${at} letters had been written.`);
+      }
+      source.start((ends = Math.max(ends, context.currentTime)));
+      ends += buffer.duration;
+      playing.push(source);
+      source.onended = () => { if (source === playing.at(-1) && at >= ANSWER.length) { socket.close(); over(); } };
+      return;
+    }
+    const { type, heard, message: text } = JSON.parse(message);
+    if (type === "cancelled") {
+      const mark = document.createElement("b");
+      mark.textContent = heard;
+      $("written").replaceChildren(mark, " …");
+      $("heard").textContent = say("Người nghe đã nghe đến phần in đậm.", "The listener has heard the words in bold.");
+      socket.close();
+    } else if (type === "error") {
+      $("heard").className = "bad";
+      $("heard").textContent = text;
+    }
+  });
+  socket.addEventListener("close", ({ code }) => {
+    if (code === 1006 && !at) { $("heard").className = "bad"; $("heard").textContent = say("Không kết nối được. Kiểm tra khoá API.", "No connection. Check the API key."); }
+    if (!playing.length || code !== 1000) over();
+  });
+});
+$("interrupt").addEventListener("click", () => {
+  socket.send(JSON.stringify({ type: "played", samples: Math.max(0, Math.round((context.currentTime - begins) * 24000)) }));
+  socket.send(JSON.stringify({ type: "cancel" }));
+  stop();
+  over();
+});
+</script>
+</body>
+</html>

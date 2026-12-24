@@ -1,0 +1,131 @@
+/* ViVút design tokens. Meaning, contrast table and examples: brand/README.md. Typefaces: brand/fonts/fonts.css.
+   The contrast is checked by: python brand/tools/build.py --check
+   Theme: follows the system; <html data-theme="light"> or "dark" fixes it. */
+
+:root {
+  color-scheme: light;
+
+  /* Colours: indigo ink on cloud white, and ONE strong colour, cinnabar, for the voice and the main button. */
+  --paper: #f8fafd;        /* page */
+  --card: #ffffff;         /* raised areas, fields */
+  --sunken: #ebf2f7;       /* code, wells, tracks */
+  --line: #d4dce4;         /* hairlines between things (decoration only) */
+  --control: #758193;      /* border of fields and switches, at least 3:1 */
+  --ink: #141f40;          /* text, icons */
+  --ink-soft: #46536c;     /* second level of text */
+  --ink-faint: #5c687e;    /* captions, placeholders; still 4.5:1 */
+  --voice: #d02f14;        /* the line of the voice, links, the main button */
+  --voice-strong: #b3260e; /* hover and pressed */
+  --voice-soft: #fff1ec;   /* a breath of it: selected rows, notes */
+  --on-voice: #ffffff;     /* text on --voice and --voice-strong */
+  --ok: #1a763f;
+  --warn: #8c5f0e;
+  --bad: #b51446;
+  --focus: #141f40;        /* 2px outline, 2px away from the thing */
+  --shadow-1: 0 1px 2px rgb(20 31 64 / .06), 0 2px 8px rgb(20 31 64 / .05);
+  --shadow-2: 0 2px 6px rgb(20 31 64 / .06), 0 16px 40px rgb(20 31 64 / .12);
+
+  /* Type. Vietnamese carries two marks above a letter and one below: from 1.25 on, small letters never touch. */
+  --font-text: "Be Vietnam Pro", "Be Vietnam Pro Fallback", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-heading: var(--font-text);
+  --font-code: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --weight-text: 400;
+  --weight-strong: 600;    /* headings, buttons, emphasis: the only other weight */
+  --size-xs: .8125rem;
+  --size-s: .9375rem;
+  --size-m: 1.0625rem;     /* text */
+  --size-l: 1.3125rem;     /* lead */
+  --size-xl: clamp(1.5rem, 1.35rem + .7vw, 1.875rem);
+  --size-2xl: clamp(1.875rem, 1.5rem + 1.7vw, 2.75rem);
+  --size-3xl: clamp(2.5rem, 1.7rem + 3.6vw, 4.5rem);
+  --leading-tight: 1.25;   /* --size-2xl and larger */
+  --leading-snug: 1.35;
+  --leading-text: 1.65;
+  --tracking-tight: -.022em; /* --size-2xl and larger */
+  --tracking-snug: -.012em;
+  --measure: 66ch;
+
+  /* Space, in steps of 4px */
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --page: 70rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+
+  /* Corners */
+  --radius-s: .375rem;     /* chips, inline code */
+  --radius-m: .625rem;     /* fields, code */
+  --radius-l: 1.125rem;    /* cards, the player */
+  --radius-round: 999px;   /* buttons */
+
+  /* Movement: takes off at once, settles softly, and only the voice moves for long. */
+  --time-quick: 120ms;     /* hover, press */
+  --time-base: 220ms;      /* appear, open */
+  --time-slow: 480ms;      /* one stroke of the voice, a page part */
+  --ease-lift: cubic-bezier(.16, 1, .3, 1);   /* arrive */
+  --ease-leave: cubic-bezier(.4, 0, 1, 1);    /* go away */
+  --lift-x: -.375rem;      /* things arrive along the slope of the accent: from the lower left */
+  --lift-y: .5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0d142c;
+    --card: #151e38;
+    --sunken: #080e22;
+    --line: #303c59;
+    --control: #72819c;
+    --ink: #ecf1f5;
+    --ink-soft: #b8c2d1;
+    --ink-faint: #95a2b7;
+    --voice: #fb784f;
+    --voice-strong: #ff976d;
+    --voice-soft: #3a1d1d;
+    --on-voice: #0d142c;
+    --ok: #71d790;
+    --warn: #f5c25f;
+    --bad: #fc899d;
+    --focus: #ecf1f5;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+    --shadow-2: 0 2px 6px rgb(0 0 0 / .35), 0 16px 40px rgb(0 0 0 / .45);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0d142c;
+  --card: #151e38;
+  --sunken: #080e22;
+  --line: #303c59;
+  --control: #72819c;
+  --ink: #ecf1f5;
+  --ink-soft: #b8c2d1;
+  --ink-faint: #95a2b7;
+  --voice: #fb784f;
+  --voice-strong: #ff976d;
+  --voice-soft: #3a1d1d;
+  --on-voice: #0d142c;
+  --ok: #71d790;
+  --warn: #f5c25f;
+  --bad: #fc899d;
+  --focus: #ecf1f5;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-2: 0 2px 6px rgb(0 0 0 / .35), 0 16px 40px rgb(0 0 0 / .45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --time-quick: 1ms;
+    --time-base: 1ms;
+    --time-slow: 1ms;
+    --lift-x: 0rem;
+    --lift-y: 0rem;
+  }
+}

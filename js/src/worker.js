@@ -1,0 +1,73 @@
+/** The engine in a Worker, so that the page never stops while it works. remote.js talks to it. */
+import { breather } from './clock.js';
+import { Core, Speech } from './core.js';
+import { loader } from './files.js';
+
+const AHEAD = 20; // seconds of sound that are made before the listener needs them
+const speeches = new Map(); // id -> { speech, resume }
+let core;
+
+/** An error as a message: only its name and its words arrive for sure. */
+const told = (error) => ({ name: error?.name ?? 'Error', message: error?.message ?? String(error) });
+
+async function speak({ id, options, text }) {
+  const speech = new Speech(core, options, text), entry = { speech, taken: 0, resume: null };
+  speeches.set(id, entry);
+  const { signal } = (entry.abort = new AbortController());
+  const pieces = speech.pieces();
+  let made = 0;
+  try {
+    while (!signal.aborted) {
+      const { value, done } = await pieces.next();
+      if (signal.aborted) return;
+      if (done) break;
+      made += value.length;
+      const { words, work } = value, samples = value.byteLength === value.buffer.byteLength ? value : value.slice();
+      postMessage({ type: 'chunk', id, samples, words, work }, [samples.buffer]);
+      await breather(); // for messages, and for the others who speak
+      while (!signal.aborted && made - entry.taken > AHEAD * core.sampleRate) await new Promise((resolve) => (entry.resume = resolve));
+    }
+    postMessage({ type: 'end', id });
+  } catch (error) {
+    postMessage({ type: 'error', id, error: told(error) });
+  } finally {
+    speech.stop();
+    speeches.delete(id);
+  }
+}
+
+const actions = {
+  async load({ files, urls, kernels }) {
+    const get = loader(urls);
+    try {
+      core = await Core.load((name) => files[name] ?? get(name), kernels);
+      files = null;
+      postMessage({ type: 'ready', voices: core.voices, sampleRate: core.sampleRate, kernels: core.engine.kind });
+      const practice = core.warmUp();
+      do await breather(); while (!speeches.size && !practice.next().done);
+    } catch (error) {
+      postMessage({ type: 'failed', error: told(error) });
+    }
+  },
+  open: speak,
+  push: ({ id, text }) => speeches.get(id)?.speech.push(text),
+  close: ({ id }) => speeches.get(id)?.speech.close(),
+  pace({ id, taken, end }) {
+    const entry = speeches.get(id);
+    if (!entry) return;
+    entry.taken = taken;
+    entry.speech.pace(taken, end);
+    entry.resume?.();
+  },
+  stop({ id }) {
+    const entry = speeches.get(id);
+    if (!entry) return;
+    entry.abort.abort();
+    entry.speech.stop();
+    entry.resume?.();
+  },
+  ping: () => postMessage({ type: 'pong' }),
+};
+
+addEventListener('message', ({ data }) => actions[data.type]?.(data));
+postMessage({ type: 'hello' });

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nghe thử ViVút</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fafaf8; --panel: #ffffff; --text: #1c1e21; --muted: #5c6168; --line: #d9dce0;
+  --accent: #0b6b4d; --on-accent: #ffffff; --soft: #e4f1ec;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141618; --panel: #1c1f22; --text: #e9eaec; --muted: #a3a9b1; --line: #34393f;
+    --accent: #63cfa8; --on-accent: #0c1a15; --soft: #1f3530;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+.muted { color: var(--muted); font-size: .92rem; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; margin: 24px 0; border-bottom: 1px solid var(--line); }
+nav button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 14px; }
+nav button[aria-selected="true"] { border-color: var(--accent); font-weight: 600; }
+button {
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 14px; min-height: 44px; cursor: pointer;
+}
+button:hover:not(:disabled), select:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+select {
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; min-height: 44px; max-width: 100%; margin-left: 8px;
+}
+button:disabled { color: var(--muted); cursor: not-allowed; opacity: .6; }
+.play { display: inline-flex; align-items: center; gap: 8px; }
+.play::before {
+  content: ""; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent currentColor;
+}
+.play[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.play[aria-pressed="true"]::before { width: 10px; height: 12px; border-width: 0 3px; border-color: currentColor; }
+.play.main { border-color: var(--accent); }
+.sentence { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 0 0 12px; }
+.sentence p { font-size: 1.08rem; margin-bottom: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#blind .big { font-size: 1.1rem; padding: 14px 24px; }
+#blind-text { min-height: 3.2em; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: .92rem; }
+#vote-table td + td, #vote-table th + th { text-align: right; }
+#report h2 { font-size: 1.35rem; margin-top: 40px; }
+#report h3 { font-size: 1.05rem; margin: 28px 0 8px; }
+#report .scroll { margin: 0 0 20px; }
+#report table { font-size: .92rem; }
+#report td:first-child { min-width: 11em; }
+.interval { white-space: nowrap; color: var(--muted); font-size: .92em; }
+#report ul { margin: 0 0 16px; padding-left: 20px; max-width: 72ch; }
+#report li { margin-bottom: 4px; }
+#report pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nghe thử ViVút</h1>
+  <p class="muted" id="about"></p>
+
+  <nav role="tablist" aria-label="Các phần của trang">
+    <button role="tab" id="tab-compare" aria-controls="compare" aria-selected="true">Nghe so sánh</button>
+    <button role="tab" id="tab-blind" aria-controls="blind" aria-selected="false">Chấm mù</button>
+    <button role="tab" id="tab-result" aria-controls="result" aria-selected="false">Phiếu của tôi</button>
+    <button role="tab" id="tab-report" aria-controls="report" aria-selected="false">Báo cáo</button>
+  </nav>
+
+  <section id="compare" role="tabpanel" aria-labelledby="tab-compare">
+    <p>Mỗi nút là cùng một câu do một hệ thống đọc. Âm lượng đã được chỉnh cho bằng nhau.</p>
+    <div id="sentences"></div>
+  </section>
+
+  <section id="blind" role="tabpanel" aria-labelledby="tab-blind" hidden>
+    <p>Hai bản đọc cùng một câu, một trong hai là ViVút. Hãy nghe cả hai rồi chọn bản <strong>rõ hơn</strong>:
+      bạn nghe ra từng tiếng, từng dấu mà không phải đoán. Bản nào của ai được giấu, câu chữ chỉ hiện sau khi chọn.</p>
+    <label>So với <select id="rival"></select></label>
+    <div class="row">
+      <button class="play big" id="play-a" aria-pressed="false">Bản A</button>
+      <button class="play big" id="play-b" aria-pressed="false">Bản B</button>
+    </div>
+    <h2>Bản nào rõ hơn?</h2>
+    <div class="row" id="votes">
+      <button data-vote="a">Bản A</button>
+      <button data-vote="same">Như nhau</button>
+      <button data-vote="b">Bản B</button>
+    </div>
+    <p class="muted" id="blind-text" role="status" style="margin-top:16px"></p>
+  </section>
+
+  <section id="result" role="tabpanel" aria-labelledby="tab-result" hidden>
+    <div class="scroll"><table id="vote-table"></table></div>
+    <p class="muted" id="vote-note" style="margin-top:12px"></p>
+    <div class="row">
+      <button id="export">Tải phiếu về máy</button>
+      <button id="clear">Xóa phiếu</button>
+    </div>
+  </section>
+
+  <section id="report" role="tabpanel" aria-labelledby="tab-report" hidden></section>
+</main>
+
+<script>
+const D = /*DATA*/null;
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+};
+
+// One player for the whole page: starting a clip stops the one before.
+const player = new Audio();
+let playing = null;
+const mark = (button, on) => button && button.setAttribute("aria-pressed", String(on));
+player.addEventListener("ended", () => { mark(playing, false); playing = null; });
+function toggle(button, source) {
+  const same = playing === button;
+  player.pause();
+  mark(playing, false);
+  playing = null;
+  if (same) return;
+  player.src = source;
+  playing = button;
+  mark(button, true);
+  player.play().catch(() => { if (playing === button) { mark(button, false); playing = null; } });
+}
+
+$("about").textContent = `Đánh giá ngày ${D.date}. Mọi thứ nằm trong tệp này, không có gì được gửi đi.`;
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function show(tab) {
+  for (const t of tabs) {
+    t.setAttribute("aria-selected", String(t === tab));
+    t.tabIndex = t === tab ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = t !== tab;
+  }
+  if (playing) toggle(playing);
+  if (tab.id === "tab-result") showResult();
+}
+for (const [i, t] of tabs.entries()) {
+  t.addEventListener("click", () => show(t));
+  t.addEventListener("keydown", (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    const next = tabs[(i + step + tabs.length) % tabs.length];
+    show(next);
+    next.focus();
+  });
+}
+
+// Side by side
+for (const s of D.sentences) {
+  const row = el("div", { className: "row" });
+  for (const [name, source] of Object.entries(s.clips)) {
+    const b = el("button", { className: name === D.main ? "play main" : "play" }, D.names[name]);
+    mark(b, false);
+    b.addEventListener("click", () => toggle(b, source));
+    row.append(b);
+  }
+  $("sentences").append(el("article", { className: "sentence" },
+    el("p", { textContent: s.text }), el("div", { className: "muted", textContent: s.voice }), row));
+}
+
+// Blind votes: {sentence, other, vote: 1 = ViVút, 0 = same, -1 = the other one}
+const storeKey = `vivut-vi-votes-${D.key}`;
+let votes = [];
+try { votes = JSON.parse(localStorage.getItem(storeKey)) || []; } catch { /* no storage: keep them in memory */ }
+const save = () => { try { localStorage.setItem(storeKey, JSON.stringify(votes)); } catch { /* see above */ } };
+const others = Object.keys(D.names).filter((n) => n !== D.main);
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+let trial = null;
+
+$("rival").append(...others.map((n) => el("option", { value: n }, D.names[n])),
+  el("option", { value: "" }, "Lần lượt mọi hệ thống"));
+$("rival").addEventListener("change", () => { if (playing) toggle(playing); nextTrial(); });
+
+function nextTrial() {
+  const count = (n) => votes.filter((v) => v.other === n).length;
+  const pool = $("rival").value ? [$("rival").value] : others;
+  const least = Math.min(...pool.map(count));
+  const other = pick(pool.filter((n) => count(n) === least));
+  const usable = D.sentences.filter((s) => s.clips[other]);
+  const seen = new Set(votes.filter((v) => v.other === other).map((v) => v.sentence));
+  const fresh = usable.filter((s) => !seen.has(s.id));
+  trial = { sentence: pick(fresh.length ? fresh : usable), other, mainIsA: Math.random() < 0.5, heard: new Set() };
+  updateVotes();
+}
+const updateVotes = () => {
+  for (const b of $("votes").children) b.disabled = trial.heard.size < 2;
+};
+for (const side of ["a", "b"]) {
+  const button = $(`play-${side}`);
+  button.addEventListener("click", () => {
+    const name = (side === "a") === trial.mainIsA ? D.main : trial.other;
+    toggle(button, trial.sentence.clips[name]);
+    trial.heard.add(side);
+    updateVotes();
+  });
+}
+for (const b of $("votes").children) {
+  b.addEventListener("click", () => {
+    const choice = b.dataset.vote;
+    const vote = choice === "same" ? 0 : (choice === "a") === trial.mainIsA ? 1 : -1;
+    votes.push({ sentence: trial.sentence.id, other: trial.other, vote });
+    save();
+    if (playing) toggle(playing);
+    $("blind-text").textContent = `Đã ghi phiếu thứ ${votes.length}. Câu vừa nghe: “${trial.sentence.text}”`;
+    nextTrial();
+    $("play-a").focus();
+  });
+}
+nextTrial();
+
+// Results
+const percent = (x) => `${Math.round(100 * x)}%`;
+function wilson(share, n) { // 95% interval of a share
+  const z = 1.96, mid = (share + z * z / (2 * n)) / (1 + z * z / n);
+  const half = z * Math.sqrt(share * (1 - share) / n + z * z / (4 * n * n)) / (1 + z * z / n);
+  return [Math.max(0, mid - half), Math.min(1, mid + half)];
+}
+function fill(table, head, rows) {
+  table.replaceChildren(
+    el("thead", {}, el("tr", {}, ...head.map((h) => el("th", { textContent: h, scope: "col" })))),
+    el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c) => el("td", { textContent: c }))))));
+}
+function showResult() {
+  fill($("vote-table"), ["So với", "ViVút rõ hơn", "Như nhau", "Bên kia rõ hơn", "ViVút thắng"],
+    others.map((n) => {
+      const mine = votes.filter((v) => v.other === n).map((v) => v.vote);
+      const [win, same, lose] = [1, 0, -1].map((k) => mine.filter((v) => v === k).length);
+      const share = (win + same / 2) / mine.length;
+      return [D.names[n], win, same, lose,
+        mine.length ? `${percent(share)} [${wilson(share, mine.length).map(percent).join("–")}]` : "–"];
+    }));
+  $("vote-note").textContent = votes.length
+    ? `${votes.length} phiếu. “Như nhau” tính nửa phiếu cho mỗi bên. Trong ngoặc là khoảng tin cậy 95%: ` +
+      "khi cả khoảng nằm trên 50% thì ViVút thật sự rõ hơn theo tai bạn. Nên có ít nhất 20 phiếu cho mỗi hệ thống."
+    : "Chưa có phiếu nào. Mở phần Chấm mù để bắt đầu.";
+  $("export").disabled = $("clear").disabled = !votes.length;
+}
+$("export").addEventListener("click", () => {
+  const file = new Blob([JSON.stringify({ date: D.date, votes }, null, 1)], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(file), download: "phieu-cham-mu.json" });
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+$("clear").addEventListener("click", () => {
+  if (!confirm(`Xóa cả ${votes.length} phiếu?`)) return;
+  votes = [];
+  save();
+  nextTrial();
+  showResult();
+});
+$("report").innerHTML = D.report; // made by eval_report.py, texts are escaped
+</script>
+</body>
+</html>

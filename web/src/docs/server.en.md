@@ -1,0 +1,111 @@
+---
+title: Deploying the server
+description: Open the ViVút server to a network with an API key and HTTPS, run it with systemd, mount it in a Starlette or FastAPI app, set limits and estimate capacity.
+---
+# Deploying the server
+
+This page explains how to open the ViVút server to a network, run it as a service and set its limits. The server uses only the CPU, needs about {{n.python.memory}} MB of memory per process and writes no data to disk.
+
+## Open to a network and set an API key {#open}
+
+By default, the server only accepts requests from the computer it runs on. To let other machines call it, set an API key and use `--host 0.0.0.0`:
+
+{{tabs}}
+#### Linux, macOS
+
+```sh
+VIVUT_API_KEY=a-really-long-key vivut serve --host 0.0.0.0
+```
+
+#### PowerShell
+
+```powershell
+$env:VIVUT_API_KEY = "a-really-long-key"
+vivut serve --host 0.0.0.0
+```
+{{/tabs}}
+
+Clients send the key in the header `Authorization: Bearer <key>` or `x-goog-api-key: <key>`. The OpenAI and Google libraries add this header when `api_key` is set.
+
+The server does not support HTTPS. On the Internet, put it behind Caddy, Nginx or a service with HTTPS.
+
+### Call the API from a web page {#cors}
+
+Browsers can call the API from a page on another domain only if that domain is allowed:
+
+```sh
+vivut serve --cors https://your-page.example
+```
+
+Do not put the API key into the code of a web page, because everyone who opens the page can read it.
+
+{{if docker}}
+## Docker {#docker}
+
+{{example:docker.sh}}
+
+Or run `docker compose -f docker/compose.yaml up --build`. This configuration only accepts requests from the same computer, mounts the file system read-only and drops all privileges that are not needed.
+{{end}}
+
+## systemd {#systemd}
+
+Install ViVút in a virtual environment of its own:
+
+```sh
+sudo python3 -m venv /opt/vivut
+sudo /opt/vivut/bin/pip install "vivut[server]"
+```
+
+Save this file as `/etc/systemd/system/vivut.service`:
+
+{{example:vivut.service}}
+
+Enable the service:
+
+```sh
+sudo systemctl enable --now vivut
+```
+
+## Mount in a Starlette or FastAPI app {#mounted}
+
+The server is an ASGI application and can be mounted at a path of an existing app:
+
+{{example:mounted.py}}
+
+With FastAPI, use `app.mount("/giong-doc", create_app())`. The endpoints then look like `/giong-doc/v1/audio/speech`.
+
+By default, the mounted part only answers at `localhost`. If the app receives requests from other machines, set the environment variable `VIVUT_HOST=0.0.0.0`.
+
+## Environment variables {#settings}
+
+Most variables have a command-line option of the same name, see `vivut serve --help`. The API key is only read from the environment.
+
+| Variable | Default | Description |
+|---|---|---|
+| `VIVUT_HOST`, `VIVUT_PORT` | `127.0.0.1`, `8040` | Address and port of the server |
+| `VIVUT_API_KEY` | none | API key. `/`, `/health`, `/openapi.json` and `/v1/audio/voices` need no key |
+| `VIVUT_CORS` | none | Websites that may call the API from a browser |
+| `VIVUT_WORKERS` | 1 | Number of processes. Each one loads its own model |
+| `VIVUT_PARALLEL` | twice the number of CPU cores, at most 32 | Requests processed at the same time in one process |
+| `VIVUT_QUEUE` | 100 | Requests that may wait in the queue. The next one gets status 429 |
+| `VIVUT_PATIENCE` | 15 seconds | Longest wait in the queue, then status 429 |
+| `VIVUT_MAX_CHARS` | 4,096 characters (OpenAI), 5,000 bytes (Google Cloud), 8,000 characters (Gemini) | Longest text in one request |
+| `VIVUT_VOICE` | `mai-anh` | Voice used when a request does not choose one |
+
+## Estimate capacity {#capacity}
+
+On one core of a Core i7-13700F, ViVút takes about {{n.python.work}} ms to create one second of audio. The CPU cores of virtual machines are often several times slower.
+
+To find out the real capacity, run the measuring program from the [source code]({{repository}}) on the server where ViVút will be deployed:
+
+```sh
+python benchmarks/speed/server.py
+```
+
+It reports the latency to the first byte of audio, the requests per second and the memory with 1, 4 and 16 clients at the same time.
+
+The busiest hour should use only about half of the measured capacity. The rest is for sudden peaks. When the server is overloaded, it returns status 429 with the header `Retry-After`.
+
+## Data and logs {#privacy}
+
+The server sends no data to the outside and stores neither text nor audio. The log only contains the path, status code, number of bytes and processing time of each request.

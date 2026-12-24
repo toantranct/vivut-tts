@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>ViVút in a browser: a bare test page</title>
+<!-- Any static server will do: npx serve js, then open /test/browser/ -->
+<textarea id="text" rows="4" cols="50">[vui] Chào bạn! Mình chạy ngay trong trình duyệt của bạn.</textarea><br>
+<select id="voice"></select>
+<button id="play" disabled>Play</button> <button id="stop">Stop</button> <a id="save" download="vivut.wav">Save</a>
+<p id="state" role="status">Loading</p>
+<script type="module">
+  import { ViVut } from '../../src/index.js';
+  const $ = (id) => document.getElementById(id);
+  let playing;
+  const tts = window.tts = await ViVut.load({ onProgress: ({ loaded, total }) => ($('state').textContent = `Loading ${Math.round(100 * loaded / total)}%`) });
+  $('voice').append(...tts.voices.map((v) => new Option(`${v.name} (${v.region}, ${v.gender})`, v.id)));
+  $('state').textContent = 'Ready';
+  $('play').disabled = false;
+  $('play').onclick = async () => {
+    const clicked = performance.now(), options = { voice: $('voice').value };
+    playing?.stop();
+    playing = window.playing = tts.play($('text').value, options);
+    await playing.started;
+    $('state').textContent = `First sound after ${Math.round(performance.now() - clicked)} ms`;
+    const audio = await tts.speak($('text').value, options);
+    $('save').href = URL.createObjectURL(audio.toWav());
+  };
+  $('stop').onclick = () => playing?.stop();
+</script>
+</html>

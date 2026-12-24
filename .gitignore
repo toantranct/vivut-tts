@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# JavaScript
+node_modules/
+*.tgz
+.wrangler/
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+
+# Working files of coding assistants
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+MEMORY.md
+HANDOFF.md
+.claude/
+.claude-mem*
+.codex/
+.cursor/
+.agents/
+.aider*
+.mcp.json
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Training runs, datasets, sound. The released model files are the exception.
+/runs/
+/datasets/
+/outputs/
+.cache/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.wav
+*.mp3
+*.flac
+*.ogg
+!src/vivut/assets/**
+!js/assets/**
+!web/**/audio/**

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use ViVút in your work, please cite it."
+title: "ViVút: Vietnamese speech at lightning speed"
+type: software
+authors:
+  - name: "The ViVút contributors"
+version: 1.0.0
+license: Apache-2.0
+url: "https://vivut.org"
+repository-code: "https://github.com/toantranct/vivut-tts"

@@ -1,0 +1,18 @@
+[
+  {"text": "Xin chào! Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé.", "voice": "mai-anh"},
+  {"text": "Xin chào! Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé.", "voice": "duc-tri"},
+  {"text": "Xin chào! Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé.", "voice": "kim-thanh"},
+  {"text": "Xin chào! Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé.", "voice": "adam"},
+  {"text": "Vâng.", "voice": "mai-anh"},
+  {"text": "Đơn hàng 1234 trị giá 1.250.000đ sẽ được giao trước 17h30 ngày 25/12/2026 tại số 12 Lê Lợi, Q.1, TP. HCM.", "voice": "duc-tri"},
+  {"text": "Bạn có thể nói chậm lại một chút được không?", "voice": "kim-thanh", "speed": 0.8},
+  {"text": "Bạn có thể nói nhanh lên một chút được không?", "voice": "adam", "speed": 1.25},
+  {"text": "Giọng này cao hơn bốn nửa cung.", "voice": "mai-anh", "pitch": 4},
+  {"text": "Giọng này thấp hơn ba nửa cung.", "voice": "adam", "pitch": -3},
+  {"text": "Chúc mừng bạn nhé! Mình biết là bạn làm được mà.", "voice": "mai-anh", "mood": "vui"},
+  {"text": "Tôi gọi cho anh ấy ba lần nhưng không ai nghe máy nên tôi nhắn tin rồi ngồi chờ đến tận khuya.", "voice": "kim-thanh"},
+  {"text": "Tôi gọi cho anh ấy ba lần nhưng không ai nghe máy nên tôi nhắn tin rồi ngồi chờ đến tận khuya.", "voice": "kim-thanh", "phrasing": 0},
+  {"text": "Bước một. [nghỉ 1s] Hít một hơi thật sâu, rồi thở ra.\n\nBước hai.", "voice": "duc-tri"},
+  {"text": "Khi trời vừa hửng sáng, những người dân trong làng đã thức dậy, chuẩn bị đồ ăn cho gia đình rồi cùng nhau ra đồng gặt lúa vì năm nay thời tiết thuận lợi nên ai cũng mong có một vụ mùa bội thu, đủ để trả hết nợ, sửa lại mái nhà đã cũ, và cho các con được tiếp tục đi học ở trường trên huyện.", "voice": "duc-tri"},
+  {"text": "Khi trời vừa hửng sáng, những người dân trong làng đã thức dậy, chuẩn bị đồ ăn cho gia đình rồi cùng nhau ra đồng gặt lúa vì năm nay thời tiết thuận lợi nên ai cũng mong có một vụ mùa bội thu, đủ để trả hết nợ, sửa lại mái nhà đã cũ, và cho các con được tiếp tục đi học ở trường trên huyện.", "voice": "adam"}
+]

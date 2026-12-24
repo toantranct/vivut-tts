@@ -1,0 +1,132 @@
+---
+title: Python and JavaScript API reference
+short: API reference
+description: Functions, parameters, return values, tags in the text and errors of the vivut package for Python and JavaScript.
+---
+# Python and JavaScript API reference
+
+This page lists the functions, parameters and tags of the `vivut` package. Parameters of the same name mean the same in Python and JavaScript. The server has a page of its own: [REST API](/docs/rest/).
+
+## Parameters for reading {#options}
+
+For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
+
+| Parameter | Value | Description |
+|---|---|---|
+| `text` | string or stream | The text to read. Accepts a string, an iterable of strings, the [stream of an LLM](/docs/streaming/) and, in JavaScript, the result of `fetch` |
+| `voice` | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` | The voice. Also accepts a full name such as `"Mai Anh"` or an item of `tts.voices` |
+| `speed` | 0.5 to 2 | Speed of reading. Default 1 |
+| `pitch` | -10 to 10 | Pitch in semitones. Default 0 |
+| `phrasing` | 0 to 1 | How many short pauses are added to long sentences where there is no punctuation. 0 turns them off. By default, each voice uses a level of its own |
+| `breaths` | `True`, `False` | Adds breaths to some of the pauses. Default `False`. Python only |
+| `signal` | `AbortSignal` | Stops reading on the signal. JavaScript only |
+| `mood` | see [Moods](/docs/voices/#moods) | Mood, an experimental feature |
+| `strength` | 0 to 1.5 | Strength of the mood. Default 1. Python only |
+
+## Python {#python}
+
+### Create a ViVut object {#python-init}
+
+`ViVut(voice, model, threads)` creates an object to share across the whole program. All parameters are optional.
+
+| Parameter | Description |
+|---|---|
+| `voice` | Default voice |
+| `model` | Folder of another model |
+| `threads` | CPU threads for each text. Default 1 |
+
+### Methods and properties {#python-methods}
+
+| Name | Description |
+|---|---|
+| `tts.speak(text, …)` | Creates the whole audio and returns an `Audio` |
+| `tts.stream(text, …)` | Creates the audio in chunks and yields NumPy `float32` arrays |
+| `tts.astream(text, …)` | Like `stream`, for asyncio. `text` may be an asynchronous source |
+| `tts.live(…)` | For voice assistants. Pass text with `feed`, `finish` and `pause`. `heard` tells what has been heard, `words` the time of every word |
+| `tts.voices` | List of voices. Each one is a `Voice` with `id`, `name`, `gender`, `region`, `moods` |
+| `tts.voice` | Default voice |
+| `tts.sample_rate` | Sample rate, always 24000 |
+| `normalize(text)` | Function of the `vivut` package. Returns the text after normalization |
+
+### Audio {#python-audio}
+
+| Name | Description |
+|---|---|
+| `samples` | `float32` array from -1 to 1, one channel |
+| `sample_rate`, `duration` | Sample rate, and duration in seconds |
+| `words` | List of `Word` with `text`, `start` and `end` in seconds |
+| `save(path)` | Writes a file. The extension selects the format: `.wav`, `.pcm`, the subtitles `.srt` and `.vtt`, and with `vivut[audio]` also `.mp3`, `.flac`, `.ogg`, `.opus` |
+| `to_bytes(format)` | Returns the content of an audio file, for example `to_bytes("mp3")` |
+| `play()` | Plays the audio and waits until it has ended |
+
+## JavaScript {#javascript}
+
+### ViVut.load {#javascript-load}
+
+`await ViVut.load({ voice, baseUrl, worker, onProgress })` loads the model and returns an object to share across the whole page. All options are optional.
+
+| Option | Description |
+|---|---|
+| `voice` | Default voice |
+| `baseUrl` | Folder of the data files, if they are not next to the code of the package |
+| `worker` | `false` computes in the main thread of the page. By default, browsers use a Worker |
+| `onProgress` | Progress callback that receives `loaded` and `total` in bytes |
+
+### Methods and properties {#javascript-methods}
+
+| Name | Description |
+|---|---|
+| `await tts.speak(text, options)` | Creates the whole audio and returns an `Audio` |
+| `tts.stream(text, options)` | Creates the audio in chunks, read with `for await`. Each chunk is a `Float32Array` with `words` and `work` (processing time in ms). Call `stop()` to end it |
+| `tts.play(text, options)` | Plays the audio, only in browsers. A new call stops the one before it |
+| `tts.voices` | List of voices with `id`, `name`, `gender`, `region`, `moods` |
+| `tts.sampleRate` | Sample rate, always 24000 |
+| `tts.engine` | How the audio is computed: `relaxed-simd`, `simd`, or `javascript` without WebAssembly |
+| `tts.close()` | Frees the memory. The object cannot be used afterwards |
+| `await normalize(text)` | Function of the `vivut` package. Returns the text after normalization |
+
+### play {#play}
+
+`play` takes two more options:
+
+| Option | Description |
+|---|---|
+| `destination` | An `AudioNode` that receives the audio instead of the loudspeaker, for example to add effects |
+| `onChunk` | Function called with every chunk of audio before it is played |
+
+and returns an object:
+
+| Name | Description |
+|---|---|
+| `started`, `finished` | Promises that resolve when playback starts and when it ends |
+| `currentTime` | Seconds that have been played |
+| `words` | Words that already have audio, with their start and end |
+| `stop()` | Stops playback |
+
+### Audio {#javascript-audio}
+
+| Name | Description |
+|---|---|
+| `samples`, `sampleRate`, `duration`, `words` | As in Python |
+| `toWav()` | Returns a WAV file: a `Blob` in browsers, a `Uint8Array` elsewhere |
+
+## Tags in the text {#tags}
+
+| Tag | Description |
+|---|---|
+| `[cười]`, `[cười nhẹ]`, `[cười to]` | Laugh, soft laugh, loud laugh |
+| `[thở dài]`, `[hắng giọng]`, `[hít thở]` | Sigh, clearing the throat, breathing in |
+| `[nghỉ 2s]`, `[nghỉ 300ms]`, `[pause 2s]` | Pause of exactly this length, at most 10 seconds |
+| `[nghỉ]`, `[pause]` | Pause of 0.8 seconds |
+| `[vui]` (happy), `[buồn]` (sad), `[bình thường]` (neutral)… | Mood (experimental), valid until the next mood tag or the end of the paragraph |
+
+## Errors {#errors}
+
+| Python | JavaScript | Cause |
+|---|---|---|
+| `ValueError` | `RangeError` | Unknown voice, or a value outside the allowed range. The message lists the valid values |
+| `TypeError` | `TypeError` | Wrong parameter name, or `text` is not text |
+| `RuntimeError` | `Error` | The LLM reports an error in its stream, for example when it is overloaded |
+| original error | original error | The text source fails, for example when the connection is lost. ViVút reads everything it has received before it raises the error |
+
+Parameter errors are raised before any audio is created. With `play`, all errors arrive at `finished`.
