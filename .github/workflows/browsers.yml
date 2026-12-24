@@ -62,13 +62,14 @@ jobs:
   iphone:
     if: ${{ !inputs.machines || inputs.machines == 'all' || inputs.machines == 'iphone' }}
     runs-on: macos-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: "24" }
       - name: Switch an iPhone on
         run: |
+          sudo mdutil -a -i off # else the Mac reads thousands of new files for its search
           sudo safaridriver --enable
           device=$(xcrun simctl list devices available --json | node -e '
             const { devices } = JSON.parse(require("fs").readFileSync(0));
@@ -85,10 +86,14 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
           open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
           xcrun simctl launch "$DEVICE" com.apple.mobilesafari
-          sleep 30
-          uptime
+          for i in $(seq 48); do # at most 8 minutes, until the Mac is calm: a session times out while hundreds of programs start
+            load=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+            echo "load $load"
+            [ "$load" -lt 20 ] && break
+            sleep 10
+          done
       - run: node --test --test-force-exit test/real.test.js
-        timeout-minutes: 8
+        timeout-minutes: 12
         working-directory: js
         env: { BROWSER: iphone }
       - name: What the driver has noted
