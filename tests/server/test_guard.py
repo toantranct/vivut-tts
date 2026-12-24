@@ -112,6 +112,7 @@ def test_idle_connections_make_room(serve, monkeypatch):
     from vivut.server.protocol import PatientProtocol
 
     monkeypatch.setattr(PatientProtocol, "MANY", 40)
+    monkeypatch.setattr(PatientProtocol, "JUST_NOW", 0.0)
     with serve() as server:
         busy = http.client.HTTPConnection("127.0.0.1", server.port, timeout=30)
         busy.request("POST", SPEECH, b'{"model": "tts-1", "voice": "nova", "input": "Xin ch\xc3\xa0o. ' + b"M\xe1\xbb\x99t hai ba. " * 100 + b'", "response_format": "pcm"}',

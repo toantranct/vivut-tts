@@ -42,7 +42,7 @@ from typing import Any
 
 import numpy as np
 from anyio import fail_after, move_on_after
-from starlette.websockets import WebSocket
+from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from .encode import LOWEST_RATE, Unsupported, check, new_encoder
 from .errors import Refused
@@ -57,6 +57,8 @@ SETTINGS = ("id", "voice", "mood", "speed", "pitch", "instructions", "format", "
 LONGEST = 20_000  # characters of one utterance
 LONGEST_INSTRUCTIONS = 4096  # as in OpenAI's interface
 MOST_WAITING = 100  # utterances of one connection
+# What sending raises when nobody is there any more. TimeoutError is an OSError: nobody takes anything.
+GONE = (OSError, RuntimeError, WebSocketDisconnect)
 SILENT = 600.0  # seconds after which a connection is closed on which nobody says anything
 OUSTED = 30.0  # the same when all places are taken and somebody else wants one
 IDLE = 120.0  # seconds without a word after which an utterance that has not ended is ended
@@ -394,7 +396,7 @@ class Conversation:
             await self.tell("end", id=now.id, samples=now.samples, seconds=round(now.samples / now.rate, 3))
         except asyncio.CancelledError:
             raise
-        except (OSError, RuntimeError):  # nobody is there any more, or TimeoutError: nobody takes anything
+        except GONE:
             with contextlib.suppress(Exception):
                 await self.socket.close(1011)
         except Exception as e:
@@ -429,7 +431,7 @@ async def converse(socket: WebSocket) -> None:
     others.add(talk)
     try:
         await talk.run()
-    except (OSError, RuntimeError):  # the connection broke while something was being sent
+    except GONE:
         pass
     finally:
         others.discard(talk)

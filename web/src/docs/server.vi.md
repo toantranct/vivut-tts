@@ -127,6 +127,15 @@ Kết quả gồm độ trễ đến byte âm thanh đầu tiên, số yêu cầ
 
 Giờ cao điểm chỉ nên dùng khoảng một nửa công suất đo được, phần còn lại dành cho lúc tải tăng đột ngột. Khi quá tải, máy chủ trả về mã 429 kèm header `Retry-After`.
 
+Mỗi tiến trình nhận một số kết nối nhất định cùng lúc. Vượt quá giới hạn, máy chủ trả về mã 503 hoặc từ chối kết nối:
+
+| Hệ điều hành | Số kết nối |
+|---|---|
+| Windows | khoảng 460 |
+| Linux, macOS | khoảng 990, hoặc `ulimit -n` trừ 50 nếu số này thấp hơn. macOS thường đặt `ulimit -n` là 256 |
+
+Để nhận nhiều kết nối hơn, tăng số tiến trình bằng `--workers` hoặc đặt proxy phía trước.
+
 ## Dữ liệu và nhật ký {#privacy}
 
 Máy chủ không gửi dữ liệu ra ngoài, không lưu văn bản và âm thanh. Nhật ký chỉ ghi đường dẫn, mã trả về, số byte và thời gian xử lý của mỗi yêu cầu.

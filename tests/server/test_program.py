@@ -8,6 +8,8 @@ import json
 import os
 import re
 import signal
+import socket
+import struct
 import subprocess
 import sys
 import tempfile
@@ -125,6 +127,73 @@ def test_a_thousand_requests():
         assert p.health()["speaking"] == p.health()["waiting"] == 0
 
 
+@pytest.mark.parametrize("workers", ["1", "2"])
+def test_who_breaks_off_does_not_close_the_door(workers):
+    """The usual loop of Windows lets nobody in any more after some of these."""
+    with program("--quiet", "--workers", workers) as p:
+        for _ in range(1500):
+            with socket.socket() as s:
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if os.name == "nt" else "ii", 1, 0))
+                with contextlib.suppress(OSError):
+                    s.connect(("127.0.0.1", p.port))
+        assert until(p.ready, 30)
+        assert p.ask(SPEECH, BODIES[SPEECH]).status == 200
+
+
+@pytest.mark.parametrize("workers", ["1", "2"])
+def test_more_connections_than_it_can_hold(workers):
+    """Silent ones make room, and those that are too many are not let in. The loop of Windows breaks with more than 512."""
+    files = 1500
+    if os.name != "nt":
+        import resource
+
+        files = resource.getrlimit(resource.RLIMIT_NOFILE)[0]  # of this test; the server has as many
+    with program("--workers", workers) as p:
+        silent = []
+        for _ in range(min(1300, files - 100)):
+            s = socket.socket()
+            silent.append(s)
+            try:
+                s.settimeout(5)
+                s.connect(("127.0.0.1", p.port))
+            except OSError:  # nobody lets it in at the moment
+                s.close()
+        assert until(p.ready, 30) and p.ask(SPEECH, BODIES[SPEECH]).status == 200
+        for s in silent:
+            s.close()
+        assert until(p.ready, 30) and p.ask(SPEECH, BODIES[SPEECH]).status == 200
+        assert "Traceback" not in p.written() and "died" not in p.written(), p.written()[-3000:]
+
+
+def test_busy_connections_that_are_too_many(serve, caplog, monkeypatch):
+    """Those that are in the middle of a request stay. The next ones are not let in, and the log says it once."""
+    from vivut.server.protocol import PatientProtocol
+
+    monkeypatch.setattr(PatientProtocol, "MANY", 8)
+    monkeypatch.setattr(PatientProtocol, "MOST", 10)
+    monkeypatch.setattr(PatientProtocol, "_told", -60.0)
+    with serve() as server:
+        busy = [socket.create_connection(("127.0.0.1", server.port), 5) for _ in range(10)]
+        for s in busy:
+            s.sendall(b"POST /v1/audio/speech HTTP/1.1\r\nHost: localhost\r\nContent-Length: 50\r\n\r\n{")
+        for _ in range(5):
+            with pytest.raises(OSError):
+                server.health()
+        for s in busy:
+            s.sendall(b" " * 48 + b"}")
+            assert s.recv(100).startswith(b"HTTP/1.1 400 ")  # nobody has touched them
+            s.close()
+        assert until(lambda: server_ready(server))
+    said = [r.getMessage() for r in caplog.records if "nobody else is let in" in r.getMessage()]
+    assert said == ["More than 10 connections at the same time: nobody else is let in for now"]
+
+
+def server_ready(server: Server) -> bool:
+    with contextlib.suppress(OSError):
+        return server.health()["status"] == "ok"
+    return False
+
+
 @pytest.mark.skipif(sys.platform == "darwin", reason="there is no /proc")
 def test_idle_means_idle():
     """After the last word nothing works any more, also while somebody is still connected."""
@@ -219,7 +288,7 @@ def test_neither_keys_nor_addresses_in_the_log():
 
 
 @pytest.mark.parametrize("how", ["SIGINT", pytest.param("SIGTERM", marks=pytest.mark.skipif(os.name == "nt", reason="Windows has no SIGTERM"))])
-def test_several_processes(how):
+def test_several_processes(how):  # it also had a traceback when two workers began to listen at the same moment
     with program("--workers", "2", VIVUT_API_KEY="geheim", VIVUT_MAX_CHARS="50") as p:
         body = BODIES[SPEECH]
         for _ in range(20):

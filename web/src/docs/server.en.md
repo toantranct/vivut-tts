@@ -127,6 +127,15 @@ It reports the latency to the first byte of audio, the requests per second and t
 
 The busiest hour should use only about half of the measured capacity. The rest is for sudden peaks. When the server is overloaded, it returns status 429 with the header `Retry-After`.
 
+Each process accepts a limited number of connections at the same time. Beyond that, the server returns status 503 or refuses the connection:
+
+| Operating system | Connections |
+|---|---|
+| Windows | about 460 |
+| Linux, macOS | about 990, or `ulimit -n` minus 50 if that is lower. macOS usually sets `ulimit -n` to 256 |
+
+For more connections, use more processes with `--workers`, or put a proxy in front.
+
 ## Data and logs {#privacy}
 
 The server sends no data to the outside and stores neither text nor audio. The log only contains the path, status code, number of bytes and processing time of each request.

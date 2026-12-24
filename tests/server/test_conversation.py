@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
+import socket
+import struct
 import time
 
 import numpy as np
@@ -248,15 +251,25 @@ def test_an_utterance_without_end(talk):
     assert talk.hear()["type"] == "cancelled"
 
 
-def test_a_client_that_vanishes(server, until):
-    """Its thread, its place and its words are gone, whatever it was doing."""
-    for last in (dict(text=ANSWER[:70]), dict(text=ANSWER, end=True), None):
+def test_a_client_that_vanishes(server, until, caplog):
+    """Its thread, its place and its words are gone, whatever it was doing, and nobody writes a stack trace about it."""
+    for how in range(30):
         t = Talk(server)
-        if last:
-            t.say("text", **last)
+        if how % 5:
+            t.say("text", text=ANSWER, end=how % 5 > 1)
+        if how % 5 in (1, 2):
             t.hear()
-        t.socket.socket.close()  # without a goodbye
-    assert until(lambda: server.health()["conversations"] == 0 and not server.service.jobs._running)
+        if how % 5 == 4:
+            t.say("cancel")
+        # Without a goodbye, half of them with a reset. Only to close it would do nothing on Linux, as long as the other
+        # thread of the client reads.
+        if how % 2:
+            t.socket.socket.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("hh" if os.name == "nt" else "ii", 1, 0))
+        t.socket.socket.shutdown(socket.SHUT_RDWR)
+        t.socket.socket.close()
+    until(lambda: server.health()["conversations"] == 0 and not server.service.jobs._running)
+    assert (server.health()["conversations"], [job.thread.name for job in server.service.jobs._running]) == (0, [])
+    assert not [r for r in caplog.records if r.name.startswith(("uvicorn", "vivut")) and r.levelname == "ERROR"]
 
 
 def test_limit_of_connections(serve):

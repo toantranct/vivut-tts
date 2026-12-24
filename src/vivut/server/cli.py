@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
 import atexit
 import contextlib
 import logging
@@ -143,15 +144,22 @@ def app_of_a_worker() -> Any:
 
     settings = Settings.read()
     PatientProtocol.SECONDS = settings.slow
+    PatientProtocol.hold(_connections())
     tts = _voice(settings)
     _log(os.environ.get("VIVUT_QUIET") == "1")
     return create_app(settings, tts)
 
 
-def _spare_the_console() -> None:
-    """On Windows uvicorn ends its workers with a Ctrl+Break of their own, and that can reach every program in the same
-    console, the shell of the user included. They have already heard the one that ends this program. Only a worker that
-    was not there yet has not, and that is what the timer is for."""
+def _workers_of_windows() -> None:
+    """Two things that uvicorn does not do well there.
+
+    It ends its workers with a Ctrl+Break of their own, and that can reach every program in the same console, the shell
+    of the user included. They have already heard the one that ends this program. Only a worker that was not there yet
+    has not, and that is what the timer is for.
+
+    And when two workers begin to listen at the same moment, Windows refuses one of them. So this process does it before.
+    """
+    from uvicorn import Config
     from uvicorn.supervisors import multiprocess
 
     def terminate(self: Any) -> None:
@@ -159,7 +167,42 @@ def _spare_the_console() -> None:
         late.daemon = True
         late.start()
 
+    def bind_socket(self: Any) -> socket.socket:
+        bound = bind(self)
+        bound.listen(self.backlog)
+        return bound
+
+    bind = Config.bind_socket
     multiprocess.Process.terminate = terminate  # type: ignore[method-assign]
+    Config.bind_socket = bind_socket  # type: ignore[method-assign]
+
+
+def _connections() -> int:
+    """How many connections one process can hold, which are files for the system."""
+    if sys.platform == "win32":
+        files = 512  # what its select() takes; one more, and the loop would break
+    else:
+        import resource
+
+        files = resource.getrlimit(resource.RLIMIT_NOFILE)[0]
+        files = 1 << 20 if files == resource.RLIM_INFINITY else files
+    return min(max(files - 40, 20), 1000)
+
+
+def _run(server: Any) -> None:
+    if sys.platform != "win32":
+        return server.run()
+    # The usual loop of Windows closes the door for ever when somebody breaks off before he is let in: a hundred such
+    # connections are enough. This one is that of uvicorn's workers, too.
+    loop = asyncio.SelectorEventLoop()
+    asyncio.set_event_loop(loop)
+    try:
+        loop.run_until_complete(server.serve())
+    finally:
+        loop.run_until_complete(loop.shutdown_asyncgens())
+        loop.run_until_complete(loop.shutdown_default_executor())
+        asyncio.set_event_loop(None)
+        loop.close()
 
 
 def _free_port(host: str) -> int:
@@ -218,6 +261,7 @@ def main(argv: list[str] | None = None) -> int:
     if not quiet:
         print(greeting(settings), flush=True)
     PatientProtocol.SECONDS = settings.slow
+    PatientProtocol.hold(most := _connections())
     options: dict[str, Any] = {
         "host": settings.host,
         "port": settings.port,
@@ -227,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         "server_header": False,
         "timeout_keep_alive": 30,
         "timeout_graceful_shutdown": LAST_WORDS,
-        "limit_concurrency": 1000,
+        "limit_concurrency": most - 10,  # from there on everybody gets a 503
         "ws_max_size": settings.max_body,
         "ws_per_message_deflate": False,
     }
@@ -235,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
         del tts  # every process loads its own
         os.environ.update(settings.environment(), VIVUT_QUIET="1" if quiet else "0")
         if sys.platform == "win32":
-            _spare_the_console()
+            _workers_of_windows()
         uvicorn.run("vivut.server.cli:app_of_a_worker", factory=True, workers=settings.workers, **options)
         return 0
     for name in ("SIGTERM", "SIGBREAK"):  # `docker stop`, a service manager, Ctrl+Break of Windows
@@ -245,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
             signal.signal(getattr(signal, name), lambda *_: None)
     server = uvicorn.Server(uvicorn.Config(create_app(settings, tts), **options))
     try:
-        server.run()
+        _run(server)
     except KeyboardInterrupt:  # Ctrl+C is the usual way to end it
         pass
     return 0 if server.started else 1

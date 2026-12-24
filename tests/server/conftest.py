@@ -70,6 +70,7 @@ def serve(tts):
     import uvicorn
 
     from vivut.server import Settings, create_app
+    from vivut.server.cli import _run
     from vivut.server.protocol import PatientProtocol
 
     @contextlib.contextmanager
@@ -79,7 +80,7 @@ def serve(tts):
         protocol = type("Protocol", (PatientProtocol,), {"SECONDS": settings.get("slow", 10.0)})
         server = uvicorn.Server(uvicorn.Config(app, port=port, http=protocol, log_config=None, access_log=False,
                                                timeout_keep_alive=30, timeout_graceful_shutdown=2, ws_per_message_deflate=False))
-        thread = threading.Thread(target=server.run, daemon=True)
+        thread = threading.Thread(target=_run, args=(server,), daemon=True)  # with the loop of the real program
         thread.start()
         while not server.started:
             assert thread.is_alive(), "the server did not start"
