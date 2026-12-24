@@ -16,7 +16,7 @@
  */
 import { openFile } from './file.js';
 import { signal, spectrum } from './fft.js';
-import { FFT, makeKernels } from './kernels.js';
+import { FFT, findKernels, round } from './kernels.js';
 
 export const RATE = 24000, HOP = 300; // samples per second and per frame
 const WINDOW = 512, TAIL = WINDOW - HOP, BINS = WINDOW / 2 + 1;
@@ -29,16 +29,21 @@ const clamp = (x, low, high) => (x < low ? low : x > high ? high : x);
 const sigmoid = (x) => 1 / (1 + Math.exp(-x));
 const radians = (logF0) => ((2 * Math.PI) / RATE) * Math.exp(clamp(logF0, 3.85, 6.2)); // per sample
 
-/** To the nearest whole number, and halves to the even one, as in PyTorch and ONNX. */
-function round(x) {
-  const down = Math.floor(x), rest = x - down;
-  return rest > 0.5 || (rest === 0.5 && down % 2) ? down + 1 : down;
-}
-
 function join(arrays) {
   const out = new Float32Array(arrays.reduce((n, a) => n + a.length, 0));
   arrays.reduce((at, a) => (out.set(a, at), at + a.length), 0);
   return out;
+}
+
+/** Rows of `n` floats as whole numbers of 13 bits, each with a scale of its own. */
+function whole(data, n) {
+  const rows = data.length / n, steps = new Int16Array(data.length), scale = new Float32Array(rows);
+  for (let r = 0; r < rows; r++) {
+    const row = data.subarray(r * n, (r + 1) * n);
+    scale[r] = (row.reduce((most, x) => Math.max(most, Math.abs(x)), 0) || 1) / 4095;
+    row.forEach((x, i) => (steps[r * n + i] = Math.round(x / scale[r])));
+  }
+  return { steps, scale };
 }
 
 /** Places in the memory, given out before there is any. `fill` writes the weights into it. */
@@ -46,9 +51,11 @@ class Plan {
   size = 8;
   fill = [];
   states = []; // the places of what has to be remembered from one call to the next
+  spare = 0; // floats that a layer in whole numbers wants for its inputs
 
-  constructor(tensor) {
-    this.tensor = tensor;
+  /** `short`: whether large layers are calculated in 16-bit numbers. */
+  constructor(tensor, short) {
+    Object.assign(this, { tensor, short });
   }
 
   /** Room for so many floats. Every place is a multiple of 8. */
@@ -87,10 +94,46 @@ class Plan {
 
   /** A linear layer, or one that has the outputs of several with the same input. */
   linear(...names) {
-    const all = (what) => join(names.map((name) => this.tensor(`${name}.${what}`).data));
-    const weights = all('weight'), bias = all('bias'), b = this.room(bias.length), inputs = weights.length / bias.length;
+    const weights = join(names.map((name) => this.tensor(`${name}.weight`).data)), layer = this.sizes(names, weights.length);
+    return { ...layer, w: this.panels(weights, layer.inputs) };
+  }
+
+  sizes(names, weights) {
+    const bias = join(names.map((name) => this.tensor(`${name}.bias`).data)), b = this.room(bias.length);
     this.fill.push((F) => F.set(bias, b));
-    return { w: this.panels(weights, inputs), b, inputs, outputs: bias.length, size: pad(bias.length) };
+    return { b, inputs: weights / bias.length, outputs: bias.length, size: pad(bias.length) };
+  }
+
+  /** The same for a layer that gets up to `rows` rows at once: here most of the time is spent. */
+  large(rows, ...names) {
+    const parts = this.short ? names.map((name) => this.tensor(`${name}.weight`)) : [];
+    const layer = this.short && this.sizes(names, parts.reduce((n, { shape }) => n + shape.reduce((a, b) => a * b, 1), 0));
+    if (!layer || layer.inputs % 8) return this.linear(...names); // the kernel takes eight inputs at a time
+    const { inputs, outputs } = layer, scale = this.room(outputs), at = this.room((pad(outputs) * inputs) / 2);
+    const numbers = parts.map((part) => (part.steps ? part : whole(part.data, inputs)));
+    let largest = 0; // sum of the steps of an output
+    for (const { steps } of numbers) {
+      for (let i = 0; i < steps.length;) {
+        let sum = 0;
+        for (const end = i + inputs; i < end; i++) sum += Math.abs(steps[i]);
+        largest = Math.max(largest, sum);
+      }
+    }
+    this.spare = Math.max(this.spare, rows + 4 + (rows * inputs) / 2);
+    this.fill.push((F) => {
+      const S = new Int16Array(F.buffer);
+      let o = 0;
+      for (const { steps, scale: own } of numbers) {
+        F.set(own, scale + o);
+        for (let i = 0; i < steps.length; o++) {
+          for (let k = 0, to = 2 * at + (o & -8) * inputs + (o & 7) * 2; k < inputs; k += 2, i += 2, to += 16) {
+            S[to] = steps[i];
+            S[to + 1] = steps[i + 1];
+          }
+        }
+      }
+    });
+    return { ...layer, w: 2 * at, scale, most: Math.min(32767, Math.floor((2 ** 31 - 1) / largest)) };
   }
 
   norm(name) {
@@ -100,14 +143,14 @@ class Plan {
 
 /** A part of the model, with the memory `F` and the kernels `k` once the plan is complete. */
 class Part {
-  bind(F, k) {
-    this.F = F;
-    this.k = k;
+  bind(F, k, spare) {
+    Object.assign(this, { F, k, spare });
   }
 
   /** y = a linear layer of x, for some rows. */
-  apply(layer, y, yStep, x, xStep, rows) {
-    this.k.dense(y, yStep, x, xStep, layer.w, 8 * layer.inputs, layer.b, 0, rows, layer.inputs, layer.outputs);
+  apply({ w, b, inputs, outputs, scale, most }, y, yStep, x, xStep, rows) {
+    if (most) this.k.whole(y, yStep, x, xStep, w, scale, b, rows, inputs, outputs, most, this.spare);
+    else this.k.dense(y, yStep, x, xStep, w, 8 * inputs, b, 0, rows, inputs, outputs);
   }
 
   /** A small network of two layers for one row. `between` is room for its hidden numbers. */
@@ -134,7 +177,7 @@ class Part {
  * out later than they go in; at the end, all that wait come out.
  */
 class Looped extends Part {
-  constructor(plan, name, sizes, most) {
+  constructor(plan, name, sizes, most, large = false) {
     super();
     Object.assign(this, sizes); // dim, heads, loops, window, ahead, sinks
     const { dim, heads, loops, ahead, sinks } = this, head = (this.head = dim / heads);
@@ -148,10 +191,8 @@ class Looped extends Part {
     this.norm1 = plan.norm(`${name}.norm1`);
     this.norm2 = plan.norm(`${name}.norm2`);
     this.fused = [plan.state(loops * this.step), plan.state(loops * this.step)]; // norm1 and the voice
-    this.qkv = plan.linear(`${name}.qkv`);
-    this.out = plan.linear(`${name}.out_proj`);
-    this.up = plan.linear(`${name}.ffn.w_gate_up`);
-    this.down = plan.linear(`${name}.ffn.w_down`);
+    const linear = (part) => (large ? plan.large(this.most, `${name}.${part}`) : plan.linear(`${name}.${part}`));
+    [this.qkv, this.out, this.up, this.down] = ['qkv', 'out_proj', 'ffn.w_gate_up', 'ffn.w_down'].map(linear);
     this.zero = plan.room(Math.max(this.step, this.room));
 
     // Two keys and values per loop that every row can see.
@@ -329,14 +370,14 @@ class Vocoder extends Part {
     Object.assign(this, { dim, step, ahead, past: 4 - ahead, curves, bands, inputs: 2 + curves + bands + latent + 1 });
     this.gate = [c.silence_gate_thresh, c.silence_gate_slope];
 
-    this.stem = plan.linear('voc.stem.0');
+    this.stem = plan.large(FRAMES, 'voc.stem.0');
     this.stemNorm = plan.norm('voc.stem.1');
     this.blocks = CONVS.map((far, i) => {
       const name = `voc.blocks.${i}`, { data } = plan.tensor(`${name}.dwconv.weight`), w = plan.room(7 * step);
       plan.fill.push((F) => data.forEach((x, j) => (F[w + (j % 7) * step + Math.floor(j / 7)] = x)));
       return {
         far, w, b: plan.rows(`${name}.dwconv.bias`), norm: plan.norm(`${name}.norm`),
-        fused: [plan.state(dim), plan.state(dim)], up: plan.linear(`${name}.pw1`), down: plan.linear(`${name}.pw2`),
+        fused: [plan.state(dim), plan.state(dim)], up: plan.large(FRAMES, `${name}.pw1`), down: plan.large(FRAMES, `${name}.pw2`),
         x: plan.state(6 * far * step), // the frames before; those at work come right behind them
         now: plan.room(FRAMES * step),
       };
@@ -344,8 +385,8 @@ class Vocoder extends Part {
     this.film = [plan.linear('voc.voc_film.0'), plan.linear('voc.voc_film.2')];
     this.outNorm = plan.norm('voc.out_norm');
     this.tilt = plan.linear('voc.tilt_head');
-    this.head = plan.linear('voc.head0');
-    this.shape = plan.linear('voc.head2', 'voc.creak_head');
+    this.head = plan.large(FRAMES, 'voc.head0');
+    this.shape = plan.large(FRAMES, 'voc.head2', 'voc.creak_head');
     this.phase = plan.tensor('voc.min_phase_scale').data[0];
     this.envelopes = plan.panels(envelopes(curves), curves);
     this.noiseBands = plan.panels(plan.tensor('voc.bap_mat').data, bands);
@@ -375,8 +416,8 @@ class Vocoder extends Part {
     [this.noise, this.creak] = ['noise', 'creak'].map((name) => this.spectra(plan, plan.tensor(name).data, window));
   }
 
-  bind(F, k) {
-    super.bind(F, k);
+  bind(F, k, spare) {
+    super.bind(F, k, spare);
     this.P = new Float64Array(F.buffer, 4 * this.turning, 44); // for `chirp`
   }
 
@@ -561,7 +602,7 @@ class Engine extends Part {
     this.film = [plan.linear('pred.dec_film.0'), plan.linear('pred.dec_film.2')];
     this.decoder = new Looped(plan, 'pred.decoder', {
       dim: p.dec_dim, heads: p.dec_heads, loops: p.dec_loops, window: p.dec_window, ahead: p.dec_lookahead, sinks: p.dec_sinks,
-    }, FRAMES);
+    }, FRAMES, true);
     this.head = plan.linear('pred.out_head');
     this.mean = plan.tensor('pred.out_mean').data;
     this.vocoder = new Vocoder(plan, info.vocoder, p);
@@ -577,9 +618,9 @@ class Engine extends Part {
     this.turn = null; // who is speaking, if it is not only one
   }
 
-  bind(F, k) {
-    super.bind(F, k);
-    for (const part of [this.encoder, this.decoder, this.vocoder]) part.bind(F, k);
+  bind(F, k, spare) {
+    super.bind(F, k, spare);
+    for (const part of [this.encoder, this.decoder, this.vocoder]) part.bind(F, k, spare);
   }
 
   /**
@@ -852,12 +893,12 @@ export class Turn {
   }
 }
 
-/** The engine for the bytes of a model file. `kind` of kernels, and `compiled` ones: see kernels.js. */
-export async function loadEngine(bytes, kind = '', compiled = null) {
-  const { info, tensor } = openFile(bytes), plan = new Plan(tensor), engine = new Engine(plan, info);
-  const made = await makeKernels(plan.size, kind, compiled);
-  for (const fill of plan.fill) fill(made.F);
-  engine.bind(made.F, made.kernels);
-  engine.kind = made.kind;
-  return engine;
+/** The engine for the bytes of a model file. `kernels` and `compiled` ones: see findKernels in kernels.js. */
+export async function loadEngine(bytes, kernels = '', compiled = null) {
+  const { info, tensor } = openFile(bytes), { kind, short, make } = await findKernels(kernels, compiled);
+  const plan = new Plan(tensor, short), engine = new Engine(plan, info), spare = plan.room(plan.spare);
+  const { F, kernels: k } = await make(plan.size);
+  for (const fill of plan.fill) fill(F);
+  engine.bind(F, k, spare);
+  return Object.assign(engine, { kind, bits: short ? 16 : 32 }); // the bits are those of the large layers
 }

@@ -429,7 +429,7 @@ test('a Worker that died is started again', options, async () => {
 test('without WebAssembly SIMD, and without a Worker', options, async () => {
   const page = await browser.open(server.url, { before: "WebAssembly.instantiate = () => Promise.reject(new Error('no SIMD here'));" });
   const { size, plain, engines } = await page.evaluate(async () => {
-    const slow = await get({ worker: false }), fast = await get(), text = 'Xin chào các bạn.';
+    const slow = await get({ worker: false }), fast = await get({ kernels: ':float' }), text = 'Xin chào các bạn.';
     const plain = await slow.speak(text), usual = await fast.speak(text);
     let most = 0;
     plain.samples.forEach((x, i) => (most = Math.max(most, Math.abs(x - usual.samples[i]))));

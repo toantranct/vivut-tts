@@ -20,6 +20,12 @@ export const FFT = {
 
 const clamp = (x, low, high) => (x < low ? low : x > high ? high : x);
 
+/** To the nearest whole number, and halves to the even one, as in PyTorch, ONNX and WebAssembly. */
+export function round(x) {
+  const down = Math.floor(x), rest = x - down;
+  return rest > 0.5 || (rest === 0.5 && down % 2) ? down + 1 : down;
+}
+
 /** e^x, but 0 below -50 and no more than e^50: tiny numbers would make some processors slow. */
 const exp = (x) => (x > -50 ? Math.exp(x < 50 ? x : 50) : 0);
 
@@ -43,6 +49,30 @@ function plainKernels(F) {
           }
           F[to] = a; F[to + 1] = c; F[to + 2] = d; F[to + 3] = e;
           F[to + 4] = f; F[to + 5] = g; F[to + 6] = h; F[to + 7] = k;
+        }
+      }
+    },
+
+    /**
+     * The same as `dense` in whole numbers: y = b + x * w, where w is `scale` of the output times a step. The steps
+     * are 16-bit numbers in panels of 8 outputs, [panel][pair of inputs][8][2]; `w` counts such numbers. Every row
+     * of x is rounded to `most` steps on both sides of 0, as many as let no sum leave 32 bits. A multiple of 8 inputs.
+     * `room` is for the rows (a float and 16 bits for every input, both up to a multiple of 16 bytes).
+     */
+    whole(y, yStep, x, xStep, w, scale, b, rows, inputs, outputs, most, room) {
+      const S = new Int16Array(F.buffer), begin = 2 * (room + ((rows + 3) & -4));
+      for (let r = 0; r < rows; r++) {
+        let peak = 1e-20;
+        for (let i = 0; i < inputs; i++) peak = Math.max(peak, Math.abs(F[x + r * xStep + i]));
+        F[room + r] = peak / most;
+        const by = Math.fround(most / peak);
+        for (let i = 0; i < inputs; i++) S[begin + r * inputs + i] = round(Math.fround(F[x + r * xStep + i] * by));
+      }
+      for (let o = 0; o < ((outputs + 7) & -8); o++) {
+        for (let r = 0; r < rows; r++) {
+          let sum = 0;
+          for (let i = 0; i < inputs; i++) sum += S[begin + r * inputs + i] * S[w + (o & -8) * inputs + (i & -2) * 8 + (o & 7) * 2 + (i & 1)];
+          F[y + r * yStep + o] = F[b + o] + sum * Math.fround(F[room + r] * F[scale + o]);
         }
       }
     },
@@ -216,26 +246,53 @@ function plainKernels(F) {
 }
 
 /**
- * Memory for `size` floats, and kernels for it: "relaxed" and "simd" are WebAssembly, "plain" is the
- * code above. Without a wish the first of them that works is taken. `compiled` are those of simd.js as
- * a WebAssembly.Module, for places that do not compile any.
+ * Finds the kernels that work here: "relaxed" and "simd" are WebAssembly, "plain" is the code above. Gives their
+ * `kind`, whether the large layers are faster in 16-bit numbers (`short`), and `make(size)`: a memory of so many floats
+ * with the kernels for it. `wish` is one of these kinds; ":short" or ":float" behind it (or alone) decides about the
+ * numbers. `compiled` are the kernels of "simd" as a WebAssembly.Module, for places that do not compile any.
  */
-export async function makeKernels(size, wish, compiled) {
+export async function findKernels(wish = '', compiled = null) {
+  const [wanted, way] = wish.split(':');
   for (const [kind, code] of compiled ? [['simd', '']] : [['relaxed', RELAXED], ['simd', SIMD]]) {
-    if (wish && wish !== kind) continue;
+    if (wanted && wanted !== kind) continue;
     try {
-      const memory = new WebAssembly.Memory({ initial: Math.ceil((4 * size) / 65536) }), imports = { m: { m: memory } };
-      const { exports } = compiled ? await WebAssembly.instantiate(compiled, imports)
-        : (await WebAssembly.instantiate(Uint8Array.from(atob(code), (c) => c.charCodeAt(0)), imports)).instance;
-      const F = new Float32Array(memory.buffer), plain = plainKernels(F);
-      // Four numbers at a time. A model whose sizes do not allow that is rather slow than wrong.
-      const fours = (name) => (...args) => (args.at(-1) % 4 ? plain : exports)[name](...args);
-      const some = ['norm', 'add', 'silu', 'gelu', 'conv', 'without', 'remember'];
-      return { kind, F, kernels: { ...exports, ...Object.fromEntries(some.map((name) => [name, fours(name)])) } };
+      const module = compiled ?? await WebAssembly.compile(Uint8Array.from(atob(code), (c) => c.charCodeAt(0)));
+      const start = async (size) => {
+        const memory = new WebAssembly.Memory({ initial: Math.ceil((4 * size) / 65536) });
+        const { exports } = await WebAssembly.instantiate(module, { m: { m: memory } });
+        return { F: new Float32Array(memory.buffer), exports };
+      };
+      return {
+        kind,
+        short: way ? way === 'short' : hasShortWay(await start(8)),
+        async make(size) {
+          const { F, exports } = await start(size), plain = plainKernels(F);
+          // Four numbers at a time. A model whose sizes do not allow that is rather slow than wrong.
+          const fours = (name) => (...args) => (args.at(-1) % 4 ? plain : exports)[name](...args);
+          const some = ['norm', 'add', 'silu', 'gelu', 'conv', 'without', 'remember'];
+          return { F, kernels: { ...exports, ...Object.fromEntries(some.map((name) => [name, fours(name)])) } };
+        },
+      };
     } catch (error) {
-      if (wish) throw error;
+      if (wanted) throw error;
     }
   }
-  const F = new Float32Array(size);
-  return { kind: 'plain', F, kernels: plainKernels(F) };
+  return { kind: 'plain', short: way === 'short', async make(size) {
+    const F = new Float32Array(size);
+    return { F, kernels: plainKernels(F) };
+  } };
+}
+
+/**
+ * Whether this is an x64 processor. There a product of 16-bit numbers takes one instruction and is nearly twice as
+ * fast as with floats; on ARM it takes three, and floats are faster. Nothing tells a program where it runs, but 0 / 0
+ * does: x64 gives a NaN with a minus, ARM one without. The specification leaves the sign open, so this only chooses
+ * between two ways that are both right everywhere: a wrong guess costs time and nothing else. An x64 browser that is
+ * translated for ARM (Rosetta, Windows on ARM) should look like x64. It is the same answer on every start, so that a
+ * computer always makes the same sound; a race between the ways would not promise that.
+ */
+function hasShortWay({ F, exports }) {
+  F[0] = 0;
+  exports.nothing(0);
+  return new Uint32Array(F.buffer, 0, 1)[0] >>> 31 === 1;
 }

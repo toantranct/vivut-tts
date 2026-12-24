@@ -37,7 +37,7 @@ for (let i = 0; i < ROUNDS; i++) {
   for (const text of TEXTS) for (const s of core.language.text.sentences(text)) core.language.text.ids(s.text);
   words.push((performance.now() - start) / seconds);
 }
-row('Processor', `${cpus()[0].model.trim()}, ${process.version}, kernels "${core.engine.kind}"${loadavg()[0] ? `, load ${loadavg()[0].toFixed(1)}` : ''}`);
+row('Processor', `${cpus()[0].model.trim()}, ${process.version}, kernels "${core.engine.kind}", ${core.engine.bits} bits${loadavg()[0] ? `, load ${loadavg()[0].toFixed(1)}` : ''}`);
 row('Import', `${(t1 - t0).toFixed(0)} ms`);
 row('Ready after that', `${(t2 - t1).toFixed(0)} ms`);
 row('First sound of the first text', `${first[0].toFixed(1)} ms`);

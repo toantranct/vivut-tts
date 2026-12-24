@@ -36,7 +36,7 @@ profile.samples.forEach((id, i) => {
   const name = kernel ? `kernel ${names[kernel]}` : `${functionName || '(no name)'}, ${url.split('/').pop()} ${lineNumber + 1}`;
   own.set(name, (own.get(name) ?? 0) + profile.timeDeltas[i] / 1000);
 });
-console.log(`${cpus()[0].model.trim()}, ${process.arch}, ${process.version}, kernels "${core.engine.kind}": ${(all / seconds).toFixed(1)} ms per second of speech`);
+console.log(`${cpus()[0].model.trim()}, ${process.arch}, ${process.version}, kernels "${core.engine.kind}", ${core.engine.bits} bits: ${(all / seconds).toFixed(1)} ms per second of speech`);
 for (const [name, ms] of [...own].sort((a, b) => b[1] - a[1]).slice(0, 25)) {
   console.log(`${(ms / seconds).toFixed(2).padStart(6)} ms ${((100 * ms) / all).toFixed(1).padStart(5)} %  ${name}`);
 }

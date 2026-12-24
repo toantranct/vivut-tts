@@ -57,7 +57,7 @@ function adpcm(bytes, n) {
   return out;
 }
 
-/** `{ info, tensor(name) -> { shape, data }, names }` of the bytes of a file. */
+/** `{ info, tensor(name), names }` of the bytes of a file. */
 export function openFile(bytes) {
   const file = bytes instanceof ArrayBuffer ? bytes : new Uint8Array(bytes).buffer; // a copy begins at 0
   const text = new TextDecoder();
@@ -76,19 +76,24 @@ export function openFile(bytes) {
   }
   if (at > file.byteLength) throw new Error('The file is not complete.');
 
-  const read = ({ kind, shape, n, at }) => {
+  const read = ({ kind, n, at }) => {
     if (kind === 'f32') return new Float32Array(file, at, n);
-    if (kind === 'f16') return halves(new Uint16Array(file, at, n));
-    if (kind === 'adpcm') return adpcm(new Uint8Array(file, at), n);
-    const scale = halves(new Uint16Array(file, at, shape[0])), steps = at + 2 * shape[0];
-    return scaled(kind === 'i12' ? twelves(new Uint8Array(file, steps), n) : new Int8Array(file, steps, n), scale);
+    return kind === 'f16' ? halves(new Uint16Array(file, at, n)) : adpcm(new Uint8Array(file, at), n);
+  };
+  const whole = ({ kind, shape: [rows], n, at }) => {
+    const steps = at + 2 * rows;
+    return { steps: kind === 'i12' ? twelves(new Uint8Array(file, steps), n) : new Int8Array(file, steps, n), scale: halves(new Uint16Array(file, at, rows)) };
   };
   return {
     info,
     names: [...places.keys()],
+    /** `data` are floats. Of rows that are stored as whole numbers there are also these `steps` and the `scale` of each row. */
     tensor(name) {
-      if (!places.has(name)) throw new Error(`The file has no ${name}.`);
-      return { shape: places.get(name).shape, data: read(places.get(name)) };
+      const place = places.get(name);
+      if (!place) throw new Error(`The file has no ${name}.`);
+      if (!/^i\d/.test(place.kind)) return { shape: place.shape, data: read(place) };
+      const { steps, scale } = whole(place);
+      return { shape: place.shape, steps, scale, get data() { return scaled(steps, scale); } };
     },
   };
 }

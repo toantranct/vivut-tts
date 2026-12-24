@@ -4,12 +4,14 @@ import { test } from 'node:test';
 import { loadEngine, Turn } from '../src/engine.js';
 import { signal, spectrum } from '../src/fft.js';
 import { openFile } from '../src/file.js';
-import { FFT, makeKernels } from '../src/kernels.js';
+import { FFT, findKernels } from '../src/kernels.js';
 import * as simd from '../src/simd.js';
 import { assembled } from '../tools/build_kernels.mjs';
-import { difference, file, join, same } from './helpers.js';
+import { Core, Speech } from '../src/core.js';
+import { data, difference, file, join, same } from './helpers.js';
 
-const works = (kind) => makeKernels(8, kind).then(() => true, () => false);
+const makeKernels = async (size, kind) => (await findKernels(kind)).make(size);
+const works = (kind) => findKernels(kind).then(() => true, () => false);
 const KINDS = ['plain', 'simd', ...(await works('relaxed') ? ['relaxed'] : [])]; // Node 20 does not know the last one
 
 test('simd.js is what tools/build_kernels.mjs writes', () => {
@@ -22,20 +24,27 @@ test('WebAssembly does what the JavaScript does, for all kinds of sizes', async 
   const random = Float32Array.from({ length: size }, () => (seed = (seed * 16807) % 2147483647) / 2 ** 29 - 2);
   for (const kind of KINDS.slice(1)) {
     const fast = await makeKernels(size, kind), start = random.slice();
+    let scratch = []; // places in which a kernel may leave what it wants
     const check = (name, ...args) => {
       for (const { F, kernels } of [plain, fast]) {
         F.set(start);
         kernels[name](...args);
       }
       for (const [from, to] of scratch) for (const { F } of [plain, fast]) F.fill(0, from, to);
-      const worst = fast.F.reduce((most, x, i) => Math.max(most, Math.abs(x - plain.F[i]) / (1 + Math.abs(plain.F[i]))), 0);
+      const worst = fast.F.reduce((most, x, i) => (Object.is(x, plain.F[i]) ? most : Math.max(most, Math.abs(x - plain.F[i]) / (1 + Math.abs(plain.F[i])))), 0);
       assert.ok(worst < (name === 'shape' ? 2e-4 : 1e-5), `${kind} ${name}(${args}): ${worst}`); // also where nothing should be written; `shape` multiplies by up to e^6
     };
-    let scratch = []; // places in which a kernel may leave what it wants
     for (const [rows, inputs, outputs] of [[1, 1, 8], [2, 5, 3], [3, 96, 40], [4, 7, 16], [9, 40, 24], [32, 13, 257]]) {
       check('dense', 0, 264, 10000, 100, 14000, 8 * inputs, 13500, 0, rows, inputs, outputs);
       check('dense', 0, 264, 10000, 100, 14000, 8 * inputs + 16, 0, 264, rows, inputs, outputs); // adds to y
     }
+    new Int16Array(start.buffer, 4 * 14000).forEach((_, i, S) => (S[i] = ((i * 7919) % 4001) - 2000)); // weights as whole numbers
+    for (const [rows, inputs, outputs] of [[1, 8, 8], [2, 48, 3], [3, 96, 40], [4, 16, 16], [9, 40, 24], [32, 88, 257]]) {
+      scratch = [[9000, 9000 + rows + 4 + (rows * inputs) / 2]];
+      check('whole', 0, 264, 10000, 100, 28000, 13000, 13500, rows, inputs, outputs, 8000, 9000);
+    }
+    start.set(random);
+    scratch = [];
     for (const n of [8, 24, 36, 38]) {
       check('norm', 0, 48, 1000, 40, 5000, 5100, 5200, 5, n);
       check('add', 0, 48, 1000, 40, 5, n);
@@ -111,8 +120,8 @@ function speak(engine, { voice, speed, parts }, frames = 1000, tokens = 1000) {
 
 for (const kind of KINDS) {
   test(`the network does what PyTorch does, whatever its sizes (${kind})`, async () => {
-    const engine = await small(kind);
-    assert.equal(engine.kind, kind);
+    const engine = await small(`${kind}:float`), short = await small(`${kind}:short`);
+    assert.deepEqual([engine.kind, engine.bits, short.kind, short.bits], [kind, 32, kind, 16]);
     for (const one of cases) {
       const audio = speak(engine, one), { data } = tensor(one.name);
       assert.equal(audio.length, data.length, one.name);
@@ -120,9 +129,46 @@ for (const kind of KINDS) {
       assert.ok(rms < 4e-4 && most < 0.02, `${one.name}: rms ${rms}, most ${most}`);
       // The same bit for bit, however it is taken and whenever the tokens come.
       for (const [frames, tokens] of [[1, 1000], [7, 1], [33, 5]]) assert.ok(same(speak(engine, one, frames, tokens), audio), `${one.name} ${frames} ${tokens}`);
+      const whole = speak(short, one); // in whole numbers the phase of the voice drifts, so the samples are others: see below
+      assert.equal(whole.length, data.length, one.name);
+      for (const [frames, tokens] of [[7, 1], [33, 5]]) assert.ok(same(speak(short, one, frames, tokens), whole), `${one.name} ${frames} ${tokens}`);
     }
   });
 }
+
+test('16-bit and 32-bit numbers give the same voice', async () => {
+  const texts = ['Đơn hàng 1234 trị giá 1.250.000đ sẽ được giao trước 17h30 ngày 25/12, mã GHN-0459.', 'Bạn có biết vì sao bầu trời lại có màu xanh không?', 'Ừ!'];
+  /** The lengths of all tokens, and pitch, voice and envelope of all frames. */
+  const listen = async (way) => {
+    const core = await Core.load(data, way), { engine } = core, { vocoder } = engine, { begin } = engine, { speak } = vocoder, lengths = [], frames = [];
+    engine.begin = function (voice) { // of the next sentence
+      lengths.push(...(this.lasts ?? []));
+      begin.call(this, voice);
+    };
+    vocoder.speak = function (n, ...rest) {
+      for (const { pitch, voiced, features } of this.rows.slice(this.past, this.past + n)) frames.push([pitch, voiced, features.slice(2, 2 + this.curves)]);
+      speak.call(this, n, ...rest);
+    };
+    for (const { id } of core.voices) for (const text of texts) for await (const _ of new Speech(core, { voice: id }, text).pieces());
+    return { lengths: [...lengths, ...engine.lasts], frames };
+  };
+  const float = await listen(':float'), short = await listen(':short');
+  assert.ok(float.lengths.length > 500);
+  assert.deepEqual(short.lengths, float.lengths);
+  let cents = 0, voiced = 0, dB = 0;
+  float.frames.forEach(([pitch, voice, envelope], i) => {
+    const [otherPitch, , other] = short.frames[i];
+    if (voice > 0.5) [cents, voiced] = [cents + ((1200 / Math.LN2) * (otherPitch - pitch)) ** 2, voiced + 1];
+    // Coefficients of a cosine series: the mean square of the curve is that of the first and half of all others.
+    envelope.forEach((x, k) => (dB += ((4 * 8.686 * (other[k] - x)) ** 2 * (k ? 0.5 : 1)) / float.frames.length));
+  });
+  assert.ok(Math.sqrt(cents / voiced) < 0.2, `pitch ${Math.sqrt(cents / voiced)} cents`); // nobody hears less than 3
+  assert.ok(Math.sqrt(dB) < 0.02, `envelope ${Math.sqrt(dB)} dB`);
+});
+
+test('x64 calculates large layers in 16-bit numbers, ARM in 32-bit ones', { skip: !['x64', 'arm64'].includes(process.arch) }, async () => {
+  for (const kind of KINDS.slice(1)) assert.equal((await findKernels(kind)).short, process.arch === 'x64', kind);
+});
 
 test('tokens that have not been heard can be taken back', async () => {
   const engine = await small(), { ids } = cases[0].parts[0], other = [9, 11, 30, 0];

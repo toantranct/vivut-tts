@@ -31,8 +31,8 @@ function bands(audio) {
 }
 
 const cases = JSON.parse(readFileSync(new URL('cases.json', import.meta.url)));
-for (const kind of ['relaxed', 'simd', 'plain']) {
-  const core = await Core.load((name) => (name === 'text.bin' || name.startsWith('sounds-') ? data(name) : read(name)), kind).catch(() => null);
+for (const kind of ['relaxed', 'simd', 'plain']) { // in 32-bit numbers: with whole ones the phase drifts, which test/engine.test.js looks after
+  const core = await Core.load((name) => (name === 'text.bin' || name.startsWith('sounds-') ? data(name) : read(name)), `${kind}:float`).catch(() => null);
   if (!core) {
     console.log(`${kind}: not available here`);
     continue;

@@ -16,12 +16,12 @@ const TYPES = { i32: 0x7f, f32: 0x7d, f64: 0x7c, v128: 0x7b };
 const PLAIN = {
   'i32.eqz': 0x45, 'i32.lt_s': 0x48, 'i32.gt_s': 0x4a, 'i32.le_s': 0x4c, 'i32.ge_s': 0x4e,
   'i32.add': 0x6a, 'i32.sub': 0x6b, 'i32.mul': 0x6c, 'i32.and': 0x71, 'i32.shl': 0x74,
-  'f32.sqrt': 0x91, 'f32.add': 0x92, 'f32.sub': 0x93, 'f32.mul': 0x94, 'f32.div': 0x95, 'f32.convert_i32_s': 0xb2,
+  'f32.sqrt': 0x91, 'f32.max': 0x97, 'f32.add': 0x92, 'f32.sub': 0x93, 'f32.mul': 0x94, 'f32.div': 0x95, 'f32.convert_i32_s': 0xb2,
 };
 const VECTOR = {
   'i32x4.splat': 0x11, 'f32x4.splat': 0x13, 'i32x4.lt_s': 0x39, 'i32x4.ge_s': 0x3f, 'f32x4.gt': 0x44,
   'v128.and': 0x4e, 'v128.xor': 0x51, 'v128.bitselect': 0x52, 'f32x4.nearest': 0x6a, 'i32x4.shl': 0xab, 'i32x4.add': 0xae,
-  'i32x4.eq': 0x37, 'i32x4.dot_i16x8_s': 0xba, 'f32x4.convert_i32x4_s': 0xfa, 'f32x4.demote_f64x2_zero': 0x5e, 'f64x2.add': 0xf0, 'f64x2.sub': 0xf1, 'f64x2.mul': 0xf2, 'f64x2.div': 0xf3,
+  'i32x4.eq': 0x37, 'i32x4.dot_i16x8_s': 0xba, 'i16x8.narrow_i32x4_s': 0x85, 'f32x4.convert_i32x4_s': 0xfa, 'f32x4.demote_f64x2_zero': 0x5e, 'f64x2.add': 0xf0, 'f64x2.sub': 0xf1, 'f64x2.mul': 0xf2, 'f64x2.div': 0xf3,
   'f64x2.relaxed_madd': 0x107, 'f64x2.relaxed_nmadd': 0x108, 'f32x4.abs': 0xe0,
   'f32x4.neg': 0xe1, 'f32x4.add': 0xe4, 'f32x4.sub': 0xe5, 'f32x4.mul': 0xe6, 'f32x4.div': 0xe7, 'f32x4.pmin': 0xea,
   'f32x4.pmax': 0xeb, 'i32x4.trunc_sat_f32x4_s': 0xf8, 'f32x4.relaxed_madd': 0x105, 'f32x4.relaxed_nmadd': 0x106,
@@ -195,6 +195,47 @@ function kernels(relaxed) {
       ${repeat('r', block(4), 4)} ${repeat('r', block(1))}
       ${plus('y', 32)} ${plus('b', 32)} ${plus('w', get('wStep'))} ${plus('outputs', -8)}`)})
 
+  (func (export "whole") ${params('y yStep x xStep w scale b rows inputs outputs most room')}
+    ${locals('i32', 'r i v p0 p1 p2 p3 at to out begin step size')} ${locals('f32', 'peak')} ${locals('v128', 'a0 a1 a2 a3 c0 c1 c2 c3 w0 w1 t s')}
+    ${bytes('y', 'yStep', 'x', 'xStep', 'scale', 'b', 'room')} ${set('w', `(i32.shl ${get('w')} (i32.const 1))`)} ${set('size', `(i32.shl ${get('inputs')} (i32.const 1))`)}
+    ${(() => {
+      const load = (at, offset) => `(v128.load offset=${offset} ${get(at)})`, lane = (n) => `(f32x4.extract_lane ${n} ${get('s')})`;
+      // Every row of inputs as whole numbers up to `most`. What 1 is worth in each of them stands before all rows.
+      const shorten = `
+        ${set('begin', `(i32.add ${get('room')} (i32.and (i32.add (i32.shl ${get('rows')} (i32.const 2)) (i32.const 15)) (i32.const -16)))`)}
+        ${set('to', get('begin'))} ${set('step', get('room'))} ${set('r', get('rows'))}
+        ${repeat('r', `
+          ${set('s', all(1e-20))} ${set('at', get('x'))} ${set('i', get('inputs'))}
+          ${repeat('i', `${set('s', op('pmax', get('s'), op('pmax', op('abs', load('at', 0)), op('abs', load('at', 16)))))} ${plus('at', 32)} ${plus('i', -8)}`)}
+          ${set('peak', `(f32.max (f32.max ${lane(0)} ${lane(1)}) (f32.max ${lane(2)} ${lane(3)}))`)}
+          (f32.store ${get('step')} (f32.div ${get('peak')} (f32.convert_i32_s ${get('most')})))
+          ${set('s', `(f32x4.splat (f32.div (f32.convert_i32_s ${get('most')}) ${get('peak')}))`)} ${set('at', get('x'))} ${set('i', get('inputs'))}
+          ${repeat('i', `
+            (v128.store ${get('to')} (i16x8.narrow_i32x4_s ${[0, 16].map((n) => `(i32x4.trunc_sat_f32x4_s ${op('nearest', op('mul', get('s'), load('at', n)))})`).join(' ')}))
+            ${plus('at', 32)} ${plus('to', 16)} ${plus('i', -8)}`)}
+          ${plus('step', 4)} ${plus('x', get('xStep'))} ${plus('r', -1)}`)}`;
+      // The 8 outputs of a panel for some rows, two inputs at a time: the weights are [pair][output][2].
+      const some = (rows) => `
+        ${set('p0', get('at'))} ${times(rows - 1, (r) => set(`p${r + 1}`, `(i32.add ${get(`p${r}`)} ${get('size')})`))}
+        ${times(rows, (r) => `${set(`a${r}`, all(0))} ${set(`c${r}`, all(0))}`)} ${set('v', get('w'))} ${set('i', get('inputs'))}
+        ${repeat('i', `
+          ${times(4, (u) => `
+            ${set('w0', load('v', 32 * u))} ${set('w1', load('v', 32 * u + 16))}
+            ${times(rows, (r) => `${set('t', `(v128.load32_splat offset=${4 * u} ${get(`p${r}`)})`)}
+              ${['a', 'c'].map((n, k) => set(`${n}${r}`, `(i32x4.add ${get(`${n}${r}`)} (i32x4.dot_i16x8_s ${get('t')} ${get(`w${k}`)}))`)).join(' ')}`)}`)}
+          ${plus('v', 128)} ${times(rows, (r) => plus(`p${r}`, 16))} ${plus('i', -8)}`)}
+        ${times(rows, (r) => `
+          ${set('s', `(v128.load32_splat ${get('step')})`)}
+          ${['a', 'c'].map((n, k) => `(v128.store offset=${16 * k} ${get('out')} ${madd(load('b', 16 * k), `(f32x4.convert_i32x4_s ${get(`${n}${r}`)})`, op('mul', get('s'), load('scale', 16 * k)))})`).join(' ')}
+          ${plus('step', 4)} ${plus('out', get('yStep'))}`)}
+        ${plus('at', `(i32.mul ${get('size')} ${int(rows)})`)} ${plus('r', -rows)}`;
+      return `${shorten}
+        ${repeat('outputs', `
+          ${set('r', get('rows'))} ${set('at', get('begin'))} ${set('step', get('room'))} ${set('out', get('y'))}
+          ${repeat('r', some(4), 4)} ${repeat('r', some(1))}
+          ${plus('y', 32)} ${plus('b', 32)} ${plus('scale', 32)} ${plus('w', `(i32.shl ${get('inputs')} (i32.const 4))`)} ${plus('outputs', -8)}`)}`;
+    })()})
+
   (func (export "norm") ${params('y yStep x xStep more scale shift rows n')}
     ${locals('i32', 'i size')} ${locals('v128', 't s by')}
     ${set('size', `(i32.shl ${get('n')} (i32.const 2))`)} ${bytes('y', 'yStep', 'x', 'xStep', 'more', 'scale', 'shift')}
@@ -251,6 +292,9 @@ function kernels(relaxed) {
         ${set('by', `(f32x4.splat (f32.div (f32.const 1) ${sum('total')}))`)}
         ${both(`(v128.store ${get('at')} ${op('mul', load, get('by'))})`)}`;
     })()})
+
+  ;; 0 / 0, at a place where the 0 is: the compiler does not see it
+  (func (export "nothing") ${params('at')} ${bytes('at')} (f32.store ${get('at')} (f32.div (f32.load ${get('at')}) (f32.load ${get('at')}))))
 
   (func (export "without") ${params('z zStep y yStep own ownStep rows n')} ${locals('i32', 'i')} ${locals('v128', 't both by')} ${locals('f32', 'length')}
     ${bytes('z', 'zStep', 'y', 'yStep', 'own', 'ownStep', 'n')} ${(() => {
