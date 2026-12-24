@@ -3,24 +3,39 @@
   "browser": "chrome",
   "version": "159.0.8154.58",
   "platform": "linux",
-  "cpu": null,
+  "cpu": "Intel(R) Xeon(R) 6975P-C",
+  "cores": 4,
   "date": "2026-12-24",
-  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51534852808",
-  "best": 4.293577981655648,
-  "first": 2.2000000000116415,
-  "work": 5.136612021854742,
-  "click": 120.30000000000291
+  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51582098248",
+  "best": 4.513761467885636,
+  "first": 2.6999999999970896,
+  "work": 5.553264604810197,
+  "click": 120.40000000000873
  },
  {
   "browser": "firefox",
   "version": "162.0",
   "platform": "linux",
-  "cpu": null,
+  "cpu": "Intel(R) Xeon(R) 6973P-C",
+  "cores": 4,
   "date": "2026-12-24",
-  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51534852808",
-  "best": 4.036697247706422,
-  "first": 2,
-  "work": 5.027322404371584,
-  "click": 140
+  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51582098248",
+  "best": 4.770642201834862,
+  "first": 4,
+  "work": 5.773195876288661,
+  "click": 121
+ },
+ {
+  "browser": "safari",
+  "version": "27.2",
+  "platform": "26.7.3",
+  "cpu": "Apple M1 (Virtual)",
+  "cores": 3,
+  "date": "2026-12-24",
+  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51582098248",
+  "work": 15.519125683060109,
+  "first": 6,
+  "best": 11.376146788990825,
+  "click": 126
  }
 ]

@@ -70,20 +70,20 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 
 ## Kết quả đo
 
-Đo ngày 24/12/2026. Tốc độ và độ trễ: một luồng CPU của máy `ubuntu-latest` trên GitHub (AMD EPYC 9V74), mọi hệ thống đọc luân phiên 12 câu. Hai cột cuối là tỷ lệ âm tiết bị Whisper large-v3 nhận sai trong 60 câu mà ViVút chưa từng học, khi yên tĩnh và khi có tiếng ồn to bằng giọng đọc; ViVút đọc bằng cả bốn giọng. Tỷ lệ càng thấp, giọng đọc càng rõ.
+Đo ngày 24/12/2026. Tốc độ và độ trễ: một luồng CPU của máy `ubuntu-latest` trên GitHub (Intel Xeon 6973P-C), mọi hệ thống đọc luân phiên 12 câu. Hai cột cuối là tỷ lệ âm tiết bị Whisper large-v3 nhận sai trong 60 câu mà ViVút chưa từng học, khi yên tĩnh và khi có tiếng ồn to bằng giọng đọc; ViVút đọc bằng cả bốn giọng. Tỷ lệ càng thấp, giọng đọc càng rõ.
 
 | Hệ thống | Tốc độ so với thời gian thực | Độ trễ | Model | Yên tĩnh | Có tiếng ồn |
 |---|---|---|---|---|---|
-| **ViVút 1.0** | ×204 | 5,0 ms | 3,8 MB | 1,7% | 7,6% |
-| sanoTTS vi-nano | ×228 | 1,9 ms | 0,2 MB | 4,8% | 32,8% |
-| tiny-voca-vi 0.2.1 | ×71 | 58 ms | 14 MB | 1,7% | 10,7% |
-| Piper vais1000 medium | ×13 | 256 ms | 63 MB | 3,9% | 22,1% |
-| VieNeu-TTS v3 Turbo int8 | ×2,8 | 219 ms | 211 MB | 2,5% | 12,4% |
-| ZeroTTS 0.1.5 | ×1,0 | 167 ms | 900 MB | 2,9% | 11,3% |
+| **ViVút 1.0** | ×190 | 5,3 ms | 3,8 MB | 1,7% | 7,6% |
+| sanoTTS vi-nano | ×207 | 2,0 ms | 0,2 MB | 4,8% | 32,8% |
+| tiny-voca-vi 0.2.1 | ×94 | 44 ms | 14 MB | 1,7% | 10,7% |
+| Piper vais1000 medium | ×16 | 209 ms | 63 MB | 3,9% | 22,1% |
+| VieNeu-TTS v3 Turbo int8 | ×2,2 | 220 ms | 211 MB | 2,5% | 12,4% |
+| ZeroTTS 0.1.5 | ×0,8 | 189 ms | 900 MB | 2,9% | 11,3% |
 
 - Độ trễ: ViVút, sanoTTS vi-nano, VieNeu-TTS và ZeroTTS được đo khi phát trực tiếp, tức là đến đoạn âm thanh đầu tiên. tiny-voca-vi và Piper không phát được từng phần trong một câu, nên là thời gian tạo cả câu.
-- Trong một lượt đo sớm hơn cùng ngày trên các máy Windows, macOS và ARM của GitHub, ViVút đứng thứ nhất hoặc thứ hai trong bảng về tốc độ, tuỳ máy.
-- Gói JavaScript trong trình duyệt: ×195 với Chrome 159 và ×199 với Firefox 162 trên máy Linux của GitHub, ×219 với Chrome trên điện thoại vivo X200 Pro mini (nút đo tốc độ trên vivut.org, lần nhanh nhất trong 6 lần).
+- Trên các máy Windows, macOS và ARM của GitHub, ViVút đứng thứ nhất hoặc thứ hai trong bảng về tốc độ, tuỳ máy.
+- Gói JavaScript trong trình duyệt: ×180 với Chrome 159 và ×173 với Firefox 162 trên máy Linux của GitHub, ×64 với Safari 27 trên máy Mac ảo (M1) của GitHub, ×219 với Chrome trên điện thoại vivo X200 Pro mini (nút đo tốc độ trên vivut.org, lần nhanh nhất trong 6 lần).
 - Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1, VieNeu-TTS v3 Turbo int8 và ZeroTTS nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
 - Hai model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.
 - Bảng này không cho biết giọng đọc có tự nhiên hay không. Trong bài nghe thử đầu tiên, một thành viên của dự án so ViVút với VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện: VieNeu-TTS được chọn 4 lần, ngang nhau 2 lần, ViVút được chọn 0 lần. Trong hai bài nghe giấu tên, người nghe này chọn ZeroTTS thay vì ViVút ở cả 6 cặp.

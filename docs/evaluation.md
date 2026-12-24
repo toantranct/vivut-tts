@@ -40,26 +40,26 @@ How to read it fairly:
 
 ## Speed
 
-One machine for all systems: GitHub's `ubuntu-latest` (AMD EPYC 9V74), one processor thread, 12 sentences with the systems in turns, the best of three runs of every sentence, then the middle of the sentences.
+One machine for all systems: GitHub's `ubuntu-latest` (Intel Xeon 6973P-C), one processor thread, 12 sentences with the systems in turns, the best of three runs of every sentence, then the middle of the sentences.
 
 | One thread | Times real time | Work per second of speech | First sound | Memory | Model files | Runs on |
 |---|---|---|---|---|---|---|
-| sanoTTS vi-nano | 228 | 0.004 s | 1.9 ms | 150 MB | 0.2 MB | NumPy |
-| **ViVut-1.0**, Python | 204 | 0.005 s | 5.0 ms | 159 MB | 3.8 MB | ONNX Runtime |
-| **ViVut-1.0-Nano**, JavaScript in Node | 191 | 0.005 s | 2.4 ms | 102 MB | 1.1 MB | JavaScript + WebAssembly |
-| tiny-voca-vi 0.2.1 | 71 | 0.014 s | 58 ms \* | 202 MB | 14.3 MB | ONNX Runtime |
-| tiny-voca-vi 0.2.4 | 71 | 0.014 s | 62 ms \* | 188 MB | 14.3 MB | ONNX Runtime |
-| ViFastTts 0.3.5 | 30 | 0.033 s | 130 ms \* | 292 MB | 86 MB | ONNX Runtime |
-| sanoTTS vi | 26 | 0.039 s | 16 ms | 168 MB | 3.1 MB | NumPy |
-| Piper vais1000 medium | 13 | 0.075 s | 256 ms \* | 319 MB | 63 MB | ONNX Runtime |
-| VieNeu-TTS v3 Turbo int8 | 2.8 | 0.361 s | 219 ms | 946 MB | 211 MB | ONNX Runtime |
-| Meta MMS-TTS | 2.4 | 0.417 s | 2,277 ms \* | 1,315 MB | 145 MB | PyTorch |
-| VieNeu-TTS v3 Nano | 2.1 | 0.469 s | 1,965 ms \* | 683 MB | 282 MB | ONNX Runtime |
-| ZeroTTS 0.1.5 | 1.0 | 1.030 s | 167 ms | 1,820 MB | 900 MB | ONNX Runtime |
+| sanoTTS vi-nano | 207 | 0.005 s | 2.0 ms | 151 MB | 0.2 MB | NumPy |
+| **ViVut-1.0**, Python | 190 | 0.005 s | 5.3 ms | 159 MB | 3.8 MB | ONNX Runtime |
+| **ViVut-1.0-Nano**, JavaScript in Node | 177 | 0.006 s | 2.7 ms | 102 MB | 1.1 MB | JavaScript + WebAssembly |
+| tiny-voca-vi 0.2.4 | 95 | 0.011 s | 46 ms \* | 186 MB | 14.3 MB | ONNX Runtime |
+| tiny-voca-vi 0.2.1 | 94 | 0.011 s | 44 ms \* | 203 MB | 14.3 MB | ONNX Runtime |
+| ViFastTts 0.3.5 | 44 | 0.023 s | 86 ms \* | 294 MB | 86 MB | ONNX Runtime |
+| sanoTTS vi | 22 | 0.046 s | 16 ms | 168 MB | 3.1 MB | NumPy |
+| Piper vais1000 medium | 16 | 0.061 s | 209 ms \* | 371 MB | 63 MB | ONNX Runtime |
+| Meta MMS-TTS | 3.1 | 0.319 s | 1,830 ms \* | 1,239 MB | 145 MB | PyTorch |
+| VieNeu-TTS v3 Nano | 3.0 | 0.334 s | 1,444 ms \* | 675 MB | 282 MB | ONNX Runtime |
+| VieNeu-TTS v3 Turbo int8 | 2.2 | 0.460 s | 220 ms | 945 MB | 211 MB | ONNX Runtime |
+| ZeroTTS 0.1.5 | 0.8 | 1.286 s | 189 ms | 1,822 MB | 900 MB | ONNX Runtime |
 
 \* Cannot stream inside a sentence: the time for all of it. The others were timed while they stream. VoxCPM2 (2 billion weights) was only used on a GPU and is not in the table.
 
-An earlier run of the same day, before the engine for browsers became faster, ran the comparison on GitHub's Windows, macOS (Apple silicon and Intel) and ARM Linux machines. There ViVút (Python) was first or second of the table, depending on the machine. sanoTTS vi-nano, faster on the machine above, is also
+The same comparison also ran on GitHub's Windows, macOS (Apple silicon and Intel) and ARM Linux machines; the numbers are on [vivut.org](https://vivut.org/en/docs/measurements/). GitHub gives out different processors from run to run, so compare only within one run. ViVút (Python) was first or second of the table, depending on the machine. sanoTTS vi-nano, faster on the machine above, is also
 much smaller; in noise 32.8 % of its syllables are misheard, against 7.6 % for ViVút.
 
 ## Moods

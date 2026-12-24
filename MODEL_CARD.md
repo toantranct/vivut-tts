@@ -78,16 +78,16 @@ The ONNX graph takes phoneme tokens, a voice vector, the speed and the state of 
 
 ## Measurements
 
-24 December 2026. Speed and first audio: one CPU thread of a GitHub `ubuntu-latest` machine (AMD EPYC 9V74), all systems reading 12 sentences in turns. Quiet and Noise: share of syllables that Whisper large-v3 misrecognized in 60 sentences that ViVút never learned from; the noise is as loud as the voice.
+24 December 2026. Speed and first audio: one CPU thread of a GitHub `ubuntu-latest` machine (Intel Xeon 6973P-C), all systems reading 12 sentences in turns. Quiet and Noise: share of syllables that Whisper large-v3 misrecognized in 60 sentences that ViVút never learned from; the noise is as loud as the voice.
 
 | System | Speed relative to real time | First audio | Model | Quiet | Noise |
 |---|---|---|---|---|---|
-| **ViVút 1.0** | ×204 | 5.0 ms | 3.8 MB | 1.7% | 7.6% |
-| sanoTTS vi-nano | ×228 | 1.9 ms | 0.2 MB | 4.8% | 32.8% |
-| tiny-voca-vi 0.2.1 | ×71 | 58 ms | 14 MB | 1.7% | 10.7% |
-| Piper vais1000 medium | ×13 | 256 ms | 63 MB | 3.9% | 22.1% |
-| VieNeu-TTS v3 Turbo int8 | ×2.8 | 219 ms | 211 MB | 2.5% | 12.4% |
-| ZeroTTS 0.1.5 | ×1.0 | 167 ms | 900 MB | 2.9% | 11.3% |
+| **ViVút 1.0** | ×190 | 5.3 ms | 3.8 MB | 1.7% | 7.6% |
+| sanoTTS vi-nano | ×207 | 2.0 ms | 0.2 MB | 4.8% | 32.8% |
+| tiny-voca-vi 0.2.1 | ×94 | 44 ms | 14 MB | 1.7% | 10.7% |
+| Piper vais1000 medium | ×16 | 209 ms | 63 MB | 3.9% | 22.1% |
+| VieNeu-TTS v3 Turbo int8 | ×2.2 | 220 ms | 211 MB | 2.5% | 12.4% |
+| ZeroTTS 0.1.5 | ×0.8 | 189 ms | 900 MB | 2.9% | 11.3% |
 
 - tiny-voca-vi and Piper cannot stream inside a sentence, so their first audio is the whole sentence.
 - Compared sentence by sentence, the difference in clarity to tiny-voca-vi 0.2.1, VieNeu-TTS v3 Turbo int8 and ZeroTTS is within the margin of error of at least one of the two recognition models used (Whisper large-v3 and PhoWhisper).
