@@ -3,7 +3,7 @@
   "name": "io.github.toantranct/vivut",
   "title": "ViVút",
   "description": "Reads Vietnamese text aloud and writes WAV files on your own computer. No API key, no network.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://vivut.org/en/docs/ai/",
   "repository": {
     "url": "https://github.com/toantranct/vivut-tts",
@@ -17,7 +17,7 @@
     {
       "registryType": "npm",
       "identifier": "vivut",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "runtimeHint": "npx",
       "packageArguments": [{ "type": "positional", "value": "mcp" }],
       "transport": { "type": "stdio" }

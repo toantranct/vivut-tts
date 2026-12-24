@@ -101,7 +101,7 @@ Cả hai bài nghe thử có cùng **một người nghe, là thành viên của
 | tiny-voca-vi 0.2.1 | 0 | 1 | 0 |
 | Piper, vais1000 medium | 1 | 0 | 0 |
 
-Bài thứ hai còn so ZeroTTS với VieNeu-TTS v3 Turbo trong 6 cặp: người nghe chọn ZeroTTS 4 lần, thấy ngang nhau 2 lần và chọn VieNeu-TTS 0 lần. ZeroTTS đọc các câu trong bài này nhanh hơn từ 6 đến 34%, đây có thể là một phần lý do.
+Bài thứ hai còn so ZeroTTS với VieNeu-TTS v3 Turbo trong 6 cặp: người nghe chọn ZeroTTS 4 lần, thấy ngang nhau 2 lần và chọn VieNeu-TTS 0 lần. ZeroTTS đọc các câu trong bài này hết ít thời gian hơn từ 6 đến 34%, đây có thể là một phần lý do.
 
 Một người nghe và ít câu như vậy chưa đủ để kết luận.
 

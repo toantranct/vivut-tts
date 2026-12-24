@@ -13,7 +13,7 @@ Without a build step:
 <title>Nghe thử</title>
 <button>Nghe</button>
 <script type="module">
-  import { ViVut } from 'https://cdn.jsdelivr.net/npm/vivut@1.0.0/src/index.js';
+  import { ViVut } from 'https://cdn.jsdelivr.net/npm/vivut@1.0.1/src/index.js';
 
   const voice = ViVut.load(); // begins to load at once
   document.querySelector('button').onclick = async () => (await voice).play('Xin chào! Hôm nay bạn thế nào?');

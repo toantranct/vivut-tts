@@ -4,7 +4,7 @@ title: "ViVút: Vietnamese speech at lightning speed"
 type: software
 authors:
   - name: "The ViVút contributors"
-version: 1.0.0
+version: 1.0.1
 license: Apache-2.0
 url: "https://vivut.org"
 repository-code: "https://github.com/toantranct/vivut-tts"

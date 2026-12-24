@@ -16,7 +16,7 @@ import { SoundStream } from './stream.js';
 
 export { Audio };
 
-const VERSION = '1.0.0'; // tools/version.mjs writes it
+const VERSION = '1.0.1'; // tools/version.mjs writes it
 const heard = new WeakMap(); // output -> what was last played there
 
 export class ViVut {

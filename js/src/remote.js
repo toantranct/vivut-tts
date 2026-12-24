@@ -1,7 +1,7 @@
 /** The engine in a Worker, seen from the page. If the Worker dies, it is started again. */
 import { addresses, folderOf, loader, NEEDED } from './files.js';
 
-const VERSION = '1.0.0'; // tools/version.mjs writes it
+const VERSION = '1.0.1'; // tools/version.mjs writes it
 const PATIENCE = 8000; // milliseconds without an answer after which a Worker counts as dead: it answers within 0.1 s
 const SILENT = 'The Worker of ViVut does not answer. Try again, that starts a new one.';
 
