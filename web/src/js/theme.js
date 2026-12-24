@@ -11,7 +11,7 @@
   function set(theme) {
     root.setAttribute('data-theme', theme);
     meta('color-scheme', theme);
-    meta('theme-color', theme === 'light' ? '#ffffff' : '#0d1117'); // --paper
+    meta('theme-color', theme === 'light' ? '#ffffff' : '#151515'); // --paper
     var button = document.querySelector('.theme');
     if (button) button.setAttribute('aria-label', button.getAttribute(theme === 'light' ? 'data-dark' : 'data-light'));
   }
@@ -26,6 +26,8 @@
     set(theme);
   });
   // Chosen in another tab, or on another page before somebody comes back to this one.
-  window.addEventListener('storage', function (event) { if (event.key === KEY) again(); });
+  window.addEventListener('storage', function (event) {
+    if (event.key === KEY || event.key === null) set(event.newValue === 'dark' ? 'dark' : 'light');
+  });
   window.addEventListener('pageshow', function (event) { if (event.persisted) again(); });
 })();

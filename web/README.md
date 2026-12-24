@@ -57,16 +57,17 @@ be on PyPI and npm and the repository has to be public, or else the commands and
 
 ## For whoever continues the design
 
-- **Installation comes first.** The headline describes the tool. The installation tabs, a copyable command and the shortest working example come before the editable sentence in the HTML.
-  On wide screens they sit beside the demo on a twelve-column grid. At 56rem and below they stack. Keep the command in the first phone viewport and both parts in view at 1440 × 900.
-- **Show the next step once.** The four facts lead into file and streaming examples, followed by the comparison, the six tones, the simulated reply and the limits and licence.
-  The closing links return to the installation or open the manual. The home header stays in view when there is room. The manual has its own sticky navigation.
+- **Installation and playback.** The opening section puts the install tabs, command and shortest example beside the player. At 56rem and below they stack.
+  The command stays visible on phones. Its native disclosure opens the example and guide. The Python and JavaScript examples start open on wide screens.
+- **Sections.** The four facts lead to the six tones, uses, streaming example, assistants, measurements and limits. The streaming code sits beside the simulated reply.
+  The home header stays in view when there is room. On phones the menu links to each section. The manual has its own sticky navigation.
 - **Keep the examples runnable.** The short examples live in `src/examples/quick.*`. Starting the server and sending a request from a second terminal have separate copy buttons.
   Tabs with the same title belong together on every page: whoever chooses JavaScript once sees it everywhere. The titles decide, not the order.
   All home panels are in the HTML and readable with scripting disabled. The copy buttons appear when the script runs and select the text if the browser denies clipboard access.
 - **The voice is the picture.** The strokes follow the measured pitch and get thicker where the voice gets louder. At rest they are inked. During playback the ones still to come are pale.
   The canvas uses the width of its own column and the duration of the opening phrase. On phones it follows the voice. With reduced motion it turns pages instead of gliding.
-- **One strong colour** (`--voice`, a soft coral) for the main button, for what is chosen or being read, and for ViVút among other systems. It is `--voice` as a ground with dark text on it, and `--voice-ink` as text, line or mark, because coral has to be darker on white. Everything else is neutral, links too. Separate sections with space and an occasional hairline, not with boxes.
+- **One strong colour** for the main button, selections, pitch and ViVút among other systems. Use `--on-voice` on `--voice` and `--voice-ink` for text, lines or marks.
+  Full-width sections share the same text edges. The opening and closing use `--voice-soft`, with `--paper` and `--surface` alternating in between.
   No gradients, shadows, card grids, stock illustrations or decoration on scroll. Moods are off in `site.config.mjs`.
 - **Two themes.** Light, unless the visitor presses the button in the header. `src/js/theme.js` keeps the choice and sets `data-theme` before the style sheet is read; it is the only blocking script.
   Use the names of `tokens.css`, never a fixed colour, and look at every change in both themes.

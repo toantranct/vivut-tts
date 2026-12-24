@@ -1,22 +1,22 @@
-/* The look of vivut.org: light, or dark on request (src/js/theme.js), neutral, and ONE strong colour, a soft coral, for the
+/* The look of vivut.org: light, or dark on request (src/js/theme.js), neutral, and ONE strong colour, coral, for the
    main button, for what is chosen or being read, and for ViVút among other systems. (Logo and pictures: brand/tokens.css.)
    `npm run check` measures the contrast of every pair that is used, in both themes. */
 :root {
   color-scheme: light;
   --paper: #ffffff;        /* page */
-  --surface: #f6f7f9;      /* the player, code */
-  --hover: #eceff3;        /* a surface under the pointer */
-  --line: #dfe3e8;         /* hairlines */
-  --control: #6b7584;      /* what has to be seen of a control: slider, bars, dots; at least 3:1 */
-  --ink: #0d1117;          /* text */
-  --ink-soft: #4b5563;     /* second level */
-  --ink-faint: #5f6977;    /* captions; still 4.5:1 */
-  --voice: #f58268;        /* the accent as a ground, with --on-voice on it */
-  --voice-ink: #b93c26;    /* the accent as text, line, mark or stroke */
-  --voice-strong: #f8977f; /* hover */
-  --voice-soft: #fdf0ec;   /* a breath of it, as a ground */
-  --on-voice: #0d1117;
-  --focus: #0d1117;
+  --surface: #f5f4f0;      /* section, code */
+  --hover: #ebe9e3;
+  --line: #dfdcd5;
+  --control: #7c7771;      /* slider, bars, dots; at least 3:1 */
+  --ink: #211e1c;
+  --ink-soft: #524e49;
+  --ink-faint: #65605a;    /* captions; still 4.5:1 */
+  --voice: #cb4025;        /* the accent as a ground, with --on-voice on it */
+  --voice-ink: #b43820;    /* text, line, mark or stroke */
+  --voice-strong: #ae311b;
+  --voice-soft: #fff1e8;
+  --on-voice: #ffffff;
+  --focus: #211e1c;
 
   /* Type. Vietnamese carries two marks above a letter and one below: lines of 1.2 are the closest that still never touch. */
   --font-text: "Be Vietnam Pro", "Be Vietnam Pro Fallback", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -29,7 +29,7 @@
   --size-l: 1.25rem;
   --size-xl: 1.5rem;
   --size-2xl: clamp(1.75rem, 1.35rem + 1.7vw, 2.5rem);
-  --size-3xl: clamp(2.25rem, 6.5vw, 4.75rem);
+  --size-3xl: clamp(2.5rem, 4.8vw, 3.875rem);
   --leading-tight: 1.2;
   --leading-snug: 1.4;
   --leading-text: 1.65;
@@ -52,29 +52,29 @@
 
   --radius-s: .375rem;     /* inline code */
   --radius-m: .625rem;     /* buttons, code */
-  --radius-l: .75rem;      /* the player */
+  --radius-l: 1.125rem;
 
   --time-quick: 150ms;
   --time-base: 220ms;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-/* The same names in dark. Coral as a ground is the same in both; as text or line it is darker on white, --voice-ink. */
+/* A saved, explicit choice. The browser's system preference never changes the default. */
 :root[data-theme=dark] {
   color-scheme: dark;
-  --paper: #0d1117;
-  --surface: #151a22;
-  --hover: #1c222d;
-  --line: #272d38;
-  --control: #788291;
-  --ink: #f3f4f6;
-  --ink-soft: #9ca3af;
-  --ink-faint: #868f9d;
-  --voice: #f58268;
-  --voice-ink: #f58268;
-  --voice-strong: #fa967f;
-  --voice-soft: #252127;
-  --on-voice: #0d1117;
-  --focus: #f3f4f6;
+  --paper: #151515;
+  --surface: #202020;
+  --hover: #2e2d2c;
+  --line: #403e3a;
+  --control: #96928e;
+  --ink: #faf8f4;
+  --ink-soft: #cac5be;
+  --ink-faint: #aba69f;
+  --voice: #ff906f;
+  --voice-ink: #ff977b;
+  --voice-strong: #ffad90;
+  --voice-soft: #30211e;
+  --on-voice: #211713;
+  --focus: #faf8f4;
 }
-@media (max-width: 40rem) { :root { --size-xs: .8125rem; --size-s: .9375rem; --size-m: 1rem; --size-l: 1.125rem; --size-xl: 1.375rem; --space-9: 5.5rem; --size-3xl: min(2.375rem, 6.5vw); } }
+@media (max-width: 40rem) { :root { --size-xs: .8125rem; --size-s: .9375rem; --size-m: 1rem; --size-l: 1.125rem; --size-xl: 1.375rem; --space-9: 5.5rem; --size-3xl: clamp(2rem, 9.2vw, 3rem); } }
 @media (prefers-reduced-motion: reduce) { :root { --time-quick: 1ms; --time-base: 1ms; } }

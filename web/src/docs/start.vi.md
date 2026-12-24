@@ -96,6 +96,34 @@ Khi iPhone ở chế độ im lặng, Safari tắt tiếng Web Audio, API mà Vi
 
 {{example:iphone.js}}
 
+### Tiện ích Chrome {#chrome-extension}
+
+ViVút chạy được trong tiện ích dùng Manifest V3. Chép thư mục `node_modules/vivut/src` vào tiện ích và đặt tên là `vivut`. Ví dụ về `manifest.json`:
+
+```json
+{
+  "manifest_version": 3,
+  "name": "Đọc trang web",
+  "version": "1.0",
+  "action": { "default_popup": "popup.html" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'"
+  },
+  "content_scripts": [
+    { "matches": ["https://example.org/*"], "js": ["content.js"] }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["vivut/*"], "matches": ["https://example.org/*"] }
+  ]
+}
+```
+
+| Nơi chạy mã | Cách thiết lập |
+|---|---|
+| Popup và các trang khác của tiện ích | Import `./vivut/index.js`. Nếu manifest không có `'wasm-unsafe-eval'`, ViVút dùng JavaScript thuần, chậm hơn từ mười lần trở lên |
+| Content script, trong trang của website khác | Khai báo `vivut/*` trong `web_accessible_resources` và nạp gói bằng `await import(chrome.runtime.getURL('vivut/index.js'))` |
+| Service worker | Đóng gói mã thành một tệp, ví dụ bằng esbuild, vì service worker không cho phép `import()`. Gọi `ViVut.load` trong hàm xử lý sự kiện như `chrome.runtime.onMessage` và truyền `chrome.runtime.getURL('vivut/')` qua `baseUrl`. `speak` và `stream` dùng được, `play` thì không |
+
 ## Node.js, Deno, Bun {#node}
 
 Cài gói `vivut` từ npm. `speak` trả về toàn bộ âm thanh, `toWav` chuyển âm thanh thành tệp WAV:

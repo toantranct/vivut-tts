@@ -34,15 +34,26 @@ function show({ rtf, first }) {
   result.textContent = result.dataset.done.replace('{times}', times(fast)).replace('{first}', number(first));
 }
 
-// The picture of speed and clarity: the values of the dot under the pointer or finger
-const told = document.querySelector('#told');
-for (const dot of document.querySelectorAll('.map .touch')) {
-  dot.addEventListener('pointerenter', () => {
-    document.querySelector('.map [data-on]')?.removeAttribute('data-on');
-    dot.parentNode.setAttribute('data-on', '');
-    told.textContent = dot.dataset.says;
-  });
+// A native control also reaches overlapping dots, with a keyboard or a finger.
+const told = document.querySelector('#told'), system = document.querySelector('#system');
+const dots = [...document.querySelectorAll('.map [data-system]')];
+function inspect(index) {
+  const dot = dots[index];
+  document.querySelector('.map [data-on]')?.removeAttribute('data-on');
+  dot.setAttribute('data-on', '');
+  system.selectedIndex = index + 1;
+  told.textContent = dot.dataset.says;
 }
+const prompt = new Option(system.getAttribute('aria-label'), '', true, true);
+prompt.disabled = true;
+system.add(prompt);
+dots.forEach((dot, index) => {
+  system.add(new Option(dot.dataset.system));
+  dot.addEventListener('pointerenter', () => inspect(index));
+  dot.addEventListener('click', () => inspect(index));
+});
+system.addEventListener('change', () => inspect(system.selectedIndex - 1));
+system.parentElement.hidden = false;
 
 let abort = null, done = false;
 

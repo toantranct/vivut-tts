@@ -66,6 +66,11 @@ const PATIENCE = 4000; // milliseconds without a sound after which something is 
 const REST = 10000; // milliseconds after which the loudspeaker is switched off: an open one costs a phone its battery
 let context = null, current = null, resting = 0;
 
+// The same stop key works in the player, tone keys and spoken examples.
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !event.defaultPrevented) current?.stop();
+});
+
 /** The way to the loudspeaker. Browsers want it to be opened while a click or a key is being handled. */
 function speaker() {
   clearTimeout(resting);

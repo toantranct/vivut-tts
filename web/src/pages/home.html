@@ -1,42 +1,119 @@
-<section class="hero wrap" aria-labelledby="title">
-  <h1 id="title">[[<span>Nhẹ tựa gió,</span> <span>nhanh như chớp,</span> <span>rõ từng dấu.</span>||<span>Light as the wind,</span> <span>quick as lightning,</span> <span>every tone clear.</span>]]</h1>
-  <p>[[ViVút đọc văn bản tiếng&nbsp;Việt thành tiếng ngay trên máy bạn. Mã nguồn mở, miễn phí.||ViVút reads Vietnamese text aloud on your own device. Open source and free.]]</p>
+<section class="hero" aria-labelledby="title">
+<div class="wrap stage">
+  <div class="intro">
+    <h1 id="title">[[Chuyển văn bản <span>thành giọng nói.</span>||Vietnamese <span>text to speech.</span>]]</h1>
+    <p>[[ViVút đọc tiếng Việt ngay trên máy bạn. <span class="whole">Mã nguồn mở, miễn phí.</span>||ViVút reads Vietnamese text aloud on your own device. <span class="whole">Open source and free.</span>]]</p>
+
+    <section class="build" id="install" aria-labelledby="build-title">
+      <h2 id="build-title" class="unseen">[[Cài đặt ViVút||Install ViVút]]</h2>
+      <div class="tabs" data-tabs="platform">
+        <div role="tablist" aria-label="[[Cách tích hợp||Ways to integrate]]">
+          <button type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="true">Python</button>
+          <button type="button" role="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JavaScript</button>
+          <button type="button" role="tab" id="tab-rest" aria-controls="panel-rest" aria-selected="false" tabindex="-1">REST API</button>
+          <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1">[[Trợ lý AI||AI assistants]]</button>
+        </div>
+        <noscript><h3>Python</h3></noscript>
+        <div role="tabpanel" id="panel-python" aria-labelledby="tab-python">
+          <div class="terminal">
+            {{code:sh:pip install vivut}}
+            <details class="recipe" data-quick>
+              <summary>[[Ví dụ||Example]]</summary>
+              {{example:quick.py}}
+              <p class="for-ai">{{ai:python}} <a href="[[/docs/#python||/en/docs/#python]]">[[Hướng dẫn Python||Python guide]]</a> <span role="status"></span></p>
+            </details>
+          </div>
+        </div>
+        <noscript><h3>JavaScript</h3></noscript>
+        <div role="tabpanel" id="panel-js" aria-labelledby="tab-js">
+          <div class="terminal">
+            {{code:sh:npm install vivut}}
+            <details class="recipe" data-quick>
+              <summary>[[Ví dụ||Example]]</summary>
+              {{example:quick.js}}
+              <p class="for-ai">{{ai:javascript}} <a href="[[/docs/#javascript||/en/docs/#javascript]]">[[Hướng dẫn JavaScript||JavaScript guide]]</a> <span role="status"></span></p>
+            </details>
+          </div>
+        </div>
+        <noscript><h3>REST API</h3></noscript>
+        <div role="tabpanel" id="panel-rest" aria-labelledby="tab-rest">
+          <div class="terminal">
+            {{code:sh:pip install "vivut[server]"}}
+            <details class="recipe">
+              <summary>[[Ví dụ||Example]]</summary>
+              <h3>[[Chạy máy chủ||Start the server]]</h3>
+              {{code:sh:vivut serve}}
+              <div class="tabs" data-tabs>
+                <p>[[Ở cửa sổ dòng lệnh khác||In a second terminal]]</p>
+                <div role="tablist" aria-label="[[Hệ điều hành||Operating system]]">
+                  <button type="button" role="tab" id="tab-sh" aria-controls="panel-sh" aria-selected="true">Linux, macOS</button>
+                  <button type="button" role="tab" id="tab-ps1" aria-controls="panel-ps1" aria-selected="false" tabindex="-1">PowerShell</button>
+                </div>
+                <div role="tabpanel" id="panel-sh" aria-labelledby="tab-sh">{{example:quick.sh}}</div>
+                <div role="tabpanel" id="panel-ps1" aria-labelledby="tab-ps1">{{example:quick.ps1}}</div>
+              </div>
+              <p class="for-ai">{{ai:rest}} <a href="[[/docs/rest/||/en/docs/rest/]]">[[Hướng dẫn REST API||REST API guide]]</a> <span role="status"></span></p>
+              <h3>[[Dùng thư viện OpenAI sẵn có||Keep the OpenAI library]]</h3>
+              {{example:openai_client.py}}
+              <p>[[Tương thích với API giọng nói của OpenAI, Google Cloud và Gemini. Có WebSocket cho streaming.||Compatible with the speech APIs of OpenAI, Google Cloud and Gemini. WebSocket for streaming.]] <a href="[[/docs/openai/||/en/docs/openai/]]">[[Chuyển từ OpenAI||Move from OpenAI]]</a></p>
+            </details>
+          </div>
+        </div>
+        <noscript><h3>[[Trợ lý AI||AI assistants]]</h3></noscript>
+        <div role="tabpanel" id="panel-ai" aria-labelledby="tab-ai">
+          <h3>Claude Code</h3>
+          <div class="terminal">
+            {{code:sh:claude plugin install vivut --marketplace toantranct/vivut-tts}}
+            <details class="recipe">
+              <summary>[[Cách cài||Setup]]</summary>
+              <p>[[Cài cả MCP server và skill.||Installs the MCP server and the skill.]] <a href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
+              <h3>[[Trợ lý khác hỗ trợ MCP||Other assistants with MCP support]]</h3>
+              {{code:sh:npx -y vivut mcp}}
+              <p>[[Codex, Cursor, VS Code, Claude Desktop, Gemini CLI: <a href="#assistants">cách cài cho từng trợ lý</a>.||Codex, Cursor, VS Code, Claude Desktop, Gemini CLI: <a href="#assistants">how to install it in each of them</a>.]]</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <form id="demo" class="player" autocomplete="off" aria-labelledby="demo-title">
     <h2 id="demo-title" class="unseen">[[Nghe thử trong trình duyệt||Try it in your browser]]</h2>
     <noscript><p class="no-js">[[Bật JavaScript để nghe thử ngay trong trình duyệt.||Enable JavaScript to hear the voice in your browser.]]</p></noscript>
     <div class="write">
-    <label for="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>[[Nhập văn bản cần đọc||Type the Vietnamese text to read]]</label>
-    <div class="field"><textarea id="text" lang="vi" placeholder="[[Nhập hoặc dán văn bản tiếng Việt||Type or paste Vietnamese text]]" rows="1" maxlength="6000" spellcheck="false" aria-describedby="promise count">Xin chào, mình là ViVút. Hẹn bạn lúc 7h30 sáng thứ Sáu, ngày 25/12 tại Quận 1, TP.HCM.</textarea></div>
-    [[||<p class="translation" id="translation">Hello, I’m ViVút. See you at 7:30 on Friday morning, 25 December, in District 1, Ho Chi Minh City.</p>]]
-    <p class="amount"><span id="count" data-of="[[{n} / {most}||{n} / {most}]]">88 / 6.000</span> <button type="button" id="clear">[[Xoá||Clear]]</button></p>
-    </div>
-    <div class="examples" role="group" aria-labelledby="try">
-      <span id="try">[[Nghe câu mẫu||Play a sample]]</span>
-      <button type="button" data-text="Căn hộ 68m2 giá 3,45 tỷ, trả trước 30%, còn lại góp 18,5tr/tháng." data-translation="A flat of 68 m² for 3.45 billion đồng, 30% now, the rest in instalments of 18.5 million a month.">[[Số tiền||Prices]]</button>
-      <button type="button" data-text="Bấy nay bây bày bảy bẫy bậy." data-translation="A classic with all six tones on one syllable: “All this time you have been laying seven wrong traps.”">[[Sáu thanh||Six tones]]</button>
-      <button type="button" data-text="Hôm qua mình thi bằng lái. Thắt dây an toàn, chỉnh gương xong xuôi, [cười] mình mới nhớ ra là đang ngồi ghế sau." data-translation="Yesterday I took my driving test. I fastened my seat belt, adjusted the mirror, and only then noticed that I was sitting in the back.">[[Tiếng cười||Laughter]]</button>
-      <button type="button" data-text="Chiều xuống, gió nồm từ sông thổi lên mát rượi. Đám trẻ trong làng kéo nhau ra bãi cỏ, đứa giữ diều, đứa cầm cuộn dây. Một tiếng hô, con diều chao nhẹ rồi bay vút lên, mang theo ống sáo trúc ngân nga giữa trời.
-
-Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng lại bên đường, ngửa mặt nhìn theo, quên cả quãng đường còn xa." data-translation="Evening comes, and a cool breeze rises from the river. The children of the village go out to the meadow with their kite. One shout, and it soars, with a bamboo flute that sings in the sky. The higher it flies, the clearer the sound. People coming home from the fields stop at the roadside, look up, and forget how far they still have to go.">[[Đoạn dài||Passage]]</button>
+      <label for="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>[[Nhập văn bản||Vietnamese text]]</label>
+      <div class="field"><textarea id="text" lang="vi" placeholder="[[Nhập hoặc dán văn bản tiếng Việt||Type or paste Vietnamese text]]" rows="1" maxlength="6000" spellcheck="false" aria-describedby="promise count">Xin chào, mình là ViVút. Hẹn bạn lúc 7h30 sáng thứ Sáu, ngày 25/12 tại Quận 1, TP.HCM.</textarea></div>
+      [[||<p class="translation" id="translation">Hello, I’m ViVút. See you at 7:30 on Friday morning, 25 December, in District 1, Ho Chi Minh City.</p>]]
+      <p class="amount"><span id="count" data-of="[[{n} / {most}||{n} / {most}]]">[[86 / 6.000||86 / 6,000]]</span> <button type="button" id="clear">[[Xoá||Clear]]</button></p>
     </div>
     <canvas id="score" class="score" aria-hidden="true"></canvas>
-    <fieldset>
-      <legend class="unseen">[[Giọng đọc||Voice]]</legend>
+    <div class="controls">
+      <button id="speak" aria-keyshortcuts="Control+Enter Meta+Enter" class="speak" data-state="idle" data-idle="[[Nghe thử||Listen]]" data-speaking="[[Dừng||Stop]]" data-loading="[[Đang tải||Loading]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.2v15.6a1 1 0 0 0 1.5.86l13-7.8a1 1 0 0 0 0-1.72l-13-7.8A1 1 0 0 0 7 4.2z"/><path class="halt" d="M6 5h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>[[Nghe thử||Listen]]</span></button>
+      <button type="button" id="save" class="second" data-idle="[[Tải WAV||Download WAV]]" data-busy="[[Đang tạo||Creating]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>[[Tải WAV||Download WAV]]</span></button>
+    </div>
+    <div class="settings">
+      <span id="voice-label">[[Giọng đọc||Voice]]</span>
+      <div class="speed">
+        <label for="speed">[[Tốc độ||Speed]]</label>
+        <input type="range" id="speed" name="speed" min="0.6" max="1.8" step="0.1" value="1">
+        <output id="speed-value" for="speed">[[1,0||1.0]]×</output>
+      </div>
+    </div>
+    <fieldset aria-labelledby="voice-label">
       <label><input type="radio" name="voice" value="mai-anh" checked><span>Mai Anh <small>[[Nữ, miền Bắc||Female, North]]</small></span></label>
       <label><input type="radio" name="voice" value="duc-tri"><span>Đức Trí <small>[[Nam, miền Bắc||Male, North]]</small></span></label>
       <label><input type="radio" name="voice" value="kim-thanh"><span>Kim Thanh <small>[[Nữ, miền Nam||Female, South]]</small></span></label>
       <label><input type="radio" name="voice" value="adam"><span>Adam <small>[[Nam, miền Nam||Male, South]]</small></span></label>
     </fieldset>
     {{moods}}
-    <div class="controls">
-      <button id="speak" class="speak" data-state="idle" data-idle="[[Nghe thử||Listen]]" data-speaking="[[Dừng||Stop]]" data-loading="[[Đang tải||Loading]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4.2v15.6a1 1 0 0 0 1.5.86l13-7.8a1 1 0 0 0 0-1.72l-13-7.8A1 1 0 0 0 7 4.2z"/><path class="halt" d="M6 5h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><span>[[Nghe thử||Listen]]</span></button>
-      <button type="button" id="save" class="second" data-idle="[[Tải WAV||Download WAV]]" data-busy="[[Đang tạo||Creating]]"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span>[[Tải WAV||Download WAV]]</span></button>
-      <div class="speed">
-        <label for="speed">[[Tốc độ||Speed]]</label>
-        <input type="range" id="speed" name="speed" min="0.6" max="1.8" step="0.1" value="1">
-        <output id="speed-value" for="speed">[[1,0||1.0]]×</output>
-      </div>
+    <div class="examples" role="group" aria-labelledby="try">
+      <span id="try">[[Câu mẫu||Samples]]</span>
+      <button type="button" data-text="Căn hộ 68m2 giá 3,45 tỷ, trả trước 30%, còn lại góp 18,5tr/tháng." data-translation="A flat of 68 m² for 3.45 billion đồng, 30% now, the rest in instalments of 18.5 million a month.">[[Số tiền||Prices]]</button>
+      <button type="button" data-text="Bấy nay bây bày bảy bẫy bậy." data-translation="A classic with all six tones on one syllable: “All this time you have been laying seven wrong traps.”">[[Sáu thanh||Six tones]]</button>
+      <button type="button" data-text="Hôm qua mình thi bằng lái. Thắt dây an toàn, chỉnh gương xong xuôi, [cười] mình mới nhớ ra là đang ngồi ghế sau." data-translation="Yesterday I took my driving test. I fastened my seat belt, adjusted the mirror, and only then noticed that I was sitting in the back.">[[Tiếng cười||Laughter]]</button>
+      <button type="button" data-text="Chiều xuống, gió nồm từ sông thổi lên mát rượi. Đám trẻ trong làng kéo nhau ra bãi cỏ, đứa giữ diều, đứa cầm cuộn dây. Một tiếng hô, con diều chao nhẹ rồi bay vút lên, mang theo ống sáo trúc ngân nga giữa trời.
+
+Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng lại bên đường, ngửa mặt nhìn theo, quên cả quãng đường còn xa." data-translation="Evening comes, and a cool breeze rises from the river. The children of the village go out to the meadow with their kite. One shout, and it soars, with a bamboo flute that sings in the sky. The higher it flies, the clearer the sound. People coming home from the fields stop at the roadside, look up, and forget how far they still have to go.">[[Đoạn dài||Passage]]</button>
     </div>
     <p class="readout"><span id="readout" role="status"
       data-seconds="[[giây||s]]"
@@ -53,6 +130,7 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
       <span id="promise">[[Văn bản không rời khỏi trình duyệt.||The text does not leave your browser.]]</span></p>
     <script type="application/json" id="first-melody">{{data.melodies.first}}</script>
   </form>
+</div>
 </section>
 
 <section class="wrap overview" aria-labelledby="overview-title">
@@ -60,188 +138,10 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
   {{facts}}
 </section>
 
-<section class="build wrap" id="install" aria-labelledby="build-title">
+<section class="tones wrap" id="pitch" aria-labelledby="tones-title">
   <div class="lead">
-    <h2 id="build-title">[[Tích hợp vào sản phẩm của bạn||Build it into your product]]</h2>
-    <p>[[Một lệnh cài đặt và vài dòng mã. Nối thẳng stream của LLM vào ViVút, giọng đọc bắt đầu khi câu trả lời còn đang được viết.||One command and a few lines of code. Connect the stream of an LLM directly, and the voice starts while the answer is still being written.]]</p>
-  </div>
-  <div class="tabs" data-tabs="platform">
-    <div role="tablist" aria-label="[[Cách tích hợp||Ways to integrate]]">
-      <button type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="true">Python</button>
-      <button type="button" role="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JavaScript</button>
-      <button type="button" role="tab" id="tab-rest" aria-controls="panel-rest" aria-selected="false" tabindex="-1">REST API</button>
-      <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1">[[Trợ lý AI||AI assistants]]</button>
-    </div>
-    <noscript><h3>Python</h3></noscript>
-    <div role="tabpanel" id="panel-python" aria-labelledby="tab-python">
-      <div>
-        <h3>[[Cài đặt và đọc câu đầu tiên||Install and speak]]</h3>
-        <div class="terminal">
-          {{code:sh:pip install vivut}}
-          {{example:quick.py}}
-        </div>
-        <p class="for-ai">{{ai:python}} <a href="[[/docs/#python||/en/docs/#python]]">[[Hướng dẫn Python||Python guide]]</a> <span role="status"></span></p>
-      </div>
-      <div>
-        <h3>[[Đọc câu trả lời của LLM||Speak the answer of an LLM]]</h3>
-        {{example:llm.py}}
-        <p>[[Nhận stream của OpenAI, Gemini, Anthropic và model chạy trên máy.||Takes the streams of OpenAI, Gemini, Anthropic and local models.]] <a href="[[/docs/streaming/||/en/docs/streaming/]]">[[Hướng dẫn streaming||Streaming guide]]</a></p>
-      </div>
-    </div>
-    <noscript><h3>JavaScript</h3></noscript>
-    <div role="tabpanel" id="panel-js" aria-labelledby="tab-js">
-      <div>
-        <h3>[[Cài đặt và đọc câu đầu tiên||Install and speak]]</h3>
-        <div class="terminal">
-          {{code:sh:npm install vivut}}
-          {{example:quick.js}}
-        </div>
-        <p class="for-ai">{{ai:javascript}} <a href="[[/docs/#javascript||/en/docs/#javascript]]">[[Hướng dẫn JavaScript||JavaScript guide]]</a> <span role="status"></span></p>
-      </div>
-      <div>
-        <h3>[[Đọc câu trả lời của LLM trong trình duyệt||Speak the answer of an LLM in the browser]]</h3>
-        {{example:llm_browser.js}}
-        <p>[[Chạy cả trong Node.js, Deno, Bun và Cloudflare Workers.||Also runs in Node.js, Deno, Bun and Cloudflare Workers.]] <a href="[[/docs/streaming/#browser||/en/docs/streaming/#browser]]">[[Hướng dẫn streaming||Streaming guide]]</a></p>
-      </div>
-    </div>
-    <noscript><h3>REST API</h3></noscript>
-    <div role="tabpanel" id="panel-rest" aria-labelledby="tab-rest">
-      <div>
-        <h3>[[Cài đặt và gọi máy chủ||Install and call the server]]</h3>
-        <div class="terminal">
-          {{code:sh:pip install "vivut[server]"}}
-          {{code:sh:vivut serve}}
-          <div class="tabs" data-tabs>
-            <p>[[Ở cửa sổ dòng lệnh khác||In a second terminal]]</p>
-            <div role="tablist" aria-label="[[Hệ điều hành||Operating system]]">
-              <button type="button" role="tab" id="tab-sh" aria-controls="panel-sh" aria-selected="true">Linux, macOS</button>
-              <button type="button" role="tab" id="tab-ps1" aria-controls="panel-ps1" aria-selected="false" tabindex="-1">PowerShell</button>
-            </div>
-            <div role="tabpanel" id="panel-sh" aria-labelledby="tab-sh">{{example:quick.sh}}</div>
-            <div role="tabpanel" id="panel-ps1" aria-labelledby="tab-ps1">{{example:quick.ps1}}</div>
-          </div>
-        </div>
-        <p class="for-ai">{{ai:rest}} <a href="[[/docs/rest/||/en/docs/rest/]]">[[Hướng dẫn REST API||REST API guide]]</a> <span role="status"></span></p>
-      </div>
-      <div>
-        <h3>[[Dùng thư viện OpenAI sẵn có||Keep the OpenAI library]]</h3>
-        {{example:openai_client.py}}
-        <p>[[Tương thích với API giọng nói của OpenAI, Google Cloud và Gemini. Có WebSocket cho streaming.||Compatible with the speech APIs of OpenAI, Google Cloud and Gemini. WebSocket for streaming.]] <a href="[[/docs/openai/||/en/docs/openai/]]">[[Chuyển từ OpenAI||Move from OpenAI]]</a></p>
-      </div>
-    </div>
-    <noscript><h3>[[Trợ lý AI||AI assistants]]</h3></noscript>
-    <div role="tabpanel" id="panel-ai" aria-labelledby="tab-ai">
-      <div>
-        <h3>Claude Code</h3>
-        {{code:sh:claude plugin install vivut --marketplace toantranct/vivut-tts}}
-        <p>[[Cài cả MCP server và skill.||Installs the MCP server and the skill.]] <a href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
-      </div>
-      <div>
-        <h3>[[Trợ lý khác hỗ trợ MCP||Other assistants with MCP support]]</h3>
-        {{code:sh:npx -y vivut mcp}}
-        <p>[[Codex, Cursor, VS Code, Claude Desktop, Gemini CLI: <a href="#assistants">cách cài cho từng trợ lý</a>.||Codex, Cursor, VS Code, Claude Desktop, Gemini CLI: <a href="#assistants">how to install it in each of them</a>.]]</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="uses wrap" aria-labelledby="uses-title">
-  <h2 id="uses-title">[[Dùng để làm gì||What it is for]]</h2>
-  <ul>
-    <li>[[<b>Chatbot, trợ lý ảo, tổng đài</b> trả lời bằng giọng nói||<b>Chatbots, voice assistants, call centres</b> that answer aloud]]</li>
-    <li>[[<b>Loa thông báo</b> đơn hàng, chuyển khoản, số thứ tự||<b>Loudspeakers</b> for orders, payments and queue numbers]]</li>
-    <li>[[<b>Lồng tiếng</b> cho video, bài giảng, sách nói||<b>Voice-over</b> for videos, lessons and audio books]]</li>
-    <li>[[<b>Đọc báo và tài liệu</b> cho người lớn tuổi, người khiếm thị||<b>News and documents</b> for older people and people with impaired sight]]</li>
-    <li>[[<b>Nút “Nghe”</b> cho trang web và blog, chạy trên máy của người đọc||<b>A “Listen” button</b> for websites and blogs that runs on the reader’s device]]</li>
-    <li>[[<b>Trợ lý AI</b> như Claude Code, Codex đọc kết quả thành tiếng||<b>AI assistants</b> such as Claude Code or Codex read results aloud]]</li>
-  </ul>
-</section>
-
-<section class="writing wrap" id="streaming" aria-labelledby="writing-title">
-  <div class="lead">
-    <h2 id="writing-title">[[Streaming từ LLM||Streaming from an LLM]]</h2>
-    <p>[[ViVút bắt đầu đọc trong khi LLM đang trả lời. Hai thanh cho biết thời điểm nhận văn bản và thời điểm phát âm thanh.||ViVút starts to read while the LLM is still answering. The two bars show when the text arrives and when the audio plays.]]</p>
-    <p class="aside">[[Ví dụ này mô phỏng stream bằng một câu trả lời soạn sẵn, không gọi dịch vụ bên ngoài.||This example simulates the stream with a prepared answer. It calls no external service.]]</p>
-    <button type="button" id="write" class="second" data-idle="[[Phát câu trả lời||Play answer]]" data-busy="[[Dừng||Stop]]">[[Phát câu trả lời||Play answer]]</button>
-  </div>
-  <div class="talk">
-    <p class="question" lang="vi">Vì sao bầu trời màu xanh?</p>
-    <p class="answer" id="answer" lang="vi">Câu hỏi hay đấy! Ánh nắng trông trắng, nhưng thật ra gồm đủ các màu. Khi đi qua không khí, ánh sáng xanh bị tán xạ nhiều gấp gần sáu lần ánh sáng đỏ. Vì thế nhìn về phía nào, ta cũng thấy một màu xanh.</p>
-    <div id="times" class="times">
-      <dl>
-        <div class="text"><dt>[[Văn bản||Text]]</dt><dd><i></i><span></span></dd></div>
-        <div class="sound"><dt>[[Giọng đọc||Speech]]</dt><dd><i></i><span></span></dd></div>
-      </dl>
-      <p id="times-result" role="status" data-text="[[Âm thanh bắt đầu sau {sound} giây. Nhận đủ văn bản sau {text} giây.||The audio started after {sound} seconds. The text was complete after {text} seconds.]]"></p>
-    </div>
-  </div>
-</section>
-
-<section class="helpers wrap" id="assistants" aria-labelledby="assistants-title">
-  <div class="lead">
-    <h2 id="assistants-title">[[Trợ lý AI đọc to cho bạn nghe||Your AI assistant reads aloud]]</h2>
-    <p>[[ViVút có MCP server cho Claude Code, Codex, Cursor, VS Code, Claude Desktop và Gemini CLI. Trợ lý đọc ra loa, ghi tệp WAV ngay trên máy của bạn, không cần khoá API. Skill đi kèm hướng dẫn trợ lý tích hợp ViVút vào chương trình.||ViVút brings an MCP server for Claude Code, Codex, Cursor, VS Code, Claude Desktop and Gemini CLI. The assistant reads aloud and writes WAV files on your own computer, without an API key. The skill that comes with it tells the assistant how to build ViVút into a program.]]</p>
-    <p><a href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
-  </div>
-  <div class="chat">
-    <p class="you">[[Đọc to phần tóm tắt này, giọng nữ miền Nam.||Read this summary aloud in Vietnamese, with a female southern voice.]]</p>
-    <div class="tool">
-      <p><code>speak</code> voice: kim-thanh</p>
-      <button type="button" class="say" data-voice="kim-thanh" lang="vi">Bản cập nhật sửa ba lỗi và rút thời gian tải trang xuống còn 1,2 giây.</button>
-    </div>
-    <p class="you">[[Tạo tệp thong-bao.wav, giọng nam miền Nam.||Create thong-bao.wav with a male southern voice.]]</p>
-    <div class="tool"><p><code>save_speech</code> voice: adam, path: ~/thong-bao.wav</p></div>
-  </div>
-  <div class="installs">
-    <h3 class="unseen">[[Cài đặt cho từng trợ lý||Installation for each assistant]]</h3>
-    <dl class="ways">
-      <div><dt>Claude Code</dt><dd>{{code:sh:claude plugin install vivut --marketplace toantranct/vivut-tts}}</dd></div>
-      <div><dt>Codex</dt><dd>{{code:sh:codex plugin marketplace add toantranct/vivut-tts
-codex plugin add vivut@vivut}}</dd></div>
-      <div><dt>Gemini CLI</dt><dd>{{code:sh:gemini mcp add --scope user vivut npx -y vivut mcp}}</dd></div>
-      <div><dt>Cursor</dt><dd><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=vivut&amp;config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInZpdnV0IiwibWNwIl19">[[Thêm MCP server vào Cursor||Add the MCP server to Cursor]]</a></dd></div>
-      <div><dt>VS Code</dt><dd><a href="https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dtoantranct%252Fvivut-tts%26plugin%3Dvivut">[[Cài plugin vào VS Code||Install the plugin in VS Code]]</a></dd></div>
-      <div><dt>Claude Desktop</dt><dd><a href="[[/docs/ai/#install||/en/docs/ai/#install]]">[[Cài tệp vivut.mcpb||Install the file vivut.mcpb]]</a></dd></div>
-    </dl>
-    <p class="aside">[[Cần Node.js 20 trở lên, trừ Claude Desktop.||Node.js 20 or later is required, except for Claude Desktop.]]</p>
-  </div>
-</section>
-
-<section class="measured wrap" id="measured" aria-labelledby="measured-title">
-  <h2 class="unseen" id="measured-title">[[So sánh tốc độ và độ rõ||Speed and clarity compared]]</h2>
-  {{map}}
-  <h3 class="over" id="speed-title">[[Tốc độ||Speed]]</h3>
-  {{speed}}
-  <div class="yours" id="yours" data-runs="{{n.browser_runs}}" hidden>
-    <div>
-      <p role="status"
-        data-done="[[Máy của bạn đạt ×{times} thời gian thực, độ trễ {first} ms. Xem dòng “Máy của bạn” trong bảng ở trên.||Your device reaches ×{times} real time, with the first audio after {first} ms. See the row “Your device” in the table above.]]"
-        data-unavailable="[[Trình duyệt này đọc được nhưng không cung cấp thời gian xử lý.||This browser can play the voice but does not report processing times.]]"
-        data-failed="[[Không đo được. Kiểm tra kết nối mạng rồi thử lại.||The measurement failed. Check your connection and try again.]]">[[Đo tốc độ trên máy của bạn. Phép đo chạy trong trình duyệt và không phát âm thanh.||Measure the speed on your device. The test runs in the browser and plays no audio.]]</p>
-      <small>[[Sau một lần chạy khởi động, trình duyệt tạo âm thanh cho một câu {{n.browser_runs}}&nbsp;lần và lấy thời gian ngắn nhất của từng chỉ số. Kết quả có thể khác với bản Nano trong bảng, đo bằng Node.js, và với phần nghe thử, có thêm độ trễ của loa.||After a warm-up run, the browser creates the audio of one sentence {{n.browser_runs}} times and keeps the shortest time of each metric. The result can differ from Nano in the table, which was measured in Node.js, and from the demo, which includes the latency of the audio device.]]</small>
-    </div>
-    <button type="button" class="second" data-idle="[[Đo máy này||Measure this device]]" data-busy="[[Đang đo||Measuring]]" data-again="[[Đo lại||Measure again]]">[[Đo máy này||Measure this device]]</button>
-  </div>
-  {{browsers}}
-  <h3 class="over" id="clear-title">[[Độ rõ||Clarity]]</h3>
-  <p class="about">[[Tỷ lệ âm tiết bị {{n.clarity.recognizer}} nghe sai. Càng thấp, giọng đọc càng rõ.||Share of syllables that {{n.clarity.recognizer}} misheard. A lower share means a clearer voice.]]</p>
-  {{clarity}}
-  <details class="method"><summary>[[Cách đo||Method]]</summary><ul>
-    <li>[[Mỗi hệ thống đọc cùng {{n.clarity.sentences}} câu không có trong dữ liệu huấn luyện của ViVút, rồi {{n.clarity.recognizer}} chép lại thành văn bản. Đo ngày {{date}}.||Every system reads the same {{n.clarity.sentences}} sentences, which are not in the training data of ViVút, and {{n.clarity.recognizer}} transcribes the audio. Measured on {{date}}.]]</li>
-    <li>[[Tiếng ồn to bằng giọng đọc. Vạch mảnh và khoảng số bên cạnh là khoảng tin cậy {{n.clarity.confidence}}%.||The noise is as loud as the voice. The thin lines and the ranges beside them are {{n.clarity.confidence}}% confidence intervals.]]</li>
-    <li>[[Model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.||This recognition model also helped to sort the training data of ViVút, so the results may favour ViVút.]]</li>
-    <li><a href="[[/docs/measurements/||/en/docs/measurements/]]">[[Kết quả với PhoWhisper và toàn bộ cách đo||Results with PhoWhisper, and the whole method]]</a></li>
-  </ul></details>
-  <div class="notes">
-    <p>[[Khi so từng câu, chênh lệch giữa ViVút với các hệ thống sau nằm trong phạm vi sai số: {{equal:whisper:quiet}} khi yên tĩnh; {{equal:whisper:noise}} khi có tiếng ồn.||Compared sentence by sentence, the difference to these systems is within the margin of error: {{equal:whisper:quiet}} in quiet; {{equal:whisper:noise}} in noise.]]</p>
-    <p>[[<strong>Phép đo này không cho biết giọng đọc có tự nhiên hay không.</strong> Bài nghe thử đầu tiên chỉ có {{n.listening.listeners}} người nghe, là thành viên của dự án, so sánh từng cặp câu mà không biết tên hệ thống. Khi so với VieNeu-TTS v3 Turbo, model lớn hơn đã tạo dữ liệu huấn luyện cho ViVút, người nghe chọn VieNeu-TTS {{n.listening.teacher}} lần, thấy ngang nhau {{n.listening.equal}} lần và chọn ViVút {{n.listening.ours}} lần.||<strong>This measurement does not tell whether a voice sounds natural.</strong> The first listening test had only {{n.listening.listeners}} listener, who belongs to the project and compared pairs of sentences without knowing the names of the systems. Compared with VieNeu-TTS v3 Turbo, the larger model that created the training data of ViVút, the listener chose VieNeu-TTS {{n.listening.teacher}} times, heard no difference {{n.listening.equal}} times and chose ViVút {{n.listening.ours}} times.]]</p>
-  </div>
-</section>
-
-<section class="tones wrap" aria-labelledby="tones-title">
-  <div class="lead">
-    <h2 id="tones-title">[[Cao độ của sáu thanh||Pitch of the six tones]]</h2>
-    <p>[[Chọn một từ để nghe. Đường vẽ là cao độ đo được từ giọng đọc, nét dày hơn ở chỗ âm lớn hơn.||In Vietnamese, the tone changes the meaning of a word. Select a word to hear it. The line is the measured pitch of the voice and is thicker where the voice is louder.]]</p>
+    <h2 id="tones-title">[[Nghe sáu thanh tiếng Việt||Hear the six Vietnamese tones]]</h2>
+    <p>[[Chọn một từ để nghe. Nét vẽ lên xuống theo cao độ của giọng đọc và dày hơn ở chỗ âm lớn hơn.||In Vietnamese, the tone changes the meaning of a word. Select a word to hear it. The line is the measured pitch of the voice and is thicker where the voice is louder.]]</p>
   </div>
   <div class="staff" id="tones" lang="vi">
     <button type="button" disabled data-word="ma"><svg aria-hidden="true"></svg><strong>ma</strong> <small lang="[[vi||en]]">[[ngang||ngang, “ghost”]]</small></button>
@@ -264,6 +164,122 @@ codex plugin add vivut@vivut}}</dd></div>
   <script type="application/json" id="tone-melodies">{{data.melodies.tones}}</script>
 </section>
 
+<section class="uses wrap" id="uses" aria-labelledby="uses-title">
+  <h2 id="uses-title">[[Ứng dụng của ViVút||What ViVút is used for]]</h2>
+  <ul>
+    <li><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-6 4v-4.3A2 2 0 0 1 2 15V6a2 2 0 0 1 2-2Zm3 6v1m3-3v5m4-6v7m3-5v3"/></svg><span>[[<b>Chatbot, trợ lý ảo, tổng đài</b> trả lời bằng giọng nói||<b>Chatbots, voice assistants, call centres</b> that answer aloud]]</span></li>
+    <li><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3zM17 8a6 6 0 0 1 0 8m2-11a10 10 0 0 1 0 14"/></svg><span>[[<b>Loa thông báo</b> đơn hàng, chuyển khoản, số thứ tự||<b>Loudspeakers</b> for orders, payments and queue numbers]]</span></li>
+    <li><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/></svg><span>[[<b>Lồng tiếng</b> cho video, bài giảng, sách nói||<b>Voice-over</b> for videos, lessons and audio books]]</span></li>
+    <li><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>[[<b>Đọc báo và tài liệu</b> cho người lớn tuổi, người khiếm thị||<b>News and documents</b> for older people and people with impaired sight]]</span></li>
+    <li><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm5 4v8l6-4z"/></svg><span>[[<b>Nút “Nghe”</b> cho trang web và blog, chạy trên máy của người đọc||<b>A “Listen” button</b> for websites and blogs that runs on the reader’s device]]</span></li>
+    <li><svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Zm3 5v3m8-3v3M1 12v3m22-3v3"/></svg><span>[[<b>Trợ lý AI</b> như Claude Code, Codex đọc kết quả thành tiếng||<b>AI assistants</b> such as Claude Code or Codex read results aloud]]</span></li>
+  </ul>
+</section>
+
+<section class="writing wrap" id="streaming" aria-labelledby="writing-title">
+  <div class="lead">
+    <h2 id="writing-title">[[Đọc khi LLM đang trả lời||Listen as an LLM writes]]</h2>
+    <p>[[ViVút bắt đầu đọc trong khi LLM đang trả lời. Hai thanh cho biết thời điểm nhận văn bản và thời điểm phát âm thanh.||ViVút starts to read while the LLM is still answering. The two bars show when the text arrives and when the audio plays.]]</p>
+  </div>
+  <div class="stream">
+    <div class="talk">
+      <p class="question" lang="vi">Vì sao bầu trời màu xanh?</p>
+      <p class="answer" id="answer" lang="vi">Câu hỏi hay đấy! Ánh nắng trông trắng, nhưng thật ra gồm đủ các màu. Khi đi qua không khí, ánh sáng xanh bị tán xạ nhiều gấp gần sáu lần ánh sáng đỏ. Vì thế nhìn về phía nào, ta cũng thấy một màu xanh.</p>
+      <button type="button" id="write" class="second" data-idle="[[Phát câu trả lời||Play answer]]" data-busy="[[Dừng||Stop]]">[[Phát câu trả lời||Play answer]]</button>
+      <div id="times" class="times">
+        <dl>
+          <div class="text"><dt>[[Văn bản||Text]]</dt><dd><i></i><span></span></dd></div>
+          <div class="sound"><dt>[[Giọng đọc||Speech]]</dt><dd><i></i><span></span></dd></div>
+        </dl>
+        <p id="times-result" role="status" data-text="[[Âm thanh bắt đầu sau {sound} giây. Nhận đủ văn bản sau {text} giây.||The audio started after {sound} seconds. The text was complete after {text} seconds.]]"></p>
+      </div>
+      <p class="aside">[[Ví dụ này mô phỏng stream bằng một câu trả lời soạn sẵn, không gọi dịch vụ bên ngoài.||This example simulates the stream with a prepared answer. It calls no external service.]]</p>
+    </div>
+    <div class="tabs" data-tabs="platform">
+      <div role="tablist" aria-label="[[Mã ví dụ streaming||Streaming examples]]">
+        <button type="button" role="tab" id="stream-tab-python" aria-controls="stream-panel-python" aria-selected="true">Python</button>
+        <button type="button" role="tab" id="stream-tab-js" aria-controls="stream-panel-js" aria-selected="false" tabindex="-1">JavaScript</button>
+      </div>
+      <noscript><h3>Python</h3></noscript>
+      <div role="tabpanel" id="stream-panel-python" aria-labelledby="stream-tab-python">
+        <h3>[[Đọc câu trả lời của LLM||Speak the answer of an LLM]]</h3>
+        {{example:llm.py}}
+        <p>[[Nhận stream của OpenAI, Gemini, Anthropic và model chạy trên máy.||Takes the streams of OpenAI, Gemini, Anthropic and local models.]] <a href="[[/docs/streaming/||/en/docs/streaming/]]">[[Hướng dẫn streaming||Streaming guide]]</a></p>
+      </div>
+      <noscript><h3>JavaScript</h3></noscript>
+      <div role="tabpanel" id="stream-panel-js" aria-labelledby="stream-tab-js">
+        <h3>[[Đọc câu trả lời của LLM trong trình duyệt||Speak the answer of an LLM in the browser]]</h3>
+        {{example:llm_browser.js}}
+        <p>[[Chạy cả trong Node.js, Deno, Bun và Cloudflare Workers.||Also runs in Node.js, Deno, Bun and Cloudflare Workers.]] <a href="[[/docs/streaming/#browser||/en/docs/streaming/#browser]]">[[Hướng dẫn streaming||Streaming guide]]</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="helpers wrap" id="assistants" aria-labelledby="assistants-title">
+  <div class="lead">
+    <h2 id="assistants-title">[[Đọc to bằng trợ lý AI||Read aloud with an AI assistant]]</h2>
+    <p>[[Kết nối trợ lý với ViVút qua MCP server. Trợ lý đọc ra loa, ghi tệp WAV ngay trên máy của bạn, không cần khoá API. Skill đi kèm hướng dẫn trợ lý tích hợp ViVút vào chương trình.||Connect your assistant to ViVút through its MCP server. The assistant reads aloud and writes WAV files on your own computer, without an API key. The skill that comes with it tells the assistant how to build ViVút into a program.]]</p>
+    <p><a href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
+  </div>
+  <div class="chat">
+    <p class="you">[[Đọc to phần tóm tắt này, giọng nữ miền Nam.||Read this summary aloud in Vietnamese, with a female southern voice.]]</p>
+    <div class="tool">
+      <p><code>speak</code> voice: kim-thanh</p>
+      <button type="button" class="say" data-voice="kim-thanh" lang="vi">Bản cập nhật sửa ba lỗi và rút thời gian tải trang xuống còn 1,2 giây.</button>
+    </div>
+    <p class="you">[[Tạo tệp thong-bao.wav, giọng nam miền Nam.||Create thong-bao.wav with a male southern voice.]]</p>
+    <div class="tool"><p><code>save_speech</code> voice: adam, path: ~/thong-bao.wav</p></div>
+  </div>
+  <div class="installs">
+    <h3>[[Cài đặt cho từng trợ lý||Installation for each assistant]]</h3>
+    <dl class="ways">
+      <div><dt>Claude Code</dt><dd>{{code:sh:claude plugin install vivut --marketplace toantranct/vivut-tts}}</dd></div>
+      <div><dt>Codex</dt><dd>{{code:sh:codex plugin marketplace add toantranct/vivut-tts
+codex plugin add vivut@vivut}}</dd></div>
+      <div><dt>Gemini CLI</dt><dd>{{code:sh:gemini mcp add --scope user vivut npx -y vivut mcp}}</dd></div>
+      <div><dt>Cursor</dt><dd><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=vivut&amp;config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInZpdnV0IiwibWNwIl19">[[Thêm MCP server vào Cursor||Add the MCP server to Cursor]]</a></dd></div>
+      <div><dt>VS Code</dt><dd><a href="https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dtoantranct%252Fvivut-tts%26plugin%3Dvivut">[[Cài plugin vào VS Code||Install the plugin in VS Code]]</a></dd></div>
+      <div><dt>Claude Desktop</dt><dd><a href="[[/docs/ai/#install||/en/docs/ai/#install]]">[[Cài tệp vivut.mcpb||Install the file vivut.mcpb]]</a></dd></div>
+    </dl>
+    <p class="aside">[[Cần Node.js 20 trở lên, trừ Claude Desktop.||Node.js 20 or later is required, except for Claude Desktop.]]</p>
+  </div>
+</section>
+
+<section class="measured wrap" id="measured" aria-labelledby="measured-title">
+  <h2 class="unseen" id="measured-title">[[So sánh tốc độ và độ rõ||Speed and clarity compared]]</h2>
+  {{map}}
+  <div class="results">
+    <h3 class="over" id="speed-title">[[Tốc độ||Speed]]</h3>
+    {{speed}}
+    <div class="yours" id="yours" data-runs="{{n.browser_runs}}" hidden>
+      <div>
+        <p role="status"
+          data-done="[[Máy của bạn đạt ×{times} thời gian thực, độ trễ {first} ms. Xem dòng “Máy của bạn” trong bảng ở trên.||Your device reaches ×{times} real time, with the first audio after {first} ms. See the row “Your device” in the table above.]]"
+          data-unavailable="[[Trình duyệt này đọc được nhưng không cung cấp thời gian xử lý.||This browser can play the voice but does not report processing times.]]"
+          data-failed="[[Không đo được. Kiểm tra kết nối mạng rồi thử lại.||The measurement failed. Check your connection and try again.]]">[[Đo tốc độ trên máy của bạn. Phép đo chạy trong trình duyệt và không phát âm thanh.||Measure the speed on your device. The test runs in the browser and plays no audio.]]</p>
+        <small>[[Sau một lần chạy khởi động, trình duyệt tạo âm thanh cho một câu {{n.browser_runs}}&nbsp;lần và lấy thời gian ngắn nhất của từng chỉ số. Kết quả có thể khác với bản Nano trong bảng, đo bằng Node.js, và với phần nghe thử, có thêm độ trễ của loa.||After a warm-up run, the browser creates the audio of one sentence {{n.browser_runs}} times and keeps the shortest time of each metric. The result can differ from Nano in the table, which was measured in Node.js, and from the demo, which includes the latency of the audio device.]]</small>
+      </div>
+      <button type="button" class="second" data-idle="[[Đo máy này||Measure this device]]" data-busy="[[Đang đo||Measuring]]" data-again="[[Đo lại||Measure again]]">[[Đo máy này||Measure this device]]</button>
+    </div>
+    {{browsers}}
+  </div>
+  <div class="results">
+    <h3 class="over" id="clear-title">[[Độ rõ||Clarity]]</h3>
+    <p class="about">[[Tỷ lệ âm tiết bị {{n.clarity.recognizer}} nghe sai. Càng thấp, giọng đọc càng rõ.||Share of syllables that {{n.clarity.recognizer}} misheard. A lower share means a clearer voice.]]</p>
+    {{clarity}}
+    <details class="method"><summary>[[Cách đo||Method]]</summary><ul>
+      <li>[[Mỗi hệ thống đọc cùng {{n.clarity.sentences}} câu không có trong dữ liệu huấn luyện của ViVút, rồi {{n.clarity.recognizer}} chép lại thành văn bản. Đo ngày {{date}}.||Every system reads the same {{n.clarity.sentences}} sentences, which are not in the training data of ViVút, and {{n.clarity.recognizer}} transcribes the audio. Measured on {{date}}.]]</li>
+      <li>[[Tiếng ồn to bằng giọng đọc. Vạch mảnh và khoảng số bên cạnh là khoảng tin cậy {{n.clarity.confidence}}%.||The noise is as loud as the voice. The thin lines and the ranges beside them are {{n.clarity.confidence}}% confidence intervals.]]</li>
+      <li><a href="[[/docs/measurements/||/en/docs/measurements/]]">[[Kết quả với PhoWhisper và toàn bộ cách đo||Results with PhoWhisper, and the whole method]]</a></li>
+    </ul></details>
+    <div class="notes">
+      <p>[[Khi so từng câu, chênh lệch giữa ViVút với các hệ thống sau nằm trong phạm vi sai số: {{equal:whisper:quiet}} khi yên tĩnh; {{equal:whisper:noise}} khi có tiếng ồn. Model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.||Compared sentence by sentence, the difference to these systems is within the margin of error: {{equal:whisper:quiet}} in quiet; {{equal:whisper:noise}} in noise. This recognition model also helped to sort the training data of ViVút, so the results may favour ViVút.]]</p>
+      <p>[[<strong>Phép đo này không cho biết giọng đọc có tự nhiên hay không.</strong> Bài nghe thử đầu tiên chỉ có {{n.listening.listeners}} người nghe, là thành viên của dự án, so sánh từng cặp câu mà không biết tên hệ thống. Khi so với VieNeu-TTS v3 Turbo, model lớn hơn đã tạo dữ liệu huấn luyện cho ViVút, người nghe chọn VieNeu-TTS {{n.listening.teacher}} lần, thấy ngang nhau {{n.listening.equal}} lần và chọn ViVút {{n.listening.ours}} lần.||<strong>This measurement does not tell whether a voice sounds natural.</strong> The first listening test had only {{n.listening.listeners}} listener, who belongs to the project and compared pairs of sentences without knowing the names of the systems. Compared with VieNeu-TTS v3 Turbo, the larger model that created the training data of ViVút, the listener chose VieNeu-TTS {{n.listening.teacher}} times, heard no difference {{n.listening.equal}} times and chose ViVút {{n.listening.ours}} times.]]</p>
+    </div>
+  </div>
+</section>
+
 <section class="plain wrap" aria-labelledby="plain-title">
   <h2 id="plain-title">[[Trước khi sử dụng||Before you use ViVút]]</h2>
   <div class="columns">
@@ -280,4 +296,9 @@ codex plugin add vivut@vivut}}</dd></div>
       <p>[[Không dùng ViVút để mạo danh hoặc lừa đảo. Cho người nghe biết đây là giọng tổng hợp khi thông tin đó quan trọng với họ.||Do not use ViVút to impersonate people or to deceive. Tell listeners that the voice is synthetic where this matters to them.]]</p>
     </div>
   </div>
+  <nav class="return" aria-label="[[Liên kết nhanh||Quick links]]">
+    <a href="#demo">[[Nghe thử||Listen]]</a>
+    <a href="#install">[[Cài đặt ViVút||Install ViVút]]</a>
+    <a href="[[/docs/||/en/docs/]]">[[Đọc tài liệu||Read the docs]]</a>
+  </nav>
 </section>

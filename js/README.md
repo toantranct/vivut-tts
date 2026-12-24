@@ -149,6 +149,8 @@ The complete list is in the [API reference](https://vivut.org/en/docs/reference/
 - **Content-Security-Policy:** allow `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. If the package comes from a CDN, `worker-src` needs `blob:` too, otherwise the voice runs in the thread of the page.
 - **Next.js on the server, when built with `--webpack`:** in `next.config.mjs`, set `serverExternalPackages: ['vivut']` and
   `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }`. Turbopack needs no configuration.
+- **Nuxt, in server routes:** the build does not include the data files. In `nuxt.config.ts`, set
+  ``nitro: { externals: { traceInclude: ['model', 'voices', 'text', 'sounds-mai-anh', 'sounds-duc-tri', 'sounds-kim-thanh', 'sounds-adam'].map((name) => `node_modules/vivut/src/${name}.bin`) } }``. Tried with Nuxt 4.7.
 - **Cloudflare Workers:** import the package as usual. Loading the model takes more than the 10 ms of CPU time in the free plan.
 - **iPhones in silent mode:** Safari mutes Web Audio, the API that ViVút uses to play audio. From iOS 17, a page that does not use the microphone can set
   `if (navigator.audioSession) navigator.audioSession.type = 'playback'` to play anyway. Do not set it on a page with a microphone, because the recording would stop.

@@ -3,10 +3,12 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 
 const WORDS = {
   vi: { skip: 'Tới nội dung', docs: 'Tài liệu', short: 'Tài liệu', measured: 'Kết quả đo', source: 'Mã nguồn trên GitHub', main: 'Điều hướng chính', foot: 'Cuối trang', other: 'English', otherLang: 'en',
+    sections: 'Các phần trên trang', close: 'Đóng menu', demo: 'Nghe thử', tones: 'Sáu thanh', uses: 'Ứng dụng', stream: 'Đọc từ LLM', limitsHome: 'Trước khi sử dụng',
     install: 'Cài đặt', assistants: 'Trợ lý AI', compare: 'So sánh', licence: 'Giấy phép và ghi công', limits: 'Câu hỏi thường gặp',
     nothing: 'Trang này đếm lượt truy cập bằng Cloudflare Web Analytics, không dùng cookie. Văn bản bạn nhập không rời khỏi trình duyệt.', about: 'Mã nguồn mở theo giấy phép Apache 2.0.',
     light: 'Chuyển sang nền sáng', dark: 'Chuyển sang nền tối', contact: 'Liên hệ', weakness: 'Báo lỗ hổng bảo mật' },
   en: { skip: 'Skip to content', docs: 'Documentation', short: 'Docs', measured: 'Measurements', source: 'Source code on GitHub', main: 'Main', foot: 'Footer', other: 'Tiếng Việt', otherLang: 'vi',
+    sections: 'On this page', close: 'Close menu', demo: 'Listen', tones: 'Six tones', uses: 'Uses', stream: 'LLM streaming', limitsHome: 'Before you use ViVút',
     install: 'Install', assistants: 'AI assistants', compare: 'Benchmarks', licence: 'Licence and credits', limits: 'FAQ',
     nothing: 'This site counts visits with Cloudflare Web Analytics, without cookies. The text you enter does not leave your browser.', about: 'Open source under the Apache 2.0 licence.',
     light: 'Switch to the light theme', dark: 'Switch to the dark theme', contact: 'Contact', weakness: 'Report a vulnerability' },
@@ -75,14 +77,24 @@ ${structured ? `<script type="application/ld+json">${JSON.stringify(structured).
 <div class="wrap">
   <a class="brand" href="${home}"${here('/')}>${logo(30)}</a>
   <nav aria-label="${t.main}">
-    ${kind === 'home' ? `<a class="wide" href="#install">${t.install}</a>
-    <a class="wide" href="#assistants">${t.assistants}</a>
-    <a class="wide" href="#measured">${t.compare}</a>` : ''}
+    ${kind === 'home' ? `<div id="sections" popover>
+      <button type="button" class="close-sections" popovertarget="sections" popovertargetaction="hide" aria-label="${t.close}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button>
+      <a href="#demo">${t.demo}</a>
+      <a href="#install">${t.install}</a>
+      <a class="narrow" href="#pitch">${t.tones}</a>
+      <a class="narrow" href="#uses">${t.uses}</a>
+      <a class="narrow" href="#streaming">${t.stream}</a>
+      <a href="#assistants">${t.assistants}</a>
+      <a href="#measured">${t.compare}</a>
+      <a class="narrow" href="#plain-title">${t.limitsHome}</a>
+      <a class="narrow" href="${site.repository}" aria-label="${t.source}">GitHub</a>
+    </div>` : ''}
     <a href="${home}docs/"${kind === 'docs' && path !== '/docs/measurements/' ? ' aria-current="true"' : ''}>${t.short}</a>
     ${kind === 'home' ? '' : `<a class="wide" href="${home}docs/measurements/"${here('/docs/measurements/')}>${t.measured}</a>`}
-    <a href="${site.repository}" aria-label="${t.source}">GitHub<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    <a class="source" href="${site.repository}" aria-label="${t.source}">GitHub<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
     <a class="language" href="${other}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.other}</a>
     <button type="button" class="theme" aria-label="${t.dark}" data-light="${t.light}" data-dark="${t.dark}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
+    ${kind === 'home' ? `<button type="button" class="sections-toggle" popovertarget="sections" aria-label="${t.sections}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>` : ''}
   </nav>
 </div>
 </header>

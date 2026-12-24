@@ -96,6 +96,34 @@ When an iPhone is in silent mode, Safari mutes Web Audio, the API that ViVút us
 
 {{example:iphone.js}}
 
+### Chrome extensions {#chrome-extension}
+
+ViVút runs in extensions with Manifest V3. Copy the folder `node_modules/vivut/src` into the extension and name it `vivut`. Example of a `manifest.json`:
+
+```json
+{
+  "manifest_version": 3,
+  "name": "Đọc trang web",
+  "version": "1.0",
+  "action": { "default_popup": "popup.html" },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'"
+  },
+  "content_scripts": [
+    { "matches": ["https://example.org/*"], "js": ["content.js"] }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["vivut/*"], "matches": ["https://example.org/*"] }
+  ]
+}
+```
+
+| Where the code runs | Setup |
+|---|---|
+| Popup and other pages of the extension | Import `./vivut/index.js`. Without `'wasm-unsafe-eval'` in the manifest, ViVút uses plain JavaScript, which is more than ten times slower |
+| Content script, in the pages of other sites | List `vivut/*` in `web_accessible_resources` and load the package with `await import(chrome.runtime.getURL('vivut/index.js'))` |
+| Service worker | Bundle the code into one file, for example with esbuild, because service workers do not allow `import()`. Call `ViVut.load` in an event listener such as `chrome.runtime.onMessage`, with `chrome.runtime.getURL('vivut/')` as `baseUrl`. `speak` and `stream` work there, `play` does not |
+
 ## Node.js, Deno, Bun {#node}
 
 Install the package `vivut` from npm. `speak` returns the whole audio, and `toWav` converts it to a WAV file:

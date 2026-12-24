@@ -15,7 +15,7 @@ async function run() {
   for (const type of ['pointerdown', 'touchstart', 'touchend', 'click']) {
     addEventListener(type, (event) => {
       const { clientX: x, clientY: y } = event.changedTouches?.[0] ?? event;
-      if (state.touches.length < 30) state.touches.push(`${type} at ${Math.round(x)}, ${Math.round(y)} on ${event.target.id || event.target.nodeName}`);
+      if (state.touches.length < 60) state.touches.push(`${type} at ${Math.round(x)}, ${Math.round(y)} on ${event.target.id || event.target.nodeName}`);
     }, true);
   }
   /** One button as large as the page, so that a touch that lands a little beside the place is one, too. */
@@ -85,6 +85,48 @@ async function run() {
     state.speed = { work: middle(work), best: work[0], first: middle(first) };
     state.same = samples.length === wanted.length ? samples.reduce((most, x, i) => Math.max(most, Math.abs(x - wanted[i])), 0) : `${samples.length} samples and not ${wanted.length}`;
   };
+  /**
+   * All steps by themselves: each begins with the next touch, wherever it lands, and every half second the server hears
+   * what came of them. So no driver is needed, only somebody who touches the page whenever it `wants` that.
+   */
+  async function alone() {
+    const touch = async () => {
+      state.wants = true;
+      const now = await new Promise((resolve) => addEventListener('click', () => resolve(performance.now()), { once: true, capture: true }));
+      state.wants = false;
+      return now;
+    };
+    const end = async (seen) => { while (seen.finished === null) await wait(50); };
+    const heard = (name, speech, now) => end((state[name] = follow(tts.play(speech), now)));
+    setInterval(() => fetch('/real/report', { method: 'POST', body: JSON.stringify(state) }), 500);
+    window.enlarge('nothing');
+    await window.measure();
+    const early = heard('early', 'Vâng, xin chào các bạn.', performance.now()); // nobody has touched the page yet
+    await wait(1000);
+    state.silent = !state.early.started; // whether this browser wants a touch first
+    if (state.silent) await touch();
+    await early;
+    let now = await touch();
+    await wait(1500); // as if an answer had to be waited for: the touch does not count any more
+    await heard('late', 'Xin chào các bạn.', now);
+    await heard('say', TEXT, await touch());
+    now = await touch();
+    state.long = follow((playing = tts.play(long)), now);
+    while (state.long.finished === null && state.long.words < 3) await wait(20);
+    playing.stop();
+    await wait(200);
+    state.after = window.level();
+    now = await touch();
+    state.one = follow(tts.play(long), now);
+    await wait(700);
+    await heard('two', 'Xin chào các bạn.', performance.now());
+    now = await touch();
+    await heard('fetch', fetch('/real/events'), now);
+    await heard('hidden', long, await touch()); // meanwhile somebody looks at something else
+    state.done = true;
+  }
+
+  if (location.search === '?alone') alone().catch((error) => state.problems.push(String(error)));
   if (location.search === '?early') state.early = follow(tts.play('Vâng, xin chào các bạn.'), performance.now()); // before anybody has touched the page
   document.getElementById('state').textContent = 'Ready';
   state.ready = true;

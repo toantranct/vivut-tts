@@ -23,7 +23,7 @@ const voice = {
 };
 const speed = { type: 'number', minimum: 0.5, maximum: 2, description: '1 is the natural speed (default).' };
 const seconds = { type: 'number', description: 'Length of the speech.' };
-const note = { type: 'string', description: 'Something that is probably wrong with the text.' };
+const note = { type: 'string', description: 'What else you should know: the text is probably wrong, or an earlier one was not heard.' };
 const takes = (properties, ...required) => ({ type: 'object', properties, required, additionalProperties: false });
 const gives = (properties, ...required) => ({ type: 'object', properties, required });
 
@@ -49,7 +49,7 @@ export const TOOLS = [
     title: 'Stop reading aloud',
     description: 'Silence at once: ends what speak is reading aloud and forgets the texts that wait.',
     inputSchema: takes({}),
-    outputSchema: gives({ stopped: { type: 'integer', description: 'How many texts were ended.' } }, 'stopped'),
+    outputSchema: gives({ stopped: { type: 'integer', description: 'How many texts were ended.' }, note }, 'stopped'),
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
@@ -74,7 +74,7 @@ export const TOOLS = [
     description: 'Show the words in which a text will be read, without any sound: numbers, dates, units and abbreviations are written out. Use it when a reading matters or was wrong (15/3 is a date or a '
       + 'fraction), then write that place out in words before you call speak or save_speech.',
     inputSchema: takes({ text: { type: 'string', description: 'Vietnamese text.' } }, 'text'),
-    outputSchema: gives({ text: { type: 'string', description: 'The text in words.' } }, 'text'),
+    outputSchema: gives({ text: { type: 'string', description: 'The text in words.' }, note }, 'text'),
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
@@ -84,7 +84,7 @@ export const TOOLS = [
     inputSchema: takes({}),
     outputSchema: gives({
       voices: { type: 'array', items: gives({ id: { type: 'string' }, name: { type: 'string' }, gender: { type: 'string' }, region: { type: 'string', description: 'Of Vietnam.' } }, 'id', 'name', 'gender', 'region') },
-      tags: { type: 'array', items: gives({ tag: { type: 'string' }, meaning: { type: 'string' } }, 'tag', 'meaning') },
+      tags: { type: 'array', items: gives({ tag: { type: 'string' }, meaning: { type: 'string' } }, 'tag', 'meaning') }, note,
     }, 'voices', 'tags'),
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -148,12 +148,22 @@ export class Tools {
   async call(name, given, { signal, progress } = {}) {
     try {
       const args = check(TOOLS.find((tool) => tool.name === name), given);
-      const [said, structuredContent] = await this[name](args, { signal, progress });
-      return { content: [{ type: 'text', text: structuredContent.note ? `${said} Note: ${structuredContent.note}` : said }], structuredContent };
+      const [said, result] = await this[name](args, { signal, progress }), note = [result.note, this.#correction(signal)].filter(Boolean).join(' ');
+      return { content: [{ type: 'text', text: note ? `${said} Note: ${note}` : said }], structuredContent: note ? { ...result, note } : result };
     } catch (error) {
-      const hint = error.code === 'NO_SOUND' ? ' save_speech writes a WAV file instead.' : error.code === 'EXISTS' ? ' Set overwrite to true if it may be replaced, or choose another name.' : '';
-      return { content: [{ type: 'text', text: `${error.code === 'NOTHING' ? nothing().message : error.message}${hint}` }], isError: true };
+      const hint = error.code === 'NO_SOUND' ? 'save_speech writes a WAV file instead.' : error.code === 'EXISTS' ? 'Set overwrite to true if it may be replaced, or choose another name.' : '';
+      const said = [error.code === 'NOTHING' ? nothing().message : error.message, hint, this.#correction(signal, error)].filter(Boolean).join(' ');
+      return { content: [{ type: 'text', text: said }], isError: true };
     }
+  }
+
+  /** The assistant was told that a text can be heard, and then it could not: its next answer has to say so. */
+  #correction(signal, now) {
+    const { failed } = this.#line;
+    if (!failed || signal?.aborted) return '';
+    this.#line.failed = null;
+    const texts = failed.texts === 1 ? 'An earlier text was not heard' : `${failed.texts} earlier texts were not heard`;
+    return failed.error.message === now?.message ? `${texts} either.` : `${texts}: ${failed.error.message}`;
   }
 
   async speak({ text, wait, ...how }, { signal, progress }) {
@@ -176,7 +186,8 @@ export class Tools {
     if (speech.error) throw speech.error;
     const result = { seconds: round(speech.length, 1), ...(!speech.complete && { estimated: true }), ...doubts(text) }, long = `${speech.complete ? '' : 'about '}${time(speech.length)}`;
     if (speech.stopped) return ['It was stopped.', { status: 'stopped', ...result }];
-    if (wait) return [`It has been read aloud: ${long}.`, { status: 'heard', ...result }];
+    if (speech.over) return [`It has been read aloud: ${long}.`, { status: 'heard', ...result }];
+    speech.promised = true;
     if (before >= 1) return [`It waits for what is being read now: it begins in about ${time(before)} and takes ${long}.`, { status: 'waiting', starts_in: round(before, 1), ...result }];
     if (speech.behind) return [`Another program is speaking on this computer. This text comes right after it: ${long}.`, { status: 'waiting', ...result }];
     return [`The voice is speaking: ${long}.`, { status: 'speaking', ...result }];

@@ -1,6 +1,6 @@
 /**
  * The melody of a voice as brush strokes with the words under them, like lyrics under notes.
- * All that is known is there at once in grey; what has been spoken gets its colour, and a dot as large
+ * The preview is inked. During playback, what has been spoken gets its colour, and a dot as large
  * as the voice is loud goes along its line.
  *
  *     const score = new Score(canvas);
@@ -102,10 +102,13 @@ export class Score {
     for (const { text, start } of words) this.stand({ text, start });
   }
 
-  /** What earlier calls of `add` have led to, as values that were measured before: a picture at rest, all in grey. */
+  /** The opening sentence, measured before the page was built. */
   load({ pitch, level, words, seconds }) {
     this.reset();
-    this.phraseLength = seconds;
+    // Use the measured start of the next word as a natural break. The dot in
+    // an abbreviation, or the comma inside a number, is not a break.
+    this.breaks = words.slice(1).filter((_, i) => /[.!?,]$/.test(words[i].text)).map(({ start }) => start);
+    this.breaks.push(seconds);
     Object.assign(this.melody, { pitch: [...pitch], level: [...level] });
     this.seconds = seconds;
     for (const word of words) this.stand({ ...word });
@@ -163,12 +166,13 @@ export class Score {
     canvas.width = Math.round(this.width * scale);
     canvas.height = Math.round(this.height * scale);
     this.context.setTransform(scale, 0, 0, scale, 0, 0);
-    this.colours = { voice: value('--voice-ink'), ink: value('--ink'), said: value('--ink-soft'), soft: value('--ink-faint') };
+    this.colours = { voice: value('--voice-ink'), ink: value('--ink'), said: value('--ink-soft'), soft: value('--ink-faint'), line: value('--line') };
     this.size = parseFloat(style.fontSize);
     this.font = `${this.size}px ${style.fontFamily}`;
-    // The canvas fills the text column. Fit the opening phrase on wide screens
-    // and keep enough space between strokes on small screens.
-    this.speed = between(this.width / (this.phraseLength || 5), 108, 180);
+    // Fit as many complete phrases as can be read at 100 px/s. Use that same
+    // scale in playback so the strokes don't jump when the first sound arrives.
+    const length = this.breaks?.filter((seconds) => seconds * 100 <= this.width).at(-1);
+    this.speed = between(this.width / (length || 5), 100, 225);
     for (const stroke of this.strokes) stroke.path = null;
     for (const word of this.words.splice(0)) this.stand(word);
     this.draw();
@@ -195,6 +199,9 @@ export class Score {
     const toY = (y) => top + ((HIGH - between(y - this.usual, LOW, HIGH)) / (HIGH - LOW)) * (bottom - top);
     const left = -this.place(), voice = this.rest || now < 0 ? 0 : left + x(now);
     c.clearRect(0, 0, width, height);
+    // The same reference line as on the six tone keys.
+    c.fillStyle = colours.line;
+    c.fillRect(0, Math.round(toY(this.usual)), width, 1);
 
     const ends = ({ from, y }) => left + x((from + y.length) * STEP + 0.05);
     // Neither a stroke nor a word is ever cut: it is gone before it reaches an edge behind which there is more.
@@ -217,7 +224,7 @@ export class Score {
       c.restore();
     };
     paint(0, Math.min(voice, width), colours.voice, 1);
-    paint(Math.max(voice, 0), width, colours.voice, 0.34);
+    paint(Math.max(voice, 0), width, colours.voice, this.rest ? 1 : 0.34);
     if (!this.rest && now > 0 && now < this.seconds && !this.still.matches) {
       const at = Math.round((now - BEFORE) / STEP), stroke = this.strokes[firstOf(this.strokes, ({ from, y }) => from + y.length > at)];
       if (stroke && at >= stroke.from) {
@@ -229,7 +236,6 @@ export class Score {
     }
 
     c.font = this.font;
-    if (this.rest) return; // the text stands in the field above
     for (let i = firstOf(this.words, (word) => left + word.at + word.wide > 0); i < this.words.length; i++) {
       const { text, start, wide } = this.words[i], at = left + this.words[i].at, next = this.words[i + 1]?.start ?? Infinity;
       if (at > width) break;

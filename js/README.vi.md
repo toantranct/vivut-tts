@@ -147,6 +147,8 @@ Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#ja
 - **Content-Security-Policy:** cần `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. Nếu lấy gói từ CDN thì `worker-src` cần thêm `blob:`, nếu không giọng nói sẽ chạy trong luồng của trang.
 - **Next.js trên máy chủ, khi build bằng `--webpack`:** trong `next.config.mjs`, đặt `serverExternalPackages: ['vivut']` và
   `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }`. Turbopack không cần cấu hình.
+- **Nuxt, trong server route:** bản build không kèm các tệp dữ liệu. Trong `nuxt.config.ts`, đặt
+  ``nitro: { externals: { traceInclude: ['model', 'voices', 'text', 'sounds-mai-anh', 'sounds-duc-tri', 'sounds-kim-thanh', 'sounds-adam'].map((name) => `node_modules/vivut/src/${name}.bin`) } }``. Đã thử với Nuxt 4.7.
 - **Cloudflare Workers:** import như bình thường. Nạp model tốn hơn 10 ms CPU của gói miễn phí.
 - **iPhone ở chế độ im lặng:** Safari tắt tiếng Web Audio, API mà ViVút dùng để phát âm thanh. Từ iOS 17, trang không dùng micro có thể đặt
   `if (navigator.audioSession) navigator.audioSession.type = 'playback'` để vẫn phát được. Trang có dùng micro thì không đặt, vì việc ghi âm sẽ dừng lại.

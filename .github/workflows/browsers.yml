@@ -62,7 +62,7 @@ jobs:
   iphone:
     if: ${{ !inputs.machines || inputs.machines == 'all' || inputs.machines == 'iphone' }}
     runs-on: macos-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -79,6 +79,8 @@ jobs:
             console.log(iphone.udid);')
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl boot "$device"
+          # A click on the window of the Simulator is the touch of a finger. GitHub's image allows that to programs of a step.
+          if swiftc js/test/browser/tap.swift -o "$RUNNER_TEMP/tap"; then echo "TAP=$RUNNER_TEMP/tap" >> "$GITHUB_ENV"; fi
       - run: npm ci && npm run build
         working-directory: web
       - name: Wait until it has started, which takes minutes
@@ -93,7 +95,7 @@ jobs:
             sleep 10
           done
       - run: node --test --test-force-exit test/real.test.js
-        timeout-minutes: 12
+        timeout-minutes: 17
         working-directory: js
         env: { BROWSER: iphone }
       - name: What the driver has noted

@@ -6,13 +6,27 @@ import { file, load, loadWhenIdle, onState, say, state, tooOld, wav } from './vo
 const $ = (selector) => document.querySelector(selector);
 const form = $('#demo'), text = $('#text'), button = $('#speak'), readout = $('#readout'), save = $('#save'), count = $('#count'), clear = $('#clear');
 const score = new Score($('#score'));
+const examples = form.querySelectorAll('.examples button');
 const number = (x, digits = 0) => x.toLocaleString(document.documentElement.lang, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 const long = (ms) => (ms < 995 ? `${number(ms)} ms` : `${number(ms / 1000, 1)} ${readout.dataset.seconds}`);
 const fill = (name, values) => readout.dataset[name].replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
 let speech = null, sound = [], spoken = '', heard = '', saving = false; // `heard`: what `sound` is, once it is complete
 
-score.load(JSON.parse($('#first-melody').textContent));
+const preview = JSON.parse($('#first-melody').textContent);
+score.load(preview);
+
+// Never leave the previous sentence's words under a newly edited text.
+function syncScore() {
+  if (speech) return;
+  const value = text.value.trim();
+  if (score.rest ? value === text.defaultValue : value === spoken) return;
+  if (value === text.defaultValue) score.load(preview);
+  else if (score.words.length) {
+    score.reset();
+    score.draw();
+  }
+}
 
 /** The text in letters as large as there is room for, and how long it is. */
 function fit() {
@@ -32,6 +46,7 @@ const key = (value, chosen) => JSON.stringify([value, chosen]);
 
 function show() {
   const busy = Boolean(speech), waiting = (busy || saving) && !state.ready;
+  for (const example of examples) example.setAttribute('aria-pressed', busy && spoken === example.dataset.text);
   button.dataset.state = busy && waiting ? 'loading' : busy ? 'speaking' : 'idle';
   button.querySelector('span').textContent = button.dataset[button.dataset.state];
   button.style.setProperty('--loaded', state.total ? state.loaded / state.total : 0);
@@ -64,6 +79,7 @@ function speak() {
     end(numbers) {
       if (speech === mine) speech = null;
       show();
+      syncScore();
       if (numbers.failed) {
         console.error(numbers.failed);
         const old = tooOld(numbers.failed);
@@ -94,15 +110,14 @@ form.addEventListener('submit', (event) => {
 speeds.start(text.defaultValue);
 text.addEventListener('input', () => {
   fit();
+  syncScore();
   const translation = $('#translation');
   if (translation) translation.hidden = true;
-  if (text.value.trim() !== spoken) document.body.removeAttribute('data-example');
 });
-text.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) form.requestSubmit();
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') speech?.stop();
+form.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.isComposing) return;
+  event.preventDefault();
+  form.requestSubmit();
 });
 
 // Another voice or mood is heard at once when it is pressed; with the keys it is only chosen.
@@ -115,8 +130,9 @@ form.addEventListener('change', ({ target }) => {
 const speed = form.elements.speed, shown = $('#speed-value');
 speed.addEventListener('input', () => (shown.textContent = `${number(Number(speed.value), 1)}×`));
 
-for (const example of form.querySelectorAll('[data-text]')) {
+for (const example of examples) {
   example.addEventListener('click', () => {
+    if (speech && spoken === example.dataset.text) return speech.stop();
     text.value = example.dataset.text;
     const translation = $('#translation');
     if (translation) {

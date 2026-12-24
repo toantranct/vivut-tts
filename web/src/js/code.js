@@ -1,3 +1,17 @@
+// Keep the command visible everywhere. With two columns there is room for the first example as well.
+const sections = document.querySelector('#sections');
+if (sections) {
+  const narrow = matchMedia('(max-width: 56rem)');
+  if (!narrow.matches) {
+    for (const recipe of document.querySelectorAll('[data-quick]')) recipe.open = true;
+  }
+  if (sections.hidePopover) {
+    const close = () => { if (sections.matches(':popover-open')) sections.hidePopover(); };
+    sections.addEventListener('click', (event) => { if (event.target.closest('a')) close(); });
+    narrow.addEventListener('change', close);
+  }
+}
+
 /** Tabs. Those with the same title belong together: who has chosen JavaScript once sees it everywhere on the page. */
 const sets = [...document.querySelectorAll('[data-tabs]')].map((root) => [...root.querySelectorAll(':scope > [role=tablist] > [role=tab]')]);
 
@@ -54,8 +68,8 @@ for (const code of document.querySelectorAll('.code pre code')) {
   if (box.matches('.terminal > :first-child')) subject = `${words.install} ${platform}`;
   else if (box.previousElementSibling?.matches('.terminal > p')) subject = `${words.install} ${box.previousElementSibling.textContent}`;
   else if (box.closest('dd')) subject = `${words.install} ${box.closest('dd').previousElementSibling.textContent}`;
-  else if (box.closest('.terminal')) subject = platform === 'REST API' ? (code.textContent.startsWith('curl') ? 'curl' : 'vivut serve') : `${words.code} ${platform}`;
-  else if (box.closest('.build')) subject = box.parentNode.querySelector('h3').textContent;
+  else if (box.previousElementSibling?.matches('h3')) subject = box.previousElementSibling.textContent;
+  else if (box.closest('.terminal')) subject = `${words.code} ${platform}`;
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'copy', title: `${words.copy} ${subject}` });
   button.setAttribute('aria-label', button.title);
   const label = document.createElement('span');

@@ -36,9 +36,15 @@ root.addEventListener('click', ({ target }) => {
   if (!button) return;
   const show = (percent) => (button.querySelector('.now').style.clipPath = percent > 100 ? '' : `inset(-10% ${100 - Math.max(0, percent)}% -10% -10%)`);
   say(`${button.dataset.word}.`, { voice: voice() }, {
-    first: () => show(0),
+    first() {
+      button.setAttribute('data-playing', '');
+      show(0);
+    },
     frame: (seconds) => show(button.place(seconds)),
-    end: () => show(101),
+    end() {
+      button.removeAttribute('data-playing');
+      show(101);
+    },
   });
 });
 choice.addEventListener('change', draw);

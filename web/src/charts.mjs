@@ -58,7 +58,7 @@ export function facts(data, inBrowsers, lang) {
     en: `Measured with the Python package on one thread of an ${data.cpu}, a virtual machine of GitHub, ${date(data.date, lang)}. In a browser, it takes ${clicks} from the click to the sound.`,
   }[lang];
   return `<dl class="facts">${figures.map((figure, i) => `<div><dt>${labels[i]}</dt><dd>${figure}</dd></div>`).join('\n')}</dl>
-<p class="how">${how} <a href="#measured">${{ vi: 'So sánh với hệ thống khác', en: 'Compare with other systems' }[lang]}</a></p>`;
+<p class="how"><span>${how}</span> <a href="#measured">${{ vi: 'So sánh với hệ thống khác', en: 'Compare with other systems' }[lang]}</a></p>`;
 }
 
 /** How fast the voice is in real browsers, on machines of GitHub (src/data/browsers.json). Nothing, as long as nobody has measured. */
@@ -175,7 +175,7 @@ export function map(data, lang) {
     const words = o.id === 'vivut' ? '<text class="name" x="8" y="-18" text-anchor="end">ViVút</text>'
       : `${Math.abs(dy) > 9 ? `<line x2="${side * 14}" y2="${dy}"/>` : ''}<text x="${side * (Math.abs(dy) > 9 ? 17 : 11)}" y="${dy + 4}"${left ? ' text-anchor="end"' : ''}>${label(o)}</text>`;
     // An SVG of its own at the place of the dot: inside of it everything is in pixels.
-    return `<svg x="${x(o.times_real_time)}" y="${y(o.wrong)}"${o.ours ? ' class="ours"' : ''}><g>${words}<circle r="${o.ours ? 7 : 5}"/><circle class="touch" r="15" data-says="${name(o)}: ${times(o.times_real_time, lang)}, ${t.misheard} ${say(o.wrong, lang, 1)}%"/></g></svg>`;
+    return `<svg x="${x(o.times_real_time)}" y="${y(o.wrong)}"${o.ours ? ' class="ours"' : ''}><g data-system="${name(o)}" data-says="${times(o.times_real_time, lang)}, ${t.misheard} ${say(o.wrong, lang, 1)}%">${words}<circle r="${o.ours ? 7 : 5}"/><circle class="touch" r="15"/></g></svg>`;
   };
   const lines = []; for (let at = 0; at <= deep; at += 20) lines.push(`<line class="grid" x2="100%" y1="${y(at)}" y2="${y(at)}"/><text class="tick" x="100%" y="${y(at) - 5}" text-anchor="end">${at}%</text>`);
   const steps = [1]; for (let at = 50; at <= wide; at += wide > 250 ? 100 : 50) steps.push(at);
@@ -194,20 +194,25 @@ export function map(data, lang) {
   }[lang]);
   const title = { vi: 'Tốc độ và độ rõ khi có tiếng ồn', en: 'Speed and clarity in noise' }[lang];
   const read = { vi: 'Càng sang phải càng nhanh, càng lên cao càng ít bị nghe sai.', en: 'Further right is faster, higher is misheard less often.' }[lang];
-  const touch = { vi: 'Trỏ hoặc chạm vào một chấm để xem số liệu.', en: 'Point at a dot or tap it to see its values.' }[lang];
+  const touch = { vi: 'Chọn hệ thống hoặc chạm vào một chấm để xem số liệu.', en: 'Choose a system or tap a dot to see its values.' }[lang];
   const axis = { vi: ['Tỷ lệ nghe sai khi có tiếng ồn', 'Tốc độ so với thời gian thực'], en: ['Error rate in noise', 'Speed relative to real time'] }[lang];
   return `<div class="both"><div>
 <h3>${title}</h3>
 <p>${read}</p>
 ${sentences.map((p) => `<p>${p}</p>`).join('\n')}
+<nav class="jump" aria-label="${title}">
+  <a href="#speed-title">${t.fast}</a>
+  <a href="#yours">${lang === 'vi' ? 'Đo trên máy bạn' : 'Test your device'}</a>
+  <a href="#clear-title">${lang === 'vi' ? 'Độ rõ' : 'Clarity'}</a>
+</nav>
 </div>
-<div><svg class="map" height="${TOP + HIGH + 48}" role="img" aria-label="${title}. ${read}">
+<figure class="plot"><svg class="map" height="${TOP + HIGH + 48}" role="img" aria-label="${title}. ${read}">
 ${lines.join('')}
 <text class="tick" x="100%" y="14" text-anchor="end">${axis[0]}</text>
 ${steps.map((at) => `<text class="tick" x="${x(at)}" y="${TOP + HIGH + 20}"${at === 1 ? '' : ' text-anchor="middle"'}>×${at}</text>`).join('')}<text class="tick" y="${TOP + HIGH + 42}">${axis[1]}</text>
 ${[...others, all.find((o) => o.id === 'vivut')].map(point).join('\n')}
 </svg>
-<p class="aside told" id="told" role="status">${touch}</p></div></div>`;
+<figcaption class="inspect" hidden><select id="system" aria-label="${t.system}"></select><output id="told" for="system">${touch}</output></figcaption></figure></div>`;
 }
 
 /** The two files of data say it differently: { misheard: { whisper } } and { whisper }. */

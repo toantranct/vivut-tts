@@ -13,17 +13,25 @@ import { ViVut } from '../src/index.js';
 import { serve } from './browser/chrome.mjs';
 import { start } from './browser/webdriver.mjs';
 
-const { BROWSER, DEVICE, GITHUB_STEP_SUMMARY } = process.env, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const { BROWSER, DEVICE, TAP, GITHUB_STEP_SUMMARY } = process.env, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const TEXT = 'Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé!', LOUD = 0.003;
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src data:; style-src 'self'";
 const SITE = fileURLToPath(new URL('../../web/dist/site/', import.meta.url));
+
+let report = null; // what a page has told by itself
 
 /** Pages of this folder under a strict policy, the sound that Node makes, and an answer that comes word by word. */
 async function package_() {
   const { samples } = await (await ViVut.load()).speak(TEXT);
   return serve(fileURLToPath(new URL('..', import.meta.url)), { headers: (path) => (path.endsWith('.html') ? { 'content-security-policy': CSP } : {}), answer(request, response, path) {
     if (path === '/real/sound') response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(Buffer.from(samples.buffer));
-    else if (path === '/real/events') {
+    else if (path === '/real/report') {
+      let text = '';
+      request.on('data', (part) => (text += part)).on('end', () => {
+        report = JSON.parse(text);
+        response.writeHead(204).end();
+      });
+    } else if (path === '/real/events') {
       response.writeHead(200, { 'content-type': 'text/event-stream' });
       (async () => {
         for (const content of TEXT.split(/(?<= )/)) {
@@ -37,15 +45,33 @@ async function package_() {
   } });
 }
 
-/** What the telephone shows, as a small picture in the log: SCREEN and base64. */
+function heard(sound, least) {
+  assert.ok(sound, 'nothing was said');
+  assert.ok(sound.loudest > LOUD && sound.sound > 0, `silence: ${sound.loudest}`);
+  assert.ok(sound.time > least, `only ${sound.time} s`);
+}
+
+/** One line in the table of the run on GitHub. */
+function row(name, { engine, speed, say, load }) {
+  if (!GITHUB_STEP_SUMMARY || !speed) return;
+  if (!existsSync(GITHUB_STEP_SUMMARY) || !readFileSync(GITHUB_STEP_SUMMARY, 'utf8').includes('| Browser |')) {
+    appendFileSync(GITHUB_STEP_SUMMARY, '| Browser | Engine | Milliseconds of work for a second of speech, median (best) | Times faster than speech | First chunk of a text | From the click to the sound | Loading |\n|---|---|---|---|---|---|---|\n');
+  }
+  const ms = (x) => `${Math.round(x)} ms`;
+  appendFileSync(GITHUB_STEP_SUMMARY, `| ${name} | ${engine} | ${speed.work.toFixed(1)} (${speed.best.toFixed(1)}) | ${Math.round(1000 / speed.work)} | ${ms(speed.first)} | ${say ? ms(say.sound) : ''} | ${ms(load)} |\n`);
+}
+
+/** What the telephone and the Mac show, as small pictures in the log: base64 behind SCREEN and the name. */
 function show() {
-  const file = join(tmpdir(), 'screen');
-  try {
-    execFileSync('xcrun', ['simctl', 'io', DEVICE, 'screenshot', `${file}.png`]);
-    execFileSync('sips', ['-Z', '800', '-s', 'format', 'jpeg', '-s', 'formatOptions', '35', `${file}.png`, '--out', `${file}.jpg`]);
-    for (const part of readFileSync(`${file}.jpg`).toString('base64').match(/.{1,2000}/g)) console.error(`SCREEN ${part}`);
-  } catch (error) {
-    console.error(`No picture: ${error.message}`);
+  for (const [name, program, ...args] of [['iphone', 'xcrun', 'simctl', 'io', DEVICE, 'screenshot'], ['mac', 'screencapture', '-x']]) {
+    const file = join(tmpdir(), `screen-${name}`);
+    try {
+      execFileSync(program, [...args, `${file}.png`], { stdio: 'pipe' });
+      execFileSync('sips', ['-Z', '800', '-s', 'format', 'jpeg', '-s', 'formatOptions', '35', `${file}.png`, '--out', `${file}.jpg`], { stdio: 'pipe' });
+      for (const part of readFileSync(`${file}.jpg`).toString('base64').match(/.{1,2000}/g)) console.error(`SCREEN ${name} ${part}`);
+    } catch (error) {
+      console.error(`No picture of the ${name}: ${error.message}`);
+    }
   }
 }
 
@@ -60,6 +86,46 @@ const website = () => serve(SITE, { answer(request, response, path) {
   else return false;
   return true;
 } });
+
+test('the voice on an iPhone, as somebody uses it', { skip: TAP ? false : 'only in the Simulator of a Mac', timeout: 330000 }, async (t) => {
+  // Without a driver: Safari gets the page like a link, a click on the window of the Simulator is a touch, and the page tells by itself.
+  const server = await package_(), simctl = (...args) => execFileSync('xcrun', ['simctl', args[0], DEVICE, ...args.slice(1)], { encoding: 'utf8' });
+  t.after(() => server.close());
+  simctl('openurl', `${server.url.replace('127.0.0.1', 'localhost')}/test/browser/real.html?alone`);
+  let taps = 0, answer = '', away = false;
+  for (const late = Date.now() + 300000; !report?.done && Date.now() < late; await wait(500)) {
+    if (taps > 15 && !report.touches.length) break; // half a minute, and not one has arrived
+    if (report?.wants) {
+      answer = execFileSync(TAP, { encoding: 'utf8' }).trim();
+      if (!taps++) t.diagnostic(answer);
+      await wait(1500);
+    } else if (report?.hidden?.words > 2 && !away) { // somebody looks into the settings of the telephone
+      away = true;
+      simctl('launch', 'com.apple.Preferences');
+      await wait(2000);
+      simctl('launch', 'com.apple.mobilesafari');
+      await wait(10000);
+      if (!report.done) t.diagnostic(`it wants a touch after that: ${execFileSync(TAP, { encoding: 'utf8' }).trim()}`);
+    }
+  }
+  t.diagnostic(`${taps} touches, the last: ${answer}`);
+  for (const [key, value] of Object.entries(report ?? { nothing: 'the page has not told anything' })) t.diagnostic(`${key}: ${JSON.stringify(value)}`);
+  if (!report?.done) show();
+  assert.ok(report?.ready, 'the page was not loaded');
+  const { engine, speed, same, early, late, say, long, after, one, two, fetch, hidden, problems, agent } = report;
+  row(`Safari ${/Version\/([\d.]+)/.exec(agent)?.[1]}, simulated iPhone`, report);
+  assert.notEqual(engine, 'javascript', 'Safari has refused the kernels in WebAssembly');
+  assert.ok(speed.work > 0);
+  assert.ok(same < 1e-3, String(same));
+  if (!report.touches.length) return t.skip('the sound is right, but no touch arrives');
+  for (const [sound, least] of [[early, 0.8], [late, 0.6], [say, 3], [two, 0.6], [fetch, 3], [hidden, 6]]) {
+    heard(sound, least);
+    assert.equal(sound.finished, true);
+  }
+  assert.deepEqual([say.words, fetch.words, long.finished, one.finished], [19, 19, false, false]);
+  assert.ok(after < LOUD, `${after} after stop()`);
+  assert.deepEqual(problems, []);
+});
 
 test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 'set BROWSER to chrome, firefox, safari or iphone', timeout: 900000 }, async (t) => {
   const server = await package_();
@@ -85,11 +151,6 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
   const press = async (id) => {
     await browser.ask((id) => window.enlarge(id), id);
     await browser.click(`#${id}`);
-  };
-  const heard = (sound, least) => {
-    assert.ok(sound, 'nothing was said');
-    assert.ok(sound.loudest > LOUD && sound.sound > 0, `silence: ${sound.loudest}`);
-    assert.ok(sound.time > least, `only ${sound.time} s`);
   };
 
   await step('the sound is that of Node, and how fast it is', async () => { // without any touch
@@ -184,7 +245,7 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
       await site.close();
     }
   });
-  await step('the voice goes on while the page is hidden', async () => { // the last one, because an iPhone may lose its driver here
+  await step('the voice goes on while the page is hidden', async () => { // an iPhone may lose its driver here
     await open();
     await press('long');
     await wait(500);
@@ -198,12 +259,5 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
     assert.equal(long.finished, true);
     heard(long, 6);
   }, { touch: true });
-
-  if (GITHUB_STEP_SUMMARY && seen.speed) {
-    if (!existsSync(GITHUB_STEP_SUMMARY) || !readFileSync(GITHUB_STEP_SUMMARY, 'utf8').includes('| Browser |')) {
-      appendFileSync(GITHUB_STEP_SUMMARY, '| Browser | Engine | Milliseconds of work for a second of speech, median (best) | Times faster than speech | First chunk of a text | From the click to the sound | Loading |\n|---|---|---|---|---|---|---|\n');
-    }
-    const { engine, speed, say, load } = seen, ms = (x) => `${Math.round(x)} ms`;
-    appendFileSync(GITHUB_STEP_SUMMARY, `| ${browser.version}, ${browser.platform} | ${engine} | ${speed.work.toFixed(1)} (${speed.best.toFixed(1)}) | ${Math.round(1000 / speed.work)} | ${ms(speed.first)} | ${say ? ms(say.sound) : ''} | ${ms(load)} |\n`);
-  }
+  row(`${browser.version}, ${browser.platform}`, seen);
 });

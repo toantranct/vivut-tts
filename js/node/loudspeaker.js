@@ -18,6 +18,7 @@ import { pcm } from './wavfile.js';
 
 const RATE = 24000;
 const TRUST = 250; // milliseconds after which a program that has not failed is believed to play
+const FIRST = 1000; // the same until something has been heard: a busy computer takes its time to fail
 const DOUBT = 3000; // milliseconds in which another one takes its place if it fails after all
 const AHEAD = 30; // seconds of sound that a player gets in advance
 
@@ -80,6 +81,7 @@ wait $player 2>/dev/null; code=$?; rm -f "$0"; kill $keeper 2>/dev/null; exit $c
 
 const noSound = (message) => Object.assign(new Error(message), { code: 'NO_SOUND' });
 const now = () => performance.now() / 1000;
+let proven = false; // the last sound was played to its end
 
 /** Assistants start their servers with few variables, and without these two no sound server is found. */
 function environment() {
@@ -102,6 +104,7 @@ class Player {
     this.started = new Promise((resolve) => (this.start = resolve));
     this.over = new Promise((resolve) => (this.finish = (error) => {
       this.error ??= error ?? null;
+      if (!this.stopped) proven = !this.error;
       this.start();
       this.wake();
       resolve();
@@ -176,7 +179,7 @@ export class Program extends Player {
       });
     } else {
       child.stdout.resume();
-      timer = setTimeout(trust, TRUST);
+      timer = setTimeout(trust, proven ? TRUST : FIRST);
     }
     for (const data of this.#kept) child.stdin.write(data);
     if (this.#ended) child.stdin.end();
@@ -256,7 +259,7 @@ class Files extends Player {
     writeFileSync(file, wavOf(samples, RATE), { mode: 0o600, flag: 'wx' });
     return new Promise((resolve, reject) => {
       const child = (this.#child = spawn('/bin/sh', ['-c', AFPLAY, file], { stdio: ['pipe', 'ignore', 'pipe'] }));
-      const timer = setTimeout(this.start, TRUST);
+      const timer = setTimeout(this.start, proven ? TRUST : FIRST);
       let said = '';
       const over = (code, error) => {
         clearTimeout(timer);

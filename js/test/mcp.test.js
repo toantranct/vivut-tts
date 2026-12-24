@@ -1,6 +1,6 @@
 /** `vivut mcp`: the protocol, the tools, and clients that misbehave. No test makes a sound. */
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -117,14 +117,14 @@ test('paths as assistants write them', () => {
 });
 
 test('reading aloud: one text after the other, each as it is', async () => {
-  const player = loudspeaker(folder, 8), client = new Client(player), start = performance.now();
+  const player = loudspeaker(folder, 2), client = new Client(player), start = performance.now(); // slow enough that the first text is not over before its answer
   const [one, two, three] = await Promise.all([client.call('speak', { text: TEXT }), client.call('speak', { text: 'Câu thứ hai.', voice: 'adam', speed: 1.5 }), client.call('speak', { text: '**Câu** thứ ba. https://vivut.org 😀', wait: true })]);
   const sounds = [await tts.speak(TEXT), await tts.speak('Câu thứ hai.', { voice: 'adam', speed: 1.5 }), await tts.speak(['**Câu** thứ ba. https://vivut.org 😀'])], lengths = sounds.map(({ duration }) => Number(duration.toFixed(1)));
   assert.deepEqual([one.said, one.given], [`The voice is speaking: ${lengths[0].toFixed(1)} seconds.`, { status: 'speaking', seconds: lengths[0] }]);
   assert.deepEqual([two.given.status, two.given.seconds], ['waiting', lengths[1]]);
   assert.ok(two.given.starts_in >= 1 && two.given.starts_in <= lengths[0] + 0.5, `${two.given.starts_in} s, and the first text has ${lengths[0]}`);
   assert.deepEqual(three.given, { status: 'heard', seconds: lengths[2] });
-  assert.ok(performance.now() - start > (1000 * sounds.reduce((sum, { duration }) => sum + duration, 0)) / 8);
+  assert.ok(performance.now() - start > (1000 * sounds.reduce((sum, { duration }) => sum + duration, 0)) / 2);
   assert.deepEqual(player.samples, join16(...sounds.map(pcm)));
   assert.deepEqual(player.log.map(({ what }) => what), ['begin', 'end', 'begin', 'end', 'begin', 'end']);
   await client.close();
@@ -174,14 +174,34 @@ test('what cannot be read is told, and nothing is played', async () => {
   assert.match(foreign.given.note, /no Vietnamese tone marks/);
   assert.equal(player.log.filter(({ what }) => what === 'end').length >= 1, true);
   await client.close();
-  const shell = process.platform === 'win32' ? 'cmd.exe /d /c' : 'sh -c'; // fails as fast as a player without a loudspeaker
-  const deaf = new Client({ env: { VIVUT_PLAYER: `${shell} "echo no such device>&2&& exit 1"` } });
-  for (const wait of [false, true, false]) { // and it does not hang afterwards
+});
+
+test('a computer without sound: the assistant hears of it, at the latest with its next answer', async () => {
+  const told = async (client) => {
+    for (let i = 0; i < 1000; i++, await sleep(20)) {
+      const { given: { note } } = await client.call('list_voices');
+      if (note) return note;
+    }
+  };
+  const shell = process.platform === 'win32' ? 'cmd.exe /d /c' : 'sh -c', deaf = new Client({ env: { VIVUT_PLAYER: `${shell} "echo no such device>&2&& exit 1"` } });
+  for (const wait of [true, false, true, false]) { // and it does not hang afterwards
     const { isError, said } = await deaf.call('speak', { text: TEXT, wait });
-    assert.ok(isError);
-    assert.match(said, /No sound could be played .*no such device.*save_speech writes a WAV file instead\.$/);
+    if (isError) assert.match(said, /^No sound could be played .*no such device.*save_speech writes a WAV file instead\.$/);
+    else assert.ok(!wait && await told(deaf)); // a very busy computer needs more than a second for such a program
   }
   await deaf.close();
+  // This one fails when we want it to: after the answer.
+  const now = join(folder, 'now'), late = new Client({ env: { VIVUT_PLAYER: `"${process.execPath}" -e "setInterval(()=>{if(fs.existsSync(process.argv[1])){console.error('no such device');process.exit(1)}},20)" "${now}"` } });
+  assert.equal((await late.call('speak', { text: TEXT })).given.status, 'speaking');
+  writeFileSync(now, '');
+  assert.match((await late.call('speak', { text: TEXT, wait: true })).said, /^No sound could be played .*no such device.*file instead\. An earlier text was not heard either\.$/);
+  assert.equal((await late.call('list_voices')).given.note, undefined); // once is enough
+  rmSync(now);
+  assert.equal((await late.call('speak', { text: `${TEXT} `.repeat(20) })).given.status, 'speaking');
+  assert.equal((await late.call('speak', { text: TEXT })).given.status, 'waiting');
+  writeFileSync(now, '');
+  assert.match(await told(late), /^(An|2) earlier texts? (was|were) not heard: No sound could be played .*no such device/);
+  await late.close();
 });
 
 test('files: the sound of the package, where it was wanted', async () => {

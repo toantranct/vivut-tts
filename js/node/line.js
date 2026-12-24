@@ -15,6 +15,7 @@ export class Speech {
   stopped = false;
   error = null;
   behind = false; // another program is speaking, and this one is next
+  promised = false; // the assistant believes that it can be heard
   #chunks = [];
   #ready = 0; // seconds in them
   #read = 0; // letters in the sound so far
@@ -137,6 +138,7 @@ export class Speech {
 }
 
 export class Line {
+  failed = null; // { texts, error }: what was promised and then could not be heard
   #speeches = [];
   #moves = false;
 
@@ -153,6 +155,7 @@ export class Line {
     this.#moves = true;
     for (let speech; (speech = this.#speeches[0]);) {
       await speech.say();
+      if (speech.error && speech.promised && !speech.stopped) this.failed = { texts: (this.failed?.texts ?? 0) + 1, error: speech.error };
       this.drop(speech);
     }
     this.#moves = false;
