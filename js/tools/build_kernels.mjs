@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const TYPES = { i32: 0x7f, f32: 0x7d, f64: 0x7c, v128: 0x7b };
 const PLAIN = {
-  'i32.eqz': 0x45, 'i32.lt_s': 0x48, 'i32.gt_s': 0x4a, 'i32.le_s': 0x4c, 'i32.ge_s': 0x4e,
+  return: 0x0f, 'i32.eqz': 0x45, 'i32.lt_s': 0x48, 'i32.gt_s': 0x4a, 'i32.le_s': 0x4c, 'i32.ge_s': 0x4e,
   'i32.add': 0x6a, 'i32.sub': 0x6b, 'i32.mul': 0x6c, 'i32.and': 0x71, 'i32.shl': 0x74,
   'f32.sqrt': 0x91, 'f32.max': 0x97, 'f32.add': 0x92, 'f32.sub': 0x93, 'f32.mul': 0x94, 'f32.div': 0x95, 'f32.convert_i32_s': 0xb2,
 };
@@ -50,8 +50,17 @@ const vector = (items) => [...unsigned(items.length), ...items.flat()];
 const section = (id, items) => { const body = vector(items); return [id, ...unsigned(body.length), ...body]; };
 
 function assembleFunction([, name, ...parts], _, functions) {
-  const names = [], params = [], locals = [], code = [];
+  const names = [], params = [], locals = [], code = [], constants = new Map();
   const labels = [];
+  /**
+   * A vector that is always the same is made once, before all loops: the engines do not do that by themselves, and it
+   * takes them several instructions every time, on ARM up to eight.
+   */
+  const constant = (bytes) => {
+    const key = bytes.join();
+    if (!constants.has(key)) constants.set(key, bytes);
+    code.push(0x20, ...unsigned(names.length + [...constants.keys()].indexOf(key)));
+  };
   const emit = (part) => {
     const [op, ...args] = part;
     if (op === 'block' || op === 'loop') {
@@ -68,13 +77,20 @@ function assembleFunction([, name, ...parts], _, functions) {
       const place = names.indexOf(args[0]);
       if (place < 0) throw new Error(`no local ${args[0]} in ${name}`);
       code.push({ get: 0x20, set: 0x21, tee: 0x22 }[op.slice(6)], ...unsigned(place));
+    } else if (op === 'global.get') code.push(0x23, 0); // there is one, a whole number that is 0 at first
+    else if (op === 'global.set') {
+      emit(args[0]);
+      code.push(0x24, 0);
     } else if (op === 'call') {
       args.slice(1).forEach(emit);
       code.push(0x10, ...unsigned(functions.findIndex((f) => f[1][1] === args[0][1])));
     } else if (op === 'i32.const') code.push(0x41, ...signed(Number(args[0])));
     else if (op === 'f32.const') code.push(0x43, ...float(args[0]));
-    else if (op === 'f32x4.const') code.push(0xfd, 0x0c, ...args.flatMap(float));
-    else if (op === 'i32x4.const') code.push(0xfd, 0x0c, ...new Uint8Array(Int32Array.from(args, Number).buffer));
+    else if (op === 'f32x4.const' || op === 'i32x4.const') {
+      const bytes = op === 'f32x4.const' ? args.flatMap(float) : [...new Uint8Array(Int32Array.from(args, Number).buffer)];
+      if (bytes.some((b) => b)) constant(bytes);
+      else code.push(0xfd, 0x0c, ...bytes);
+    }
     else if (op === 'f32x4.extract_lane') {
       emit(args[1]);
       code.push(0xfd, 0x1f, Number(args[0]));
@@ -95,16 +111,14 @@ function assembleFunction([, name, ...parts], _, functions) {
       else throw new Error(`unknown instruction ${op} in ${name}`);
     }
   };
-  for (const part of parts) {
-    if (part[0] === 'param' || part[0] === 'local') {
-      const type = TYPES[part.at(-1)];
-      for (const n of part.slice(1, -1)) {
-        names.push(n);
-        (part[0] === 'param' ? params : locals).push(type);
-      }
-    } else emit(part);
+  const isName = ([op]) => op === 'param' || op === 'local';
+  for (const [kind, ...own] of parts.filter(isName)) {
+    names.push(...own.slice(0, -1));
+    (kind === 'param' ? params : locals).push(...own.slice(0, -1).map(() => TYPES[own.at(-1)]));
   }
-  const body = [...vector(locals.map((type) => [1, type])), ...code, 0x0b];
+  parts.filter((part) => !isName(part)).forEach(emit);
+  const made = [...constants.values()].flatMap((bytes, i) => [0xfd, 0x0c, ...bytes, 0x21, ...unsigned(names.length + i)]);
+  const body = [...vector([...locals, ...Array(constants.size).fill(TYPES.v128)].map((type) => [1, type])), ...made, ...code, 0x0b];
   return { name: name[1].slice(1, -1), exported: name[0] === 'export', type: [0x60, ...vector(params), 0], body: [...unsigned(body.length), ...body] };
 }
 
@@ -117,6 +131,7 @@ export function assemble(text) {
     ...section(1, functions.map((f) => f.type)),
     ...section(2, [[...word('m'), ...word('m'), 0x02, 0x00, 1]]),
     ...section(3, functions.map((_, i) => unsigned(i))),
+    ...section(6, [[TYPES.i32, 1, 0x41, 0, 0x0b]]),
     ...section(7, functions.flatMap((f, i) => (f.exported ? [[...word(f.name), 0x00, ...unsigned(i)]] : []))),
     ...section(10, functions.map((f) => f.body)),
   ]);
@@ -166,34 +181,48 @@ function kernels(relaxed) {
   /** y = c[0] x^n + c[1] x^(n - 1) + ... */
   const polynomial = (y, x, [first, ...rest]) => [set(y, all(first)), ...rest.map((c) => set(y, madd(all(c), get(y), get(x))))].join('\n');
 
-  /** The 8 outputs of a panel for `rows` rows. */
-  const block = (rows) => {
+  /** The 8 outputs of a panel for `rows` rows, or with `many` 16 those of two panels. */
+  const block = (rows, many) => {
+    const sums = many === 16 ? 'acde' : 'ac', part = (k) => ({ from: k < 2 ? 'v' : 'v2', offset: 16 * (k % 2) });
+    const each = (f) => times(sums.length, (k) => f(sums[k], k)), pointers = many === 16 ? ['v', 'v2'] : ['v'];
     const step = (n) => times(n, (u) => `
-      ${set('w0', `(v128.load offset=${32 * u} ${get('v')})`)} ${set('w1', `(v128.load offset=${32 * u + 16} ${get('v')})`)}
+      ${each((_, k) => set(`w${k}`, `(v128.load offset=${32 * u + part(k).offset} ${get(part(k).from)})`))}
       ${times(rows, (r) => `${set('t', `(v128.load32_splat offset=${4 * u} ${get(`p${r}`)})`)}
-        ${set(`a${r}`, madd(get(`a${r}`), get('t'), get('w0')))} ${set(`c${r}`, madd(get(`c${r}`), get('t'), get('w1')))}`)}`)
-      + `${plus('v', 32 * n)} ${times(rows, (r) => plus(`p${r}`, 4 * n))} ${plus('i', -n)}`;
+        ${each((sum, k) => set(`${sum}${r}`, madd(get(`${sum}${r}`), get('t'), get(`w${k}`))))}`)}`)
+      + `${pointers.map((name) => plus(name, 32 * n)).join(' ')} ${times(rows, (r) => plus(`p${r}`, 4 * n))} ${plus('i', -n)}`;
     return `
       ${set('p0', get('xAt'))}
       ${times(rows - 1, (r) => set(`p${r + 1}`, `(i32.add ${get(`p${r}`)} ${get('xStep')})`))}
-      ${times(rows, (r) => `${set(`a${r}`, all(0))} ${set(`c${r}`, all(0))}`)}
-      ${set('v', get('w'))} ${set('i', get('inputs'))}
+      ${times(rows, (r) => each((sum) => set(`${sum}${r}`, all(0))))}
+      ${set('v', get('w'))} ${many === 16 ? set('v2', `(i32.add ${get('w')} ${get('wStep')})`) : ''} ${set('i', get('inputs'))}
       ${repeat('i', step(4), 4)} ${repeat('i', step(1))}
       ${times(rows, (r) => `
-        (v128.store ${get('yAt')} ${op('add', get(`a${r}`), `(v128.load ${get('bAt')})`)})
-        (v128.store offset=16 ${get('yAt')} ${op('add', get(`c${r}`), `(v128.load offset=16 ${get('bAt')})`)})
+        ${each((sum, k) => `(v128.store offset=${16 * k} ${get('yAt')} ${op('add', get(`${sum}${r}`), `(v128.load offset=${16 * k} ${get('bAt')})`)})`)}
         ${plus('yAt', get('yStep'))} ${plus('bAt', get('bStep'))}`)}
       ${plus('xAt', `(i32.mul ${get('xStep')} ${int(rows)})`)} ${plus('r', -rows)}`;
   };
 
-  return `
-  (func (export "dense") ${params('y yStep x xStep w wStep b bStep rows inputs outputs')}
-    ${locals('i32', 'r i v p0 p1 p2 p3 xAt yAt bAt')} ${locals('v128', 'a0 a1 a2 a3 c0 c1 c2 c3 w0 w1 t')}
-    ${bytes('y', 'yStep', 'x', 'xStep', 'w', 'wStep', 'b', 'bStep')}
-    ${repeat('outputs', `
+  const DENSE = 'y yStep x xStep w wStep b bStep rows inputs outputs';
+  /** All of them; with `many` 16 the last 8 or fewer are for the other shape. */
+  const panels = (many) => {
+    const wide = many === 16, numbers = [0, 1, 2, 3], sums = (wide ? [...'acde'] : [...'ac']).flatMap((n) => numbers.map((r) => n + r));
+    const over = (n) => repeat('outputs', `
       ${set('r', get('rows'))} ${set('xAt', get('x'))} ${set('yAt', get('y'))} ${set('bAt', get('b'))}
-      ${repeat('r', block(4), 4)} ${repeat('r', block(1))}
-      ${plus('y', 32)} ${plus('b', 32)} ${plus('w', get('wStep'))} ${plus('outputs', -8)}`)})
+      ${repeat('r', block(4, n), 4)} ${repeat('r', block(1, n))}
+      ${plus('y', 4 * n)} ${plus('b', 4 * n)} ${plus('w', n === 16 ? `(i32.shl ${get('wStep')} (i32.const 1))` : get('wStep'))} ${plus('outputs', -n)}`, n === 16 ? 9 : 1);
+    return `${locals('i32', `r i v ${wide ? 'v2 ' : ''}p0 p1 p2 p3 xAt yAt bAt`)} ${locals('v128', `${sums.join(' ')} w0 w1 ${wide ? 'w2 w3 ' : ''}t`)}
+      ${bytes('y', 'yStep', 'x', 'xStep', 'w', 'wStep', 'b', 'bStep')} ${wide ? over(16) : ''} ${over(8)}`;
+  };
+
+  return `
+  ;; x64 has 16 registers for vectors, ARM 32: there twice as many outputs at a time are faster. 1 chooses that.
+  (func (export "choose") (param $many i32) (global.set ${get('many')}))
+
+  (func (export "dense") ${params(DENSE)}
+    (block $few (br_if $few (i32.eqz (global.get))) (call (name "wide") ${DENSE.split(' ').map(get).join(' ')}) (return))
+    ${panels(8)})
+
+  (func (name "wide") ${params(DENSE)} ${panels(16)})
 
   (func (export "whole") ${params('y yStep x xStep w scale b rows inputs outputs most room')}
     ${locals('i32', 'r i v p0 p1 p2 p3 at to out begin step size')} ${locals('f32', 'peak')} ${locals('v128', 'a0 a1 a2 a3 c0 c1 c2 c3 w0 w1 t s')}

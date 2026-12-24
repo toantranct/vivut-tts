@@ -35,8 +35,14 @@ test('WebAssembly does what the JavaScript does, for all kinds of sizes', async 
       assert.ok(worst < (name === 'shape' ? 2e-4 : 1e-5), `${kind} ${name}(${args}): ${worst}`); // also where nothing should be written; `shape` multiplies by up to e^6
     };
     for (const [rows, inputs, outputs] of [[1, 1, 8], [2, 5, 3], [3, 96, 40], [4, 7, 16], [9, 40, 24], [32, 13, 257]]) {
-      check('dense', 0, 264, 10000, 100, 14000, 8 * inputs, 13500, 0, rows, inputs, outputs);
-      check('dense', 0, 264, 10000, 100, 14000, 8 * inputs + 16, 0, 264, rows, inputs, outputs); // adds to y
+      const results = [0, 1].map((many) => { // in both shapes the same bit for bit
+        fast.kernels.choose(many);
+        check('dense', 0, 264, 10000, 100, 14000, 8 * inputs, 13500, 0, rows, inputs, outputs);
+        const once = fast.F.slice(0, 9000);
+        check('dense', 0, 264, 10000, 100, 14000, 8 * inputs + 16, 0, 264, rows, inputs, outputs); // adds to y
+        return join([once, fast.F.slice(0, 9000)]);
+      });
+      assert.ok(same(...results), `${kind} dense(${rows}, ${inputs}, ${outputs})`);
     }
     new Int16Array(start.buffer, 4 * 14000).forEach((_, i, S) => (S[i] = ((i * 7919) % 4001) - 2000)); // weights as whole numbers
     for (const [rows, inputs, outputs] of [[1, 8, 8], [2, 48, 3], [3, 96, 40], [4, 16, 16], [9, 40, 24], [32, 88, 257]]) {

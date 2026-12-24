@@ -77,6 +77,9 @@ function plainKernels(F) {
       }
     },
 
+    /** In WebAssembly 1 makes `dense` take 16 outputs at a time instead of 8. The result is the same. */
+    choose() {},
+
     /** y = (x + more, moved and scaled to mean 0 and variance 1) * scale + shift. */
     norm(y, yStep, x, xStep, more, scale, shift, rows, n) {
       for (let r = 0; r < rows; r++, y += yStep, x += xStep) {
@@ -248,7 +251,7 @@ function plainKernels(F) {
 /**
  * Finds the kernels that work here: "relaxed" and "simd" are WebAssembly, "plain" is the code above. Gives their
  * `kind`, whether the large layers are faster in 16-bit numbers (`short`), and `make(size)`: a memory of so many floats
- * with the kernels for it. `wish` is one of these kinds; ":short" or ":float" behind it (or alone) decides about the
+ * with the kernels for it, `dense` in the shape that suits the processor. `wish` is one of these kinds; ":short" or ":float" behind it (or alone) decides about the
  * numbers. `compiled` are the kernels of "simd" as a WebAssembly.Module, for places that do not compile any.
  */
 export async function findKernels(wish = '', compiled = null) {
@@ -262,11 +265,13 @@ export async function findKernels(wish = '', compiled = null) {
         const { exports } = await WebAssembly.instantiate(module, { m: { m: memory } });
         return { F: new Float32Array(memory.buffer), exports };
       };
+      const x64 = isX64(await start(8));
       return {
         kind,
-        short: way ? way === 'short' : hasShortWay(await start(8)),
+        short: way ? way === 'short' : x64,
         async make(size) {
           const { F, exports } = await start(size), plain = plainKernels(F);
+          exports.choose(x64 ? 0 : 1);
           // Four numbers at a time. A model whose sizes do not allow that is rather slow than wrong.
           const fours = (name) => (...args) => (args.at(-1) % 4 ? plain : exports)[name](...args);
           const some = ['norm', 'add', 'silu', 'gelu', 'conv', 'without', 'remember'];
@@ -285,13 +290,13 @@ export async function findKernels(wish = '', compiled = null) {
 
 /**
  * Whether this is an x64 processor. There a product of 16-bit numbers takes one instruction and is nearly twice as
- * fast as with floats; on ARM it takes three, and floats are faster. Nothing tells a program where it runs, but 0 / 0
+ * fast as with floats; on ARM it takes three, and floats are faster, in larger blocks. Nothing tells a program where it runs, but 0 / 0
  * does: x64 gives a NaN with a minus, ARM one without. The specification leaves the sign open, so this only chooses
  * between two ways that are both right everywhere: a wrong guess costs time and nothing else. An x64 browser that is
  * translated for ARM (Rosetta, Windows on ARM) should look like x64. It is the same answer on every start, so that a
  * computer always makes the same sound; a race between the ways would not promise that.
  */
-function hasShortWay({ F, exports }) {
+function isX64({ F, exports }) {
   F[0] = 0;
   exports.nothing(0);
   return new Uint32Array(F.buffer, 0, 1)[0] >>> 31 === 1;
