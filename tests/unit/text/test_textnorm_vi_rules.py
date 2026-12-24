@@ -272,10 +272,20 @@ def test_more_spoken_forms(text, spoken):
 
 @pytest.mark.parametrize(("text", "spoken"), [
     # Vietnamese without its marks, as in messages of banks and shops: "the", "it", "that" are no English there
-    ("The tin dung duoi 4417 vua tra 1.289.000 VND.", "the tin dung duoi bốn nghìn bốn trăm mười bảy vua tra một triệu hai trăm tám mươi chín nghìn việt nam đồng."),
+    ("The tin dung duoi 4417 vua tra 1.289.000 VND.", "the tin dung duoi bốn bốn một bảy vua tra một triệu hai trăm tám mươi chín nghìn việt nam đồng."),
     ("Con it lam, gia 50.000d thoi.", "con it lam, gia năm mươi nghìn đồng thoi."),
     ("Thanks shop, 5 sao.", "thanks shop, năm sao."),
     ("iPhone 15 Pro", "i phone mười lăm pro."),
+    # Codes, account and telephone numbers and plates there are read digit by digit, sums are not
+    ("Ma OTP cua ban la 482913", "ma ô tê pê cua ban la bốn tám hai chín một ba."),
+    ("Ma xac nhan: 7391", "ma xac nhan, bảy ba chín một."),
+    ("Ma don hang 5842 dang giao", "ma don hang năm tám bốn hai dang giao."),
+    ("So tai khoan 1903 5566 7788", "so tai khoan một chín không ba, năm năm sáu sáu, bảy bảy tám tám."),
+    ("The tin dung duoi 4417", "the tin dung duoi bốn bốn một bảy."),
+    ("The tin dung duoi 5000 dong", "the tin dung duoi năm nghìn dong."),
+    ("Tong dai 1009, hotline 5000 dong", "tong dai một không không chín, hotline năm nghìn dong."),
+    ("Bien so 51F-1234", "bien so năm mươi mốt ép, một hai ba bốn."),
+    ("Ma gia la 5000 dong", "ma gia la năm nghìn dong."),
     # English, also when it is short
     ("Is it 12:39?", "is it twelve thirty nine?"),
     ("He is 12.", "he is twelve."),
@@ -288,6 +298,29 @@ def test_more_spoken_forms(text, spoken):
 ])
 def test_texts_without_vietnamese_letters(text, spoken):
     assert normalize_vi(text) == spoken
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("Tiền nhà là 3.500.000Đ, chưa tính điện.", "tiền nhà là ba triệu năm trăm nghìn đồng, chưa tính điện."),
+    ("GIÁ CHỈ 299.000Đ", "giá chỉ hai trăm chín mươi chín nghìn đồng."),
+    ("Giá 299.000 Đ/tháng", "giá hai trăm chín mươi chín nghìn đồng một tháng."),
+    ("Pin 5000 mAh dùng hai ngày", "pin năm nghìn mi li am pe giờ dùng hai ngày."),
+    ("Mã PIN 4829", "mã pin bốn tám hai chín."),
+    ("Họp thứ 6,ngày 25/8", "họp thứ sáu, ngày hai mươi lăm tháng tám."),
+    ("Hạn chót:ngày 3/4", "hạn chót, ngày ba tháng tư."),
+])
+def test_amounts_and_days_as_people_type_them(text, spoken):
+    assert normalize_vi(text) == spoken
+
+
+def test_repair_does_not_depend_on_the_order_of_the_words():
+    spoken = "mờ pê e gờ, mờ pê e gờ pê ét"
+    assert textnorm_vi_rules.repair("MPEG, MPEGPS", spoken.replace("pê", "phê")) == spoken
+    assert textnorm_vi_rules.repair("MPEGPS, MPEG", spoken.replace("pê", "phê")) == spoken
+
+
+def test_the_day_is_named_once():
+    assert "ngày ngày" not in expand("Họp thứ 6,ngày 25/8, và thứ 7,ngày 26/8/2026")
 
 
 def test_an_answer_in_markdown():

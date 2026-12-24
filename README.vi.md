@@ -51,7 +51,7 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 
 ## Tính năng
 
-- Model nằm sẵn trong gói cài đặt: 3,8 MB cho Python, 1,3 MB cho trình duyệt. Không cần GPU, khoá API hay kết nối mạng khi chạy.
+- Model nằm sẵn trong gói cài đặt: 3,8 MB cho Python (tính cả các gói phụ thuộc là ONNX Runtime, NumPy và từ điển thì tải về khoảng 62 đến 77 MB), 1,3 MB cho trình duyệt. Không cần GPU, khoá API hay kết nối mạng khi chạy.
 - Bốn giọng: `mai-anh` (nữ, miền Bắc), `duc-tri` (nam, miền Bắc), `kim-thanh` (nữ, miền Nam), `adam` (nam, miền Nam).
 - Đọc số, ngày giờ, đơn vị, địa chỉ và chữ viết tắt, ví dụ "Giá 1,5tr/tháng, hẹn 7h30 T2 ngày 25/12 tại Q.1".
 - Streaming từ LLM: `tts.stream()` nhận trực tiếp stream của OpenAI, Gemini, Anthropic hoặc model chạy trên máy, và tạo âm thanh trong khi LLM đang trả lời.
@@ -70,6 +70,7 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 | Piper vais1000 medium | ×9,0 | 351 ms | 63 MB | 3,9% | 22,1% |
 | VieNeu-TTS v3 Turbo int8 | ×1,6 | 378 ms | 211 MB | 2,5% | 12,4% |
 
+- Độ trễ: ViVút và VieNeu-TTS được đo khi phát trực tiếp, tức là đến đoạn âm thanh đầu tiên; ba hệ thống còn lại được đo với cả câu.
 - Tốc độ là số liệu tạm thời, đo khi máy còn chạy tác vụ khác.
 - Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1 và VieNeu-TTS v3 Turbo int8 nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
 - Hai model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.

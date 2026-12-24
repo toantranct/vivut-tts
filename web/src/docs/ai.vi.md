@@ -31,7 +31,7 @@ Mỗi lần khởi động, `npx` kiểm tra registry của npm. Trên máy th�
 npm install -g vivut
 ```
 
-Sau đó thay `npx -y vivut mcp` bằng `vivut mcp` trong cấu hình của trợ lý. MCP server sẵn sàng sau khoảng 0,1 giây.
+Sau đó thay `npx -y vivut mcp` bằng `vivut mcp` trong cấu hình của trợ lý. MCP server sẵn sàng sau khoảng 0,2 giây.
 
 Plugin của Claude Code, plugin của Codex và tệp `vivut.mcpb` có sẵn MCP server, không dùng `npx`.
 
@@ -148,7 +148,7 @@ Phần lớn trợ lý hỗ trợ MCP nhận cấu hình dạng `mcpServers` nh�
 |---|---|
 | `npx -y vivut mcp` | Tự dùng phiên bản mới nhất |
 | `npm install -g vivut` | `npm install -g vivut@latest` |
-| Plugin của Claude Code | `claude plugin update vivut@vivut`, sau đó khởi động lại Claude Code |
+| Plugin của Claude Code | `claude plugin marketplace update vivut`, rồi `claude plugin update vivut@vivut`, sau đó khởi động lại Claude Code |
 | Plugin của Codex | `codex plugin marketplace upgrade vivut` |
 | Plugin của VS Code | Chạy **Chat: Update Plugins** trong Command Palette |
 | Tệp `vivut.mcpb` của Claude Desktop | Tải và cài lại |

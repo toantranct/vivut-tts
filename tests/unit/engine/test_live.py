@@ -603,7 +603,7 @@ def test_a_few_letters_are_spoken_even_if_nothing_follows(backend, texts):
 
 @pytest.mark.parametrize(("text", "first"), [
     ("Ok. ", 0.5), ("Đang gọi API... ", 0.5), ("Giá 25.000đ. ", 0.5), ("Xin chao cac ban, hom nay troi dep. ", 0.5), ("Kết quả là 5. ", 0.5), ("Tìm Google\n", 0.5),
-    ("Dạ vâng. Theo Google. ", 0.5), ("- Vàng: 84 triệu.\n- Bạc: 2 triệu.", 0.5), ("Mình gọi API: ", 0.5),
+    ("Dạ vâng. Theo Google. ", 0.5), ("- Vàng: 84 triệu.\n- Bạc: 2 triệu.", 0.5), ("Mình gọi API: ", 0.5), ("Tổng cộng là 250.000 đồng.", 0.5),
     # More could follow these without a space, as in "2024.5" and "Ok.vn". After another second nobody waits for it.
     ("Năm 2024.", 5.1), ("Giá 1tr", 5.1), ("**Ok.**", 1.5), ("Xem https://a.", 1.5), ("Đang gọi API", 1.5), ("Để mình xem", 1.5),
 ])

@@ -138,10 +138,11 @@ export class TextFrontend {
     const ends = /([.!?…]+)[\s"'”’»)\]]*$/.exec(text)?.[1] ?? '', mark = ends.includes('?') ? '?' : ends.includes('!') ? '!' : '';
     text = expand(text.normalize('NFC'));
     if (!text) return '';
-    // Without a Vietnamese letter the normalizer takes a text for English ("iPhone 15 Pro") and reads single letters so.
-    const lead = /[À-ỹ]/.test(text) || is_english_text(text) ? '' : 'đấy ';
+    // Without a Vietnamese letter the normalizer takes a text for English ("iPhone 15 Pro") and reads single letters so. But in a
+    // short English sentence ("Is it 12:39 AM?") it would read the numbers in Vietnamese. A few words in front decide the language.
+    const lead = /[À-ỹ]/.test(text) ? '' : is_english_text(text) ? 'this is the house, ' : 'đấy ', front = lead.replace(/\W+$/, '');
     let said = normalizeNumbers(lead + text, this.tells);
-    if (lead) said = said === 'đấy.' ? '' : said.replace(/^đấy /, '').replace(/^[ ,]+/, '');
+    if (lead) said = said.slice(said.startsWith(front) ? front.length : 0).replace(/^[ .,!?]+/, '');
     said = repair(text, said).replace(/[\p{L}\p{M}]*[^\x00-\x7f\P{L}][\p{L}\p{M}]*/gu, (word) => this.repairTone(word));
     // Short texts always end with a full stop here. But "Thật không?" is a question.
     return mark && said.endsWith('.') ? said.slice(0, -1) + mark : said;

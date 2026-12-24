@@ -52,7 +52,7 @@ Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
 
 `vivut --help` liệt kê mọi tuỳ chọn.
 
-Gói npm cũng có lệnh `vivut`, chạy được khi máy không có Python. Lệnh này chỉ ghi tệp WAV:
+Gói npm cũng có lệnh `vivut`, chạy được khi máy không có Python. Lệnh này cũng phát âm thanh; khi ghi tệp thì chỉ ghi được định dạng WAV:
 
 ```sh
 npx vivut "Xin chào!" -o chao.wav

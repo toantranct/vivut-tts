@@ -5,7 +5,7 @@
  */
 import { HOP, RATE } from './engine.js';
 import { Recorder } from './sounds.js';
-import { dropMarks, NEUTRAL, plain, secondsOf, Tags } from './tags.js';
+import { asItIs, dropMarks, NEUTRAL, plain, secondsOf, Tags, withoutEnd } from './tags.js';
 import { syllable } from './text/text.js';
 
 const SENTENCE_PAUSE = 0.35, PARAGRAPH_PAUSE = 0.55, MAX_CHARS = 500, MAX_TOKENS = 150, LOOKAHEAD_TOKENS = 25; // as in textnorm.py
@@ -24,6 +24,9 @@ const ENOUGH_TOKENS = 42;
 // When the text stops, in seconds: the first words are spoken after START_WAIT even if they are few, a pause
 // is made RESERVE before all has been heard, and it lasts for PAUSE_WAIT if there is something to say then.
 const START_WAIT = 0.4, RESERVE = 0.15, PAUSE_WAIT = 1;
+// After STALLED more seconds of silence also what could still turn out to be another word is said, but a number
+// only NUMBER_WAIT after the last text: silence costs less than a wrong sum.
+const STALLED = 1, NUMBER_WAIT = 5;
 const PLENTY = 1; // with so many seconds left to hear, there is no hurry
 const SETTLE = 600; // after so many new characters, what has been spoken is put aside
 // Seconds of silence before and after a sound, and how much of that a sentence has at its own start and end.
@@ -35,8 +38,12 @@ const bare = (word) => word.replace(MARKS, '');
 // Where a text may be cut in two that are read on their own: after a line or after a sentence. How the second half
 // has to begin: with a word that is known, or inside a line with what can never be Markdown or belong to a line break.
 const CUT = /(?:\n|[.!?…]["'”’)»*_]*[^\S\n])\s*(?=\S)/g;
-const BEGINS = /^[ \ue000-\uf8ff]*[\p{L}\p{N}_]{2}/u, GOES_ON = /^[^\s\d#>*+•–|:_=~`-][^\n]{40}/, TAGGED = /[\ue000-\uf8ff]/;
+const BEGINS = /^[ \ue000-\uf8ff]*[\p{L}\p{N}_]{2}/u, GOES_ON = /^[^\s\d#<>*+•–|:_=~`-][^\n]{40}/, TAGGED = /[\ue000-\uf8ff]/;
 const SENTENCE_END = /^["'”’)»\]]*(?:[.!?…]+["'”’)»\]]*(?:\s|$)|\n)/;
+// For a text that comes no further: whether it ends with a sentence or a line. "1." is no end, because "250.000" may
+// follow it, nor "vivut." before "org": only with a space, or after "đồng".
+const ENDED = /(?:(?:[!?…]|\.\.)["'”’)»\]]*\s*|[.:](?:["'”’)»\]]+\s*|\s+)|[^\x00-\x7f][a-zA-Z]{0,3}[.:]|\n)$/;
+const NUMBER = /\d[a-zA-ZđĐ]{0,3}[.,:/%–-]?[*_`]*$/; // "1", "1.", "1tr", "7h": the rest of it may still come
 
 /** Remembers the last results of a function with a string. */
 function remember(f, most = 1000) {
@@ -101,33 +108,59 @@ function* linePieces(line) {
   yield line;
 }
 
+/** The word that is compared: its letters, without its marks and the signs that follow it. */
+const key = (word) => word.split(/\s/)[0].replace(/<\/?en>/g, '').replace(/^["'“”‘’()[\]{}«».,;:!?…—–*_-]+|["'“”‘’()[\]{}«».,;:!?…—–*_-]+$/g, '').toLowerCase();
+
 /**
- * Which written words the spoken ones stand for: "ngày 15/3" is read as "ngày mười lăm tháng ba". For every
- * spoken word [text, whether it is the last one of that text]. Words that are the same in both are found
- * first (the longest common sequence); what is between them belongs together.
+ * The longest runs of words that a text and what is said of it have in common, in their order: [begin in a, begin in
+ * b, length]. Of two that are as long, the one is meant that leaves something to say for the words around it: in
+ * "học 5 năm", read as "học năm năm", the second "năm" is that of the text.
+ */
+function runs(a, b, from = 0, to = a.length, first = 0, last = b.length) {
+  const need = (i, j) => a.slice(i, j).filter((word) => /^(?:\p{N}|\p{L}+$)/u.test(word)).length; // a smiley may not be read
+  let best = [from, first, 0], fits = false, before = new Map(); // place in b -> how long the run that ends there is
+  for (let i = from; i < to; i++) {
+    const lengths = new Map();
+    for (let j = first; j < last; j++) {
+      if (a[i] !== b[j]) continue;
+      const n = (before.get(j - 1) ?? 0) + 1;
+      lengths.set(j, n);
+      if (n < best[2] || (n === best[2] && fits)) continue;
+      const fit = need(from, i - n + 1) <= j - n + 1 - first && need(i + 1, to) <= last - j - 1;
+      if (n > best[2] || fit) [best, fits] = [[i - n + 1, j - n + 1, n], fit];
+    }
+    before = lengths;
+  }
+  const [i, j, n] = best;
+  return n ? [...runs(a, b, from, i, first, j), best, ...runs(a, b, i + n, to, j + n, last)] : [];
+}
+
+/**
+ * The words of a text as they were written, each with how many of the `spoken` ones stand for it: "ngày 15/3" is
+ * read as "ngày mười lăm tháng ba". The same as src/vivut/text/written.py: words that are in both are found first,
+ * what is between them belongs together, one to one if there are as many on both sides. Nothing is added to the
+ * text: what was not written belongs to the word before it.
  */
 function written(text, spoken) {
-  const from = text.split(/\s+/).filter((word) => /[^\p{P}\s]/u.test(word)), key = (word) => bare(word).toLowerCase();
-  const a = from.map(key), b = spoken.map(key), n = a.length, m = b.length;
-  const same = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-  for (let i = n - 1; i >= 0; i--) {
-    for (let j = m - 1; j >= 0; j--) same[i][j] = a[i] === b[j] ? same[i + 1][j + 1] + 1 : Math.max(same[i + 1][j], same[i][j + 1]);
+  const own = [], out = [];
+  for (const word of text.match(/\S+/g) ?? []) {
+    if (own.length && !/[\p{L}\p{N}]/u.test(word)) own[own.length - 1] += ` ${word}`; // a sign belongs to the word before it
+    else own.push(word);
   }
-  const out = [];
-  for (let i = 0, j = 0; j < m;) {
-    let k = i, l = j; // up to the next word that is in both
-    while (k < n && l < m && a[k] !== b[l]) {
-      if (same[k + 1][l] >= same[k][l + 1]) k++;
-      else l++;
-    }
-    if (k === n || l === m) [k, l] = [n, m];
-    const pairs = k - i === l - j; // as many written as spoken words
-    for (let at = j; at < l; at++) {
-      if (pairs) out.push([from[i + at - j], true]);
-      else out.push([from.slice(i, k).join(' ') || spoken[at], at === l - 1 || i === k]);
-    }
-    if (l < m) out.push([from[k], true]);
-    [i, j] = [k + 1, l + 1];
+  let i = 0, j = 0, early = 0;
+  for (const [k, l, size] of [...runs(own.map(key), spoken), [own.length, spoken.length, 0]]) {
+    const last = out.at(-1), between = own.slice(i, k), n = l - j;
+    if (between.length === n) for (const word of between) out.push([word, 1]);
+    else if (n && between.length) out.push([between.join(' '), n]);
+    else if (n && last) {
+      const [word, ...signs] = last[0].split(' ');
+      if (signs.length) out.splice(-1, 1, [word, last[1]], [signs.join(' '), n]); // so they are read: "Ăn & uống"
+      else last[1] += n;
+    } else if (n) early = n; // there is no word before it
+    else if (last) last[0] = [last[0], ...between].join(' '); // signs that are not read
+    for (const word of own.slice(k, k + size)) out.push([word, 1]);
+    if (early && out.length) [out[0][1], early] = [out[0][1] + early, 0];
+    [i, j] = [k + size, l + size];
   }
   return out;
 }
@@ -150,6 +183,31 @@ export class Language {
       for (let i = 2; i < ids.length; i++) if (this.marks.has(ids[i - 1]) && !this.marks.has(ids[i])) ends.push(i);
       return { ids, ends: [...ends.slice(0, -1), ids.length] };
     });
+    /** As how many words the voice says one that stands alone. */
+    this.groups = remember((word) => this.count(word), 5000);
+    /** What stands in a sentence for each of the words that the voice says: "qwen" is two of them. */
+    this.said = remember((sentence) => {
+      const all = words(sentence).filter((word) => /[\p{L}\p{N}]/u.test(key(word))), keys = all.map(key), total = this.tokens(sentence).ends.length;
+      if (keys.length === total) return keys;
+      let groups = keys.map(this.groups);
+      if (groups.reduce((sum, n) => sum + n, 0) !== total) { // among others, a foreign word may be read in another way than alone
+        let before = 0;
+        groups = all.map((_, i) => {
+          const now = i === all.length - 1 ? total : Math.max(before, Math.min(this.count(all.slice(0, i + 1).join(' ')), total)), n = now - before;
+          before = now;
+          return n;
+        });
+      }
+      const said = keys.flatMap((word, i) => Array(groups[i]).fill(word));
+      return said.length ? said : Array(total).fill('');
+    });
+  }
+
+  /** How many words the voice says for a text. */
+  count(text) {
+    const cut = text.lastIndexOf('<en>') > text.lastIndexOf('</en>') ? `${text}</en>` : text; // the beginning of a sentence
+    const isMark = (id) => !id || this.marks.has(id);
+    return Array.from(this.text.ids(cut)).filter((id, i, ids) => i && isMark(ids[i - 1]) && !isMark(id)).length;
   }
 
   /** The sentence with the pauses that a voice makes on its own; unfinished, only what is settled of it. */
@@ -181,10 +239,10 @@ export class LiveSpeech {
   /**
    * `turn` is a Turn of the engine, and `manner` a voice of core.js: `{ name, mix(mood) -> { vector, colour },
    * moods, sounds, recordings() }`. `sounds` are the names of its sounds; `recordings` gives them once they
-   * have been loaded.
+   * have been loaded. Without `tagged`, brackets are read as they are: "[GẤP] Cần bán nhà".
    */
-  constructor(turn, language, manner, { mood = '', speed = 1, pitch = 0, phrasing = null, markdown = true, pause = SENTENCE_PAUSE, settle = SETTLE } = {}) {
-    Object.assign(this, { turn, language, manner, mood, speed, pitch, phrasing, markdown, settleAfter: settle });
+  constructor(turn, language, manner, { mood = '', speed = 1, pitch = 0, phrasing = null, markdown = true, tagged = true, pause = SENTENCE_PAUSE, settle = SETTLE } = {}) {
+    Object.assign(this, { turn, language, manner, mood, speed, pitch, phrasing, markdown, tagged, settleAfter: settle });
     this.tags = new Tags(manner.moods.length ? [NEUTRAL, ...manner.moods] : [], manner.sounds);
     this.pauses = [pause, pause + PARAGRAPH_PAUSE - SENTENCE_PAUSE];
     this.recorder = new Recorder();
@@ -218,7 +276,7 @@ export class LiveSpeech {
 
   /** Whether there is a tag for a recording in the end of the text together with this. */
   wantsSounds(text) {
-    if (!text.includes(']')) return false;
+    if (!this.tagged || !text.includes(']')) return false;
     const tags = (this.text.slice(-32) + text).matchAll(/\[([^[\]\n]{1,30})\](?!\()/g);
     return [...tags].some(([, tag]) => this.manner.sounds.includes(this.tags.known(tag)));
   }
@@ -233,18 +291,38 @@ export class LiveSpeech {
   /** The rest of the audio: no more text than this will come. */
   *finish(text = '') {
     this.text += text;
-    yield* this.speak(this.sentences(true));
+    yield* this.speak(this.sentences(this.ahead().text));
   }
 
   /**
    * Say what is certain and end it like a phrase, so that silence can follow. The voice stops at the end
    * of the sentence if that has come, else where a sound is wanted, else after the last comma, else
-   * before the last word that often opens a phrase, else after the last word that can end one.
+   * before the last word that often opens a phrase, else after the last word that can end one. Numbers and
+   * foreign words at the end of a sentence are said, too, although more text could still change how they are
+   * read: to wait for it would be worse. With `everything` also those that are not at the end of one.
    */
-  *pause() {
-    const before = [...this.sentences()], last = before.pop();
-    if (!last || last.complete) return;
-    const first = before.reduce((n, s) => n + s.ends.length, this.behind[0]), [text, rest] = this.open, end = SENTENCE_END.exec(rest);
+  *pause(everything = false) {
+    const { made } = this, before = [...this.sentences()], last = before.pop(), [text, rest] = this.open;
+    if (ENDED.test(rest) || (everything && /[\p{L}\p{N}]/u.test(rest))) yield* this.sayAll();
+    else if (last && !last.complete) yield* this.sayPhrase(before, last, text, rest);
+    if (everything && this.made === made) yield* this.sayAll();
+  }
+
+  /** All that is there, as if it was the end of the text. */
+  *sayAll() {
+    const { text, within } = this.ahead(), all = withoutEnd(text, true), { spoken, played } = this;
+    if (!this.marked(`${all}\n\nabc`).endsWith('abc')) return; // inside a program
+    yield* this.speak(this.sentences(all));
+    if (this.spoken === spoken && this.played === played) return;
+    // What has been said is never looked at again: with more text behind it, it could be read otherwise.
+    const { mood } = [...this.parts(this.marked(all), within)].at(-1);
+    Object.assign(this, { aside: this.aside + all.length, behind: [this.spoken, this.played], within: mood, settleAt: this.settleAfter });
+    Object.assign(this, { stopped: true, paused: this.spoken, patience: PAUSE_WAIT, run: null });
+  }
+
+  /** What is certain of the last sentence, up to a good place for a pause. */
+  *sayPhrase(before, last, text, rest) {
+    const first = before.reduce((n, s) => n + s.ends.length, this.behind[0]), end = SENTENCE_END.exec(rest);
     let phrase;
     if (end) {
       const spoken = this.addPauses(this.language.split(closed(text + rest.slice(0, end[0].length))).at(-1)), { ids, ends } = this.language.tokens(spoken);
@@ -261,15 +339,17 @@ export class LiveSpeech {
   /**
    * Speak the text of a source until it ends: `get(seconds)` gives (a promise of) the next piece, null at
    * the end and undefined if none came in time. An empty text means that no more will come for a while:
-   * what is there is spoken at once. `heard` tells how many samples the listener has heard so far. When
-   * that shows that the text is late, a pause is made; START_WAIT, RESERVE and PAUSE_WAIT say when.
+   * what is there is spoken at once. `heard` tells how many samples the listener has heard so far. When that
+   * shows that the text is late, a pause is made: the constants with these names say when.
    */
   async *follow(get, heard, clock) {
     const left = () => (this.made - heard()) / RATE;
     let made = 0, due = 0, idle = true; // idle: nothing can be said before more text comes
+    let stalled = false, came = 0; // it has not come in time, and what is left is not certain; when the last text came
     let looked = 0, cost = 0, unseen = 0; // when the text was last looked at, how long that took, how much has come since
     for (;;) {
       const text = await get(idle ? Infinity : Math.max(due - clock(), 0));
+      if (text !== undefined) [came, stalled] = [clock(), false];
       // To look at a long text takes a while. If there is no hurry, that is not done for every letter.
       if (text && left() > PLENTY && clock() < looked + 20 * cost && unseen < 10000) {
         this.text += text;
@@ -282,13 +362,20 @@ export class LiveSpeech {
           due = clock() + left() + this.patience;
           continue;
         }
-        // First the words that only lack what the decoder looks ahead: their pitch changes by 0.1
-        // semitone at most, and the text may come before the voice has to stop.
-        Object.assign(this, { late: left() <= 0, hurry: true, plenty: false });
-        yield* this.speak(this.sentences());
-        this.hurry = false;
-        if (this.made === made) yield* this.pause();
-        idle = this.made === made;
+        Object.assign(this, { late: left() <= 0, plenty: false });
+        const sentences = [...this.sentences()];
+        if (!stalled && !ENDED.test(this.open[1])) {
+          // First the words that only lack what the decoder looks ahead: their pitch changes by 0.1
+          // semitone at most, and the text may come before the voice has to stop.
+          this.hurry = true;
+          yield* this.speak(sentences);
+          this.hurry = false;
+        }
+        if (this.made === made) yield* this.pause(stalled);
+        if (this.made === made) {
+          due = NUMBER.test(this.text.slice(-20)) ? Math.max(came + NUMBER_WAIT, clock()) : clock() + STALLED;
+          [idle, stalled] = [stalled, true];
+        }
       } else {
         Object.assign(this, { late: left() <= 0, plenty: left() > PLENTY });
         if (text === null) {
@@ -296,7 +383,7 @@ export class LiveSpeech {
           return;
         }
         looked = clock();
-        yield* text === '' ? this.pause() : this.feed(text ?? '');
+        yield* text === '' ? this.pause(true) : this.feed(text ?? '');
         [cost, idle, unseen] = [this.looking, false, 0];
         if (!made) due = clock() + START_WAIT;
       }
@@ -326,7 +413,13 @@ export class LiveSpeech {
 
   /** The plain text, with marks for the tags. */
   marked(text = this.text) {
-    return plain(this.tags.mark(text), this.markdown);
+    return this.tagged ? plain(this.tags.mark(text), this.markdown) : asItIs(text);
+  }
+
+  /** The text that has not been put aside, and the mood that goes on in it if it begins inside a paragraph. */
+  ahead() {
+    const text = this.text.slice(this.aside);
+    return { text, within: /^\s*\n/.test(text) ? null : this.within };
   }
 
   /**
@@ -334,10 +427,10 @@ export class LiveSpeech {
    * comes. It is cut only where both halves on their own are read like the whole, now and later.
    */
   settle() {
-    const text = this.text.slice(this.aside);
+    const { text, within } = this.ahead();
     if (text.length < this.settleAt) return;
     this.settleAt = text.length + this.settleAfter / 2;
-    const parts = [...this.parts(this.marked(text), this.within)], spoken = [this.behind]; // words and sounds after each part
+    const parts = [...this.parts(this.marked(text), within)], spoken = [this.behind]; // words and sounds after each part
     for (const part of parts.slice(0, -1)) { // the last of them is still being written
       const [n, k] = spoken.at(-1), next = [n + this.length(part.text), k + part.sounds.length];
       if (next[0] > this.spoken || next[1] > this.played) break;
@@ -346,7 +439,7 @@ export class LiveSpeech {
     const cuts = Array.from(text.trimEnd().matchAll(CUT), (m) => m.index + m[0].length), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const until = (cut) => {
       const marked = this.marked(text.slice(0, cut)).replace(/\n+$/, '');
-      return { marked, before: [...this.parts(marked, this.within)] };
+      return { marked, before: [...this.parts(marked, within)] };
     };
     let low = 0, high = cuts.length; // the first cut with more before it than has been spoken
     while (low < high) {
@@ -357,15 +450,15 @@ export class LiveSpeech {
     for (const cut of cuts.slice(Math.max(low - 8, 0), low).reverse()) {
       const head = text.slice(0, cut), rest = text.slice(cut), { marked, before } = until(cut), after = this.marked(rest), n = before.length;
       if (!same(before, parts.slice(0, n))) continue;
-      let within = null;
+      let goesOn = null;
       if (head.slice(head.trimEnd().length).includes('\n')) {
         if (!BEGINS.test(after)) continue; // it may still turn out to go on with the line before
       } else {
         if (!GOES_ON.test(rest) || TAGGED.test(marked.split('\n\n').at(-1))) continue;
-        within = parts[n].mood;
+        goesOn = parts[n].mood;
       }
-      if (!same([...this.parts(after, within)], parts.slice(n))) continue;
-      Object.assign(this, { aside: this.aside + cut, behind: spoken[n], within, settleAt: rest.length + this.settleAfter });
+      if (!same([...this.parts(after, goesOn)], parts.slice(n))) continue;
+      Object.assign(this, { aside: this.aside + cut, behind: spoken[n], within: goesOn, settleAt: rest.length + this.settleAfter });
       return;
     }
   }
@@ -413,15 +506,15 @@ export class LiveSpeech {
   }
 
   /**
-   * All that is certain, sentence by sentence: `{ text, ids, ends, pause, complete, mood, sounds, written, inside }`.
+   * All that is certain and has not been put aside, or all of this text from there on if nothing comes after it, sentence
+   * by sentence: `{ text, ids, ends, pause, complete, mood, sounds, written, inside }`.
    * The last word of one that is not complete has no mark and no end yet. `inside`: whether it begins in the
    * middle of a written word.
    */
-  *sentences(final = false) {
-    const begin = performance.now(), rest = this.text.slice(this.aside);
-    // A tag at the very end is the text of a link if "(" follows.
-    const text = this.marked(final ? rest : rest.replace(/\[[^[\]\n]{1,30}\]$/, '')).replace(/\n+$/, '\n');
-    const parts = final ? this.parts(text, this.within) : [...this.parts(text, this.within)];
+  *sentences(whole = null) {
+    const begin = performance.now(), final = whole !== null, { text: rest, within } = this.ahead();
+    const text = this.marked(whole ?? withoutEnd(rest)).replace(/\n+$/, '\n');
+    const parts = final ? this.parts(text, within) : [...this.parts(text, within)];
     this.looking = (performance.now() - begin) / 1000;
     let i = 0;
     for (const { text: part, pause: before, mood, sounds } of parts) {
@@ -431,8 +524,8 @@ export class LiveSpeech {
       const places = sounds.filter(([at]) => at <= end)
         .map(([at, name]) => [Math.min(this.length(part.slice(0, at)), this.length(part.slice(0, end))), name]);
       const all = this.language.split(complete ? part : closed(part.slice(0, end)));
-      let first = 0, pause = before, seen = 0;
-      const spelled = this.spelled(part, all);
+      let first = 0, pause = before;
+      const spelled = this.spelled(complete ? part : part.slice(0, end) + /^\S*/.exec(part.slice(end))[0], all);
       for (const [j, sentence] of all.entries()) {
         const known = complete || j < all.length - 1, settled = this.addPauses(sentence, known), count = words(settled).length;
         // The words after the settled ones are only there because they can change a reading.
@@ -449,7 +542,7 @@ export class LiveSpeech {
         const [light, certainly] = this.lightCommas(ids, known);
         ids = light;
         if (certainly < ids.length) [ids, ends] = [ids.slice(0, certainly), ends.filter((at) => at <= certainly)];
-        const inside = !(spelled[seen - 1]?.[1] ?? true), own = spelled.slice(seen, (seen += words(sentence).length));
+        const inside = !(spelled[first - 1]?.[1] ?? true), own = spelled.slice(first, last);
         yield { text: spoken, ids, ends, pause, complete: known, mood, sounds: here, written: own, inside };
         pause = this.pauses[0];
         first = last;
@@ -460,10 +553,13 @@ export class LiveSpeech {
     }
   }
 
-  /** For every word of these sentences what it stands for in the text. */
+  /** For every word that is said in these sentences [what it stands for in the text, whether it is the last one of that]. */
   spelled(part, sentences) {
     const spoken = sentences.join(' '), last = this.lastSpelled; // the same part has more words once its end is certain
-    if (last?.part !== part || last.spoken !== spoken) this.lastSpelled = { part, spoken, words: written(part, sentences.flatMap(words)) };
+    if (last?.part !== part || last.spoken !== spoken) {
+      const found = written(part, sentences.flatMap(this.language.said));
+      this.lastSpelled = { part, spoken, words: found.flatMap(([word, n]) => Array.from({ length: n }, (_, i) => [word, i === n - 1])) };
+    }
     return this.lastSpelled.words;
   }
 

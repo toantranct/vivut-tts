@@ -27,7 +27,7 @@ from .speaker import Speaker
 log = logging.getLogger("vivut.server")
 Refuse = Callable[[Refused], Response]
 T = TypeVar("T")
-READERS = 2  # texts that are read at the same time, beside those that are spoken
+READERS = 1  # long texts that are read at the same time, beside those that are spoken
 SLICE = 1 << 18  # bytes that a client has to take within the time of ``stall``
 
 
@@ -66,8 +66,8 @@ class Service:
         return speaker
 
     async def read(self, work: Callable[..., T], *arguments: Any) -> T:
-        """Work on a text, in a thread. Only a few at a time: Python lets one thread work after the other, and many that
-        want to would keep everybody waiting, the health check included."""
+        """Work on a long text, in a thread, one after the other. Python lets only one thread work at a time, so more of
+        them would not be ready earlier, but keep everybody else waiting, the health check included."""
         since = await self.readers.take()
         done = asyncio.get_running_loop().run_in_executor(None, work, *arguments)
 

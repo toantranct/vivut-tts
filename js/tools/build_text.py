@@ -3,6 +3,7 @@
     src/vivut/text/textnorm_vi_rules.py                 -> js/src/text/rules.js, translated by python_to_js.py
     phrasing_vi.npz, vocab.json, sounds.npz             -> js/src/text.bin
     the dictionary of sea-g2p for the words.txt.gz      -> js/src/text.bin, the words that JavaScript would misread
+    unmarked.txt, syllables that are often typed bare   -> js/src/text.bin, those that Python reads as if they had their marks
     the sentences of js/test/text.json                  -> the same file, with the ids that Python gives now
 
 The other files of js/src/text are written by hand after the Python functions in PORTED. When one of these
@@ -25,6 +26,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import unicodedata
 import zlib
 from pathlib import Path
 
@@ -45,7 +47,8 @@ DIGESTS = TOOLS / "ported.json"
 # Python functions and constants that a file of js/src/text follows by hand.
 PORTED = {
     "text.js": (split, """MAX_TOKENS CONTEXT_TOKENS LOOKAHEAD_TOKENS MAX_CHARS SENTENCE_PAUSE PARAGRAPH_PAUSE
-        _SENTENCE_END _ENDLESS _pieces _normalize _vi_sentences _cut_long split_vi_text"""),
+        _SENTENCE_END _ENDLESS _MARKUP BLOCK _PROGRAM without_markup _blocks _pieces _normalize _vi_sentences _cut_long split_vi_text"""),
+    "html.js": (split, "HTML_NAMES HTML LINK"),
     "text.js and words.js": (textnorm_vi, """_VIETNAMESE _final_mark normalize_vi read_text _repair_tone_mark _vietnamese_reading _is_english _by_word
         _PLAIN_WORD _plain _prefer_vietnamese phonemize_vi _word_tokens _syllable_tokens _foreign_tokens tokenize_ipa"""),
     "pauses.js": (phrasing, """BEFORE AFTER FAR SHORTEST STRENGTHS HASHES SURELY_NOT _MARKS _TONES _DIGITS
@@ -218,6 +221,11 @@ def exceptions(words: list[str], read: Reader, data: bytes) -> dict[str, Entry]:
     return out
 
 
+def bare(word: str) -> str:
+    """ "việc" as people type it who have no Vietnamese keyboard: "viec". """
+    return "".join(c for c in unicodedata.normalize("NFD", word.replace("đ", "d")) if not unicodedata.combining(c))
+
+
 def parts(text: str, voice: str = "", phrasing: float | None = None) -> list:
     """What Python makes of a text, as js/src/text/text.js gives it."""
     return [[p.pause, p.start, p.stop, p.ids] for p in split.split_vi_text(text, VOCAB, voice, phrasing)]
@@ -253,13 +261,16 @@ def main() -> None:
     net, weights = network(TOOLS / "sounds.npz", vocab)
     breaths, arrays = pauses(phrasing.MODEL)
     read = Reader(vocab)
+    unmarked = (TOOLS / "unmarked.txt").read_text(encoding="utf-8").split()
     header = {
         "vocab": vocab, "links": sorted(textnorm_vi._LINKS), "englishDo": sorted(textnorm_vi._ENGLISH_DO),
         "dotted": sorted(textnorm_vi._DOTTED),
+        "unmarked": " ".join(w for w in unmarked if read(bare(w)) == read(w)),
         "letterNames": read.letter_names(), "network": net, "pauses": breaths,
     }
     sections = {"sounds": weights, **arrays}
-    words = [*"abcdefghijklmnopqrstuvwxyzăâđêôơư", *gzip.decompress((TOOLS / "words.txt.gz").read_bytes()).decode().split()]
+    words = [*"abcdefghijklmnopqrstuvwxyzăâđêôơư", *gzip.decompress((TOOLS / "words.txt.gz").read_bytes()).decode().split(), *map(bare, unmarked)]
+    words = list(dict.fromkeys(words))
     found = exceptions(words, read, pack(header, {**table({}), **sections}))
     sections = {**table(found), **sections}
     data = gzipped(pack(header, sections), sections)

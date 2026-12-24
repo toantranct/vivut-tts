@@ -58,7 +58,7 @@ Danh sách này dựa trên các bản cài sẵn của hai gói phụ thuộc, 
 
 ## CPU và GPU {#cpu}
 
-Để phát trực tiếp, máy phải tạo âm thanh nhanh hơn thời gian thực. Trên một nhân hiệu năng cao của Core i7-13700F, ViVút mất khoảng {{n.python.work}} ms để tạo một giây âm thanh. Nhân tiết kiệm điện của cùng bộ xử lý mất khoảng gấp đôi. Máy chậm hơn 20 lần vẫn đủ nhanh để phát trực tiếp.
+Để phát trực tiếp, máy phải tạo âm thanh nhanh hơn thời gian thực. Trên một máy ảo của GitHub ({{n.speed.cpu}}), ViVút mất khoảng {{n.python.work}} ms để tạo một giây âm thanh bằng một luồng CPU. Trên Core i7-13700F, nhân tiết kiệm điện mất khoảng gấp đôi nhân hiệu năng cao. Máy chậm hơn 20 lần vẫn đủ nhanh để phát trực tiếp.
 
 GPU không giúp chạy nhanh hơn, vì model quá nhỏ.
 

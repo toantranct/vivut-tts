@@ -115,7 +115,7 @@ Most variables have a command-line option of the same name, see `vivut serve --h
 
 ## Estimate capacity {#capacity}
 
-On one core of a Core i7-13700F, ViVút takes about {{n.python.work}} ms to create one second of audio. The CPU cores of virtual machines are often several times slower.
+On a virtual machine of GitHub ({{n.speed.cpu}}), ViVút takes about {{n.python.work}} ms on one CPU thread to create one second of audio. On the slowest virtual machine in the [measurement](/docs/measurements/#github), it takes about {{n.python.slowest}} ms.
 
 To find out the real capacity, run the measuring program from the [source code]({{repository}}) on the server where ViVút will be deployed:
 

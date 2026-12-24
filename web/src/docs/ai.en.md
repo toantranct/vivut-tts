@@ -31,7 +31,7 @@ At every start, `npx` checks the npm registry. On the test computer (Core i7-137
 npm install -g vivut
 ```
 
-Then write `vivut mcp` instead of `npx -y vivut mcp` in the configuration of the assistant. The MCP server is ready after about 0.1 seconds.
+Then write `vivut mcp` instead of `npx -y vivut mcp` in the configuration of the assistant. The MCP server is ready after about 0.2 seconds.
 
 The plugins for Claude Code and Codex and the file `vivut.mcpb` contain the MCP server and do not use `npx`.
 
@@ -148,7 +148,7 @@ Most assistants with MCP support accept a configuration with `mcpServers` like t
 |---|---|
 | `npx -y vivut mcp` | Uses the latest version by itself |
 | `npm install -g vivut` | `npm install -g vivut@latest` |
-| Plugin for Claude Code | `claude plugin update vivut@vivut`, then restart Claude Code |
+| Plugin for Claude Code | `claude plugin marketplace update vivut`, then `claude plugin update vivut@vivut`, then restart Claude Code |
 | Plugin for Codex | `codex plugin marketplace upgrade vivut` |
 | Plugin for VS Code | Run **Chat: Update Plugins** from the Command Palette |
 | File `vivut.mcpb` for Claude Desktop | Download and install it again |

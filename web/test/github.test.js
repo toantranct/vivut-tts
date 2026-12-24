@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { github, measured } from '../src/github.mjs';
+
+const system = (id, times, streams = true) => ({ id, name: id, version: '1.0', runtime: 'NumPy 2', streams, rtf: 1 / times, times_real_time: times, first_sound_ms: 100 / times, memory_mb: 100 });
+const machine = (name, cpu, systems) => ({ machine: name, cpu, cores: 2, threads: 1, sentences: 12, date: '2026-12-24', run: `https://github.com/run/${name}`, systems });
+const RUNS = [machine('ubuntu-latest', 'INTEL(R) XEON(R) PLATINUM 8573C', [system('a', 164), system('b', 14.3, false)]), machine('macos-latest', 'Apple M1 (Virtual)', [system('a', 210)])];
+
+test('the big table has the speeds of the Linux machine', () => {
+  const benchmark = { systems: [{ id: 'b', files_mb: 3 }, { id: 'a' }] };
+  measured(benchmark, RUNS);
+  assert.deepEqual(benchmark.systems[0], { id: 'b', files_mb: 3, runtime: 'NumPy 2', rtf: 1 / 14.3, times_real_time: 14.3, first_sound_ms: 100 / 14.3, memory_mb: 100 });
+  assert.equal(benchmark.cpu, 'Intel Xeon Platinum 8573C');
+  assert.equal(benchmark.run, 'https://github.com/run/ubuntu-latest');
+});
+
+test('a system without numbers stops the build', () => {
+  assert.throws(() => measured({ systems: [{ id: 'c' }] }, RUNS), /ubuntu-latest has no numbers of c/);
+});
+
+test('the tables of all machines name what is missing', () => {
+  const lines = github(RUNS, 'speed', 'vi').split('\n');
+  assert.equal(lines[2], '| a (1.0) | 164 | 210 |');
+  assert.equal(lines[3], '| b (1.0) | 14 | – |');
+  assert.match(lines.at(-1), /không cài hoặc không chạy được/);
+  assert.match(github(RUNS, 'first', 'en'), /\| b \(1\.0\)\u00a0\\\* \| 7 \| – \|/);
+  assert.match(github(RUNS, 'machines', 'vi'), /\| macOS ARM \| Apple M1 \| 2 \| \[24\/12\/2026\]\(https:\/\/github\.com\/run\/macos-latest\) \|/);
+});

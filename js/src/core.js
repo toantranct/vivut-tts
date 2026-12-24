@@ -6,7 +6,8 @@ import { NEEDED, provided } from './files.js';
 import { Language, LiveSpeech } from './live.js';
 import { readSounds } from './sounds.js';
 import { voiceId } from './options.js';
-import { loadText } from './text/text.js';
+import { hasTags } from './tags.js';
+import { cleaned, loadText } from './text/text.js';
 
 export class Core {
   /** `get(name)` gives (a promise of) the bytes of a data file; `step` is called after every part of the work. */
@@ -86,10 +87,11 @@ export class Speech {
     const manner = core.manners.get(voice);
     this.core = core;
     this.manner = manner;
-    this.text = text;
+    this.text = text === null ? null : cleaned(text);
     this.patient = patient;
     this.turn = new Turn(core.engine);
-    this.live = new LiveSpeech(this.turn, core.language, manner, { markdown: text === null, ...options });
+    const tagged = text === null || Boolean(options.mood) || hasTags(this.text);
+    this.live = new LiveSpeech(this.turn, core.language, manner, { markdown: text === null, tagged, ...options });
   }
 
   /** Whether nobody wants more of it. */
@@ -138,8 +140,15 @@ export class Speech {
   async *#sound() {
     const { live } = this;
     if (this.text === null && this.patient) {
-      for (let text; (text = await this.#next(Infinity)) !== null;) yield* live.feed(text ?? '');
-      yield* live.finish();
+      let text = '';
+      for (let more; (more = await this.#next(Infinity)) !== null;) { // signs wait for what follows them: "nữa – học"
+        text += more ?? '';
+        let end = text.length;
+        while (end && !/[\p{L}\p{N}]/u.test(text[end - 1])) end--;
+        yield* live.feed(text.slice(0, end));
+        text = text.slice(end);
+      }
+      yield* live.finish(text);
     } else if (this.text === null) {
       this.pace(0, 0);
       yield* live.follow((seconds) => this.#next(seconds), () => live.made - this.#left() * RATE, now);

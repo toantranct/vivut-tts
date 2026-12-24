@@ -334,13 +334,13 @@ def _ordinal(m: re.Match) -> str:
 
 # "2/9 tới" and "2/3 dân số": words that make a day or a share out of two numbers.
 _DAY_BEFORE = re.compile(
-    r"(?:^|[\s(])(?:ngày|hôm|sáng|trưa|chiều|tối|đêm|khuya|mùng|mồng|rằm|lễ|dịp|nghỉ lễ|sinh nhật|quốc khánh|giải phóng|cách mạng|kỷ niệm|kỉ niệm|giỗ|khai giảng|"
+    r"(?:^|[\s(,;:])(?:ngày|hôm|sáng|trưa|chiều|tối|đêm|khuya|mùng|mồng|rằm|lễ|dịp|nghỉ lễ|sinh nhật|quốc khánh|giải phóng|cách mạng|kỷ niệm|kỉ niệm|giỗ|khai giảng|"
     r"công viên|bệnh viện|quảng trường|đường|phố|phường|chợ|cầu|thứ [2-7]|thứ (?:hai|ba|tư|năm|sáu|bảy)|chủ nhật)(?: nay| qua| mai| này| kia| tới| tuần này| tuần sau)?[\s,:(]*$",
     re.I,
 )
 # After these words the day needs no "ngày".
 _DAY_NAMED = re.compile(
-    r"(?:^|[\s(])(?:ngày|hôm|mùng|mồng|rằm|sáng|trưa|chiều|tối|đêm|khuya|lễ|dịp|nghỉ|kỷ niệm|kỉ niệm|quốc khánh|giải phóng|cách mạng|giỗ|tết|đường|phố|phường|chợ|cầu|"
+    r"(?:^|[\s(,;:])(?:ngày|hôm|mùng|mồng|rằm|sáng|trưa|chiều|tối|đêm|khuya|lễ|dịp|nghỉ|kỷ niệm|kỉ niệm|quốc khánh|giải phóng|cách mạng|giỗ|tết|đường|phố|phường|chợ|cầu|"
     r"công viên|bệnh viện|quảng trường|trước|sau|từ|đến|tới)\s+$", re.I
 )
 _DAY_MAYBE = re.compile(r"(?:^|[\s(])(?:từ|đến|tới|trước|sau|qua|hết|vào|nghỉ|đợt|hạn|hẹn|bắt đầu|kết thúc|khai trương|diễn ra|tổ chức|nay|mai|kia|này|họp|cưới|thi|gặp)[\s,:(]*$", re.I)
@@ -384,7 +384,7 @@ def _date(m: re.Match) -> str:
         return m[0]
     if len(year) == 2:
         year = f"20{year}" if int(year) < 50 else f"19{year}"
-    lead = "" if re.search(r"(?:^|\s)(?:ngày|hôm|mùng|mồng|rằm)\s*:?\s+$", m.string[: m.start()], re.I) else "ngày "
+    lead = "" if re.search(r"(?<!\w)(?:ngày|hôm|mùng|mồng|rằm)\s*:?\s+$", m.string[: m.start()], re.I) else "ngày "
     return f"{lead}{day} tháng {_month(m['month'])} năm {year}"
 
 
@@ -816,6 +816,8 @@ _SHORT_FORMS = {w.lower() for w in (*_ABBREVIATIONS, *_TITLES, *_CHAT, *_SPOKEN,
 # Each row: what the text must have, a pattern, its flags, what is said instead. The order matters.
 # fmt: off
 _RULES: list[tuple[str, str, int, object]] = [
+    # A price in capitals, "GIÁ CHỈ 299.000Đ": the same as with a small letter, before the "Đ" is taken for the letter of a code.
+    ("0 Đ", r"(?<![\w.,])(\d{1,3}(?:[.,]\d{3})+|\d{1,3}000)(\s?)Đ(?!\w|-[A-ZĐ])", 0, r"\1\2đ"),
     ("⁰", r"(?<=\d)\s?⁰(?!\s*=)", 0, "°"),  # "25⁰C"
     # Small digits below and above the line: "H₂SO₄", "Al³⁺", "10⁻³".
     ("₀₁₂₃₄₅₆₇₈₉", r"\blog\s?([₀₁₂₃₄₅₆₇₈₉]+)\s?", re.I, lambda m: f"lốc cơ số {_below(m[1])} của "),
@@ -1185,17 +1187,22 @@ _RULES: list[tuple[str, str, int, object]] = [
     ("0", r"(?<![\w.,/-])(?P<town>[1-9]\d)\s?-?\s?(?P<series>[A-ZĐ]{1,2}\d?)\s?[-– ]?\s?(?P<first>\d{3})\.(?P<last>\d\d)(?!\w|[.,]\d)", 0, _plate),
     ("XxỂể 0", r"\b(?P<lead>(?i:biển(?:\s+số|\s+kiểm soát|\s+số xe)?|biển kiểm soát|xe)\s*:?\s+)(?P<town>[1-9]\d)\s?-?\s?(?P<series>[A-ZĐ]{1,2}\d?)\s?[- ]\s?(?P<first>\d{4,5})(?P<last>)(?!\w|[.,]\d)",
      0, lambda m: m["lead"] + _plate(m)),
+    ("0", r"\b(?P<lead>(?i:bien (?:so|kiem soat)(?: xe)?)\s*:?\s+)(?P<town>[1-9]\d)\s?-?\s?(?P<series>[A-Z]{1,2}\d?)\s?[- ]\s?(?P<first>\d{4,5})(?P<last>)(?!\w|[.,]\d)", 0, lambda m: m["lead"] + _plate(m)),
     ("0", r"(?<![\w.,/-])(?P<town>[1-9]\d)\s?-?(?P<series>[A-ZĐ]\d)\s?[- ]\s?(?P<first>\d{4,5})(?P<last>)(?!\w|[.,]\d)", 0, _plate),
     ("-/–", r"(\d[\d. ]{7,}\d)\s?[/–-]\s?(?=0\d[\d. ]{7,})", 0, r"\1, "),
     ("0", r"(?<![\w.,/-])(?:\(\+?84\)|\+84|\(0\d{1,3}\)|\(84[-. ]?\d{2}\)|0\d{1,4}|84(?=[-. ]\d{3}))(?:[\s.-]?\d{2,4}){2,4}(?!\w|[.,-]\d)", 0, _phone),
     ("89 1", r"(?<![\w.,/-])(?<!năm )(1[89]00)((?:[\s.-]?\d{2,6}){1,3})(?!\w|[.,]\d)", 0, _service),
-    ("0", r"\b((?:gọi|gọi số|hotline|tổng đài|đường dây nóng|đầu số|số máy lẻ|máy lẻ|nhánh|nhấn phím|soạn tin gửi|gửi tới số|gửi đến số|gửi)(?:\s+(?:số|tới|đến))?:?\s+)(\d{3,6})\b(?![.,/]?\d|\s*(?:nghìn|ngàn|triệu|đồng|việt nam đồng|đ\b|k\b|người|cái|kg|g\b|m\b))",
+    ("0", r"\b((?:gọi|gọi số|hotline|tổng đài|tong dai|đường dây nóng|đầu số|số máy lẻ|máy lẻ|nhánh|nhấn phím|soạn tin gửi|gửi tới số|gửi đến số|gửi)(?:\s+(?:số|tới|đến))?:?\s+)(\d{3,6})\b(?![.,/]?\d|\s*(?:nghìn|ngàn|triệu|đồng|dong\b|việt nam đồng|đ\b|k\b|người|cái|kg|g\b|m\b))",
      re.I, _digits),
     ("1 ÔôẢảỌọỎỏỐốỨứỮữ", r"\b((?:gọi|số|cảnh sát|cấp cứu|cứu hỏa|cứu hoả|chữa cháy|công an):?\s+)(11[1-5])((?:\s*(?:/|,|và|hoặc|hay)\s*11[1-5])*)\b(?![.,/]?\d)", re.I,
      lambda m: m[1] + _spell(m[2]) + re.sub(r"11[1-5]", lambda d: _spell(d[0]), m[3]).replace("/", ", ")),
     ("0", r"\b((?:mã(?:\s+(?:số|xác nhận|xác minh|xác thực|bưu chính|đơn|hàng|vận đơn|giảm giá|khuyến mãi|sinh viên|học sinh|nhân viên|khách hàng|thuế|otp|pin|vạch|đặt chỗ|đặt phòng|"
      r"giao dịch|hồ sơ|vùng))*|otp|mật khẩu|pin|cccd|cmnd|căn cước công dân|chứng minh nhân dân|tài khoản|số thẻ|thẻ|đuôi|căn cước|hộ chiếu|imei|pass|số báo danh|sê ri|serial|"
-     r"mã số thuế|đơn hàng|hoá đơn|hóa đơn|số tài khoản)(?:\s+của\s+(?:quý khách|[^\s\d]+))?(?:\s+(?:là|số)|\s*:)*\s+)(\d{4,}(?:[\s.-]\d{2,6})*)\b(?!\s*(?:đồng|việt nam đồng|đ\b|VND|nghìn|triệu|người))",
+     r"mã số thuế|đơn hàng|hoá đơn|hóa đơn|số tài khoản)(?:\s+của\s+(?:quý khách|[^\s\d]+))?(?:\s+(?:là|số)|\s*:)*\s+)(\d{4,}(?:[\s.-]\d{2,6})*)\b(?!\s*(?:đồng|việt nam đồng|đ\b|VND|nghìn|triệu|người|mah\b))",
+     re.I, _digits),
+    # The same without marks, as banks and shops write. Never "ma" or "the" alone: they are "mà", "má", "thế" as well.
+    ("0", r"\b((?:ma (?:otp|pin|xac nhan|xac minh|xac thuc|don hang|van don|giao dich|khach hang|dat cho|dat phong|so thue)|otp|mat khau|so tai khoan|stk|so dien thoai|sdt|"
+     r"the (?:tin dung|ghi no|atm) (?:so|duoi))(?: cua (?:quy khach|ban|anh|chi|em|minh|shop))?(?: (?:la|so)|\s*:)*\s+)(\d{4,}(?:[\s.-]\d{2,6})*)\b(?![.,]\d|\s*(?:dong|đồng|việt nam đồng|d|đ|vnd|k|nghin|ngan|trieu|nguoi|mah)\b)",
      re.I, _digits),
     ("Ãã 0 Àà", r"(\bmã\b[^,;!?\n]{0,40}?\slà:?\s+)(\d{4,8})\b(?!\s*(?:đồng|việt nam đồng|đ\b|VND|nghìn|triệu|người)|[.,]\d)", re.I, _digits),
     ("0 Ll", r"(?<![\w.,/-])()(\d{4,8})(?=\s+(?:la|là)\s+(?:ma|mã|otp|mat khau|mật khẩu|số)\b)", re.I, _digits),
@@ -1584,7 +1591,8 @@ def expand(text: str) -> str:
 
 def repair(expanded: str, normalized: str) -> str:
     """Fix sea-g2p's output: the letter P is "pê", not "phê", and month 4 is "tháng tư"."""
-    for word in set(re.findall(rf"\b[{_UPPER}]*P[{_UPPER}]*\b", expanded)):
+    # The longest first: "MPEG" is a part of "MPEGPS". (The order of a set changes with every start of Python.)
+    for word in sorted(set(re.findall(rf"\b[{_UPPER}]*P[{_UPPER}]*\b", expanded)), key=len, reverse=True):
         names = [_LETTERS.get(c, "") if c != "P" else "phê" for c in word]
         if all([n != "" for n in names]):
             spelled = " ".join(names)

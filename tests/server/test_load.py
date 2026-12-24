@@ -284,6 +284,7 @@ def test_many_texts_to_read_keep_nobody_waiting(serve):
             began = time.monotonic()
             assert server.health()["status"] == "ok"
             longest = max(longest, time.monotonic() - began)
+            assert server.ask(CLOUD, BODIES[CLOUD]).status == 200  # requests of others do not stand in the line of the texts
         # As many threads as there are texts would keep it waiting nearly until the end.
         assert {a.result().status for a in asked} <= {200, 429} and longest < max((time.monotonic() - start) / 3, 1), longest
         assert server.service.readers.busy == server.service.readers.waiting == 0

@@ -1,8 +1,9 @@
 /**
- * The comparison of speed on the machines of GitHub, as tables in Markdown: {{github:machines}}, {{github:speed}} and
- * {{github:first}}. The numbers come from benchmarks/speed/systems.py by way of tools/github.mjs. Without numbers there
- * is nothing to show, and what stands between {{if github}} and {{end}} is left out.
+ * The comparison of speed, measured by benchmarks/speed/systems.py on the machines of GitHub and put into
+ * src/data/github.json by tools/github.mjs. All speeds of the site come from there: one machine is the source of the big
+ * table, and {{github:machines}}, {{github:speed}} and {{github:first}} are tables in Markdown of all of them.
  */
+const SOURCE = 'ubuntu-latest';
 const MACHINES = {
   'ubuntu-latest': 'Linux x64', 'ubuntu-24.04-arm': 'Linux ARM', 'windows-latest': 'Windows x64', 'macos-latest': 'macOS ARM', 'macos-15-intel': 'macOS Intel',
 };
@@ -14,7 +15,19 @@ const WORDS = {
 export const machineOrder = (one) => Object.keys(MACHINES).indexOf(one.machine);
 const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 /** "AMD EPYC 7763 64-Core Processor" and "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz" without what says nothing */
-const processor = (name) => name.replace(/\((?:R|TM|Virtual)\)| CPU\b| Processor\b| \d+-Core\b| @.*/g, '').replace(/ +/g, ' ').trim();
+const processor = (name) => name.replace(/\((?:R|TM|Virtual)\)| CPU\b| Processor\b| \d+-Core\b| @.*/g, '').replace(/ +/g, ' ').trim()
+  .replace(/\b(INTEL|XEON|PLATINUM|GOLD)\b/g, (word) => word[0] + word.slice(1).toLowerCase());
+
+/** Gives `benchmark` (src/data/benchmark.json) the speeds of its systems and tells how they were measured. */
+export function measured(benchmark, runs) {
+  const { systems, cpu, threads, sentences, date, run } = runs.find(({ machine }) => machine === SOURCE);
+  for (const one of benchmark.systems) {
+    const found = systems.find(({ id }) => id === one.id);
+    if (!found) throw new Error(`src/data/github.json: ${SOURCE} has no numbers of ${one.id}`);
+    for (const key of ['rtf', 'times_real_time', 'first_sound_ms', 'memory_mb', 'runtime']) one[key] = found[key];
+  }
+  Object.assign(benchmark, { cpu: processor(cpu), threads, sentences, date, run });
+}
 const table = (head, rows, right) => [head, head.map((_, i) => (i && right ? '---:' : '---')), ...rows].map((cells) => `| ${cells.join(' | ')} |`).join('\n');
 
 /** `runs` is src/data/github.json, `what` one of "machines", "speed" and "first". */

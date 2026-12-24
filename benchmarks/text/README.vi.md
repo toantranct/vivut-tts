@@ -62,8 +62,9 @@ Cần lưu ý:
 - "Để nguyên" là giữ nguyên văn bản: chừng ấy câu vốn đã đúng mà không cần làm gì.
 - Hai cách đọc được thêm vào khi soát phần giữ kín, trước lúc chạy: "two" bên cạnh "tu" trong "B2B", và "lun" bên cạnh "luôn" ở chỗ người viết gõ "lun". Không có chúng thì ViVút đúng ít hơn hai câu và sea-g2p ít hơn một câu.
 - Những gì ViVút còn đọc sai ở phần này: "2k8" chỉ người sinh năm 2008, vị trí trong video ("3:50"), mã như `*101#`, số điện thoại viết cách nhóm như một số lớn, tên người dùng, "sắt(III)", và "nhiềuuu" có thêm chữ.
-- Sau lần chạy đó, người phụ trách dự án chốt lại hai cách đọc: "VND" nay đọc là "việt nam đồng", biển số xe đọc không có "chấm". Bộ câu vốn đã chấp nhận cả hai cách nên không thêm cách đọc nào. Từ đó tệp quy tắc có
-  SHA-256 `e20acf1cfd3d2f072aa555b051aa3bb7c11504d8965047fd7a722d78f9e30a61`; các con số ở trên vẫn là của lần chạy duy nhất.
+- Sau lần chạy đó, người phụ trách dự án chốt lại hai cách đọc: "VND" nay đọc là "việt nam đồng", biển số xe đọc không có "chấm". Bộ câu vốn đã chấp nhận cả hai cách nên không thêm cách đọc nào.
+- Các lỗi sửa sau đó, với tiếng Việt gõ không dấu ("Ma OTP cua ban la 482913") và giá tiền như "299.000Đ", không làm đổi câu nào trong phần giữ kín. Tệp quy tắc hiện có
+  SHA-256 `a6083437f319d5767934b02baa1bdcd7aaa0cad149ea4846fd1712696ce1742d`; các con số ở trên vẫn là của lần chạy duy nhất.
 
 Chưa đo: *vinorm* chỉ chạy trên Linux và chỉ miễn phí cho mục đích phi thương mại; *NeMo text processing* cần pynini, thư viện này không có bản cho Windows, nơi thực hiện phép đo. *soe-vinorm* tải trọng số từ mạng dưới dạng
 pickle của Python, loại tệp có thể chạy mã bất kỳ. Nếu bạn chạy được một trong số đó, chương trình dưới đây nhận kết quả của nó.

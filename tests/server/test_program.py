@@ -51,9 +51,9 @@ class Program(Server):
         else:
             os.killpg(self.process.pid, signal.SIGKILL)
 
-    def interrupt(self) -> None:
-        """What Ctrl+C or a service manager does."""
-        self.process.send_signal(signal.CTRL_BREAK_EVENT if os.name == "nt" else signal.SIGINT)
+    def interrupt(self, how: str = "SIGINT") -> None:
+        """What Ctrl+C does, or `docker stop` and a service manager with SIGTERM."""
+        self.process.send_signal(signal.CTRL_BREAK_EVENT if os.name == "nt" else getattr(signal, how))
 
 
 @contextlib.contextmanager
@@ -141,7 +141,8 @@ def test_idle_means_idle():
         assert worked(pid) - before < 0.2
 
 
-def test_the_end_while_streams_are_running():
+@pytest.mark.parametrize("how", ["SIGINT", pytest.param("SIGTERM", marks=pytest.mark.skipif(os.name == "nt", reason="Windows has no SIGTERM"))])
+def test_the_end_while_streams_are_running(how):
     """Who is being served gets everything, conversations are closed with a reason, and then the program is gone."""
     with program() as p:
         connection = http.client.HTTPConnection("127.0.0.1", p.port, timeout=30)
@@ -152,7 +153,7 @@ def test_the_end_while_streams_are_running():
         with connect(f"{p.ws}/v1/stream") as talk:
             talk.recv()
             began = time.monotonic()
-            p.interrupt()
+            p.interrupt(how)
             with pytest.raises(ConnectionClosed) as closed:
                 talk.recv(10)
             assert closed.value.rcvd is None or closed.value.rcvd.code in (1001, 1012)
@@ -160,9 +161,9 @@ def test_the_end_while_streams_are_running():
             size += len(data)
             time.sleep(0.002)
         assert size > 3_000_000
-        p.process.wait(15)
-        assert time.monotonic() - began < 15
+        assert p.process.wait(15) == 0 and time.monotonic() - began < 15
         assert "Traceback" not in p.written() and "Error" not in p.written(), p.written()
+        assert "Finished server process" in p.written()  # the last line
         with pytest.raises(OSError):
             p.health()
 
@@ -217,16 +218,42 @@ def test_neither_keys_nor_addresses_in_the_log():
         assert "Finished server process" in p.written()
 
 
-def test_several_processes():
+@pytest.mark.parametrize("how", ["SIGINT", pytest.param("SIGTERM", marks=pytest.mark.skipif(os.name == "nt", reason="Windows has no SIGTERM"))])
+def test_several_processes(how):
     with program("--workers", "2", VIVUT_API_KEY="geheim", VIVUT_MAX_CHARS="50") as p:
         body = BODIES[SPEECH]
         for _ in range(20):
             assert p.ask(SPEECH, body, authorization="Bearer geheim").status == 200
             assert p.ask(SPEECH, body).status == 401  # the settings are those of all processes
             assert p.ask(SPEECH, {**body, "input": "a" * 51}, authorization="Bearer geheim").status == 400
-        p.interrupt()
+        p.interrupt(how)
         p.process.wait(20)
         assert "Traceback" not in p.written()
+
+
+@pytest.mark.skipif(os.name != "nt", reason="only Windows has such consoles")
+def test_the_end_of_workers_spares_other_programs():
+    """This runs in a hidden console of its own. If it went wrong here, the shell that runs the tests would be gone."""
+    code = """
+import signal, socket, subprocess, sys, time, urllib.request
+signal.signal(signal.SIGBREAK, signal.SIG_IGN)
+other = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(300)"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+for _ in range(4):
+    with socket.socket() as s: s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]
+    server = subprocess.Popen([sys.executable, "-m", "vivut", "serve", "--quiet", "--port", str(port), "--workers", "2"], creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    while True:
+        try: urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2); break
+        except OSError: time.sleep(0.1)
+    server.send_signal(signal.CTRL_BREAK_EVENT)
+    began = time.monotonic(); server.wait(60); time.sleep(0.3)
+    print(round(time.monotonic() - began), "s,", "spared" if other.poll() is None else "HIT", flush=True)
+other.kill()
+"""
+    done = subprocess.run([sys.executable, "-c", code], env={**os.environ, "PYTHONPATH": SOURCE}, creationflags=subprocess.CREATE_NO_WINDOW,
+                          capture_output=True, text=True, timeout=300)
+    assert done.stdout.count("spared") == 4, done.stdout + done.stderr
+    # By themselves in about a second. One that was not there yet when the signal came is ended after 15 seconds.
+    assert sorted(int(line.split()[0]) for line in done.stdout.splitlines())[1] < 10, done.stdout
 
 
 def run(*options: str, **environment: str) -> subprocess.CompletedProcess[str]:
@@ -277,13 +304,11 @@ def test_greeting_and_warning():
 
 
 def test_only_the_cores_that_are_allowed_count(monkeypatch):
-    from vivut.server import Settings
+    from vivut.server import Settings, settings
 
-    monkeypatch.setattr(os, "sched_getaffinity", lambda pid: {0, 1, 5}, raising=False)
-    assert Settings().turns == 6 and Settings(parallel=9).turns == 9
-    monkeypatch.delattr(os, "sched_getaffinity")
-    monkeypatch.setattr(os, "cpu_count", lambda: 64)
-    assert Settings().turns == 32
+    for cores, turns in ((1, 4), (3, 6), (64, 32)):
+        monkeypatch.setattr(settings, "usable_cores", lambda cores=cores: cores)
+        assert Settings().turns == turns and Settings(parallel=9).turns == 9
 
 
 def test_settings_from_the_environment():

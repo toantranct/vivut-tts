@@ -11,15 +11,15 @@ export const fence = (code, language = '') => `\`\`\`${language}\n${code}\n\`\`\
 
 const WORDS = {
   vi: { program: 'Chương trình', right: 'Câu đúng', share: 'Tỷ lệ (khoảng tin cậy 95%)', from: 'Nguồn', all: 'Mọi trang ở dạng Markdown', written: 'Viết', read: 'Đọc', system: 'Hệ thống', speed: 'Tốc độ so với thời gian thực (lần)', first: 'Độ trễ (ms)', memory: 'Bộ nhớ (MB)', files: 'Tệp model (MB)',
-    runtime: 'Môi trường chạy', licence: 'Giấy phép', quiet: 'Yên tĩnh: % âm tiết nhận sai (khoảng tin cậy 95%)', noise: 'Tiếng ồn to bằng giọng đọc: % âm tiết nhận sai (khoảng tin cậy 95%)', provisional: 'Số liệu tạm thời.' },
+    runtime: 'Môi trường chạy', licence: 'Giấy phép', quiet: 'Yên tĩnh: % âm tiết nhận sai (khoảng tin cậy 95%)', noise: 'Tiếng ồn to bằng giọng đọc: % âm tiết nhận sai (khoảng tin cậy 95%)', measured: 'Đo trên' },
   en: { program: 'Program', right: 'Correct sentences', share: 'Share (95% confidence interval)', from: 'Source', all: 'All pages as Markdown', written: 'Written', read: 'Read', system: 'System', speed: 'Speed relative to real time (times)', first: 'First audio (ms)', memory: 'Memory (MB)', files: 'Model files (MB)',
-    runtime: 'Runtime', licence: 'Licence', quiet: 'Quiet: % of syllables misheard (95% confidence interval)', noise: 'Noise as loud as the voice: % of syllables misheard (95% confidence interval)', provisional: 'Provisional values.' },
+    runtime: 'Runtime', licence: 'Licence', quiet: 'Quiet: % of syllables misheard (95% confidence interval)', noise: 'Noise as loud as the voice: % of syllables misheard (95% confidence interval)', measured: 'Measured on' },
 };
 
 /** The comparison of speed. */
 export function speedTable(data, lang) {
   const t = WORDS[lang], n = (x) => x.toLocaleString(lang, { maximumFractionDigits: 3 }), rows = [...data.systems].sort((a, b) => b.times_real_time - a.times_real_time);
-  return `${data.provisional ? `${t.provisional}\n\n` : ''}${table([t.system, t.speed, 'RTF', t.first, t.memory, t.files, t.runtime, t.licence],
+  return `${t.measured} ${data.cpu}, ${data.date}: ${data.run}\n\n${table([t.system, t.speed, 'RTF', t.first, t.memory, t.files, t.runtime, t.licence],
     rows.map((o) => [o.name, n(o.times_real_time), n(o.rtf), n(o.first_sound_ms), n(o.memory_mb), n(Number(o.files_mb.toFixed(1))), o.runtime, o.licence[lang] ?? o.licence]))}`;
 }
 

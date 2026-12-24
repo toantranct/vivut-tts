@@ -51,7 +51,7 @@ The REST API is compatible with the APIs of OpenAI, Google Cloud Text-to-Speech 
 
 ## Features
 
-- The model is inside the package: 3.8 MB for Python, 1.3 MB for browsers. It needs no GPU, no API key and no network at run time.
+- The model is inside the package: 3.8 MB for Python (the download with its dependencies, ONNX Runtime, NumPy and a dictionary, is about 62 to 77 MB), 1.3 MB for browsers. It needs no GPU, no API key and no network at run time.
 - Four voices: `mai-anh` (female, North), `duc-tri` (male, North), `kim-thanh` (female, South), `adam` (male, South).
 - Reads numbers, dates, times, units, addresses and abbreviations, for example "Giá 1,5tr/tháng, hẹn 7h30 T2 ngày 25/12 tại Q.1".
 - Streaming from an LLM: `tts.stream()` takes the stream of OpenAI, Gemini, Anthropic or a local model as it is, and creates audio while the LLM is still answering.
@@ -70,6 +70,7 @@ Measured on 24 December 2026 on one CPU thread of an Intel Core i7-13700F. The l
 | Piper vais1000 medium | ×9.0 | 351 ms | 63 MB | 3.9% | 22.1% |
 | VieNeu-TTS v3 Turbo int8 | ×1.6 | 378 ms | 211 MB | 2.5% | 12.4% |
 
+- First audio: ViVút and VieNeu-TTS were timed while they stream, so it is the first piece; the other three systems were timed with whole sentences.
 - The speeds are provisional: other tasks were running during the test.
 - Compared sentence by sentence, the difference in clarity to tiny-voca-vi 0.2.1 and VieNeu-TTS v3 Turbo int8 is within the margin of error of at least one of the two recognition models (Whisper large-v3 and PhoWhisper).
 - Both recognition models also helped to sort the training data of ViVút, so the results may favour ViVút.

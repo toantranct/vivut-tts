@@ -4,7 +4,7 @@ description: Độ rõ và tốc độ của ViVút so với các hệ thống �
 ---
 # Kết quả đo
 
-Trang này so sánh độ rõ và tốc độ của ViVút với các hệ thống đọc tiếng Việt khác. Các phép đo được thực hiện ngày {{date}} trên một máy Windows dùng Core i7-13700F. Chương trình đo nằm trong [kho mã nguồn]({{repository}}).
+Trang này so sánh độ rõ và tốc độ của ViVút với các hệ thống đọc tiếng Việt khác. Các phép đo được thực hiện ngày {{date}}. Chương trình đo nằm trong [kho mã nguồn]({{repository}}).
 
 ## Độ rõ {#clarity}
 
@@ -40,7 +40,7 @@ Khi so từng câu, chênh lệch giữa ViVút và các hệ thống sau nằm 
 
 ## Tốc độ {#speed}
 
-Mỗi hệ thống đọc cùng {{n.speed.sentences}} câu, từ ngắn đến dài, trên cùng một máy. Các hệ thống đọc luân phiên từng câu, nên tải của máy ảnh hưởng đến mọi hệ thống như nhau. Mỗi câu được đọc ba lần và lấy lần nhanh nhất. Số trong bảng là trung vị của các câu.
+Mỗi hệ thống đọc cùng {{n.speed.sentences}} câu, từ ngắn đến dài, trên cùng một máy ảo Linux của GitHub. Các hệ thống đọc luân phiên từng câu, nên tải của máy ảnh hưởng đến mọi hệ thống như nhau. Mỗi câu được đọc ba lần và lấy lần nhanh nhất. Số trong bảng là trung vị của các câu.
 
 Mọi hệ thống chỉ được dùng **một luồng CPU**. Các hệ thống khác chạy nhanh hơn khi có nhiều luồng. Hệ thống có bản ONNX chạy trên cùng một phiên bản ONNX Runtime, sanoTTS chạy bằng chương trình NumPy của chính dự án đó.
 
@@ -50,10 +50,9 @@ Hệ thống không hỗ trợ streaming phải tạo xong cả câu mới có �
 
 Trang [Yêu cầu hệ thống](/docs/devices/) có nút đo tốc độ trên thiết bị của bạn.
 
-{{if github}}
 ### Đo lại trên máy của GitHub {#github}
 
-Phép đo này cũng chạy trên các máy ảo của GitHub. Chương trình [benchmarks/speed/systems.py]({{repository}}/blob/main/benchmarks/speed/systems.py) cài từng hệ thống từ nguồn công khai, rồi đo theo cách ở trên với cùng {{n.speed.sentences}} câu.
+Phép đo ở trên được lặp lại trên các loại máy ảo khác của GitHub. Chương trình [benchmarks/speed/systems.py]({{repository}}/blob/main/benchmarks/speed/systems.py) cài từng hệ thống từ nguồn công khai rồi đo trên từng máy.
 
 {{github:machines}}
 
@@ -72,7 +71,6 @@ git clone {{repository}}
 cd vivut-tts
 python benchmarks/speed/systems.py
 ```
-{{end}}
 
 ## Chuẩn hoá văn bản {#text}
 

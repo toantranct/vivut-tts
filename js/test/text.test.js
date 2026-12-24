@@ -30,6 +30,7 @@ test('texts as they are spoken', () => {
     ['[cười] Thôi, chờ [nghỉ 1s][vui] nhé.', 'thôi, chờ nhé.'], ['[GẤP] Cần bán nhà', 'gấp, cần bán nhà.'],
     ['<b>Xin</b> chào<br/>bạn', 'xin chào bạn.'], ['x<y và y>z', 'ích nhỏ hơn y và y lớn hơn dét.'],
     ['# Đầu đề\n\n- **một**\n- [hai](https://vivut.org)', 'đầu đề.\nmột.\nhai.'],
+    ['- Cam', 'cam.'], ['… Lan', 'lan.'], [', house', 'house.'], ['Is it 5?', 'is it five?'], // no word more than there is
     ['', ''], ['😊', ''], ['...', ''],
   ]) assert.equal(text.normalize(written), spoken);
 });

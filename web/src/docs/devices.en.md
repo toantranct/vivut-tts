@@ -58,7 +58,7 @@ The list follows from the prebuilt versions of two dependencies, [ONNX Runtime](
 
 ## CPU and GPU {#cpu}
 
-For live playback, a device has to create audio faster than real time. On one performance core of a Core i7-13700F, ViVút takes about {{n.python.work}} ms to create one second of audio. An efficiency core of the same processor takes about twice as long. A computer that is 20 times slower is still fast enough for live playback.
+For live playback, a device has to create audio faster than real time. On a virtual machine of GitHub ({{n.speed.cpu}}), ViVút takes about {{n.python.work}} ms on one CPU thread to create one second of audio. On a Core i7-13700F, an efficiency core takes about twice as long as a performance core. A computer that is 20 times slower is still fast enough for live playback.
 
 A GPU does not make it faster, because the model is too small.
 

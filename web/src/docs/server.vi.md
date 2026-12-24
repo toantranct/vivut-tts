@@ -115,7 +115,7 @@ Hầu hết biến có tuỳ chọn cùng tên ở dòng lệnh, xem `vivut serv
 
 ## Ước tính công suất {#capacity}
 
-Trên một nhân Core i7-13700F, ViVút mất khoảng {{n.python.work}} ms để tạo một giây âm thanh. Nhân CPU của máy ảo thường chậm hơn vài lần.
+Trên một máy ảo của GitHub ({{n.speed.cpu}}), ViVút mất khoảng {{n.python.work}} ms để tạo một giây âm thanh bằng một luồng CPU. Trên máy ảo chậm nhất trong [phép đo](/docs/measurements/#github), con số này là khoảng {{n.python.slowest}} ms.
 
 Để biết công suất thực tế, chạy chương trình đo trong [mã nguồn]({{repository}}) ngay trên máy chủ sẽ triển khai:
 

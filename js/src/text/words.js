@@ -22,6 +22,8 @@ export class Words {
     // "ChatGPT do OpenAI làm ra", "từ Windows sang Linux", but "made in China".
     this.links = new Set(data.links);
     this.englishDo = new Set(data.englishDo); // the neighbours of the English "do": "just do it"
+    // Vietnamese typed without its marks: "viec" is read as "việc". Where rules are enough, the word is not in this list.
+    this.unmarked = new Map(data.unmarked.split(' ').map((word) => [word.replaceAll('đ', 'd').normalize('NFD').replace(/\p{M}/gu, ''), word]));
     this.space = this.vocab[' '];
     this.data = data;
     this.cache = new Map();
@@ -61,7 +63,7 @@ export class Words {
   }
 
   read(word) {
-    const [kind, vi, en] = this.exceptions.get(word) ?? [0], tokens = syllable(word);
+    const [kind, vi, en] = this.exceptions.get(word) ?? [0], tokens = syllable(this.unmarked.get(word) ?? word);
     const spelled = tokens?.map((t) => this.vocab[t]);
     const rest = () => { // no syllable
       const glued = /[^\x00-\x7f]/.test(word) ? this.glued(word) : null;
@@ -208,7 +210,7 @@ export class Words {
   }
 }
 
-/** Words that are in both languages follow the nearest word that is in one of them. */
+/** Words that are in both languages follow the nearest word that is in one of them, and those side by side do it together. */
 function choose(tokens) {
   const nearest = (at, step) => { // the language on this side, and how far away it is
     for (let i = at + step, away = 1; tokens[i]; i += step) {
@@ -225,10 +227,9 @@ function choose(tokens) {
     let end = i;
     while (tokens[end]?.known && !tokens[end].language) end++;
     const letters = tokens.slice(i, end).every((t) => t.text.length === 1);
-    for (; i < end; i++) {
-      const [left, l] = nearest(i, -1), [right, r] = nearest(i, 1);
-      tokens[i].language = (l !== r ? (l < r ? left : right) : !letters && (left === 'en' || right === 'en') ? 'en' : right)
-        || (alone || tokens.some((t) => t.language === 'vi') ? 'vi' : 'en');
-    }
+    const [left, l] = nearest(i, -1), [right, r] = nearest(end - 1, 1);
+    const language = (l !== r ? (l < r ? left : right) : !letters && (left === 'en' || right === 'en') ? 'en' : right)
+      || (alone || tokens.some((t) => t.language === 'vi') ? 'vi' : 'en');
+    for (; i < end; i++) tokens[i].language = language;
   }
 }

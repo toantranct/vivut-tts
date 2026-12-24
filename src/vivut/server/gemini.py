@@ -14,6 +14,7 @@ streaming and voices (https://aistudio.google.com/docs/speech-generation, read o
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import json
 import re
@@ -258,7 +259,7 @@ async def generate(request: Request) -> Response:
     if method not in ("generateContent", "streamGenerateContent"):
         raise Refused("not found", "Method not found.")
     stream = method.startswith("stream")
-    lines, kind, rate, bits = await service.read(_generate, service, name, await read_json(request))
+    lines, kind, rate, bits = await asyncio.to_thread(_generate, service, name, await read_json(request))
     if kind.endswith("?"):  # nobody asked for a format
         kind = "AUDIO_L16" if stream else kind[:-1]
     form, media, usual = _KINDS[kind]
@@ -402,7 +403,7 @@ def _said(content: Any) -> Iterator[tuple[str, str, str]]:
 async def interact(request: Request) -> Response:
     """POST /v1beta/interactions"""
     service, body = service_of(request), await read_json(request)
-    return await service.read(_interact, service, body)
+    return await asyncio.to_thread(_interact, service, body)
 
 
 def _interact(service: Service, body: dict[str, Any]) -> Response:

@@ -182,6 +182,7 @@ test('when the text stops, a pause is made at the best place', () => {
     ['Hôm nay trời đẹp nên mình', 'Hôm nay trời đẹp'],
     ['Hôm nay trời đẹp như mơ', 'Hôm nay trời đẹp'],
     ['Hôm nay trời đẹp quá. Mai', 'Hôm nay trời đẹp quá.'],
+    ['Hôm nay mình dùng Google. ', 'Hôm nay mình dùng Google.'],
     ['Hôm nay ', ''], // too short for a phrase
   ]) {
     const live = speech();
@@ -195,8 +196,9 @@ test('when the text stops, a pause is made at the best place', () => {
 });
 
 /** `follow` for a text that comes at given times, with a listener who hears every piece at once. */
-async function listen(live, events) {
+async function listen(live, events, tell = () => {}) {
   let now = 0, end = 0, waited = 0;
+  tell(() => now);
   const chunks = [], left = [...events], come = () => left.length && left[0][0] <= now;
   const get = async (seconds) => {
     if (!come()) {
@@ -207,8 +209,12 @@ async function listen(live, events) {
       now = left[0][0];
     }
     let text = '';
-    while (come() && left[0][1] !== null) text += left.shift()[1];
-    return text || null;
+    let empty = false;
+    while (come() && left[0][1] !== null) {
+      text += left[0][1];
+      empty = left.shift()[1] === '';
+    }
+    return text || (empty ? '' : null);
   };
   for await (const audio of live.follow(get, () => live.made - Math.max(end - now, 0) * 24000, () => now)) {
     if (chunks.length) waited += Math.max(now - end, 0);
@@ -228,6 +234,63 @@ test('a language model that stalls makes the voice pause, and nothing is lost or
     if (!longer) assert.ok(same(audio, whole));
     assert.equal(live.heard(live.made), LONG);
     assert.equal(live.log.length, LONG.split(' ').length);
+  }
+});
+
+/** What is said of a text that comes in these pieces: [when, words], as they are read. */
+async function saidAt(events) {
+  const live = speech(), said = [], { words: say_ } = live;
+  let now = () => 0;
+  live.words = function* (places, at, ended) { // the places of the words that are said now
+    const before = this.spoken, all = yield* say_.call(this, places, at, ended);
+    if (this.spoken > before) said.push([now(), places.filter((p) => p.spoken).slice(0, this.spoken - before).map((p) => p.ids)]);
+    return all;
+  };
+  const { read } = live;
+  live.read = function* (s, at) {
+    const { words } = this;
+    this.words = function* (places, from, ended) {
+      return yield* words.call(this, places.map((p, i) => ({ ...p, ids: this.engine.ids.slice(places[i - 1]?.token ?? from, p.token).filter((id) => id && !core.language.marks.has(id)) })), from, ended);
+    };
+    try {
+      return yield* read.call(this, s, at);
+    } finally {
+      this.words = words;
+    }
+  };
+  await listen(live, events, (clock) => (now = clock));
+  return { live, said, ids: said.flatMap(([, list]) => list.flat()) };
+}
+const read = (text) => core.language.split(text).flatMap((sentence) => core.language.tokens(sentence).ids.filter((id) => id && !core.language.marks.has(id)));
+
+test('what is there is said while a language model is silent', async () => {
+  for (const [text, first] of [
+    ['Ok. ', 0.5], ['Đang gọi API... ', 0.5], ['Giá 25.000đ. ', 0.5], ['Xin chao cac ban, hom nay troi dep. ', 0.5], ['Kết quả là 5. ', 0.5], ['Tìm Google\n', 0.5],
+    ['Dạ vâng. Theo Google. ', 0.5], ['- Vàng: 84 triệu.\n- Bạc: 2 triệu.', 0.5], ['Mình gọi API: ', 0.5], ['Tổng cộng là 250.000 đồng.', 0.5],
+    // More could follow these without a space, as in "2024.5" and "Ok.vn". After another second nobody waits for it.
+    ['Năm 2024.', 5.1], ['Giá 1tr', 5.1], ['**Ok.**', 1.5], ['Đang gọi API', 1.5], ['Để mình xem', 1.5],
+  ]) {
+    const { live, said, ids } = await saidAt([[0, text], [9, ' Rồi, xong rồi nhé.'], [9, null]]), wanted = tidy(text).split('\n\n').flatMap(read);
+    assert.ok(said[0][0] < first, `${text}: ${said[0][0]}`);
+    assert.deepEqual(said.filter(([when]) => when < 9).flatMap(([, list]) => list.flat()), wanted, text);
+    assert.deepEqual(ids, [...wanted, ...read('Rồi, xong rồi nhé.')], text); // and not once more
+    assert.equal(live.spoken, live.log.length);
+  }
+  const { said } = await saidAt([[0, 'Mình dùng ChatGPT'], [0.1, ''], [60, null]]); // an empty text says that no more will come for now
+  assert.deepEqual([said.at(-1)[0] < 0.2, said.flatMap(([, list]) => list.flat())], [true, read('Mình dùng ChatGPT')]);
+});
+
+test('a slow language model never makes another number', async () => {
+  for (const tokens of [
+    ['Giá', ' 1', '.', '250', '.', '000', ' đồng', '.'], ['Hẹn', ' lúc', ' 7', ':', '30', ' nhé', '.'], ['Số', ' là', ' 3', '.', '14', ' đấy', '.'],
+    ['Dùng', ' Qwen', ' 2', '.', '5', ' nhé', '.'], ['Ngày', ' 25', '/', '12', '/', '2026', ' nhé', '.'], ['Giá', ' 1', 'tr', '5', ' thôi', '.'],
+    ['Hẹn', ' 7', 'h', '30', ' nhé', '.'], ['Tăng', ' 12', ',', '5', '%', ' nhé', '.'], ['**', '1', '.', '250', '**', ' đồng', '.'],
+  ]) {
+    for (const gap of [0.05, 0.3, 0.5, 0.8, 1.2, 2.5, 4.5]) {
+      const { ids } = await saidAt([...tokens.map((token, i) => [i * gap, token]), [99, null]]), wanted = tidy(tokens.join('')).split('\n\n').flatMap(read);
+      // After a long silence "Ngày" is said alone, and "25/12" has a "ngày" of its own then: a word twice, but no other number.
+      assert.deepEqual(ids.slice(-wanted.length), wanted, `${tokens.join('|')} every ${gap} s`);
+    }
   }
 });
 

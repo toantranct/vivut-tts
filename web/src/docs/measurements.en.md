@@ -4,7 +4,7 @@ description: Clarity and speed of ViVút compared with other Vietnamese speech s
 ---
 # Measurements
 
-This page compares the clarity and speed of ViVút with other Vietnamese speech systems. The measurements were made on {{date}} on one Windows computer with a Core i7-13700F. The programs are in the [repository]({{repository}}).
+This page compares the clarity and speed of ViVút with other Vietnamese speech systems. The measurements were made on {{date}}. The programs are in the [repository]({{repository}}).
 
 ## Clarity {#clarity}
 
@@ -40,7 +40,7 @@ Compared sentence by sentence, the difference to these systems is within the mar
 
 ## Speed {#speed}
 
-Every system reads the same {{n.speed.sentences}} sentences, from short to long, on the same computer. The systems take turns after each sentence, so the load of the computer affects all of them alike. Each sentence is read three times and the fastest run counts. The table shows the median of the sentences.
+Every system reads the same {{n.speed.sentences}} sentences, from short to long, on the same Linux virtual machine of GitHub. The systems take turns after each sentence, so the load of the computer affects all of them alike. Each sentence is read three times and the fastest run counts. The table shows the median of the sentences.
 
 All systems are limited to **one CPU thread**. The other systems get faster with more threads. Systems with an ONNX version run on the same release of ONNX Runtime, and sanoTTS runs with the NumPy program of its own project.
 
@@ -50,10 +50,9 @@ Systems without streaming have to finish the whole sentence before there is any 
 
 The page [System requirements](/docs/devices/) has a button that measures the speed on your device.
 
-{{if github}}
 ### Repeated on GitHub's machines {#github}
 
-This measurement also runs on the virtual machines of GitHub. The program [benchmarks/speed/systems.py]({{repository}}/blob/main/benchmarks/speed/systems.py) installs each system from its public source and measures it as described above, with the same {{n.speed.sentences}} sentences.
+The measurement above was repeated on the other kinds of virtual machines of GitHub. The program [benchmarks/speed/systems.py]({{repository}}/blob/main/benchmarks/speed/systems.py) installs each system from its public source and measures it on each machine.
 
 {{github:machines}}
 
@@ -72,7 +71,6 @@ git clone {{repository}}
 cd vivut-tts
 python benchmarks/speed/systems.py
 ```
-{{end}}
 
 ## Text normalization {#text}
 

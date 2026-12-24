@@ -18,6 +18,7 @@ import { clarity, facts, map, name as nameOf, speed } from './src/charts.mjs';
 import { docs } from './src/docs.mjs';
 import { escape, highlight, lines } from './src/highlight.mjs';
 import { layout } from './src/layout.mjs';
+import { measured } from './src/github.mjs';
 import { clarityTable, fence, markdownOf, speedTable } from './src/markdown.mjs';
 import config from './site.config.mjs';
 
@@ -81,12 +82,14 @@ const download = webBytes + packageFiles.filter((file) => file.endsWith('.js')).
 // Our models are as large as their files are now.
 data.benchmark.systems.find(({ id }) => id === 'vivut-js').files_mb = webBytes / 1e6;
 data.benchmark.systems.find(({ id }) => id === 'vivut').files_mb = statSync(join(ROOT, '../src/vivut/assets/vivut-1.0.onnx')).size / 1e6;
-// The speed of ViVút has only one source, the comparison: "{{n.python.work}}" is milliseconds of work for a second of speech.
+// Speed has only one source, the comparison: "{{n.python.work}}" is milliseconds of work for a second of speech, "slowest" on the slowest machine.
+measured(data.benchmark, data.github);
 for (const [name, id] of [['python', 'vivut'], ['javascript', 'vivut-js']]) {
   const { rtf, first_sound_ms: first, memory_mb: memory } = data.benchmark.systems.find((system) => system.id === id);
-  numbers[name] = { work: Math.round(rtf * 1000), first, memory };
+  const slowest = Math.max(...data.github.flatMap(({ systems }) => systems.filter((system) => system.id === id).map((system) => system.rtf)));
+  numbers[name] = { work: Math.round(rtf * 1000), slowest: Math.round(slowest * 1000), first, memory };
 }
-numbers.speed = { sentences: data.benchmark.sentences };
+numbers.speed = { sentences: data.benchmark.sentences, cpu: data.benchmark.cpu };
 // All systems whose clarity was measured, also those without a measurement of speed.
 const everybody = { systems: [...data.benchmark.systems.filter(({ misheard }) => misheard).map((one) => ({ ...one, size: `${one.files_mb.toFixed(one.files_mb < 9.95 ? 1 : 0)} MB` })), ...numbers.systems] };
 /** Who cannot be told apart from ViVút: "whisper" or "pho" for that recognizer, "any" for at least one of the two; "quiet" or "noise". */

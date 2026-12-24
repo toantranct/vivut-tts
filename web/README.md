@@ -16,7 +16,8 @@ stays fast and everybody can change it. One build script puts the frame around t
 | `src/llms.md` | `/llms.txt`: what assistants should know. The build adds the list of pages; every page is also served as Markdown (`/docs/rest.md`), and all together as `/llms-full.txt` |
 | `src/examples/` | the examples of the pages as files that can be run |
 | `src/data/numbers.json` | all measured numbers, with date and conditions: change them only here. The size of the web model is read from its files |
-| `src/data/benchmark.json` | speed and clarity of all systems, for the comparison on the first page. A new measurement replaces this file, nothing else |
+| `src/data/benchmark.json` | what the systems of the comparison are, and how clear they are |
+| `src/data/github.json` | how fast they are, on the machines of GitHub. Never written by hand: start the workflow "speed", then `gh run view RUN --log > speed.log` and `node tools/github.mjs speed.log`. The big tables show `ubuntu-latest`, so all systems have to be in it |
 | `src/js/`, `src/css/` | what the browser gets, as it is. Colours, type and spaces come from `../brand/tokens.css` |
 | `src/_headers`, `src/sw.js` | security policy and caching; the service worker that lets the page speak without a network |
 
@@ -64,7 +65,7 @@ be on PyPI and npm and the repository has to be public, or else the commands and
 - **Two weights.** Be Vietnam Pro for the page, JetBrains Mono for code and aligned figures in the tables. Vietnamese letters can carry two marks, so keep at least
   `--leading-tight` even in headings. Keep the name intact. A word or a stroke of the melody fades before it reaches an edge. The name goes last in page titles.
 - **Keep comparisons reproducible.** Use the values, conditions and dates in `src/data/`. The browser model size comes from the actual package files.
-  Mark provisional measurements, keep the uncertainty beside the rates and distinguish transcription errors from the blind listening test.
+  Name the machine and link the log of a measurement, keep the uncertainty beside the rates and distinguish transcription errors from the blind listening test.
   The sentences beside the scatter plot are conditional on the data. The tables in the manual show every row.
 - **One table per measurement.** The home page starts with a selection that includes a faster, smaller model. A native `details` before each table controls the extra rows
   through CSS, including when JavaScript is disabled. Keep the table immediately after its disclosure. On phones the full speed view also reveals the secondary columns.

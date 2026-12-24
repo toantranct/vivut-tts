@@ -27,13 +27,11 @@ export const name = (s) => s.name.replace(/^ViVut-([\d.]+)-?/, 'ViVút $1 ').tri
 const whole = (s) => `<span class="whole">${name(s)}</span>`;
 const text = (x, lang) => (lang === 'vi' ? x.replace(/(\d)\.(\d)/g, '$1,$2') : x);
 const main = ({ systems }) => systems.find(({ id }) => id === 'vivut');
-const provisional = (data, lang) => (data.provisional
-  ? { vi: '<strong>Số liệu tạm thời.</strong> Máy còn chạy tác vụ khác khi đo, kết quả sẽ được cập nhật.', en: '<strong>Provisional.</strong> Other tasks were running during the test. The results will be updated.' }[lang] : '');
 const threads = (n) => `${n} CPU thread${n === 1 ? '' : 's'}`;
 
 // Keep the nearest comparisons in view, including the faster and smaller model.
 // Both views use one sorted tbody, so the visitor's own row never needs duplicating.
-const featured = new Set(['vivut', 'vivut-js', 'sano-nano', 'voca', 'piper', 'nano']);
+const featured = new Set(['vivut', 'vivut-js', 'sanotts-nano', 'tiny-voca-vi-0.2.1', 'piper', 'vieneu-nano']);
 function more(systems, id, lang, explanation, open = false) {
   if (systems.every((o) => featured.has(o.id))) return '';
   const count = say(systems.length, lang);
@@ -60,9 +58,9 @@ export function facts(data, lang) {
       [`${data.threads} thread${data.threads === 1 ? '' : 's'}`, 'CPU', 'No GPU or network needed'],
     ],
   }[lang];
-  const how = `Python · ${data.cpu} · ${s.runtime} · ${date(data.date, lang)}`;
+  const how = `Python · ${data.cpu}${{ vi: ', máy ảo của GitHub', en: ', virtual machine of GitHub' }[lang]} · ${s.runtime} · ${date(data.date, lang)}`;
   return `<dl class="facts">${list.map(([figure, label, more]) => `<div><dt>${label}</dt><dd><b>${figure.replace(' ', '&nbsp;')}</b><small>${more}</small></dd></div>`).join('\n')}</dl>
-<div class="how"><p>${how}. ${provisional(data, lang)}</p><a href="#measured">${lang === 'vi' ? 'So sánh với hệ thống khác' : 'Compare with other systems'}</a></div>`;
+<div class="how"><p>${how}</p><a href="#measured">${lang === 'vi' ? 'So sánh với hệ thống khác' : 'Compare with other systems'}</a></div>`;
 }
 
 /** How fast every system is. The hidden row is the device of the visitor (src/js/speed.js); `device: false` leaves it out. `open`: all rows from the start. */
@@ -81,18 +79,15 @@ ${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[ke
     name: name(o), about: o.about?.[lang], value: o.times_real_time, times: times(o.times_real_time, lang), rtf: say(o.rtf, lang, 3), first: long(o.first_sound_ms, lang), memory: megabytes(o.memory_mb, lang), files: megabytes(o.files_mb, lang),
     runtime: o.runtime, commercial: `${o.commercial[lang].split(',')[0]} <small>${local(o.licence, lang)}</small>`,
   }, ` data-times="${o.times_real_time}"${featured.has(o.id) ? '' : ' data-extra'}${o.ours ? ' class="ours"' : ''}`));
-  if (device) rows.push(row({ name: t.here, about: t.browser, value: 0, times: '', rtf: '', first: '', memory: t.none, files: megabytes(web.files_mb, lang), runtime: web.runtime, commercial: `${web.commercial[lang]} <small>${web.licence}</small>` }, ' class="ours here" id="here" hidden'));
-  // What the table does not say of itself: who is missing, and who was timed in another way.
-  const only = [...data.systems.filter((o) => o.timed_streaming).map((o) => ({
-    vi: `${whole(o)} được đo khi streaming, các hệ thống khác được đo khi tạo cả câu.`,
-    en: `${whole(o)} was timed while streaming, the others with whole sentences.`,
-  }[lang])), ...data.gpu_only.map((g) => ({
+  if (device) rows.push(row({ name: t.here, about: t.browser, value: 0, times: '', rtf: '', first: '', memory: t.none, files: megabytes(web.files_mb, lang), runtime: 'JavaScript + WebAssembly', commercial: `${web.commercial[lang]} <small>${web.licence}</small>` }, ' class="ours here" id="here" hidden'));
+  // What the table does not say of itself: who is missing.
+  const only = data.gpu_only.map((g) => ({
     vi: `${g.name} được đo trên GPU nên không có trong bảng này.`,
     en: `${g.name} was measured on a GPU, so it is not in this table.`,
-  }[lang]))].join(' ');
+  }[lang])).join(' ');
   const conditions = {
-    vi: `Trung vị của ${data.sentences} câu trên ${data.threads} luồng CPU ${data.cpu}, ngày ${date(data.date, lang)}. `,
-    en: `Median across ${data.sentences} sentences on ${threads(data.threads)} of an ${data.cpu}, ${date(data.date, lang)}. `,
+    vi: `Trung vị của ${data.sentences} câu trên ${data.threads} luồng CPU ${data.cpu}, máy ảo Linux của GitHub. <a href="${data.run}">Nhật ký đo ngày ${date(data.date, lang)}</a>.`,
+    en: `Median across ${data.sentences} sentences on ${threads(data.threads)} of an ${data.cpu}, a Linux virtual machine of GitHub. <a href="${data.run}">Log of ${date(data.date, lang)}</a>.`,
   }[lang];
   const note = {
     vi: 'Vạch ×1 là thời gian thực. <strong>RTF</strong> là thời gian xử lý chia cho thời lượng âm thanh. <strong>Độ trễ</strong> là thời gian đến phần âm thanh đầu tiên.',
@@ -103,7 +98,7 @@ ${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[ke
     en: 'The full table includes the runtime and licence for each system.',
   }[lang];
   const head = (key) => `<th role="columnheader" scope="col" class="${key}">${t[key]}</th>`;
-  return `<p class="about">${conditions}${provisional(data, lang)}</p>
+  return `<p class="about">${conditions}</p>
 <div class="measure">${more(data.systems, 'speed-table', lang, extra, open)}<table id="speed-table" class="speeds" role="table" aria-labelledby="${labelledby}" data-max="${max}">
 <thead role="rowgroup"><tr role="row">${head('system')}${head('fast')}<td role="presentation" class="bar"><svg aria-hidden="true">${ticks.map((at) => `<text data-x="${at}" x="${x(at)}" y="1em"${at === 1 ? '' : ' text-anchor="middle"'}>×${at}</text>`).join('')}</svg></td>${KEYS.map(head).join('')}</tr></thead>
 <tbody role="rowgroup">${rows.join('\n')}</tbody>
@@ -119,8 +114,20 @@ export function map(data, lang) {
   const x = (value) => `${((value / wide) * 100).toFixed(2)}%`, y = (wrong) => Math.round(TOP + (wrong / deep) * HIGH);
   // The slow ones stand so close together that their names are written beside them, in a column.
   const slow = all.filter((o) => o.times_real_time < wide / 6).sort((a, b) => a.wrong - b.wrong), column = Math.max(0, ...slow.map((o) => o.times_real_time)) + wide / 50;
-  let last = 0;
-  for (const o of slow) last = o.label = Math.max(y(o.wrong), last + GAP);
+  // Each stands as near to its dot as there is room, below the one before and not on a dot (or its name) in the way of the
+  // column, which takes about a third of the width on a phone.
+  const inTheWay = all.filter((o) => !slow.includes(o) && o.times_real_time < column + wide / 3).map((o) => [y(o.wrong), o.times_real_time < column + wide / 5 ? GAP : 14]);
+  const free = (level) => inTheWay.every(([dot, room]) => Math.abs(level - dot) >= room);
+  let last = TOP - GAP;
+  for (const o of slow) {
+    const levels = Array.from({ length: HIGH }, (_, i) => last + GAP + i).filter(free);
+    last = o.label = levels.reduce((best, level) => (Math.abs(level - y(o.wrong)) < Math.abs(best - y(o.wrong)) ? level : best));
+  }
+  // Of two whose names both stand lower than their dots, the one nearer to the column gets the upper name: else the line of the other runs through its dot.
+  slow.forEach((o, i) => {
+    const next = slow[i + 1];
+    if (next && next.times_real_time > o.times_real_time && o.label > y(o.wrong) + 5 && next.label > y(next.wrong) + 5) [o.label, next.label] = [next.label, o.label];
+  });
   // Shorten only the plotted labels on phones. Keep the complete name in the title and table.
   const label = (o) => name(o).replace('-TTS', '').replace(/-vi(?= \d)| Turbo(?= int8)/, '<tspan class="detail">$&</tspan>');
   const point = (o) => {

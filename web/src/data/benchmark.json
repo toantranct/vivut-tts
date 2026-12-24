@@ -1,11 +1,5 @@
 {
-  "note": "Speed of all systems on one processor thread, sentence by sentence in turns, the best of three runs of every sentence, then the middle of 12 sentences. PROVISIONAL: the machine was busy, all values are nearly twice as slow as on an idle one, the order is right. It will be replaced by a measurement on a calm machine with the same fields. files_mb of ViVut-1.0 is read from its file when the site is built. undecided: by which recognizer and in which condition the 95 % interval of the paired difference to ViVut-1.0, sentence by sentence, contains zero, so the two cannot be told apart. timed_streaming: its time was taken while it streams, that of the others with whole sentences.",
-  "provisional": true,
-  "date": "2026-12-24",
-  "cpu": "Intel Core i7-13700F",
-  "threads": 1,
-  "cpu_busy": 0.69,
-  "sentences": 12,
+  "note": "What the systems of the comparison are, and how clear they are. Their speed, memory and runtime come from src/data/github.json, by id. files_mb of our own models is read from their files when the site is built. misheard: per cent of syllables with the ends of the 95 % interval. undecided: by which recognizer and in which condition the 95 % interval of the paired difference to ViVut-1.0, sentence by sentence, contains zero, so the two cannot be told apart.",
   "systems": [
     {
       "id": "vivut",
@@ -15,11 +9,6 @@
         "en": "Python package"
       },
       "ours": true,
-      "runtime": "ONNX Runtime 1.32.0",
-      "rtf": 0.0101,
-      "times_real_time": 98.7,
-      "first_sound_ms": 10,
-      "memory_mb": 140,
       "files_mb": 3.7,
       "weights_m": 0.9,
       "voices": 4,
@@ -63,11 +52,6 @@
         "en": "JavaScript, tested in Node.js"
       },
       "ours": true,
-      "runtime": "JavaScript + WebAssembly",
-      "rtf": 0.0154,
-      "times_real_time": 65.1,
-      "first_sound_ms": 5,
-      "memory_mb": 92,
       "files_mb": 1.1,
       "weights_m": 0.9,
       "voices": 4,
@@ -78,14 +62,9 @@
       }
     },
     {
-      "id": "sano-nano",
+      "id": "sanotts-nano",
       "name": "sanoTTS vi-nano",
       "ours": false,
-      "runtime": "NumPy 2.5.5",
-      "rtf": 0.0095,
-      "times_real_time": 105.4,
-      "first_sound_ms": 28,
-      "memory_mb": 143,
       "files_mb": 0.2,
       "weights_m": 0.11,
       "voices": 1,
@@ -129,14 +108,9 @@
       }
     },
     {
-      "id": "voca",
+      "id": "tiny-voca-vi-0.2.1",
       "name": "tiny-voca-vi 0.2.1",
       "ours": false,
-      "runtime": "ONNX Runtime 1.32.0",
-      "rtf": 0.0177,
-      "times_real_time": 56.5,
-      "first_sound_ms": 70,
-      "memory_mb": 156,
       "files_mb": 14.3,
       "weights_m": 4.8,
       "voices": 3,
@@ -183,14 +157,9 @@
       }
     },
     {
-      "id": "voca4",
+      "id": "tiny-voca-vi",
       "name": "tiny-voca-vi 0.2.4",
       "ours": false,
-      "runtime": "ONNX Runtime 1.32.0",
-      "rtf": 0.0183,
-      "times_real_time": 54.8,
-      "first_sound_ms": 71,
-      "memory_mb": 138,
       "files_mb": 14.3,
       "weights_m": 4.8,
       "voices": 2,
@@ -238,11 +207,6 @@
       "id": "piper",
       "name": "Piper vais1000 medium",
       "ours": false,
-      "runtime": "ONNX Runtime 1.32.0",
-      "rtf": 0.1114,
-      "times_real_time": 9.0,
-      "first_sound_ms": 351,
-      "memory_mb": 306,
       "files_mb": 63,
       "weights_m": null,
       "voices": 1,
@@ -286,14 +250,9 @@
       }
     },
     {
-      "id": "sano",
+      "id": "sanotts",
       "name": "sanoTTS vi",
       "ours": false,
-      "runtime": "NumPy 2.5.5",
-      "rtf": 0.1173,
-      "times_real_time": 8.5,
-      "first_sound_ms": 396,
-      "memory_mb": 168,
       "files_mb": 3.1,
       "weights_m": 1.5,
       "voices": 1,
@@ -337,14 +296,9 @@
       }
     },
     {
-      "id": "vifast",
+      "id": "vifasttts",
       "name": "ViFastTts 0.3.5",
       "ours": false,
-      "runtime": "ONNX Runtime 1.32.0",
-      "rtf": 0.1393,
-      "times_real_time": 7.2,
-      "first_sound_ms": 460,
-      "memory_mb": 292,
       "files_mb": 86,
       "weights_m": 19.6,
       "voices": 1,
@@ -387,18 +341,13 @@
       }
     },
     {
-      "id": "turbo-int8",
+      "id": "vieneu-turbo",
       "name": "VieNeu-TTS v3 Turbo int8",
       "about": {
         "vi": "bản nén cho CPU",
         "en": "quantized CPU version"
       },
       "ours": false,
-      "runtime": "ONNX Runtime 1.32.0",
-      "rtf": 0.6069,
-      "times_real_time": 1.6,
-      "first_sound_ms": 378,
-      "memory_mb": 820,
       "files_mb": 211,
       "weights_m": null,
       "voices": 25,
@@ -433,7 +382,6 @@
           ]
         }
       },
-      "timed_streaming": true,
       "undecided": {
         "whisper": [],
         "pho": [
@@ -443,14 +391,9 @@
       }
     },
     {
-      "id": "nano",
+      "id": "vieneu-nano",
       "name": "VieNeu-TTS v3 Nano",
       "ours": false,
-      "runtime": "ONNX Runtime 1.32.0",
-      "rtf": 0.6411,
-      "times_real_time": 1.6,
-      "first_sound_ms": 2785,
-      "memory_mb": 427,
       "files_mb": 282,
       "weights_m": 48,
       "voices": 11,
@@ -499,11 +442,6 @@
       "id": "mms",
       "name": "Meta MMS-TTS",
       "ours": false,
-      "runtime": "PyTorch 2.8.0",
-      "rtf": 0.7855,
-      "times_real_time": 1.3,
-      "first_sound_ms": 4190,
-      "memory_mb": 933,
       "files_mb": 145,
       "weights_m": null,
       "voices": 1,

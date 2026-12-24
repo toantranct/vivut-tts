@@ -14,7 +14,7 @@
  *     {{n.python.work}} {{date}} {{web_mb}} {{repository}}
  *     {{prompt:python}}                            a prompt of src/prompts, to be copied
  *     {{equal:any:quiet}}                          the systems whose clarity cannot be told apart from ours: by "whisper", "pho" or "any" of the two, in "quiet" or "noise"
- *     {{if docker}} ... {{end}}                    only when site.config.mjs says so, or with "github" when there are numbers of it
+ *     {{if docker}} ... {{end}}                    only when site.config.mjs says so
  *
  * The pages are numbered chapters, and "6.2" is the second ## heading of the sixth: no number is ever written by hand.
  */
@@ -130,7 +130,7 @@ export async function docs({ LANGUAGES, config, exists, read, spoken, block, exa
     const words = WORDS[lang], prefix = lang === 'en' ? '/en' : '';
     const all = ORDER.filter((name) => exists(`docs/${name}.${lang}.md`) && (complete || name !== 'text')).map((name) => {
       const { body, ...meta } = parse(read('docs', `${name}.${lang}.md`));
-      const wanted = body.replace(/\{\{if (\w+)\}\}\n([^]*?)\{\{end\}\}\n/g, (_, flag, part) => (config[flag] || (flag === 'github' && runs.length) ? part : ''))
+      const wanted = body.replace(/\{\{if (\w+)\}\}\n([^]*?)\{\{end\}\}\n/g, (_, flag, part) => (config[flag] ? part : ''))
         .replace(/\{\{github:(\w+)\}\}/g, (_, what) => github(runs, what, lang));
       return { name, ...meta, short: meta.short ?? meta.title, n: ORDER.indexOf(name) + 1, group: GROUPS.find(({ names }) => names.includes(name)), source: spoken(wanted, lang), path: addressOf(name) };
     });

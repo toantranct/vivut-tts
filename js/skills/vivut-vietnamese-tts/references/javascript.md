@@ -36,15 +36,15 @@ playing.stop();           // silence at once
 await playing.finished;   // errors arrive here
 ```
 
-A new `play` ends the one before it. To say one text after the other, wait for `playing.finished`.
+A new `play` ends the one before it. To read several texts one after the other, pass them in one call: ``tts.play(texts.map((text) => `${text}\n`))``.
 
 ## While an LLM is still writing
 
 The key of the LLM stays on your server, which passes the stream on. The page gives the answer of `fetch` to `play` as it is:
 
 ```js
-const answer = await fetch('/api/chat', { method: 'POST', body: question });
-await tts.play(answer).finished;
+const playing = tts.play(fetch('/api/chat', { method: 'POST', body: question }));   // no await before play: iPhones need that
+await playing.finished;
 ```
 
 In Node.js, `stream` gives `Float32Array`s with 24,000 samples per second:

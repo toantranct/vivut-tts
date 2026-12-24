@@ -8,6 +8,7 @@ import contextlib
 import logging
 import os
 import queue
+import signal
 import socket
 import sys
 import threading
@@ -128,15 +129,37 @@ def _log(quiet: bool) -> None:
     uvicorn.addFilter(lambda record: record.levelno > logging.INFO or str(record.msg).startswith(_NEWS))
 
 
+def _voice(settings: Settings) -> Any:
+    """Loaded before there is any thread: then the package can hold back what ONNX Runtime writes about graphics cards."""
+    from vivut import ViVut
+
+    return ViVut(settings.voice or None, model=settings.model or None, threads=settings.threads)
+
+
 def app_of_a_worker() -> Any:
     """What each process of ``--workers`` runs: its settings are in the environment."""
     from .app import create_app
     from .protocol import PatientProtocol
 
-    _log(os.environ.get("VIVUT_QUIET") == "1")
     settings = Settings.read()
     PatientProtocol.SECONDS = settings.slow
-    return create_app(settings)
+    tts = _voice(settings)
+    _log(os.environ.get("VIVUT_QUIET") == "1")
+    return create_app(settings, tts)
+
+
+def _spare_the_console() -> None:
+    """On Windows uvicorn ends its workers with a Ctrl+Break of their own, and that can reach every program in the same
+    console, the shell of the user included. They have already heard the one that ends this program. Only a worker that
+    was not there yet has not, and that is what the timer is for."""
+    from uvicorn.supervisors import multiprocess
+
+    def terminate(self: Any) -> None:
+        late = threading.Timer(LAST_WORDS + 5, self.process.kill)  # nothing happens if it has ended
+        late.daemon = True
+        late.start()
+
+    multiprocess.Process.terminate = terminate  # type: ignore[method-assign]
 
 
 def _free_port(host: str) -> int:
@@ -177,15 +200,13 @@ def main(argv: list[str] | None = None) -> int:
         import uvicorn
         import websockets  # noqa: F401
 
-        from vivut import ViVut
-
         from .app import create_app
         from .protocol import PatientProtocol
     except ImportError as e:
         print(f'The server needs more packages ({e.name}): pip install "vivut[server]"', file=sys.stderr)
         return 1
     try:
-        tts = ViVut(settings.voice or None, model=settings.model or None, threads=settings.threads)
+        tts = _voice(settings)
         if not settings.port:
             settings = replace(settings, port=_free_port(settings.host))
     except (ValueError, OSError) as e:  # there is no such voice, model or address
@@ -213,8 +234,15 @@ def main(argv: list[str] | None = None) -> int:
     if settings.workers > 1:
         del tts  # every process loads its own
         os.environ.update(settings.environment(), VIVUT_QUIET="1" if quiet else "0")
+        if sys.platform == "win32":
+            _spare_the_console()
         uvicorn.run("vivut.server.cli:app_of_a_worker", factory=True, workers=settings.workers, **options)
         return 0
+    for name in ("SIGTERM", "SIGBREAK"):  # `docker stop`, a service manager, Ctrl+Break of Windows
+        if hasattr(signal, name):
+            # uvicorn ends the server when they come, and raises them once more afterwards. All is done then, and the
+            # last lines of the log are to be written.
+            signal.signal(getattr(signal, name), lambda *_: None)
     server = uvicorn.Server(uvicorn.Config(create_app(settings, tts), **options))
     try:
         server.run()

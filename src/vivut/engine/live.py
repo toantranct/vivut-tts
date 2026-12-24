@@ -95,8 +95,8 @@ _HTML_BEGUN = (
 )
 _LAST_TAG = re.compile(rf"(?:\[[^\[\]\n]{{1,30}}\]|{_HTML_BEGUN})$")  # "[...](" is a link
 # For a text that comes no further: whether it ends with a sentence or a line, and what at its end may be the half of something.
-# "1." is no end, because "250.000" may follow it, nor "vivut." before "org": only with a space, or after "nhé".
-_ENDED = re.compile(r"(?:(?:[!?…]|\.\.)[\"'”’)»\]]*\s*|[.:](?:[\"'”’)»\]]+\s*|\s+)|[^\x00-\x7f][.:]|\n)$")
+# "1." is no end, because "250.000" may follow it, nor "vivut." before "org": only with a space, or after "đồng".
+_ENDED = re.compile(r"(?:(?:[!?…]|\.\.)[\"'”’)»\]]*\s*|[.:](?:[\"'”’)»\]]+\s*|\s+)|[^\x00-\x7f][a-zA-Z]{0,3}[.:]|\n)$")
 # "1", "1.", "1tr", "7h": the rest of it may still come.
 _NUMBER = re.compile(r"\d[a-zA-ZđĐ]{0,3}[.,:/%–-]?[*_`]*$")
 _HALF = re.compile(rf"(?:\[[^\[\]\n]{{0,30}}\]?|{_HTML_BEGUN}|(?:https?://|www\.)\S*)$")

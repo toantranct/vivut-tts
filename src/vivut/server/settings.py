@@ -7,6 +7,8 @@ import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, fields
 
+from vivut.engine.cores import usable_cores
+
 
 def _listed(values: Iterable[str]) -> tuple[str, ...]:
     """Every entry can hold several, with commas or spaces between them. A slash at the end does not count."""
@@ -32,12 +34,6 @@ _LEAST = {
     "stall": 0.1,
     "threads": 1,
 }
-
-
-def cores() -> int:
-    """How many cores this program may use: a container or ``taskset`` may give it only some of them."""
-    allowed = getattr(os, "sched_getaffinity", None)  # not on Windows and macOS
-    return len(allowed(0)) if allowed else os.cpu_count() or 1
 
 
 @dataclass(frozen=True)
@@ -79,7 +75,7 @@ class Settings:
 
     @property
     def turns(self) -> int:
-        return self.parallel or min(max(2 * cores(), 4), 32)
+        return self.parallel or min(max(2 * usable_cores(), 4), 32)
 
     @property
     def local(self) -> bool:

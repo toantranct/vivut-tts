@@ -56,7 +56,7 @@ How to read it fairly:
 | Meta MMS-TTS | 1.3 | 0.785 s | 4,190 ms | 145 MB | PyTorch |
 
 ViVut-1.0 is not the fastest and not the smallest: sanoTTS vi-nano is a little faster and much smaller. In noise, 32.8 % of its syllables are misheard, against 7.9 %.
-VieNeu-TTS v3 Turbo was timed while it streams, the others with whole sentences. VoxCPM2 (2 billion weights) was only used on a GPU and is not in the table.
+ViVut-1.0 and VieNeu-TTS v3 Turbo were timed while they stream, the others with whole sentences. VoxCPM2 (2 billion weights) was only used on a GPU and is not in the table.
 
 ## Moods
 

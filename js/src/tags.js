@@ -155,8 +155,9 @@ export const apart = (text) => text.replace(/\[([^[\]\n]{1,30})\](?=\[)/g, (tag,
 export const withoutTags = (text) => (hasTags(text) ? dropMarks(ALL.mark(text)) : text);
 
 // The end of a text that is still being written, as long as nobody knows what it will be: a tag, which is the text of a
-// link if "(" follows, or HTML: the beginning of a name, or a name that is known and then attributes.
-const BEGUN = `</?(?:[a-zA-Z][a-zA-Z0-9]{0,11}|(?:${HTML_NAMES})(?:\\s+(?:[a-zA-Z:-]*\\s*|[a-zA-Z:-]+\\s*=[^<>\\n]{0,200})|\\s*/))?`;
+// link if "(" follows, or the beginning of a link or of HTML: anything without a space, a name and what could be an
+// attribute, a name that is known and attributes.
+const BEGUN = `</?(?:[^\\s<>]{0,200}|[a-zA-Z][a-zA-Z0-9]{0,11}\\s+[a-zA-Z:-]{0,20}\\s*|(?:${HTML_NAMES})(?:\\s+[a-zA-Z:-]+\\s*=[^<>\\n]{0,200}|\\s*/))`;
 const UNSURE = new RegExp(`(?:\\[[^[\\]\\n]{1,30}\\]|${BEGUN})$`), HALF = new RegExp(`(?:\\[[^[\\]\\n]{0,30}\\]?|${BEGUN}|(?:https?://|www\\.)\\S*)$`);
 
 /** The text without such an end. If it comes no further for now (`late`), also without what makes no sense on its own. */
@@ -183,6 +184,14 @@ const MARKDOWN = [
   return (text) => text.replace(pattern, rule[2]);
 });
 const ONLY_TAGS = new RegExp(`^(${TAGS})\\n+`, 'gm');
+const EMOJI = /(?:(?![\x00-\u024f\u1e00-\u1eff])[\p{So}\p{Sk}\p{Me}\p{Cf}\p{Cs}\ufe00-\ufe0f])+/gu;
+const LINE_END = /\r\n?|[\v\f\x1c-\x1e\x85\u2028\u2029]/g;
+
+/** A line break inside a sentence, as in text from an e-mail, is a space. */
+const joinLines = (text) => text.replace(/([^\n]{40})\n(?=([\p{L}\p{N}_]))/gu, (_, line, next) => line + (next !== next.toUpperCase() ? ' ' : '\n'));
+
+/** A text that is read as it stands, with an empty line between its paragraphs. */
+export const asItIs = (text) => joinLines(text.replace(/[\ue000-\uf8ff]/g, '').replace(LINE_END, '\n')).replace(/\n\s*/g, '\n\n').trimStart();
 
 /**
  * A text with marks, without emoji, needless spaces and, if wanted, Markdown, HTML, code blocks and links. An
@@ -191,12 +200,12 @@ const ONLY_TAGS = new RegExp(`^(${TAGS})\\n+`, 'gm');
 export function plain(text, markdown) {
   text = text.normalize('NFC').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n'); // many empty lines would be slow
   if (markdown) for (const rule of MARKDOWN) text = rule(text);
-  return text
-    .replace(/[^\x00-\u024f\u1e00-\u1eff]/gu, (c) => (/[\p{So}\p{Sk}\p{Me}\p{Cf}\p{Cs}\ufe00-\ufe0f]/u.test(c) ? '' : c))
+  const isWord = (at) => /[\p{L}\p{N}]/u.test(text[at] ?? '');
+  const tidy = text
+    .replace(EMOJI, (all, at) => (/\p{So}/u.test(all) && isWord(at - 1) && isWord(at + all.length) ? ' ' : ''))
     .replace(/[^\S\n]+/g, ' ')
-    .replace(/ (?=[,.!?;…\n]|:(?!\S)(?!(?<=\d :) \d))|(?<=\n) /g, '') // but "48 : 6" is a division, and ":D" a face
-    // a line break inside a sentence, as in text from an e-mail
-    .replace(/([^\n]{40})\n(?=([\p{L}\p{N}_]))/gu, (_, line, next) => line + (next !== next.toUpperCase() ? ' ' : '\n'))
+    .replace(/ (?=[,.!?;…\n]|:(?!\S)(?!(?<=\d :) \d))|(?<=\n) /g, ''); // but "48 : 6" is a division, and ":D" a face
+  return joinLines(tidy)
     .replace(ONLY_TAGS, '$1 ') // they are for what follows
     .replace(/\n+/g, '\n\n')
     .trimStart();

@@ -11,7 +11,7 @@
 | `[hắng giọng]` | clearing the throat |
 | `[hít thở]` | a breath |
 
-They are recordings of the voice that reads. Use few of them, where a person would really laugh or sigh.
+They are sounds that VieNeu-TTS made with the same voice. Use few of them, where a person would really laugh or sigh.
 
 ## How things are read
 

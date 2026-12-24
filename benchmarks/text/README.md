@@ -63,8 +63,9 @@ What to keep in mind:
 - Two readings were added while the hidden part was checked, before the run: "two" as well as "tu" in "B2B", and "lun" as well as "luôn" where somebody had written "lun". Without them ViVút would have two sentences less and
   sea-g2p one less.
 - What ViVút still reads wrongly there: "2k8" for people born in 2008, a place in a video ("3:50"), codes such as `*101#`, a phone number written like a large number, user names, "sắt(III)", and "nhiềuuu" with extra letters.
-- After the run the maintainer decided on two readings: "VND" is now "việt nam đồng", and licence plates are read without "chấm". The test set accepted both forms before, so no reading in it was added. The rules have the
-  SHA-256 `e20acf1cfd3d2f072aa555b051aa3bb7c11504d8965047fd7a722d78f9e30a61` since then; the numbers above are still those of the one run.
+- After the run the maintainer decided on two readings: "VND" is now "việt nam đồng", and licence plates are read without "chấm". The test set accepted both forms before, so no reading in it was added.
+- Later repairs, for Vietnamese typed without its marks ("Ma OTP cua ban la 482913") and for prices such as "299.000Đ", change no sentence of the hidden part. The rules have the
+  SHA-256 `a6083437f319d5767934b02baa1bdcd7aaa0cad149ea4846fd1712696ce1742d` now; the numbers above are still those of the one run.
 
 Not measured: *vinorm* is a program for Linux only and free only for non-commercial use, and *NeMo text processing* needs pynini, which does not exist for Windows, where these measurements were made. *soe-vinorm* loads
 its weights as a Python pickle from the network, and such a file can run any code. If you can run one of them, the runner below takes its output.

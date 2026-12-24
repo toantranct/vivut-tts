@@ -20,6 +20,7 @@ Taken from Google's description of the interface (https://texttospeech.googleapi
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Generator
 from typing import Any
 
@@ -183,7 +184,7 @@ def _lines(service: Any, ask: dict[str, Any], base: Line) -> list[Line]:
 async def synthesize(request: Request) -> Response:
     """POST /v1/text:synthesize and /v1beta1/text:synthesize"""
     service, body, beta = service_of(request), await read_json(request), "/v1beta1/" in request.url.path
-    return await service.read(_synthesize, service, body, beta)
+    return await asyncio.to_thread(_synthesize, service, body, beta)
 
 
 def _synthesize(service: Service, body: dict[str, Any], beta: bool) -> Response:

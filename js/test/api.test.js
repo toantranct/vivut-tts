@@ -345,3 +345,25 @@ test('what is in the package', () => {
   assert.ok(!names.some((name) => /^(test|tools|bench)\/|\.map$/.test(name)), names.join(' '));
   assert.ok(unpackedSize < 2.6e6, `${unpackedSize} bytes`);
 });
+
+test('the words are those of the text: none is added, and a sign belongs to the word before it', async () => {
+  for (const text of ['Ăn & uống ở Hà Nội.', 'Anh ấy làm data engineer ở Singapore 5 năm.', 'STK 19036666888 tại Techcombank.', 'Tên miền .vn mắc hơn .com nhé',
+    'C2H5OH là rượu etylic.', "Cao 5'10 nhé bạn.", 'Nhấn Ctrl + Shift + T để mở.', '20% & ABC - 5 kg', 'Học, học nữa – học mãi', 'Vui quá 😊 nhé', '[GẤP] Cần bán nhà']) {
+    const { words } = await tts.speak(text);
+    assert.equal(words.map((w) => w.text).join(' '), text);
+    words.forEach(({ start, end }, i) => assert.ok(start < end && start >= (words[i - 1]?.end ?? 0) - 1e-6, `${text}: ${JSON.stringify(words)}`));
+  }
+  for (const text of ['Tôi học 5 năm.', 'Kế hoạch 5 năm 2026-2030.', 'Mua 3 ba lô.', 'Ở đó 5 năm, về 5 năm.']) { // the reading of the number is also the word after it
+    assert.deepEqual((await tts.speak(text)).words.map((w) => w.text), text.split(' '));
+  }
+  const text = 'Học, học nữa – học mãi, 16 - 18 tiếng mỗi ngày!!', { words } = await tts.speak(text);
+  assert.deepEqual((await tts.speak([...text])).words, words); // also when it comes letter by letter
+});
+
+test('HTML, Markdown and formulas are not read, in a string neither', async () => {
+  for (const [marked, plain] of [['Lưu ý: xem <b>trang</b> này.', 'Lưu ý: xem trang này.'], ['Đây là **chữ đậm** nhé.', 'Đây là chữ đậm nhé.'], ['Công thức $x^2$ đây.', 'công thức ích bình phương đây.']]) {
+    assert.deepEqual((await tts.speak(marked)).samples, (await tts.speak(plain)).samples, marked);
+  }
+  assert.equal((await tts.speak('Nếu x<y và y>z thì x khác z.')).words.at(-2).text, 'khác');
+  assert.ok((await tts.speak('Nếu x<y và y>z thì x khác z.')).duration > (await tts.speak('Nếu xz thì x khác z.')).duration + 1); // this was no tag
+});
