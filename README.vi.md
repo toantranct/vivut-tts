@@ -8,7 +8,7 @@
 <p align="center">
   <a href="https://github.com/toantranct/vivut-tts/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/toantranct/vivut-tts/ci.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
   <a href="https://github.com/toantranct/vivut-tts/releases"><img src="https://img.shields.io/github/v/release/toantranct/vivut-tts?include_prereleases&amp;label=Release&amp;color=D02F14&amp;logo=github&amp;logoColor=white" alt="Release"></a>
-  <a href="https://pypi.org/project/vivut/"><img src="https://img.shields.io/pypi/v/vivut?label=PyPI&amp;color=D02F14&amp;logo=pypi&amp;logoColor=white" alt="PyPI"></a>
+  <a href="https://pypi.org/project/vivut/"><img src="https://img.shields.io/pypi/v/vivut?style=flat&amp;label=PyPI&amp;color=D02F14&amp;logo=pypi&amp;logoColor=white" alt="PyPI"></a>
   <a href="https://www.npmjs.com/package/vivut"><img src="https://img.shields.io/npm/v/vivut?label=npm&amp;color=D02F14&amp;logo=npm&amp;logoColor=white" alt="npm"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-D02F14?logo=apache&amp;logoColor=white" alt="Giấy phép Apache 2.0"></a>
 </p>
