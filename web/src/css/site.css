@@ -105,8 +105,8 @@ main:focus { outline: none; }
 .speak svg { fill: currentColor; }
 .speak .halt, .speak[data-state=speaking] .play { display: none; }
 .speak[data-state=speaking] .halt { display: inline; }
-.speak::before { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: currentColor; transform: scaleX(var(--loaded, 0)); transform-origin: left; opacity: 0; }
-.speak[data-state=loading]::before { opacity: 1; }
+.speak::before, :is(#write, .staff button)[data-state=loading]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: currentColor; transform: scaleX(var(--loaded, 0)); transform-origin: left; }
+.speak:not([data-state=loading])::before { opacity: 0; }
 .speak:active, .second:active { transform: scale(.98); }
 .second[aria-disabled] { cursor: progress; color: var(--ink-soft); }
 .ai { min-height: 2.75rem; padding-inline: var(--space-4); }
@@ -116,6 +116,14 @@ main:focus { outline: none; }
   .speak:hover { background: var(--voice-strong); }
   .second:not([aria-disabled]):hover, .ai:hover { background: var(--hover); border-color: var(--control); }
   .ai:hover::before { box-shadow: -3px 3px 0 -1.5px var(--hover), -3px 3px 0 0; }
+}
+
+/* Very large letters on a phone: rows go on in the next line. */
+@media (max-width: 19rem) {
+  .top .wrap { flex-wrap: wrap; gap: 0 var(--space-2); }
+  .top nav { margin-left: auto; }
+  .bottom nav { grid-template-columns: minmax(0, 1fr); }
+  .second, .ai { white-space: normal; }
 }
 
 /* The home page. Each subject has its own full-width ground and the same text edges. */
@@ -157,9 +165,9 @@ main:focus { outline: none; }
 .amount button { min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--ink-soft); text-decoration: underline; text-decoration-color: var(--control); text-underline-offset: .25em; }
 .amount [data-near] { color: var(--voice-ink); }
 .score { display: block; width: 100%; height: 6.75rem; margin-top: var(--space-3); font: var(--size-xs) var(--font-text); }
-.settings { display: flex; align-items: center; gap: var(--space-3); margin-block: var(--space-4) var(--space-1); border-top: 1px solid var(--line); padding-top: var(--space-2); font-size: var(--size-s); }
-#voice-label { font-weight: var(--weight-strong); white-space: nowrap; }
-.speed { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; min-width: 0; color: var(--ink-soft); font-size: var(--size-xs); white-space: nowrap; }
+.settings { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 var(--space-3); margin-block: var(--space-4) var(--space-1); border-top: 1px solid var(--line); padding-top: var(--space-2); font-size: var(--size-s); }
+#voice-label { margin-right: auto; font-weight: var(--weight-strong); white-space: nowrap; }
+.speed { flex: 1 1 11rem; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); min-width: 0; color: var(--ink-soft); font-size: var(--size-xs); white-space: nowrap; }
 .speed output { min-width: 4ch; text-align: right; color: var(--ink); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
 .speed input { width: 10rem; min-width: 0; height: 2.75rem; margin: 0; accent-color: var(--voice-ink); cursor: pointer; }
 
@@ -180,10 +188,11 @@ fieldset input:checked + span::before { border: .25rem solid var(--voice-ink); }
 fieldset input:checked + span small { color: var(--ink-soft); }
 fieldset input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 fieldset input:focus-visible + span, .field:focus-within { transition: none; }
-.controls { display: grid; grid-template-columns: 3fr minmax(max-content, 2fr); gap: var(--space-3); margin-top: var(--space-4); }
-.controls button { padding-inline: var(--space-3); min-height: 3.25rem; }
+/* Side by side in the proportion 3 to 2; one below the other when the letters are too large for that. */
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+.controls button { flex: 2 1 0; min-width: max-content; padding-inline: var(--space-3); min-height: 3.25rem; }
 .controls .second { border-color: var(--control); }
-.controls .speak { min-width: 0; font-size: var(--size-m); }
+.controls .speak { flex-grow: 3; min-width: max-content; font-size: var(--size-m); }
 
 /* One press plays a sample. */
 .examples { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); font-size: var(--size-xs); }
@@ -226,6 +235,10 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
   .controls button { font-size: var(--size-xs); gap: var(--space-1); }
   .write > label svg { display: none; }
 }
+@container (max-width: 15rem) {
+  .write { grid-template-columns: minmax(0, 1fr); }
+  .amount { justify-content: space-between; }
+}
 @media (max-width: 56rem) {
   .stage { grid-template-columns: minmax(0, 1fr); max-width: 45rem; gap: var(--space-5); }
   .intro { padding-top: 0; }
@@ -260,6 +273,10 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
   .facts div:nth-child(odd) { padding-left: 0; border: 0; }
   .facts div:nth-child(even) { padding-right: 0; }
   .how { display: block; }
+}
+@media (max-width: 14rem) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts div { padding-inline: 0; border: 0; }
 }
 
 /* Code and tabs. In the manual a long line can be scrolled; on the first page it goes on in the next one. */
@@ -317,7 +334,7 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
 .build > .tabs > [role=tablist] button { margin: 0; font-weight: var(--weight-strong); }
 .home [role=tab][aria-selected=true] { color: var(--voice-ink); border-bottom-width: 3px; }
 .build h3 { margin: var(--space-3) 0; font-size: var(--size-s); }
-.terminal { --expand: 5.25rem; position: relative; margin-top: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--paper); }
+.terminal { --expand: 5.25rem; container-type: inline-size; position: relative; margin-top: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--paper); }
 .terminal:lang(en) { --expand: 6.25rem; }
 .terminal > .code { margin-right: var(--expand); }
 .terminal > .code pre { padding-left: var(--space-4); padding-block: var(--space-4); background: none; color: var(--ink); }
@@ -362,6 +379,12 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
 @media (max-width: 22rem) {
   .terminal > .code pre::before { content: none; }
   .build > .tabs > [role=tablist]:lang(en) { display: grid; grid-template-columns: 1fr 1fr; }
+}
+/* Very large letters on a phone: the command has the line for itself, the example opens below it. */
+@container (max-width: 17rem) {
+  .terminal > .code { margin-right: 0; }
+  .terminal > .recipe { border-top: 1px solid var(--line); }
+  .recipe > summary { position: static; width: auto; border-left: 0; }
 }
 
 /* Examples and integrations */
@@ -420,9 +443,10 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
 .stream [role=tabpanel] p { margin-top: var(--space-4); color: var(--ink-soft); font-size: var(--size-s); }
 .stream pre, .stream .copy:not(:active, :hover) { background: var(--paper); }
 .talk { padding-left: var(--space-5); border-left: 3px solid var(--voice-ink); }
-.talk .second { margin-top: var(--space-5); background: var(--paper); border-color: var(--control); }
+.talk .second { position: relative; overflow: hidden; margin-top: var(--space-5); background: var(--paper); border-color: var(--control); }
 .talk .second::before { content: ""; border: .4em solid transparent; border-width: .4em 0 .4em .65em; border-left-color: var(--voice-ink); }
 .talk:has([data-state=busy]) .second::before { width: .7em; height: .7em; border: 0; background: var(--voice-ink); }
+.talk #write::after { color: var(--voice-ink); }
 .talk .aside { margin-top: var(--space-4); }
 .question { font-size: var(--size-l); font-weight: var(--weight-strong); }
 .answer { margin-top: var(--space-3); }
@@ -431,7 +455,7 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
 .answer[data-state=busy] .there { opacity: 1; color: var(--ink-faint); }
 .answer[data-state=busy] .said { color: var(--ink); }
 .times { margin-top: var(--space-5); font-size: var(--size-xs); font-variant-numeric: tabular-nums; }
-.times:not([data-state]) { display: none; }
+.times:not([data-state]), .times[data-state=message]:has(p:empty), .times[data-state=message] dl { display: none; }
 .times dl { display: grid; gap: var(--space-2); }
 .times dl div { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; }
 .times dt { color: var(--ink-soft); }
@@ -626,7 +650,7 @@ tbody th, tbody td { padding: 0 var(--space-4) 0 0; border-top: 1px solid var(--
 
 /* Six keys. The marks are measured from each recording, not a font. */
 .staff { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--paper); }
-.staff button { display: flex; flex-direction: column; align-items: center; padding: 0 0 var(--space-5); border: 0; background: none; text-align: center; }
+.staff button { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0 0 var(--space-5); border: 0; background: none; text-align: center; }
 .staff button + button { border-left: 1px solid var(--line); }
 .staff button:first-child { border-radius: var(--radius-l) 0 0 var(--radius-l); }
 .staff button:last-child { border-radius: 0 var(--radius-l) var(--radius-l) 0; }
@@ -638,8 +662,12 @@ tbody th, tbody td { padding: 0 var(--space-4) 0 0; border-top: 1px solid var(--
 .staff strong { display: inline-flex; gap: var(--space-2); align-items: center; font-size: var(--size-xl); line-height: var(--leading-tight); }
 .staff strong::before { content: ""; border: solid transparent; border-width: .24em 0 .24em .38em; border-left-color: var(--voice-ink); }
 .staff small { margin-top: var(--space-1); padding-inline: var(--space-1); color: var(--ink-faint); font-size: var(--size-xs); }
-.staff button:is(:active, [data-playing]) { background: var(--voice-soft); }
-.below { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: var(--space-4) var(--space-7); margin-top: var(--space-5); }
+.staff button::after { color: var(--voice-ink); }
+.staff [data-state=loading] { overflow: hidden; }
+.staff button:is(:active, [data-playing], [data-state]) { background: var(--voice-soft); }
+/* One line of it stands in the gap between the words and the voices, so that nothing moves. */
+.state { min-height: 1.5em; margin: var(--space-1) 0 calc(-1.5em - var(--space-1)); color: var(--ink-soft); font-size: var(--size-xs); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.below { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: var(--space-4) var(--space-7); margin-top: var(--space-6); }
 .below p { display: grid; color: var(--ink-soft); font-size: var(--size-s); }
 /* Both notes lie on top of each other, so that nothing below moves when another voice is chosen. */
 .below p span, .below p::before, .below p::after { grid-area: 1 / 1; }

@@ -124,6 +124,7 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
       data-stuck="[[Giọng đọc không phản hồi. Tải lại trang rồi thử lại.||The voice does not respond. Reload the page and try again.]]"
       data-blocked="[[Trình duyệt chưa phát được âm thanh. Bấm lần nữa hoặc kiểm tra thiết bị âm thanh.||The browser is not playing audio. Press again or check your audio device.]]"
       data-saved="[[Đã tạo {name}.||Created {name}.]]"
+      data-kept="[[Chỉ giữ {most} ký tự đầu.||Only the first {most} characters were kept.]]"
       data-empty="[[Văn bản không có nội dung để đọc.||The text contains nothing that can be read.]]"
       data-failed="[[Không tải được giọng đọc. Kiểm tra kết nối mạng rồi thử lại.||The voice could not be loaded. Check your connection and try again.]]">[[Tải một lần {{web_mb}} MB, gồm cả mã, sau đó chạy không cần mạng.||{{web_mb}} MB including the scripts, downloaded once, then it works offline.]]</span>
       <span role="status"><span id="too-old" hidden>[[Trình duyệt này không chạy được ViVút.||This browser cannot run ViVút.]] <a href="[[/docs/devices/#browser||/en/docs/devices/#browser]]">[[Các trình duyệt được hỗ trợ||Supported browsers]]</a>.</span></span>
@@ -151,6 +152,7 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
     <button type="button" disabled data-word="mã"><svg aria-hidden="true"></svg><strong>mã</strong> <small lang="[[vi||en]]">[[ngã||ngã, “code”]]</small></button>
     <button type="button" disabled data-word="mạ"><svg aria-hidden="true"></svg><strong>mạ</strong> <small lang="[[vi||en]]">[[nặng||nặng, “rice seedling”]]</small></button>
   </div>
+  <p id="tone-state" class="state" role="status"></p>
   <div class="below">
     <fieldset id="tone-voice">
       <legend class="unseen">[[Giọng đọc||Voice]]</legend>
@@ -185,7 +187,7 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
     <div class="talk">
       <p class="question" lang="vi">Vì sao bầu trời màu xanh?</p>
       <p class="answer" id="answer" lang="vi">Câu hỏi hay đấy! Ánh nắng trông trắng, nhưng thật ra gồm đủ các màu. Khi đi qua không khí, ánh sáng xanh bị tán xạ nhiều gấp gần sáu lần ánh sáng đỏ. Vì thế nhìn về phía nào, ta cũng thấy một màu xanh.</p>
-      <button type="button" id="write" class="second" data-idle="[[Phát câu trả lời||Play answer]]" data-busy="[[Dừng||Stop]]">[[Phát câu trả lời||Play answer]]</button>
+      <button type="button" id="write" class="second" data-idle="[[Phát câu trả lời||Play answer]]" data-busy="[[Dừng||Stop]]" data-loading="[[Đang tải||Loading]]">[[Phát câu trả lời||Play answer]]</button>
       <div id="times" class="times">
         <dl>
           <div class="text"><dt>[[Văn bản||Text]]</dt><dd><i></i><span></span></dd></div>

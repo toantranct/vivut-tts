@@ -1,8 +1,9 @@
 /** Six words that differ only in their tone, with the pitch of the voice drawn as a stroke. */
+import { sayAloud } from './aloud.js';
 import { outline, strokes } from './score.js';
-import { say } from './voice.js';
 
 const root = document.querySelector('#tones'), choice = document.querySelector('#tone-voice'), note = document.querySelector('#tone-note');
+const line = document.querySelector('#tone-state');
 const melodies = JSON.parse(document.querySelector('#tone-melodies').textContent);
 const WIDE = 150, HIGH = 155, SECOND = 300, THICK = 17; // of the drawing
 const TOP = 11, BOTTOM = -8; // semitones above and below the level tone
@@ -35,7 +36,7 @@ root.addEventListener('click', ({ target }) => {
   const button = target.closest('button');
   if (!button) return;
   const show = (percent) => (button.querySelector('.now').style.clipPath = percent > 100 ? '' : `inset(-10% ${100 - Math.max(0, percent)}% -10% -10%)`);
-  say(`${button.dataset.word}.`, { voice: voice() }, {
+  sayAloud(`${button.dataset.word}.`, { voice: voice() }, { button, line }, {
     first() {
       button.setAttribute('data-playing', '');
       show(0);

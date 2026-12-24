@@ -113,19 +113,28 @@ text.addEventListener('input', () => {
   syncScore();
   const translation = $('#translation');
   if (translation) translation.hidden = true;
+  if (text.value.length < text.maxLength && readout.textContent === kept) readout.textContent = promise;
 });
+// The browser cuts what is too long without a word.
+const promise = readout.textContent, kept = fill('kept', { most: number(text.maxLength) });
+function added(piece = '') {
+  const { value, selectionStart, selectionEnd, maxLength } = text;
+  if (value.length - (selectionEnd - selectionStart) + piece.replace(/\r\n/g, '\n').length > maxLength) readout.textContent = kept;
+}
+text.addEventListener('paste', ({ clipboardData }) => added(clipboardData?.getData('text/plain')));
+text.addEventListener('drop', ({ dataTransfer }) => added(dataTransfer?.getData('text/plain')));
 form.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.isComposing) return;
   event.preventDefault();
   form.requestSubmit();
 });
 
-// Another voice or mood is heard at once when it is pressed; with the keys it is only chosen.
+// Another voice, mood or speed is heard at once when it is pressed or the slider is let go; with the keys it is only chosen.
 let pointer = false;
 form.addEventListener('pointerdown', () => (pointer = true));
 form.addEventListener('keydown', () => (pointer = false));
 form.addEventListener('change', ({ target }) => {
-  if ((target.name === 'voice' || target.name === 'mood') && pointer && spoken) speak();
+  if ((target.name === 'voice' || target.name === 'mood' || target.name === 'speed') && pointer && spoken) speak();
 });
 const speed = form.elements.speed, shown = $('#speed-value');
 speed.addEventListener('input', () => (shown.textContent = `${number(Number(speed.value), 1)}×`));

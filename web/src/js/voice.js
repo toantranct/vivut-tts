@@ -70,6 +70,8 @@ let context = null, current = null, resting = 0;
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !event.defaultPrevented) current?.stop();
 });
+// The browser keeps the page for the way back: without this, it would go on in the middle of the sentence.
+window.addEventListener('pagehide', () => current?.stop());
 
 /** The way to the loudspeaker. Browsers want it to be opened while a click or a key is being handled. */
 function speaker() {

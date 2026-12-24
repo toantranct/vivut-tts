@@ -1,6 +1,7 @@
 """Make every file of the brand from the SVG sources.
 
     python brand/tools/build.py                    all logos, icons and pictures
+    python brand/tools/build.py --share            only the two pictures of a link, share-vi.png and share-en.png
     python brand/tools/build.py --check            only check the contrast of brand/tokens.css
 
 A source is an SVG with <path class="ink"> and <path class="voice">; colours come from brand/tokens.css. Needs
@@ -25,9 +26,11 @@ BRAND = pathlib.Path(__file__).resolve().parents[1]
 SOURCE = BRAND / "source"
 NAME = "ViVút"
 SAYS = {
-    "vi": ("Giọng đọc tiếng Việt mã nguồn mở,", "chạy ngay trong trình duyệt của bạn."),
-    "en": ("Vietnamese speech at lightning speed.", "Open source, runs right in your browser."),
+    "vi": ("Chuyển văn bản", "thành giọng nói", "Mã nguồn mở, Apache 2.0"),
+    "en": ("Vietnamese", "text to speech", "Open source, Apache 2.0"),
 }
+# The picture of a link looks like the first page: --voice-soft, --ink and --voice-ink of web/src/css/tokens.css
+PAGE = {"paper": "#fff1e8", "ink": "#211e1c", "voice": "#b43820"}
 
 
 # -- colours -----------------------------------------------------------------------------------------------------------
@@ -187,9 +190,9 @@ def words(
 
 
 def melody(
-    x: float, y: float, width: float, size: float, gap: float, colours: dict[str, str], lyrics: str = "ink"
+    x: float, y: float, width: float, size: float, gap: float, colours: dict[str, str], lyrics: str | None = "ink"
 ) -> str:
-    """The measured melody of the slogan with its words under it."""
+    """The measured melody of the slogan with its words under it, or without them."""
     text = (SOURCE / "melody-slogan.svg").read_text(encoding="utf-8")
     *_, wide, high = (float(v) for v in re.search(r'viewBox="([^"]+)"', text)[1].split())
     k, base = width / wide, y + high * width / wide + gap
@@ -206,23 +209,33 @@ def melody(
     at = [min(max(centre, x + h), x + width - h) for centre, h in zip(at, half)]
     drawn = "".join(re.findall(r"<path[^>]*>", text))
     strokes = f'<g fill="{colours["voice"]}" transform="translate({x:g} {y:g}) scale({k:g})">{drawn}</g>'
+    if not lyrics:
+        return strokes
     return strokes + "".join(
         words(word, centre, base, size, colours[lyrics], 600, "middle") for (word, _), centre in zip(found, at)
     )
 
 
 # -- pictures ----------------------------------------------------------------------------------------------------------
-def share_picture(logo: Art, language: str, colours: dict[str, str]) -> str:
+def share_picture(logo: Art, language: str) -> str:
     """1200 x 630 for links in messages and social networks."""
-    left, width = 80, 1200 - 160
-    first, second = SAYS[language]
+    left, width, colours = 80, 1200 - 160, PAGE
+    first, second, licence = SAYS[language]
     body = f'<rect width="1200" height="630" fill="{colours["paper"]}"/>'
-    body += logo.placed(colours["ink"], colours["voice"], left - 6, 190, 104)
-    body += words("vivut.org", 1200 - left, 168, 30, colours["ink-soft"], 600, "end")
-    body += words(first, left, 266, 38, colours["ink"], 600, tracking=-0.012) + words(
-        second, left, 316, 38, colours["ink-soft"], 400, tracking=-0.012
-    )
-    return svg("0 0 1200 630", body + melody(left, 360, width, 34, 48, colours), f"{NAME}. {first} {second}")
+    body += logo.placed(colours["ink"], colours["voice"], left - 4, 118, 62)
+    body += words(first, left, 232, 92, colours["ink"], 600, tracking=-0.03)
+    body += words(second, left, 336, 92, colours["voice"], 600, tracking=-0.03)
+    body += words("vivut.org", left, 582, 32, colours["ink"], 600)
+    body += words(licence, 1200 - left, 582, 32, colours["ink"], 400, "end")
+    body += melody(left, 368, width, 0, 0, colours, None)
+    return svg("0 0 1200 630", body, f"{NAME}. {first} {second}. {licence}")
+
+
+def share() -> None:
+    logo = Art(SOURCE / "logo" / "logo.svg")
+    for name, picture in pixels({f"share-{x}.png": (share_picture(logo, x), 1200, 630) for x in SAYS}).items():
+        save(picture, name)
+        print(f"{name} {(BRAND / name).stat().st_size / 1024:.1f} KB")
 
 
 def header(logo: Art, colours: dict[str, str]) -> str:
@@ -345,8 +358,8 @@ def build() -> None:
     )
     shots = pixels(
         {
-            "share-vi.png": (share_picture(logo, "vi", light), 1200, 630),
-            "share-en.png": (share_picture(logo, "en", light), 1200, 630),
+            "share-vi.png": (share_picture(logo, "vi"), 1200, 630),
+            "share-en.png": (share_picture(logo, "en"), 1200, 630),
             "icon-512.png": (app, 512, 512),
             "icon-192.png": (app, 192, 192),
             "icon-maskable-512.png": (mask, 512, 512),
@@ -370,9 +383,12 @@ def build() -> None:
 def main() -> None:
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     options.add_argument("--check", action="store_true", help="only check the contrast of the colours")
+    options.add_argument("--share", action="store_true", help="only the two pictures of a link")
     options = options.parse_args()
     if options.check:
         return check()
+    if options.share:
+        return share()
     build()
 
 

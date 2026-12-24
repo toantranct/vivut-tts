@@ -1,11 +1,12 @@
 /** An answer that arrives word by word, like that of a language model, while the voice reads it already. */
-import { say } from './voice.js';
+import { sayAloud } from './aloud.js';
+import { state } from './voice.js';
 
-const answer = document.querySelector('#answer'), button = document.querySelector('#write'), result = document.querySelector('#times-result');
+const answer = document.querySelector('#answer'), button = document.querySelector('#write'), result = document.querySelector('#times-result'), times = document.querySelector('#times');
 const [textBar, soundBar] = document.querySelectorAll('#times dd');
 const text = answer.textContent, number = (x) => x.toLocaleString(document.documentElement.lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const WAIT = 400, EACH = 85; // milliseconds to the first word, and from one to the next
-const LONGEST = 13; // initial time scale in seconds, extended for slow loads
+const LONGEST = 13; // initial time scale in seconds, extended for slow devices
 let speech = null;
 
 /** The words of the answer. Tags for moods are not shown. */
@@ -19,17 +20,21 @@ function bar(element, from, to, scale = LONGEST) {
 }
 
 function play() {
-  const began = performance.now(), seconds = () => (performance.now() - began) / 1000;
+  let began = performance.now();
+  const seconds = () => (performance.now() - began) / 1000;
   const spoken = [];
   let first = 0, last = 0, sound = 0, arrived = 0, over = false;
-  answer.dataset.state = 'busy';
-  document.querySelector('#times').dataset.state = 'shown';
-  for (const span of spans) span.className = '';
-  result.textContent = '';
-  bar(textBar, 0, 0);
-  bar(soundBar, 0, 0);
 
+  /** Only when the voice is there does the answer begin to arrive. Until then it stays, and the line under it says what is loaded. */
   async function* stream() {
+    if (over) return;
+    began = performance.now();
+    answer.dataset.state = 'busy';
+    times.dataset.state = 'shown';
+    for (const span of spans) span.className = '';
+    bar(textBar, 0, 0);
+    bar(soundBar, 0, 0);
+    button.textContent = button.dataset.busy;
     const pieces = text.match(/\S+\s*/g);
     await new Promise((r) => setTimeout(r, WAIT));
     for (const piece of pieces) {
@@ -42,7 +47,8 @@ function play() {
     }
   }
 
-  speech = say(stream(), { voice: 'mai-anh' }, {
+  times.dataset.state = 'message';
+  speech = sayAloud(stream(), { voice: 'mai-anh' }, { button, line: result }, {
     first: () => (sound = seconds()),
     chunk: (samples) => spoken.push(...(samples.words ?? [])),
     frame(now) {
@@ -51,7 +57,6 @@ function play() {
       bar(textBar, first, last, scale);
       bar(soundBar, sound, elapsed, scale);
     },
-    silent: (why) => (result.textContent = document.querySelector('#readout').dataset[why]),
     end({ stopped, blocked, failed }) {
       over = true;
       speech = null;
@@ -61,7 +66,7 @@ function play() {
       result.textContent = result.dataset.text.replace('{sound}', number(sound)).replace('{text}', number(last));
     },
   });
-  button.textContent = button.dataset.busy;
+  button.textContent = button.dataset[state.ready ? 'busy' : 'loading'];
 }
 
 button.addEventListener('click', () => (speech ? speech.stop() : play()));
