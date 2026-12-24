@@ -228,11 +228,13 @@ def test_there_is_an_end_to_what_is_held(serve, until, monkeypatch):
     """Answers in one piece cannot pause. There can be so many of them that nobody reads, and then no more."""
     from vivut.server import jobs
 
-    monkeypatch.setattr(jobs, "MOST_HELD", 12_000_000)
     body = {**BODIES[CLOUD], "input": {"text": LONG[:1800]}, "audioConfig": {"audioEncoding": "LINEAR16"}}
     with serve() as server:
-        held = [Client(server, body, CLOUD) for _ in range(3)]  # 7 MB each
-        assert until(lambda: server.service.jobs.held > 12_000_000, 60)
+        size = len(server.ask(CLOUD, body).body)
+        # Base64 needs a third more than the sound: it may be made, and then it is too much.
+        monkeypatch.setattr(jobs, "MOST_HELD", int(0.87 * size))
+        held = [Client(server, body, CLOUD)]
+        assert until(lambda: server.service.jobs.held > jobs.MOST_HELD, 60)
         refused = server.ask(SPEECH, BODIES[SPEECH])
         assert refused.status == 429 and refused.headers["retry-after"] and "slowly" in refused.json["error"]["message"]
         for client in held:

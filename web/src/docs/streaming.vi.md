@@ -76,7 +76,7 @@ Mở đầu bằng một câu rất ngắn. Không dùng bảng, danh sách hay 
 Khi thật sự hợp, có thể chèn [cười] hoặc [thở dài].
 ```
 
-Khi LLM tạm dừng, ví dụ để gọi công cụ, từ cuối của câu chưa có dấu kết thúc chỉ được đọc khi có văn bản tiếp theo. Vì vậy, nên yêu cầu LLM kết thúc câu bằng dấu chấm trước khi gọi công cụ.
+Khi LLM tạm dừng, ví dụ để gọi công cụ, ViVút có thể giữ lại từ cuối của câu chưa có dấu kết thúc hoặc con số ở cuối câu, để chờ phần tiếp theo. Gói Python chờ tối đa 5 giây. Nên yêu cầu LLM viết trọn câu, có dấu chấm và không kết thúc bằng số, trước khi gọi công cụ.
 
 Trong stream, ViVút bỏ qua ký hiệu Markdown, khối mã, URL và emoji. Khi `text` là một chuỗi, URL được đọc thành lời.
 

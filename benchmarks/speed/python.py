@@ -148,12 +148,12 @@ def best_work(speak, seconds: float) -> dict[str, float]:
 
 
 def measure(threads: int, starts: int, seconds: float) -> dict:
-    from vivut import ViVut
+    from vivut import ViVut, __version__
     from vivut.text.split import split_vi_text
 
     out: dict = {
         "date": datetime.date.today().isoformat(), "cpu": cpu_name(), "cores": os.cpu_count(), "system": platform.platform(),
-        "python": platform.python_version(), **{name: version(name) for name in ("vivut", "onnxruntime", "numpy", "sea-g2p")},
+        "python": platform.python_version(), "vivut": __version__, **{name: version(name) for name in ("onnxruntime", "numpy", "sea-g2p")},
         "threads": threads, "load_before": load(),
     }
     runs = [subprocess.run([sys.executable, "-c", START % f"threads={threads}"], capture_output=True, text=True, check=True).stdout.split()

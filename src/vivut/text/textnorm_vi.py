@@ -160,14 +160,15 @@ def normalize_vi(text: str) -> str:
     text = expand(unicodedata.normalize("NFC", text))
     if not text:
         return ""
-    # Without a Vietnamese letter sea-g2p takes a text for English ("iPhone 15 Pro") and reads single letters so.
+    # Without a Vietnamese letter sea-g2p takes a text for English ("iPhone 15 Pro") and reads single letters so. But in a short
+    # English sentence ("Is it 12:39 AM?") it would read the numbers in Vietnamese. A few words in front decide the language.
     vietnamese = bool(_VIETNAMESE.search(text))
-    lead = "" if vietnamese or is_english_text(text) else "đấy "
+    lead = "" if vietnamese else "this is the house, " if is_english_text(text) else "đấy "
     norm = _plain(text) if vietnamese else None
     if norm is None:
         norm = _pipeline().normalizer.normalize(lead + text, punc_norm=True)
     if lead:
-        norm = "" if norm == "đấy." else norm.removeprefix(lead).lstrip(" ,")
+        norm = norm.removeprefix(lead.rstrip(" ,")).lstrip(" .,!?")
     norm = _MARKED_WORD.sub(lambda m: _repair_tone_mark(m[0]), repair(text, norm))
     # sea-g2p ends every text of less than five words with a full stop. But "Thật không?" is a
     # question: with its mark the model ends about one semitone higher.

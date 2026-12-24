@@ -270,6 +270,26 @@ def test_more_spoken_forms(text, spoken):
     assert normalize_vi(text) == spoken
 
 
+@pytest.mark.parametrize(("text", "spoken"), [
+    # Vietnamese without its marks, as in messages of banks and shops: "the", "it", "that" are no English there
+    ("The tin dung duoi 4417 vua tra 1.289.000 VND.", "the tin dung duoi bốn nghìn bốn trăm mười bảy vua tra một triệu hai trăm tám mươi chín nghìn việt nam đồng."),
+    ("Con it lam, gia 50.000d thoi.", "con it lam, gia năm mươi nghìn đồng thoi."),
+    ("Thanks shop, 5 sao.", "thanks shop, năm sao."),
+    ("iPhone 15 Pro", "i phone mười lăm pro."),
+    # English, also when it is short
+    ("Is it 12:39?", "is it twelve thirty nine?"),
+    ("He is 12.", "he is twelve."),
+    ("It costs $5.", "it costs five dollars."),
+    ("The meeting is on 12 May.", "the meeting is on twelve may."),
+    # The words that decide the language for sea-g2p are never said
+    ("!!B2B", "<en>b two b</en>."),
+    (". Is it 5?", "is it five?"),
+    ("...", ""),
+])
+def test_texts_without_vietnamese_letters(text, spoken):
+    assert normalize_vi(text) == spoken
+
+
 def test_an_answer_in_markdown():
     text = """## Gói cước
 

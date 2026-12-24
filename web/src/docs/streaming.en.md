@@ -76,7 +76,7 @@ Begin with a very short one. No tables, lists or emoji.
 Where it really fits, you may write [cười] (a laugh) or [thở dài] (a sigh).
 ```
 
-When the LLM pauses, for example to call a tool, the last word of a sentence without final punctuation is read only when more text arrives. It is best to ask the LLM to end the sentence with a full stop before it calls a tool.
+When the LLM pauses, for example to call a tool, ViVút may hold back the last word of a sentence without final punctuation, or a number at the end of a sentence, and wait for the rest. The Python package waits at most 5 seconds. It is best to ask the LLM to finish its sentence with a full stop, and not with a number, before it calls a tool.
 
 In a stream, ViVút skips Markdown marks, code blocks, URLs and emoji. When `text` is a string, URLs are read out.
 

@@ -1275,6 +1275,7 @@ _RULES: list[tuple[str, str, int, object]] = [
     ("₩", rf"₩\s?({_AMOUNT})", 0, lambda m: f"{_plain(m[1])} won"),
     ("₫đ 0", r"(?<!\w)[₫đ]\s?(\d{1,3}(?:[.,]\d{3})+|\d{4,})(?!\w|[.,]\d)", 0, r"\1 đồng"),  # the price in a shop: "₫259.000"
     ("J¥ 0¥" + _T, rf"¥\s?({_AMOUNT})|(\d|{_MONEY_WORD})\s?(?:¥|JPY\b)", 0, lambda m: f"{m[1] or m[2]} yên"),
+    ("0 d", r"(\d{1,3}(?:[.,]\d{3})+)\s?d(?!\w)", 0, r"\1 đồng"),  # "50.000d", typed without marks
     # The decision of the project owner: "VND" is said in full, "đ" is not.
     ("0" + _T + " DVdvđ", rf"(\d|{_MONEY_WORD})\s?(?:VND|VNĐ|vnđ|vnd)(?!\w)", 0, r"\1 việt nam đồng"),
     ("0" + _T + " đ₫", rf"(\d|{_MONEY_WORD})\s?[đ₫](?!\w)", 0, r"\1 đồng"),
@@ -1466,17 +1467,30 @@ def without_markdown(text: str) -> str:
 
 
 _VOWEL = re.compile(r"[AEIOUYÀ-ÃÈ-ÊÌÍÒ-ÕÙÚÝĂĨŨƠƯẠ-Ỹ]", re.I)
-_ENGLISH_WORDS = (
-    "the of and is are was were with this that you your have has from not what how when where which why who will would should could they their our we my it for been if but about "
-    "please thanks thank hello just get by at there these those some than then because into only much many very don't can't it's i'm"
-).split()
-_ENGLISH = re.compile(r"(?<![\w-])(?:" + "|".join([*_ENGLISH_WORDS, *[w.capitalize() for w in _ENGLISH_WORDS]]) + r")(?![\w-])")
+# English function words. The second group also looks like Vietnamese without its marks: "thế", "thật", "ít", "bút", "hơn".
+_ENGLISH_WORDS = set(
+    "of and is are was were with this you your have has from what how when where which why who will would should could they their our we for been if about there these those some because into "
+    "only very much many please just don't can't it's i'm i'll".split()
+)
+_ENGLISH_MAYBE = set("the that it but than then my not at by get".split())
+# A Vietnamese syllable without its marks.
+_BARE_SYLLABLE = re.compile(
+    "(?:ngh?|gh|gi|nh|kh|ph|th|tr|ch|qu|[bcdghklmnprstvx])?(?:a|ac|ach|ai|am|an|ang|anh|ao|ap|at|au|ay|e|ec|ech|em|en|eng|enh|eo|ep|et|eu|i|ia|ich|iec|iem|ien|ieng|iep|iet|ieu|im|in|inh|ip|it|iu|"
+    "o|oa|oac|oach|oai|oan|oang|oanh|oat|oay|oc|oe|oen|oet|oi|om|on|ong|op|ot|u|ua|uan|uang|uat|uay|uc|ue|uech|uenh|ui|um|un|ung|uo|uoc|uoi|uom|uon|uong|uop|uot|uou|up|ut|uu|uy|uya|uych|uyen|uyet|"
+    "uynh|uyt|y|yem|yen|yeu)"
+)
 _KEEP = "qzq"  # placeholder that sea-g2p passes through unchanged
 
 
 def is_english_text(text: str) -> bool:
-    """No Vietnamese letter and an English function word: the numbers are read in English too."""
-    return bool(_ENGLISH.search(text)) and not re.search("[À-ỹ]", text)
+    """No Vietnamese letter, an English function word, and enough words that are no Vietnamese syllable: the numbers are read in English too.
+
+    Many people and banks write Vietnamese without its marks: "The tin dung duoi 4417 vua thanh toan" is not English."""
+    if re.search("[À-ỹ]", text):
+        return False
+    words = [w.lower().replace("’", "'") for w in re.findall("[A-Za-z][a-z'’]+", text)]
+    foreign = sum([not _BARE_SYLLABLE.fullmatch(w) for w in words])
+    return any([w in _ENGLISH_WORDS for w in words]) and 4 * foreign >= len(words) or any([w in _ENGLISH_MAYBE for w in words]) and 2 * foreign >= len(words)
 
 
 def _is_shouting(text: str) -> bool:
