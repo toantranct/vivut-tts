@@ -186,6 +186,18 @@ def test_a_log_that_nobody_reads():
         p.process.stdout.close()
 
 
+def test_the_end_of_a_program_whose_log_nobody_reads():
+    """When it ends by itself. In the test above it is a signal that ends it on Windows."""
+    code = ("import logging\nfrom vivut.server.cli import _log\n_log(False)\n"
+            "for _ in range(3000): logging.getLogger('vivut.server').info('x' * 200)")
+    p = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env={**os.environ, "PYTHONPATH": SOURCE})
+    try:
+        assert p.wait(30) == 0
+    finally:
+        p.kill()
+        p.stdout.close()
+
+
 def test_neither_keys_nor_addresses_in_the_log():
     """A browser can only send the key of a WebSocket in its address, and libraries like to write addresses down."""
     with program(VIVUT_API_KEY="geheim") as p:
@@ -240,7 +252,7 @@ def test_any_free_port():
     p = Program("--port", "0")
     try:
         assert until(lambda: "base_url" in p.written(), 60)
-        p.port = int(re.search(r"^ViVút: http://127\.0\.0\.1:(\d+)", p.written())[1])
+        p.port = int(re.search(r"^ViVút: http://127\.0\.0\.1:(\d+)", p.written(), re.M)[1])
         p.url = f"http://127.0.0.1:{p.port}"
         assert p.port and until(p.ready, 60) and p.health()["status"] == "ok"
     finally:
@@ -261,6 +273,7 @@ def test_greeting_and_warning():
     assert "http://127.0.0.1:8040/v1" in greeting(Settings()) and "Warning" not in greeting(Settings())
     assert "Warning" in greeting(Settings(host="0.0.0.0")) and "Warning" not in greeting(Settings(host="0.0.0.0", api_key="geheim"))
     assert "geheim" not in greeting(Settings(api_key="geheim")) + repr(Settings(api_key="geheim"))
+    assert "http://[::1]:8040/v1" in greeting(Settings(host="::1")) and "http://127.0.0.1:8040/v1" in greeting(Settings(host="::"))
 
 
 def test_only_the_cores_that_are_allowed_count(monkeypatch):

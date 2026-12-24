@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "vivut",
-  "version": "1.0.0",
+  "version": "1.0.0-rc.1",
   "description": "Vietnamese text to speech on your own computer: your assistant reads Vietnamese aloud, writes sound files, and builds it into programs. No key, no network.",
   "author": {
     "name": "The ViVút contributors",

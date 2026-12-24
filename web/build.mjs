@@ -153,7 +153,7 @@ for (const lang of LANGUAGES) {
 }
 const chart = (machine, lang) => clarity(everybody, lang, { machine });
 const { normalize } = await import(pathToFileURL(join(packageDir, voice.main)));
-const manual = await docs({ LANGUAGES, config, exists: (path) => existsSync(join(SRC, path)), read: (...path) => read(SRC, ...path), spoken, block, example, tabs, panels, prompt, chart, speed: (lang) => speed(data.benchmark, lang, { labelledby: 'speed', device: false, open: true }), normalize });
+const manual = await docs({ LANGUAGES, config, exists: (path) => existsSync(join(SRC, path)), read: (...path) => read(SRC, ...path), spoken, block, example, tabs, panels, prompt, chart, speed: (lang) => speed(data.benchmark, lang, { labelledby: 'speed', device: false, open: true }), runs: data.github, normalize });
 for (const one of manual) page(one.path, one.lang, one);
 write('/404.html', layout({
   site, path: '/404.html', lang: 'vi', kind: 'missing', title: 'Không có trang này | ViVút', description: '',

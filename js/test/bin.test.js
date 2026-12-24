@@ -44,6 +44,24 @@ test('through pipes', async () => {
   assert.ok(readFileSync(file).equals(sound));
 });
 
+test('a text may begin with a dash, as in dialogues', async () => {
+  const text = '- Anh đi đâu đấy?', out = join(folder, 'gạch.wav'), words = async (...args) => (await run(args)).text.trim();
+  for (const args of [[text, '-o', out], ['-o', out, '--', text], ['-s', '1', text, `--out=${out}`]]) {
+    assert.deepEqual(await run(args).then(({ code, err }) => [code, err.split(': ')[0]]), [0, out], args);
+    assert.ok(readFileSync(out).equals((await tts.speak(text)).toWav('bytes')));
+  }
+  assert.equal(await words('normalize', '-5 độ C'), await words('normalize', '--', '-5 độ C'));
+  assert.equal((await run([TEXT, '-o', '- của tôi.wav'], { cwd: folder })).code, 0);
+  assert.ok(existsSync(join(folder, '- của tôi.wav')));
+});
+
+test('a file with other letters than those of UTF-8 is told', async () => {
+  for (const [bytes, told] of [[Buffer.from('Xin chào các bạn', 'latin1'), 1], [Buffer.from('Xin chà', 'latin1'), 1], [Buffer.from('Xin chào các bạn'), 0]]) {
+    const { code, err } = await run(['normalize', '-'], { input: bytes });
+    assert.deepEqual([code, err.split('this text is not UTF-8').length - 1], [0, told], err);
+  }
+});
+
 test('aloud: every sample arrives, and the command waits for the end', async () => {
   const player = loudspeaker(folder, 4), before = Date.now(), { code, err } = await run([TEXT], { env: player.env });
   assert.deepEqual([code, err], [0, '']);
@@ -59,7 +77,7 @@ test('mistakes are told in a sentence, without a trace of the program', async ()
     [['a', '--speed', '1,1'], 2, /--speed needs a number such as 1.2, not "1,1"/],
     [['a', '--speed', '9', '-o', join(folder, 'x.wav')], 1, /speed must be a number from 0.5 to 2, not 9/],
     [['a', '--breaths'], 2, /there is no option --breaths/],
-    [['-5 độ'], 2, /write two dashes before it: vivut -- "-5 ..."/],
+    [['-10%'], 2, /there is no option -10%. If this is a text, put it last, after two dashes: vivut \[options\] -- "-10%"/],
     [['a', '-o'], 2, /needs a value/],
     [['a', '-o', 'x.mp3'], 2, /choose a name that ends in .wav.*pip install "vivut\[audio\]"/],
     [['...', '-o', join(folder, 'x.wav')], 1, /There is nothing to read in the text/],

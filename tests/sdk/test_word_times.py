@@ -65,13 +65,26 @@ def test_words_travel_with_the_sound(tts):
     ("", "", []),
 ])
 def test_what_was_written(text, spoken, expected):
-    words = spoken_words(spoken, len(spoken.replace(",", "").split()))
+    words = spoken_words(spoken, lambda s: len(s.replace(",", "").split()))
     assert written_words(text, words) == expected
 
 
 def test_a_name_that_is_said_as_several_words():
-    assert spoken_words("còn <en>a i</en> thì", 4) == ["còn", "a", "i", "thì"]
-    assert spoken_words("xin chào", 5) == ["xin", "chào", "chào", "chào", "chào"]  # nobody can tell
+    assert spoken_words("còn <en>a i</en> thì", lambda s: len(s.split())) == ["còn", "a", "i", "thì"]
+    # "qwen" is four words here and not two as when it stands alone, and "ừm" is none.
+    assert spoken_words("dùng qwen ừm nhé", lambda s: sum({"qwen": 4, "ừm": 0}.get(w, 1) for w in s.split())) == ["dùng", *["qwen"] * 4, "nhé"]
+    assert spoken_words("...", lambda s: 0) == []
+
+
+@pytest.mark.parametrize("text", [
+    "Ăn & uống ở Hà Nội.", "Anh ấy làm data engineer ở Singapore 5 năm.", "STK 19036666888 tại Techcombank.", "Tên miền .vn mắc hơn .com nhé",
+    "HàNội đây, NguyễnVănA nhé.", "C2H5OH là rượu etylic.", "Cao 5'10 nhé bạn.", "Nhấn Ctrl + Shift + T để mở.", "20% & ABC - 5 kg", "Học, học nữa – học mãi",
+])
+def test_no_word_is_added_to_the_text(tts, text):
+    words = tts.speak(text).words
+    assert " ".join(w.text for w in words) == text
+    assert all(a.start < a.end <= b.start + 1e-6 for a, b in zip(words, words[1:]))
+    assert [w.text for w in tts.speak(["Dòng một", "Dòng hai"]).words] == ["Dòng", "mộtDòng", "hai"]
 
 
 WORDS = [Word("Xin", 0.1, 0.3), Word("chào!", 0.3, 0.61), Word("Khi", 3661.0, 3661.2), Word("trời", 3661.2, 3661.5)]

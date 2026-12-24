@@ -87,9 +87,10 @@ export async function launch(...flags) {
       return page;
     },
     async close() {
-      const ended = new Promise((resolve) => process_.once('exit', resolve));
-      await send('Browser.close').catch(() => process_.kill());
+      const ended = new Promise((resolve) => process_.once('exit', resolve)), late = setTimeout(() => process_.kill(), 5000); // after sound it can take half a minute
+      send('Browser.close').catch(() => process_.kill());
       await ended;
+      clearTimeout(late);
       socket.close();
       for (let i = 0; i < 10; i++) {
         try {

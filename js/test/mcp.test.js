@@ -174,10 +174,13 @@ test('what cannot be read is told, and nothing is played', async () => {
   assert.match(foreign.given.note, /no Vietnamese tone marks/);
   assert.equal(player.log.filter(({ what }) => what === 'end').length >= 1, true);
   await client.close();
-  const deaf = new Client({ env: { VIVUT_PLAYER: `"${process.execPath}" -e "console.error('no such device');process.exit(1)"` } }), { isError, said } = await deaf.call('speak', { text: TEXT });
-  assert.ok(isError);
-  assert.match(said, /No sound could be played .*no such device.*save_speech writes a WAV file instead\.$/);
-  assert.equal((await deaf.call('speak', { text: TEXT })).isError, true); // it does not hang afterwards
+  const shell = process.platform === 'win32' ? 'cmd.exe /d /c' : 'sh -c'; // fails as fast as a player without a loudspeaker
+  const deaf = new Client({ env: { VIVUT_PLAYER: `${shell} "echo no such device>&2&& exit 1"` } });
+  for (const wait of [false, true, false]) { // and it does not hang afterwards
+    const { isError, said } = await deaf.call('speak', { text: TEXT, wait });
+    assert.ok(isError);
+    assert.match(said, /No sound could be played .*no such device.*save_speech writes a WAV file instead\.$/);
+  }
   await deaf.close();
 });
 

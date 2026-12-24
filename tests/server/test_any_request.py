@@ -22,11 +22,14 @@ SEED = 20261224
 SAID = {"model": "tts-1", "voice": "nova", "input": "Xin chào.", "response_format": "pcm", "speed": 1, "instructions": "vui"}
 CLOUD = {"input": {"ssml": "<speak>Một <break time='1s'/> <prosody rate='slow'>hai</prosody> <say-as interpret-as='date' format='dmy'>1-2-2026</say-as></speak>"},
          "voice": {"languageCode": "vi-VN", "name": "vi-VN-Wavenet-A"}, "audioConfig": {"audioEncoding": "MP3", "pitch": 1, "speakingRate": 1.1}}
+TURNS = {"input": {"prompt": "vui", "multiSpeakerMarkup": {"turns": [{"speaker": "A", "text": "Chào anh."}, {"speaker": "B", "text": "<laugh> Chào."}]}},
+         "voice": {"languageCode": "vi-VN", "modelName": "gemini-2.5-flash-tts", "multiSpeakerVoiceConfig": {
+             "speakerVoiceConfigs": [{"speakerAlias": "A", "speakerId": "Kore"}, {"speakerAlias": "B", "speakerId": "Puck"}]}}, "audioConfig": {"audioEncoding": "MP3"}}
 CONTENT = {"contents": [{"role": "user", "parts": [{"text": "Joe: Chào.\nJane: <laugh> Ừ.", "speechMetadata": {"style": "vui"}}]}],
            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": "Kore"}}, "responseFormat": {"audio": {"mimeType": "AUDIO_L16"}}}}
 INTERACTION = {"model": "vivut-1.0", "input": [{"type": "user_input", "content": [{"type": "text", "text": "Chào."}]}], "response_format": {"type": "audio"},
                "generation_config": {"speech_config": [{"voice": "Kore"}]}}
-ASKED = [("/v1/audio/speech", SAID), ("/v1beta1/text:synthesize", CLOUD), ("/v1/text:synthesize", CLOUD), ("/v1beta/models/vivut-1.0:generateContent", CONTENT),
+ASKED = [("/v1/audio/speech", SAID), ("/v1beta1/text:synthesize", TURNS), ("/v1beta1/text:synthesize", CLOUD), ("/v1/text:synthesize", CLOUD), ("/v1beta/models/vivut-1.0:generateContent", CONTENT),
          ("/v1beta/models/gemini-2.5-flash-preview-tts:streamGenerateContent", CONTENT), ("/v1beta/interactions", INTERACTION), ("/v1/normalize", {"text": "Giá 5tr"})]
 ODD = [None, True, False, 0, -1, 1e308, 10**40, 0.1, "", " ", "\x00", "\ud800", "\u202e\u0301\u0301", "👨‍👩‍👧‍👦", "NaN", "a" * 300, "1" * 150, "<", "<speak>", "[vui", "[nghỉ 9999999s]",
        "𝕏" * 50, "ạ̣̣̣", "%s%n{}", "../../etc/passwd", [], {}, [[]], {"id": 1}, {"text": None}, [None], "\\", "`" * 99, "🇻🇳" * 40, "ﷺ" * 20, "-" * 400, "1/0", "9" * 40 + "%"]

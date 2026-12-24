@@ -50,6 +50,30 @@ Hệ thống không hỗ trợ streaming phải tạo xong cả câu mới có �
 
 Trang [Yêu cầu hệ thống](/docs/devices/) có nút đo tốc độ trên thiết bị của bạn.
 
+{{if github}}
+### Đo lại trên máy của GitHub {#github}
+
+Phép đo này cũng chạy trên các máy ảo của GitHub. Chương trình [benchmarks/speed/systems.py]({{repository}}/blob/main/benchmarks/speed/systems.py) cài từng hệ thống từ nguồn công khai, rồi đo theo cách ở trên với cùng {{n.speed.sentences}} câu.
+
+{{github:machines}}
+
+Tốc độ so với thời gian thực, tính bằng lần:
+
+{{github:speed}}
+
+Thời gian đến âm thanh đầu tiên, tính bằng mili giây:
+
+{{github:first}}
+
+Để đo trên máy của bạn, cài [uv](https://docs.astral.sh/uv/) rồi chạy các lệnh sau. Chương trình tải khoảng 500 MB model.
+
+```sh
+git clone {{repository}}
+cd vivut-tts
+python benchmarks/speed/systems.py
+```
+{{end}}
+
 ## Chuẩn hoá văn bản {#text}
 
 Bộ kiểm tra gồm {{n.text.of}} câu thuộc {{n.text.categories}} nhóm: số, tiền, ngày giờ, số điện thoại, địa chỉ, đơn vị, chữ viết tắt, tin nhắn và các nhóm khác. Một câu được tính là đúng khi mọi từ đều đúng. Mỗi chương trình chỉ chạy **một lần** trên bộ câu này, ngày {{date}}.

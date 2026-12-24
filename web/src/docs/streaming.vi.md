@@ -46,7 +46,9 @@ Gói Python nhận thêm stream của LangChain, LlamaIndex, Mistral, Cohere và
 
 ## Trình duyệt {#browser}
 
-Truyền kết quả của `fetch` vào `play`. ViVút đọc được văn bản thường, server-sent events của các nhà cung cấp và JSON Lines của Ollama.
+Truyền trực tiếp `fetch(…)` vào `play`, không dùng `await`. Trên iPhone, Safari chỉ cho phép bắt đầu phát âm thanh ngay trong lần chạm, nên phải gọi `play` trước khi chờ câu trả lời.
+
+ViVút đọc được văn bản thường, server-sent events của các nhà cung cấp và JSON Lines của Ollama.
 
 {{example:llm_browser.js}}
 

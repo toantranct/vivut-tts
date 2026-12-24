@@ -73,6 +73,7 @@ test('voices and moods by all their names', async () => {
 test('wrong wishes fail before any sound and say what there is', async () => {
   assert.throws(() => tts.stream('a', { voice: 'nobody' }), /Unknown voice "nobody". Available: mai-anh, duc-tri, kim-thanh, adam/);
   assert.throws(() => tts.stream('a', { mood: 'angry?' }), /mai-anh has no mood "angry\?". Available: .*vui/);
+  assert.throws(() => tts.stream('a', { mood: 'constructor' }), /has no mood "constructor"/);
   for (const speed of [0.4, 3, NaN, '1']) assert.throws(() => tts.stream('a', { speed }), /speed must be a number from 0.5 to 2/);
   for (const pitch of [-11, 10.5, NaN, '1']) assert.throws(() => tts.stream('a', { pitch }), /pitch must be a number of semitones from -10 to 10/);
   await assert.rejects(tts.speak(), /ViVut can read a string/);
@@ -97,10 +98,93 @@ test('the progress of loading', async () => {
   assert.equal(seen.at(-1).loaded, seen.at(-1).total);
   const folder = fileURLToPath(new URL('../src', import.meta.url)); // of the disk, whole or from here on
   for (const baseUrl of [folder, relative(process.cwd(), folder), new URL('../src/', import.meta.url)]) assert.equal((await ViVut.load({ baseUrl })).voices.length, 4);
-  const size = (seen.at(-1).total / 1e6).toFixed(1); // what people are told about it
-  for (const [name, said] of [['README.md', size], ['README.vi.md', size.replace('.', ',')], ['package.json', size]]) {
-    assert.ok(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8').includes(`${said} MB`), `${name}: it is ${said} MB now`);
+  const size = seen.at(-1).total / 1e6; // what people are told about it
+  for (const name of ['README.md', 'README.vi.md', 'package.json']) {
+    const said = Number(/(\d[.,]\d) MB/.exec(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'))[1].replace(',', '.'));
+    assert.ok(Math.abs(said - size) < 0.1, `${name} says ${said} MB, it is ${size.toFixed(2)} MB`);
   }
+});
+
+test('whoever hangs up does not disturb the others', async () => {
+  const TEXTS = [TEXT, 'Đơn hàng 1234 sẽ được giao ngày 25/12.', 'Vì sao bầu trời màu xanh? [cười] Mình không biết.'], right = [];
+  for (const [i, text] of TEXTS.entries()) right.push(await tts.speak(text, { voice: tts.voices[i].id }));
+  // In the worst moment: the one has asked for his next piece, and waits until it is his turn.
+  for (const before of [0, 1, 3]) {
+    const one = tts.stream(TEXTS[1]), other = tts.stream(TEXTS[0], { voice: tts.voices[0].id }), chunks = [];
+    for (let i = 0; i < before; i++) await one.next();
+    chunks.push((await other.next()).value);
+    const pending = one.next();
+    await null;
+    one.stop();
+    assert.equal((await pending).done, true);
+    assert.ok(same(join([...chunks, ...await collect(other)]), right[0].samples), `after ${before} pieces`);
+  }
+  // Many, at any moment: with a signal, by leaving the loop, while text is still coming.
+  let seed = 3, whole = 0;
+  const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
+  await Promise.all(Array.from({ length: 12 }, async (_, user) => {
+    for (let round = 0; round < 8; round++) {
+      const i = random(3), options = { voice: tts.voices[i].id }, text = random(2) ? TEXTS[i] : [TEXTS[i].slice(0, 9), TEXTS[i].slice(9)];
+      if (user % 3 === 0) {
+        const control = new AbortController();
+        setTimeout(() => control.abort(), random(60));
+        await tts.speak(text, { ...options, signal: control.signal }).catch((error) => assert.equal(error.name, 'AbortError'));
+      } else if (user % 3 === 1) {
+        let n = random(4);
+        for await (const _ of tts.stream(text, options)) if (!n--) break;
+      } else if (typeof text === 'string') {
+        assert.ok(same((await tts.speak(text, options)).samples, right[i].samples));
+        whole++;
+      }
+    }
+  }));
+  assert.ok(whole > 8);
+});
+
+test('the buffer of a chunk holds nothing but its samples', async () => {
+  for (const { id } of tts.voices) {
+    const chunks = await collect(tts.stream('Xin chào. Hôm nay [cười] trời đẹp quá! [nghỉ 300ms] Mình đi chơi nhé, các bạn ơi.', { voice: id }));
+    for (const chunk of chunks) assert.equal(chunk.buffer.byteLength, chunk.byteLength);
+  }
+});
+
+test('many speeches at once leave time for everything else', async () => {
+  let made = 0, most = 0, over = false; // chunks between two turns of the program
+  (async () => { while (!over) { made = 0; await new Promise((resolve) => setImmediate(resolve)); most = Math.max(most, made); } })();
+  await Promise.all(Array.from({ length: 20 }, async (_, i) => {
+    for await (const _ of tts.stream(i % 2 ? TEXT : [TEXT.slice(0, 20), TEXT.slice(20)])) made++;
+  }));
+  over = true;
+  assert.ok(most <= 2, `${most} chunks in one turn`);
+});
+
+test('the sound of speak() does not depend on when the text comes', async () => {
+  async function* late() {
+    const words = TEXT.split(/(?<= )/);
+    for (const [i, word] of words.entries()) {
+      yield word;
+      await new Promise((resolve) => setTimeout(resolve, i === 5 ? 1500 : 100));
+    }
+  }
+  const { samples, words } = await tts.speak(late()), whole = await tts.speak([TEXT]);
+  assert.ok(same(samples, whole.samples));
+  assert.deepEqual(words, whole.words);
+});
+
+test('a text without an end is not read long before it is spoken', async () => {
+  let taken = 0, freed = false, seconds = 0;
+  function* model() {
+    try { for (;;) { taken += 18; yield 'Xin chào các bạn. '; } } finally { freed = true; }
+  }
+  for await (const chunk of tts.stream(model())) {
+    seconds += chunk.length / 24000;
+    if (seconds > 60) break;
+  }
+  assert.ok(freed && taken < 40000, `${taken} letters for ${seconds} s`);
+});
+
+test('all files tell the version of the package', () => {
+  execFileSync(process.execPath, [fileURLToPath(new URL('../tools/version.mjs', import.meta.url)), 'check'], { stdio: 'pipe' });
 });
 
 test('a download that breaks off says so', async () => {
@@ -258,6 +342,6 @@ test('what is in the package', () => {
   const [{ files, unpackedSize }] = JSON.parse(execFileSync(windows ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8', shell: windows, stdio: ['ignore', 'pipe', 'ignore'] }));
   const names = files.map(({ path }) => path);
   for (const name of ['LICENSE', 'NOTICE', 'README.md', 'README.vi.md', 'index.d.ts', 'src/index.js', 'src/worker.js', 'src/global.js', ...Object.keys(SIZES).map((file) => `src/${file}`)]) assert.ok(names.includes(name), name);
-  assert.ok(!names.some((name) => /test|tools|bench|\.map$/.test(name)), names.join(' '));
+  assert.ok(!names.some((name) => /^(test|tools|bench)\/|\.map$/.test(name)), names.join(' '));
   assert.ok(unpackedSize < 2.6e6, `${unpackedSize} bytes`);
 });

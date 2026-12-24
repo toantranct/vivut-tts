@@ -50,6 +50,12 @@ Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
 
 `vivut --help` lists all options.
 
+The npm package has a `vivut` command, too, for computers without Python. It only writes WAV files:
+
+```sh
+npx vivut "Xin chào!" -o chao.wav
+```
+
 ## JavaScript in the browser {#javascript}
 
 This HTML page needs no build tool:
@@ -121,6 +127,7 @@ The API is compatible with OpenAI, Google Cloud Text-to-Speech and Gemini. With 
 
 ## Read next {#next}
 
+- [Use with AI assistants](/docs/ai/): MCP server, skill and prompts for the installation.
 - [Voices](/docs/voices/): list of voices, speed, pitch, laughter, pauses, subtitles.
 - [Text normalization](/docs/text/): how numbers, dates, times, units and abbreviations are read.
 - [Streaming from an LLM](/docs/streaming/): OpenAI, Gemini, Anthropic, the Vercel AI SDK and local models.

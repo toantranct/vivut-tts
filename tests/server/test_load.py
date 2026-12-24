@@ -34,6 +34,14 @@ class Client:
         self.connection.close()
 
 
+@pytest.fixture()
+def never_paused(monkeypatch):
+    """Whoever reads nothing keeps the place until everything is made."""
+    from vivut.server import jobs
+
+    monkeypatch.setattr(jobs, "ROOM", 1 << 30)
+
+
 def long_one(server) -> Client:
     return Client(server, {"model": "tts-1", "voice": "nova", "input": LONG, "response_format": "pcm"})
 
@@ -60,16 +68,160 @@ def test_who_reads_slowly_waits_alone(serve, until, monkeypatch):
 
     monkeypatch.setattr(jobs, "ROOM", 1 << 18)
     with serve(parallel=1, queue=0) as server:
-        body, work = {"model": "tts-1", "voice": "nova", "input": LONG, "response_format": "pcm"}, server.service.jobs
+        body, work = {"model": "tts-1", "voice": "nova", "input": LONG[:2000], "response_format": "pcm"}, server.service.jobs
         slow = []
-        for _ in range(2):
+        for n in (1, 2):
             slow.append(Client(server, body))
-            assert until(lambda: work.held > jobs.ROOM and server.health()["speaking"] == 0)  # it pauses
+            assert until(lambda n=n: len(work._running) == n and work.held > n * jobs.ROOM and server.health()["speaking"] == 0)  # it pauses
         assert server.ask(SPEECH, BODIES[SPEECH]).status == 200  # there is one place, and it is free
-        assert len(work._running) == 2 and work.held < 1_500_000
+        assert work.held < 1_500_000
         first, second = (client.answer().read() for client in slow)
-        assert first == second and len(first) > 10_000_000  # and still everybody gets everything
+        assert first == second and len(first) > 4_000_000  # and still everybody gets everything
         assert until(lambda: not work._running and work.held == 0)
+
+
+def play(work):
+    """Runs a coroutine that gets a function to wait for something."""
+    import asyncio
+
+    async def wait(condition) -> None:
+        for _ in range(3000):
+            if condition():
+                return
+            await asyncio.sleep(0.005)
+        raise AssertionError("it did not happen")
+
+    asyncio.run(work(wait))
+
+
+def test_no_more_work_than_there_are_places(monkeypatch):
+    """Clients that were slow and wake up all at once, conversations, and answers in one piece share the places."""
+    import asyncio
+
+    from vivut.server import jobs
+
+    monkeypatch.setattr(jobs, "ROOM", 1000)
+    busy, most, lock = 0, 0, threading.Lock()
+
+    def work() -> None:
+        nonlocal busy, most
+        with lock:
+            busy, most = busy + 1, max(most, busy + 1)
+        time.sleep(0.002)
+        with lock:
+            busy -= 1
+
+    def pieces(stopped):
+        for _ in range(30):
+            work()
+            yield b"x" * 300
+
+    def at_once(stopped):
+        for _ in range(30):
+            work()
+            stopped.keep(300)
+        yield b"x" * 9000
+
+    async def all_of_them(wait) -> None:
+        them, wake, got = jobs.Jobs(3, 100, 30), asyncio.Event(), []
+
+        async def client(make, turn: bool, slow: bool) -> None:
+            size = 0
+            async for piece in them.run(make, turn=turn):
+                size += len(piece)
+                if slow:
+                    await wake.wait()
+            got.append(size)
+
+        clients = [asyncio.create_task(client(pieces, True, True)) for _ in range(12)]
+        await wait(lambda: len(them._running) == 12 and them.turns.busy == 0)  # all have paused
+        clients += [asyncio.create_task(client(make, turn, False)) for make, turn in ((pieces, False), (at_once, True)) * 4]
+        wake.set()
+        await asyncio.gather(*clients)
+        assert got == [9000] * 20 and them.held == 0 and not them._running and them.places._free == 3
+
+    play(all_of_them)
+    assert most == 3
+
+
+def test_who_leaves_while_paused_costs_nothing(monkeypatch):
+    from vivut.server import jobs
+
+    monkeypatch.setattr(jobs, "ROOM", 1000)
+    made = []
+
+    def pieces(stopped):
+        for i in range(100):
+            made.append(i)
+            yield b"x" * 300
+
+    async def leave(wait) -> None:
+        them = jobs.Jobs(2, 100, 30)
+        streams = [them.run(pieces) for _ in range(10)]
+        for stream in streams:
+            await anext(stream)
+        await wait(lambda: len(them._running) == 10 and them.turns.busy == 0)
+        before = len(made)
+        assert before == 10 * 4 and them.held == before * 300  # exactly what there is room for
+        for stream in streams:
+            await stream.aclose()
+        await wait(lambda: not them._running)
+        assert len(made) == before and them.held == 0
+
+    play(leave)
+
+
+def test_an_answer_that_is_given_up_makes_room(monkeypatch):
+    """When one of many large answers is refused, the others are not refused after it for the same bytes."""
+    import asyncio
+
+    from vivut.server import jobs
+    from vivut.server.errors import Refused
+
+    monkeypatch.setattr(jobs, "MOST_HELD", 100_000)
+
+    def large(stopped):
+        for _ in range(30):
+            stopped.keep(1000)
+            time.sleep(0.002)
+        yield b"x" * 30_000
+
+    async def eight(wait) -> None:
+        them = jobs.Jobs(8, 100, 30)
+
+        async def client() -> int:
+            try:
+                return sum([len(piece) async for piece in them.run(large)])
+            except Refused:
+                return 0
+
+        sizes = await asyncio.gather(*(client() for _ in range(5)))
+        assert sizes.count(30_000) >= 3 and them.held == 0, sizes
+
+    play(eight)
+
+
+def test_places_are_given_in_order():
+    from vivut.server.jobs import Places
+
+    places, order = Places(1), []
+    places.take()
+
+    def one(i: int) -> None:
+        places.take()
+        order.append(i)
+        places.give_back()
+
+    threads = []
+    for i in range(8):
+        threads.append(threading.Thread(target=one, args=(i,)))
+        threads[-1].start()
+        while len(places._line) <= i:
+            time.sleep(0.001)
+    places.give_back()
+    for thread in threads:
+        thread.join(10)
+    assert order == list(range(8)) and places._free == 1
 
 
 def test_there_is_an_end_to_what_is_held(serve, until, monkeypatch):
@@ -88,6 +240,18 @@ def test_there_is_an_end_to_what_is_held(serve, until, monkeypatch):
         assert until(lambda: server.service.jobs.held == 0) and server.ask(SPEECH, BODIES[SPEECH]).status == 200
 
 
+def test_answers_that_are_not_complete_count_too(serve, monkeypatch):
+    """Each of them would be allowed. All together they are too much, so some have to come again."""
+    from vivut.server import jobs
+
+    monkeypatch.setattr(jobs, "MOST_HELD", 3_000_000)
+    body = {**BODIES[CLOUD], "input": {"text": LONG[:560]}, "audioConfig": {"audioEncoding": "LINEAR16"}}
+    with serve(parallel=8) as server, ThreadPoolExecutor(8) as pool:
+        answers = list(pool.map(lambda _: server.ask(CLOUD, body), range(8)))
+        assert {a.status for a in answers} == {200, 429} and all(a.headers.get("retry-after") for a in answers if a.status == 429)
+        assert server.service.jobs.held == 0 and server.ask(CLOUD, body).status == 200
+
+
 def test_a_slow_line_is_no_reason_to_break_off(serve):
     """The answer takes much longer than ``stall``, but something of it is taken all the time."""
     body = {**BODIES[CLOUD], "input": {"text": LONG[:1800]}, "audioConfig": {"audioEncoding": "LINEAR16"}}
@@ -99,7 +263,7 @@ def test_a_slow_line_is_no_reason_to_break_off(serve):
         assert size == int(answer.headers["content-length"]) > 6_000_000 and time.monotonic() - began > 4
 
 
-def test_who_hangs_up_before_the_first_sound(serve, until):
+def test_who_hangs_up_before_the_first_sound(serve, until, never_paused):
     with serve(parallel=1) as server:
         first, second = long_one(server), long_one(server)
         assert until(lambda: server.health()["waiting"] == 1)
@@ -109,7 +273,21 @@ def test_who_hangs_up_before_the_first_sound(serve, until):
         assert until(lambda: server.health()["speaking"] == 0)
 
 
-def test_a_full_queue(serve, until):
+def test_many_texts_to_read_keep_nobody_waiting(serve):
+    """Reading is work for Python alone. Forty threads of it would fight with the one that answers."""
+    text = "Giá 1.250.000đ, giảm 12,5% từ 15/3/2026 lúc 8h30 tại TP.HCM, xem https://vivut.org nhé. " * 200
+    with serve() as server, ThreadPoolExecutor(24) as pool:
+        asked, longest, start = [pool.submit(server.ask, "/v1/normalize", {"text": text}) for _ in range(24)], 0.0, time.monotonic()
+        while not all(a.done() for a in asked):
+            began = time.monotonic()
+            assert server.health()["status"] == "ok"
+            longest = max(longest, time.monotonic() - began)
+        # As many threads as there are texts would keep it waiting nearly until the end.
+        assert {a.result().status for a in asked} <= {200, 429} and longest < max((time.monotonic() - start) / 3, 1), longest
+        assert server.service.readers.busy == server.service.readers.waiting == 0
+
+
+def test_a_full_queue(serve, until, never_paused):
     """The next one gets 429 at once, in the words of every service, and is told when to come again."""
     with serve(parallel=1, queue=2, patience=30) as server:
         busy = long_one(server)
@@ -128,7 +306,7 @@ def test_a_full_queue(serve, until):
         assert [w.answer().status for w in waiting] == [200, 200]  # now it is their turn
 
 
-def test_patience_has_an_end(serve):
+def test_patience_has_an_end(serve, never_paused):
     with serve(parallel=1, patience=0.3) as server:
         busy = long_one(server)
         began = time.monotonic()

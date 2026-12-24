@@ -1,9 +1,9 @@
 /** What can be asked for, under all the names that people have for it. */
 import { slug } from './tags.js';
 
-const ENGLISH = { happy: 'vui', caring: 'an_can', sad: 'buon', surprised: 'ngac_nhien', urgent: 'gap', annoyed: 'buc' };
+const ENGLISH = new Map(Object.entries({ happy: 'vui', caring: 'an_can', sad: 'buon', surprised: 'ngac_nhien', urgent: 'gap', annoyed: 'buc' }));
 const NO_MOOD = new Set(['', 'neutral', 'binh_thuong']);
-const INNER = new Set(['markdown', 'pause']); // of live.js, not for people
+const INNER = new Set(['markdown', 'pause', 'patient']); // of live.js and core.js, not for people
 
 /** A name that nobody knows is a mistake: better an error than speech as if nothing had been asked for. */
 export function noOthers(rest, known) {
@@ -24,7 +24,7 @@ export function resolve(voices, { voice, mood, speed = 1, pitch = 0, phrasing = 
   const own = voices.find((v) => v.id === voiceId(name) || voiceId(v.name) === voiceId(name));
   if (!own) throw new RangeError(`Unknown voice "${name}". Available: ${voices.map((v) => v.id).join(', ')}.`);
   let feeling = slug(mood ?? '');
-  feeling = NO_MOOD.has(feeling) ? '' : ENGLISH[feeling] ?? feeling;
+  feeling = NO_MOOD.has(feeling) ? '' : ENGLISH.get(feeling) ?? feeling;
   if (feeling && !own.moods.includes(feeling.replaceAll('_', '-'))) {
     throw new RangeError(`The voice ${own.id} has no mood "${mood}". Available: ${own.moods.join(', ') || 'none'}.`);
   }

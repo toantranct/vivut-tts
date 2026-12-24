@@ -15,19 +15,20 @@ from __future__ import annotations
 import base64
 import json
 import re
-import threading
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
 from typing import Any
 
+import numpy as np
 from starlette.requests import Request
 from starlette.responses import Response
 
-from .encode import Unsupported, check, new_encoder
+from .encode import Unsupported, bytes_per_second, check, new_encoder
 from .errors import Json, Refused
+from .jobs import Stop
 from .manner import understand
 from .names import CREATED, MODEL, OPENAI_MODELS, OPENAI_VOICES, is_speech_model, mood_id
 from .service import Speech, read_json, service_of
-from .speaker import Counter, check_script, clean, encoded
+from .speaker import Counter, check_script, clean, encoded, kept
 
 LONGEST = 4096  # characters of ``input`` and of ``instructions``
 SLOWEST, FASTEST = 0.25, 4.0
@@ -203,9 +204,12 @@ async def speech(request: Request) -> Response:
     except Unsupported as e:
         raise _wrong("response_format", "unsupported_value", str(e)) from None
 
-    def make(stopped: threading.Event) -> Generator[bytes, None, None]:
+    def make(stopped: Stop) -> Generator[bytes, None, None]:
         counter = Counter()
-        sound = encoded(counter.count(service.speaker.say([line], stopped)), lambda: new_encoder(kind, whole=whole))
+        chunks: Iterator[np.ndarray] = counter.count(service.speaker.say([line], stopped))
+        if whole:
+            chunks = kept(chunks, stopped.keep, bytes_per_second(kind, service.speaker.rate))
+        sound = encoded(chunks, lambda: new_encoder(kind, whole=whole))
         if not events:
             yield from sound
             return

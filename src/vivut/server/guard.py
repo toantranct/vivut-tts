@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
-import contextlib
 import hmac
 import logging
 import re
@@ -11,6 +9,7 @@ import time
 import uuid
 from urllib.parse import parse_qs, quote
 
+from anyio import move_on_after
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -78,8 +77,8 @@ class Guard:
                 status = message["status"]
                 if not complete and status != 408:
                     # Who is still sending would see a broken connection instead of the answer.
-                    with contextlib.suppress(asyncio.TimeoutError):
-                        await asyncio.wait_for(rest(), _REST[1])
+                    with move_on_after(_REST[1]):
+                        await rest()
                 headers = MutableHeaders(raw=message.setdefault("headers", []))
                 headers["x-request-id"] = number
                 headers["x-content-type-options"] = "nosniff"

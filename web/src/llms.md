@@ -14,6 +14,7 @@ What assistants often get wrong:
 
 {{english}}
 - [All pages in one file]({{url}}/llms-full.txt)
+- [Skill for coding agents]({{repository}}/blob/main/js/skills/vivut-vietnamese-tts/SKILL.md): how to speak, save files and write code with ViVút. Install it with `npx skills add toantranct/vivut-tts`. The MCP server is `npx -y vivut mcp`.
 
 ## Documentation in Vietnamese
 
@@ -21,5 +22,5 @@ What assistants often get wrong:
 
 ## Source
 
-- [Repository]({{repository}})
+- [Repository, README]({{repository}}/blob/main/README.md)
 - [Examples in JavaScript]({{repository}}/tree/main/examples/js)

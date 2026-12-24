@@ -1,23 +1,36 @@
 /** The model with its voices and its language, in the thread that does the work. */
-import { now } from './clock.js';
+import { now, queue } from './clock.js';
 import { loadEngine, RATE, Turn } from './engine.js';
 import { openFile, openVoices, unzip } from './file.js';
-import { provided } from './files.js';
+import { NEEDED, provided } from './files.js';
 import { Language, LiveSpeech } from './live.js';
 import { readSounds } from './sounds.js';
 import { voiceId } from './options.js';
 import { loadText } from './text/text.js';
 
 export class Core {
-  /** `get(name)` gives (a promise of) the bytes of a data file. */
-  static async load(get, kernels) {
-    const [model, voices, text] = await Promise.all(['model.bin', 'voices.bin', 'text.bin'].map(async (name) => unzip(await get(name))));
-    return new Core(await loadEngine(model, kernels, provided('kernels.wasm')), openVoices(voices), loadText(text), get);
+  /** `get(name)` gives (a promise of) the bytes of a data file; `step` is called after every part of the work. */
+  static async load(get, kernels, step = () => {}) {
+    const files = new Map(NEEDED.map((name) => [name, Promise.resolve(get(name))])); // all at the same time
+    for (const file of files.values()) file.catch(() => {}); // it is waited for below
+    const open = async (name, read) => {
+      const bytes = await files.get(name);
+      try {
+        const result = await read(await unzip(bytes));
+        step();
+        return result;
+      } catch (error) {
+        throw new Error(`${name} cannot be used (${bytes.byteLength} bytes): ${error.message} Was it cut on its way, or is it of another version?`, { cause: error });
+      }
+    };
+    const engine = await open('model.bin', (model) => loadEngine(model, kernels, provided('kernels.wasm')));
+    return new Core(engine, await open('voices.bin', openVoices), await open('text.bin', loadText), get);
   }
 
   constructor(engine, voices, text, get) {
     Object.assign(this, { engine, get, language: new Language(text) });
     this.sampleRate = RATE;
+    this.turn = queue(); // all speeches share this thread, and a server has other things to do, too
     this.recordings = new Map(); // voice -> its sounds
     this.manners = new Map(voices.names.map((name) => { // public name -> what the engine needs of the voice
       const { about, moods, sounds } = voices.about(name), id = voiceId(name), mixed = new Map();
@@ -31,9 +44,9 @@ export class Core {
     this.voices = [...this.manners.values()].map(({ about }) => about);
   }
 
-  /** The first sentences take ten times as long as the others. Better now than when somebody waits for them. */
+  /** The first sentences take ten times as long as the others, and so do the first numbers. Better now than when somebody waits. */
   *warmUp() {
-    for (const text of ['Ngày 1/2 có 3.000 người, tăng 5%.', 'Xin chào các bạn, hẹn 8h30 nhé!']) {
+    for (const text of ['Hẹn 8h30 ngày 15/3/2025, giá 1.500.000đ, giảm 10%, cao 1m70, nặng 65kg, gọi 0912 345 678.', 'Xin chào các bạn!']) {
       const speech = new Speech(this, { voice: this.voices[0].id }, text);
       speech.live.finish(text).next();
       speech.stop();
@@ -63,15 +76,25 @@ export class Speech {
   #wake = null;
   #waited = 0; // milliseconds for text since the last piece of sound
   #left = () => 0; // seconds that the listener still has to hear
+  onTaken = null; // is called when all text that was pushed is in the hands of the engine
 
-  /** `options` as `resolve` gives them; `text` is null if it will come by `push`. */
-  constructor(core, { voice, ...options }, text = null) {
+  /**
+   * `options` as `resolve` gives them; `text` is null if it will come by `push`. With `patient` nobody listens
+   * yet, so the voice makes no pauses when the text is late.
+   */
+  constructor(core, { voice, patient = false, ...options }, text = null) {
     const manner = core.manners.get(voice);
     this.core = core;
     this.manner = manner;
     this.text = text;
+    this.patient = patient;
     this.turn = new Turn(core.engine);
     this.live = new LiveSpeech(this.turn, core.language, manner, { markdown: text === null, ...options });
+  }
+
+  /** Whether nobody wants more of it. */
+  get stopped() {
+    return this.#stopped;
   }
 
   push(text) {
@@ -100,24 +123,29 @@ export class Speech {
       });
       clearTimeout(timer);
       this.#wake = null;
+      await this.core.turn();
       this.#waited += performance.now() - start;
     }
     if (this.#stopped) return new Promise(() => {}); // nobody waits for the sound any more
     if (!this.#texts.length) return this.#closed ? null : undefined;
     const text = this.#texts.join('');
     this.#texts = [];
+    this.onTaken?.();
     if (this.live.wantsSounds(text)) await this.core.loadSounds(this.manner.id);
-    return text;
+    return this.#stopped ? new Promise(() => {}) : text;
   }
 
   async *#sound() {
     const { live } = this;
-    if (this.text === null) {
+    if (this.text === null && this.patient) {
+      for (let text; (text = await this.#next(Infinity)) !== null;) yield* live.feed(text ?? '');
+      yield* live.finish();
+    } else if (this.text === null) {
       this.pace(0, 0);
       yield* live.follow((seconds) => this.#next(seconds), () => live.made - this.#left() * RATE, now);
     } else {
       if (live.wantsSounds(this.text)) await this.core.loadSounds(this.manner.id);
-      yield* live.finish(this.text);
+      if (!this.#stopped) yield* live.finish(this.text);
     }
   }
 

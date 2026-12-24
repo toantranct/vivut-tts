@@ -26,6 +26,7 @@
 .manual :not(pre) > code { padding: .12em .35em; border-radius: var(--radius-s); background: var(--sunken); font: .875em var(--font-code); }
 .manual td, .manual th { padding: var(--space-2) var(--space-4) var(--space-2) 0; height: auto; vertical-align: top; }
 .manual thead th { color: var(--ink-soft); }
+.manual .number { text-align: right; }
 .manual .tabs { margin-top: var(--space-4); }
 .manual [role=tabpanel] { display: block; padding-top: var(--space-3); }
 .manual [role=tabpanel][hidden] { display: none; }
@@ -46,6 +47,7 @@
   .stacked tr { padding: var(--space-3) 0; border-top: 1px solid var(--line); }
   .stacked td { padding: 0; border: 0; }
   .stacked td + td { margin-top: var(--space-1); color: var(--ink-soft); }
+  .stacked td.number { display: inline-block; width: 50%; text-align: left; }
   .stacked td[data-head]::before { content: attr(data-head) ": "; content: attr(data-head) ": " / ""; color: var(--ink-faint); }
 }
 

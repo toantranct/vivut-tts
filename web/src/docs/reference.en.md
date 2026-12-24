@@ -13,7 +13,7 @@ For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
 
 | Parameter | Value | Description |
 |---|---|---|
-| `text` | string or stream | The text to read. Accepts a string, an iterable of strings, the [stream of an LLM](/docs/streaming/) and, in JavaScript, the result of `fetch` |
+| `text` | string or stream | The text to read. Accepts a string, an iterable of strings, the [stream of an LLM](/docs/streaming/) and, in JavaScript, the result of `fetch` or a promise of any of these |
 | `voice` | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` | The voice. Also accepts a full name such as `"Mai Anh"` or an item of `tts.voices` |
 | `speed` | 0.5 to 2 | Speed of reading. Default 1 |
 | `pitch` | -10 to 10 | Pitch in semitones. Default 0 |
@@ -78,7 +78,7 @@ For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
 |---|---|
 | `await tts.speak(text, options)` | Creates the whole audio and returns an `Audio` |
 | `tts.stream(text, options)` | Creates the audio in chunks, read with `for await`. Each chunk is a `Float32Array` with `words` and `work` (processing time in ms). Call `stop()` to end it |
-| `tts.play(text, options)` | Plays the audio, only in browsers. A new call stops the one before it |
+| `tts.play(text, options)` | Plays the audio, only in browsers. A new call stops the one before it. To read several texts one after the other, pass a list in which each text ends with `\n` |
 | `tts.voices` | List of voices with `id`, `name`, `gender`, `region`, `moods` |
 | `tts.sampleRate` | Sample rate, always 24000 |
 | `tts.engine` | How the audio is computed: `relaxed-simd`, `simd`, or `javascript` without WebAssembly |
@@ -98,7 +98,8 @@ and returns an object:
 
 | Name | Description |
 |---|---|
-| `started`, `finished` | Promises that resolve when playback starts and when it ends |
+| `started` | Promise that resolves when playback starts |
+| `finished` | Promise that resolves to `true` when everything has been played, and to `false` when playback was stopped before that, by `stop()` or by another call of `play`. All errors arrive here |
 | `currentTime` | Seconds that have been played |
 | `words` | Words that already have audio, with their start and end |
 | `stop()` | Stops playback |

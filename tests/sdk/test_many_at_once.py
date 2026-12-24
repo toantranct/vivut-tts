@@ -178,7 +178,7 @@ def refuse(*args, **kwargs):
     raise AssertionError("the network was used")
 
 def watch(event, args):
-    if event == "open" and args[1] and any(c in str(args[1]) for c in "wax+") and not str(args[0]).endswith(".pyc") and "__pycache__" not in str(args[0]):
+    if event == "open" and not isinstance(args[0], int) and args[1] and any(c in str(args[1]) for c in "wax+") and not str(args[0]).endswith(".pyc") and "__pycache__" not in str(args[0]):
         written.append(args[0])
     if event in ("socket.connect", "socket.getaddrinfo", "subprocess.Popen", "os.system") and 'c "ver"' not in str(args):
         written.append(event)  # "ver": Python 3.10 asks Windows for its version like this when ONNX Runtime wants to know

@@ -63,13 +63,20 @@ def check_language(code: str, field: str) -> None:
         )
 
 
+_LARGE = 3 << 18  # bytes; base64 needs a multiple of three
 SOUND = secrets.token_hex(16)  # stands for it in an answer; nobody can send the same by chance or on purpose
 
 
 def json_with(sound: bytes, answer: Any) -> bytes:
     """The JSON of an answer with the sound in it. Sounds are large, so there are few copies of them on the way."""
     head, tail = json.dumps(answer, separators=(",", ":")).split(SOUND)
-    return b"".join((head.encode(), base64.b64encode(sound), tail.encode()))
+    if len(sound) < _LARGE:
+        return b"".join((head.encode(), base64.b64encode(sound), tail.encode()))
+    out = bytearray(head.encode())
+    for start in range(0, len(sound), _LARGE):
+        out += base64.b64encode(sound[start : start + _LARGE])
+    out += tail.encode()
+    return out  # type: ignore[return-value]  # one more copy only to have the usual type is not worth it
 
 
 # Tags of Gemini: <laugh>, <short pause>, and [laughs] of its earlier models. What is not here is left out.

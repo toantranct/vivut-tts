@@ -215,7 +215,7 @@ class Looped extends Part {
   /** What belongs to the sentence besides its places in the memory. */
   save() {
     const { passed, waiting, start, behind } = this;
-    return { passed, waiting, start, behind, turned: passed.at(-1) }; // others may overwrite the turns
+    return { passed: passed.slice(), waiting: waiting.slice(), start: start.slice(), behind, turned: passed.at(-1) }; // others may overwrite the turns
   }
 
   /** Forget all rows from `row` on, which has come out already. Others can take their place. */
@@ -646,7 +646,7 @@ class Engine extends Part {
   save() {
     const { F, states, encoder, decoder, vocoder } = this, memory = new Float32Array(states.reduce((n, [a, b]) => n + b - a, 0));
     states.reduce((at, [a, b]) => (memory.set(F.subarray(a, b), at), at + b - a), 0);
-    const own = Object.fromEntries(SENTENCE.map((name) => [name, this[name]]));
+    const own = Object.fromEntries(SENTENCE.map((name) => [name, Array.isArray(this[name]) ? this[name].slice() : this[name]]));
     return { memory, own, parts: [encoder.save(), decoder.save(), vocoder.save()] };
   }
 
@@ -700,7 +700,7 @@ class Engine extends Part {
         done += n;
       } else if (this.heard >= last || !this.decode(this.heard < 0 ? Infinity : Math.min(this.heard + frames - done, last))) break;
     }
-    return audio.subarray(0, done * HOP);
+    return done < frames ? audio.slice(0, done * HOP) : audio; // people send the whole buffer of a chunk
   }
 
   /**
@@ -848,6 +848,7 @@ class Engine extends Part {
 export class Turn {
   #engine;
   #saved = null;
+  #over = false;
 
   constructor(engine) {
     this.#engine = engine;
@@ -855,6 +856,7 @@ export class Turn {
 
   get engine() {
     const engine = this.#engine;
+    if (this.#over) throw new Error('This speech has ended.'); // somebody else may be in the middle of a word
     if (engine.turn !== this) {
       if (engine.turn) engine.turn.#saved = engine.save();
       if (this.#saved) engine.restore(this.#saved);
@@ -866,6 +868,7 @@ export class Turn {
 
   /** Nothing more will be said. */
   end() {
+    this.#over = true;
     if (this.#engine.turn === this) this.#engine.turn = null;
     this.#saved = null;
   }

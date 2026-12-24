@@ -51,6 +51,14 @@ export function textOf(piece) {
     `model as it is, or an iterable of strings. The piece has: ${Object.keys(piece).slice(0, 8).join(', ') || typeof piece}`);
 }
 
+function parse(text) {
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    throw new Error(`The stream of the language model has broken off, or it is no JSON: ${text.length > 80 ? `${text.slice(0, 80)}...` : text}`, { cause: error });
+  }
+}
+
 /** The pieces in what comes over the network: server-sent events, or an object of JSON on every line. */
 class Lines {
   #rest = '';
@@ -61,7 +69,7 @@ class Lines {
     const lines = (this.#rest + text).split(/\r?\n/);
     this.#rest = lines.pop();
     for (const line of lines) {
-      if (line[0] === '{') yield JSON.parse(line);
+      if (line[0] === '{') yield parse(line);
       else if (!line) [this.#event, this.#more] = ['', false];
       else {
         const [, field, value] = /^(\w+): ?(.*)/.exec(line) ?? [];
@@ -73,7 +81,7 @@ class Lines {
 
   *#data(value) {
     let piece = value;
-    if (value[0] === '{') piece = JSON.parse(value);
+    if (value[0] === '{') piece = parse(value);
     else if (/^".*"$/.test(value)) { // text as JSON, as many servers send it because of its line breaks
       try { piece = JSON.parse(value); } catch { /* it was a quotation */ }
     }
@@ -88,7 +96,6 @@ class Lines {
 
 /** What people give by mistake, and what to do about it. */
 function wrong(source) {
-  if (typeof source?.then === 'function') return 'a promise. Write `await` before it';
   if (source === null || typeof source !== 'object') return `${source === null ? 'null' : typeof source}`;
   const names = Object.keys(source).slice(0, 5).join(', ');
   return names ? `an object with ${names}. If this is the whole answer of a language model, ask it for a stream or give only the text` : 'an empty object';
@@ -107,7 +114,12 @@ export class Texts {
   #lines = null; // what takes an answer over the network apart
   #over = false; // it has ended, or nobody wants more of it
 
+  /** `source` may also be the promise of one: `fetch(...)` as it is, for example. */
   constructor(source) {
+    if (typeof source?.then === 'function') {
+      this.#source = source;
+      return;
+    }
     if (source instanceof Uint8Array) source = [source]; // a file that was read without its encoding
     if (source?.body && typeof source.headers?.get === 'function') { // the answer of `fetch`
       if (source.ok === false) throw new Error(`The language model answered ${source.status} ${source.statusText ?? ''}`.trim());
@@ -147,6 +159,17 @@ export class Texts {
   }
 
   async *[Symbol.asyncIterator]() {
+    if (this.#source.then) {
+      const source = await this.#source;
+      if (this.#over) return; // see stop()
+      if (typeof source === 'string') {
+        yield source;
+        return;
+      }
+      this.#source = new Texts(source);
+      yield* this.#source;
+      return;
+    }
     for await (const piece of this.#pieces()) {
       for (const part of this.#lines && isText(piece) ? this.#lines.take(piece) : [piece]) {
         const text = textOf(part);
@@ -159,6 +182,14 @@ export class Texts {
   stop() {
     if (this.#over) return;
     this.#over = true;
+    if (this.#source instanceof Texts) {
+      this.#source.stop();
+      return;
+    }
+    if (this.#source.then) { // nothing has come yet: it is freed when it comes
+      this.#source.then((source) => typeof source === 'string' || new Texts(source).stop()).catch(() => {});
+      return;
+    }
     const source = this.#source, quietly = (f) => { try { f()?.catch?.(() => {}); } catch { /* it had ended */ } };
     if (source.getReader) quietly(() => (this.#reader ?? source).cancel());
     else {

@@ -86,6 +86,12 @@ class _Log(logging.Handler):
     def __init__(self) -> None:
         super().__init__()
         self._lines: queue.Queue[str] = queue.Queue(10_000)
+        self._to: Any = sys.stderr
+        with contextlib.suppress(AttributeError, OSError, ValueError):  # there may be no real file behind it
+            # A stream of its own. At its end Python waits for the usual one, and that would be for ever if this thread
+            # is in the middle of a line that nobody takes.
+            options: Any = {"encoding": sys.stderr.encoding, "errors": "backslashreplace", "closefd": False}
+            self._to = open(sys.stderr.fileno(), "w", **options)
         self.setFormatter(logging.Formatter("%(asctime)s %(message)s", datefmt="%H:%M:%S"))
         threading.Thread(target=self._write, name="vivut-log", daemon=True).start()
         atexit.register(self._last_words)
@@ -98,7 +104,7 @@ class _Log(logging.Handler):
         while True:
             line = self._lines.get()
             with contextlib.suppress(OSError, ValueError):
-                print(line, file=sys.stderr, flush=True)
+                print(line, file=self._to, flush=True)
             self._lines.task_done()
 
     def _last_words(self) -> None:
@@ -108,7 +114,10 @@ class _Log(logging.Handler):
 
 
 # What uvicorn may say when all is well. It also has lines with whole addresses, and a key can be in those.
-_NEWS = ("Started ", "Waiting ", "Application ", "Uvicorn running ", "Shutting down", "Finished ", "Stopping ")
+_NEWS = (
+    *("Started ", "Waiting ", "Application ", "Uvicorn running ", "Shutting down", "Finished ", "Stopping "),
+    *("Child process ", "Terminated child ", "Received SIG", "Already reached one process", "Lame duck "),
+)
 
 
 def _log(quiet: bool) -> None:
@@ -137,7 +146,7 @@ def _free_port(host: str) -> int:
 
 
 def greeting(s: Settings) -> str:
-    host = "127.0.0.1" if s.host in ("0.0.0.0", "::", "localhost") else s.host
+    host = "127.0.0.1" if s.host in ("0.0.0.0", "::", "localhost") else f"[{s.host}]" if ":" in s.host else s.host
     home = f"http://{host}:{s.port}"
     key = "set in VIVUT_API_KEY" if s.api_key else "none: anyone who can reach this address can use the server"
     lines = [

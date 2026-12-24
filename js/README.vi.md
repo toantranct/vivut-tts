@@ -1,9 +1,23 @@
 # ViVút cho JavaScript
 
+<p align="center"><a href="https://github.com/toantranct/vivut-tts/blob/main/js/README.md">English</a> · <strong>Tiếng Việt</strong></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/vivut"><img src="https://img.shields.io/npm/v/vivut?label=npm&amp;color=D02F14&amp;logo=npm&amp;logoColor=white" alt="npm"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-D02F14?logo=apache&amp;logoColor=white" alt="Giấy phép Apache 2.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-20%2B-141F40?logo=nodedotjs&amp;logoColor=white" alt="Node.js 20+"></a>
+  <a href="https://vivut.org/"><img src="https://img.shields.io/badge/Tr%C3%ACnh%20duy%E1%BB%87t-WebAssembly-141F40?logo=webassembly&amp;logoColor=white" alt="Trình duyệt: WebAssembly"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/js/package.json"><img src="https://img.shields.io/badge/G%C3%B3i%20ph%E1%BB%A5%20thu%E1%BB%99c-0-141F40" alt="Không phụ thuộc gói nào"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/js/src/sizes.js"><img src="https://img.shields.io/badge/Trang%20web%20t%E1%BA%A3i-1%2C4%20MB-141F40" alt="Trang web tải 1,4 MB"></a>
+</p>
+
 ViVút chuyển văn bản tiếng Việt thành giọng nói trong trình duyệt, Node.js, Deno, Bun và Cloudflare Workers. Model nằm sẵn trong gói `vivut`.
 Gói không phụ thuộc gói nào khác, không cần máy chủ và khoá API.
 
-[Nghe thử](https://vivut.org/) · [Tài liệu](https://vivut.org/docs/) · [English](README.md)
+[Nghe thử](https://vivut.org/) · [Tài liệu](https://vivut.org/docs/)
 
 ```sh
 npm install vivut
@@ -14,12 +28,13 @@ npm install vivut
 ```js
 import { ViVut } from 'vivut';
 
-const tts = await ViVut.load();
-button.onclick = () => tts.play('Xin chào! Hôm nay bạn thế nào?');
+const voice = ViVut.load();
+button.onclick = async () => (await voice).play('Xin chào! Hôm nay bạn thế nào?');
 ```
 
 - Trình duyệt chỉ phát âm thanh sau khi người dùng bấm chuột, chạm hoặc gõ phím. Nếu `play` được gọi trước đó, âm thanh bắt đầu ở lần tương tác đầu tiên.
-- Lần gọi `play` mới dừng lần đang phát. Để đọc nối tiếp, chờ lần trước phát xong: `await tts.play(text).finished`.
+- Lần gọi `play` mới dừng lần đang phát. Để đọc nối tiếp nhiều văn bản, truyền tất cả trong một lần gọi:
+  ``tts.play(texts.map((text) => `${text}\n`))``.
 - ViVút tính toán trong một Worker nên không chặn giao diện của trang.
 
 Vite, webpack và Next.js tự đóng gói Worker và các tệp dữ liệu. Với esbuild, chép thư mục `node_modules/vivut/src` vào trang web và truyền đường dẫn của
@@ -48,6 +63,16 @@ await writeFile('don-hang.wav', audio.toWav('bytes'));
 
 Tạo một đối tượng `tts` và dùng chung cho cả chương trình, kể cả khi xử lý nhiều yêu cầu cùng lúc.
 
+## Dòng lệnh và trợ lý AI
+
+```sh
+npx vivut "Xin chào!"                              # phát ra loa
+npx vivut "Xin chào!" -o chao.wav --voice adam     # ghi ra tệp WAV
+```
+
+Lệnh `npx -y vivut mcp` chạy MCP server cho Claude Code, Codex, Cursor, VS Code và các trợ lý khác. Cách cài MCP server và skill:
+[Dùng với trợ lý AI](https://vivut.org/docs/ai/).
+
 ## Streaming từ LLM
 
 Truyền nguyên stream của thư viện vào `stream` hoặc `play`. ViVút tạo âm thanh trong khi mô hình ngôn ngữ (LLM) đang trả lời, với ngữ điệu như khi đọc cả câu.
@@ -65,7 +90,7 @@ for await (const chunk of tts.stream(stream)) send(chunk);   // Float32Array, 24
 | Nguồn khác | Mọi iterable trả về chuỗi |
 
 ```js
-tts.play(await fetch('/api/chat', { method: 'POST', body: question }));
+tts.play(fetch('/api/chat', { method: 'POST', body: question }));   // không cần await
 ```
 
 Trong stream, ViVút bỏ qua ký hiệu Markdown, khối mã, URL và emoji. Gọi `stop()` hoặc thoát khỏi vòng lặp cũng đóng yêu cầu tới LLM. Khi LLM báo lỗi trong
@@ -95,7 +120,7 @@ const playing = tts.play(text);
 await playing.started;      // bắt đầu phát
 playing.currentTime;        // số giây đã phát
 playing.stop();             // dừng phát
-await playing.finished;     // phát xong, mọi lỗi được chuyển tới đây
+await playing.finished;     // true: đã phát hết, false: bị dừng trước đó. Mọi lỗi được chuyển tới đây
 
 audio.samples;              // Float32Array từ -1 đến 1
 audio.duration;             // thời lượng, tính bằng giây
@@ -116,7 +141,7 @@ Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#ja
 | Đã thử (tháng 12/2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, `workerd` của Cloudflare, Vite 5 đến 8, webpack 5, Next.js 16 |
 | Chưa thử | Firefox, Safari, điện thoại |
 
-- **Tải model:** `load()` tải 1,3 MB, gồm `model.bin`, `voices.bin` và `text.bin`. `onProgress({ loaded, total })` cho biết tiến độ. Âm thanh cho các thẻ như
+- **Tải model:** `load()` tải 1,4 MB, gồm `model.bin`, `voices.bin` và `text.bin`. `onProgress({ loaded, total })` cho biết tiến độ. Âm thanh cho các thẻ như
   `[cười]` nặng 0,14 MB mỗi giọng, chỉ tải khi văn bản có thẻ.
 - **Tốc độ:** tạo một giây âm thanh mất khoảng 0,01 giây trên một nhân CPU nhanh (Intel Core i7-13700F, Node.js 22, tháng 12/2026).
 - **Không có WebAssembly SIMD:** ViVút chuyển sang JavaScript thuần, chậm hơn khoảng chín lần. `tts.engine` cho biết cách tính toán đang dùng.

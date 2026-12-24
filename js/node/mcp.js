@@ -114,7 +114,8 @@ export function serve({ input = process.stdin, output = process.stdout } = {}) {
   }
 
   let rest = [], size = 0, leaving = false; // bytes of a line whose end has not come
-  input.on('data', (bytes) => {
+  input.on('data', (data) => {
+    const bytes = Buffer.from(data); // some programs that start servers have an input of their own, which may give text
     for (let from = 0; from < bytes.length;) {
       const end = bytes.indexOf(10, from), piece = bytes.subarray(from, end < 0 ? undefined : end);
       from = end < 0 ? bytes.length : end + 1;

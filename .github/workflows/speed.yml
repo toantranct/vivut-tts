@@ -2,7 +2,14 @@
 # Started by hand: "Actions" -> "speed" -> "Run workflow". The numbers are on the page of the run.
 name: speed
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      machines:
+        description: Which computers
+        type: choice
+        options: [all, ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
+        default: all
 
 permissions: { contents: read }
 
@@ -11,8 +18,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
+        os: ${{ fromJSON(inputs.machines == 'all' && '["ubuntu-latest", "ubuntu-24.04-arm", "windows-latest", "macos-latest", "macos-15-intel"]' || format('["{0}"]', inputs.machines)) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
     defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
@@ -26,10 +34,19 @@ jobs:
         env: { PYTHONUTF8: "1" }
       - name: JavaScript
         run: node js/bench/bench.mjs | tee javascript.txt
+      - name: Other systems, the same sentences in turns # each from where its makers publish it
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 50
+        run: uv run --no-sync python benchmarks/speed/systems.py --environments "$RUNNER_TEMP/systems" --markdown systems.md --json systems.json
+        env: { PYTHONUTF8: "1", MACHINE: "${{ matrix.os }}" }
       - name: Show the numbers
         if: always()
         run: |
           {
             echo "## ${{ matrix.os }}"
             for part in python javascript; do echo; echo "### $part"; echo '```'; cat "$part.txt"; echo '```'; done
+            echo; echo "### several systems"; echo
+            cat systems.md 2>/dev/null || echo "This part did not finish, see the log."
+            echo; echo "<details><summary>as JSON</summary>"; echo; echo '```json'; cat systems.json || true; echo '```'; echo; echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"

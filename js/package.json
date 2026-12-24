@@ -1,7 +1,7 @@
 {
   "name": "vivut",
-  "version": "1.0.0",
-  "description": "ViVút: Vietnamese text to speech that runs in the browser, in Node, Deno, Bun and workers. 1.3 MB in a page, no dependencies, faster than real time, speaks while a language model is still writing.",
+  "version": "1.0.0-rc.1",
+  "description": "ViVút: Vietnamese text to speech that runs in the browser, in Node, Deno, Bun and workers. 1.4 MB in a page, no dependencies, faster than real time, speaks while a language model is still writing.",
   "keywords": [
     "text-to-speech",
     "tts",
@@ -53,7 +53,8 @@
     "plugin.json",
     "mcp.json",
     "index.d.ts",
-    "NOTICE"
+    "NOTICE",
+    "README.vi.md"
   ],
   "sideEffects": [
     "./src/worker.js",
@@ -65,7 +66,8 @@
   "scripts": {
     "test": "node --test",
     "bench": "node bench/bench.mjs",
+    "bundle": "node tools/bundle.mjs",
     "endurance": "node --expose-gc bench/endurance.mjs",
-    "prepack": "node tools/build_kernels.mjs && node tools/sizes.mjs"
+    "prepack": "node tools/version.mjs && node tools/build_kernels.mjs && node tools/sizes.mjs"
   }
 }

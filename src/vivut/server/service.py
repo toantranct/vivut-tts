@@ -8,10 +8,11 @@ import json
 import logging
 import threading
 import traceback
-from collections.abc import Callable, Generator
+from collections.abc import Callable
 from functools import partial
-from typing import Any
+from typing import Any, TypeVar
 
+from anyio import fail_after  # asyncio.wait_for can swallow a cancellation until Python 3.11
 from starlette.requests import ClientDisconnect, Request
 from starlette.responses import Response
 from starlette.types import Receive, Scope, Send
@@ -19,12 +20,14 @@ from starlette.types import Receive, Scope, Send
 from vivut import ViVut
 
 from .errors import Refused
-from .jobs import Jobs
+from .jobs import Jobs, Make, Turns
 from .settings import Settings
 from .speaker import Speaker
 
 log = logging.getLogger("vivut.server")
 Refuse = Callable[[Refused], Response]
+T = TypeVar("T")
+READERS = 2  # texts that are read at the same time, beside those that are spoken
 SLICE = 1 << 18  # bytes that a client has to take within the time of ``stall``
 
 
@@ -36,6 +39,7 @@ class Service:
     def __init__(self, settings: Settings, tts: ViVut | None = None):
         self.settings, self._tts = settings, tts
         self.jobs = Jobs(settings.turns, settings.queue, settings.patience)
+        self.readers = Turns(READERS, settings.queue, settings.patience)
         self.conversations: set[Any] = set()
         self._starting = asyncio.Lock()
 
@@ -60,6 +64,20 @@ class Service:
         with contextlib.suppress(ImportError):
             import av  # noqa: F401
         return speaker
+
+    async def read(self, work: Callable[..., T], *arguments: Any) -> T:
+        """Work on a text, in a thread. Only a few at a time: Python lets one thread work after the other, and many that
+        want to would keep everybody waiting, the health check included."""
+        since = await self.readers.take()
+        done = asyncio.get_running_loop().run_in_executor(None, work, *arguments)
+
+        def ended(done: asyncio.Future[T]) -> None:  # not before the thread is, also when the client has gone
+            self.readers.give_back(since)
+            if not done.cancelled():
+                done.exception()  # nobody may be there any more who asks for it
+
+        done.add_done_callback(ended)
+        return await asyncio.shield(done)
 
     async def stop(self) -> None:
         await self.jobs.close()
@@ -90,8 +108,9 @@ async def read_json(request: Request) -> dict[str, Any]:
     if size.isdigit() and int(size) > settings.max_body:
         raise Refused("too large", f"The request is larger than {settings.max_body} bytes.")
     try:
-        await asyncio.wait_for(read(), settings.slow)
-    except asyncio.TimeoutError:
+        with fail_after(settings.slow):
+            await read()
+    except TimeoutError:
         raise Refused("too slow", f"The request did not arrive within {settings.slow:g} seconds.") from None
     try:
         body = json.loads(bytes(data))
@@ -130,7 +149,7 @@ class Speech(Response):
     def __init__(
         self,
         service: Service,
-        make: Callable[[threading.Event], Generator[bytes, None, None]],
+        make: Make,
         refuse: Refuse,
         media_type: str,
         headers: dict[str, str] | None = None,
@@ -184,7 +203,7 @@ class Speech(Response):
                     return
                 async for piece in pieces:
                     await self._send(send, piece)
-            except (OSError, asyncio.TimeoutError):
+            except OSError:  # TimeoutError is one, too
                 raise ConnectionError("the client takes nothing any more") from None
             except Exception as e:
                 # The status has been sent already. Without its end the client sees that the sound is not complete.
@@ -196,7 +215,8 @@ class Speech(Response):
         for start in range(0, len(data) or 1, SLICE):
             message = {
                 "type": "http.response.body",
-                "body": data[start : start + SLICE],
+                "body": bytes(data[start : start + SLICE]),
                 "more_body": more or start + SLICE < len(data),
             }
-            await asyncio.wait_for(send(message), self.service.settings.stall)
+            with fail_after(self.service.settings.stall):
+                await send(message)

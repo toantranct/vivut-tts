@@ -1,7 +1,7 @@
 {
   "name": "vivut",
   "displayName": "ViVút",
-  "version": "1.0.0",
+  "version": "1.0.0-rc.1",
   "description": "Vietnamese text to speech on your own computer: Claude reads Vietnamese aloud, writes sound files, and builds it into programs. No key, no network.",
   "author": {
     "name": "The ViVút contributors",

@@ -1,6 +1,8 @@
 /** The sound of one text, piece by piece, while the text may still be coming. */
 import { breather, now } from './clock.js';
 
+const MOST = 10000; // characters that may wait to be spoken: enough to read every usual answer at once, and no endless one
+
 export class SoundStream {
   #speech;
   #texts;
@@ -13,6 +15,8 @@ export class SoundStream {
   #error = null; // { error } of the text
   #last = Promise.resolve();
   #cancel = () => {};
+  #waiting = 0; // characters that the engine has not taken yet
+  #more = () => {};
 
   /**
    * `speech` comes from a backend, `texts` (or null) from pieces.js. `left` tells how many seconds the
@@ -32,10 +36,15 @@ export class SoundStream {
       speech.stop();
       texts?.stop();
       this.#cancel();
+      this.#more();
     };
     if (signal?.aborted) this.stop(); // before anything is asked of the source
     else {
       signal?.addEventListener('abort', this.stop);
+      speech.onTaken = () => {
+        this.#waiting = 0;
+        this.#more();
+      };
       if (texts) this.#read();
     }
   }
@@ -46,7 +55,9 @@ export class SoundStream {
       for await (const text of this.#texts) {
         if (this.#ended) return;
         this.#speech.push(text);
+        this.#waiting += text.length;
         if (++n % 16 === 0) await breather(); // a list has no end of its own to its turn
+        while (this.#waiting > MOST && !this.#ended) await new Promise((resolve) => (this.#more = resolve));
       }
     } catch (error) {
       this.#error = { error }; // the caller gets it after what could be read

@@ -601,12 +601,39 @@ def test_a_few_letters_are_spoken_even_if_nothing_follows(backend, texts):
     assert live.heard(live.made).endswith("Dạ,") and pieces.end < 30
 
 
+@pytest.mark.parametrize("text", [
+    "Ok. ", "Đang gọi API... ", "Năm 2024.", "Giá 25.000đ. ", "Xin chao cac ban, hom nay troi dep. ", "Kết quả là 5. ", "**Ok.**", "Mình gọi API:", "Tìm Google\n",
+    "Dạ vâng. Theo Google. ", "- Vàng: 84 triệu.\n- Bạc: 2 triệu.", "Xem https://a.",
+])
+def test_a_finished_sentence_does_not_wait_for_the_next_one(backend, monkeypatch, text):
+    """A language model that asks a tool is silent for seconds after it. What has been said is not said again."""
+    pieces, live, said = Pieces((0, text), (5, " Rồi, xong rồi nhé."), (5, None)), speech(backend), []
+    out = live._out
+    monkeypatch.setattr(live, "_out", lambda audio, n: said.append((pieces.now, live._saying[0])) or out(audio, n))
+    pieces.listen(live)
+
+    def spoken(before):
+        ids = [i for now, tokens in said if now < before for i in tokens]
+        return [i for i in ids if i and i not in MARKS]
+
+    wanted = sum(words(backend, plain(text)), [])
+    assert said[0][0] < 1 and spoken(5) == wanted
+    assert spoken(9) == wanted + sum(words(backend, "Rồi, xong rồi nhé."), [])
+
+
+def test_everything_is_said_when_somebody_says_that_no_more_comes(backend):
+    """An empty text says so, also in the middle of a sentence."""
+    pieces, live = Pieces((0, "Mình dùng ChatGPT"), (0.1, ""), (60, None)), speech(backend)
+    pieces.listen(live)
+    assert live.heard(live.made) == "Mình dùng ChatGPT" and pieces.end < 10
+
+
 # Long texts
 
 SCRAPS = [
     "Chào bạn", "Hôm nay trời đẹp quá", "giá là 25.000 đồng", "TS. Lan", "v.v.", "ở TP. HCM", "ChatGPT do OpenAI làm ra", "Vâng ạ",
     "**rất vui**", "_nhé_", "[xem](https://a.vn/b)", "`mã`", "[vui]", "[cười]", "[ho]", "[nghỉ 1s]", "[lạ]", "😊", "(nghe nói vậy)", "12",
-    "<b>rất đậm</b>", "<br/>", "3 < 5", '<a href="b.vn" title="Ở đây. Kia">đó</a>',
+    "<b>rất đậm</b>", "<br/>", "3 < 5", '<a href="b.vn" title="Ở đây. Kia">đó</a>', "x<y và y>z", "a <b rồi",
 ]
 # A line of more than 500 characters is cut at the end of a sentence. Only between such as these the reading does not depend on it.
 PLAIN = ["Chào bạn", "Hôm nay trời đẹp quá", "giá là 25.000 đồng", "ChatGPT do OpenAI làm ra", "Vâng ạ", "**rất vui**", "_nhé_", "<b>rất đậm</b>"]

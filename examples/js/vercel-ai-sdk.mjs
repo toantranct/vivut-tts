@@ -5,7 +5,7 @@ import { ViVut } from 'vivut';
 
 const tts = await ViVut.load();
 const result = streamText({
-  model: 'anthropic/claude-opus-5.6',
+  model: 'anthropic/claude-haiku-5.5',
   instructions: 'Trả lời bằng tiếng Việt, ngắn gọn, như đang nói chuyện.',
   prompt: process.argv[2] ?? 'Kể cho mình một chuyện vui ngắn.',
 });

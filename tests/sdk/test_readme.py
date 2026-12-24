@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = [f for f in (ROOT / "README.md", ROOT / "README.en.md") if f.exists()]
+FILES = [f for f in (ROOT / "README.md", ROOT / "README.vi.md") if f.exists()]
 
 
 def blocks(file, language):

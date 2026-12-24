@@ -13,7 +13,7 @@ Dùng cho `speak`, `stream`, `astream` (Python) và `play` (JavaScript).
 
 | Tham số | Giá trị | Mô tả |
 |---|---|---|
-| `text` | chuỗi hoặc stream | Văn bản cần đọc. Nhận chuỗi, iterable trả về chuỗi, [stream của LLM](/docs/streaming/) và, trong JavaScript, kết quả của `fetch` |
+| `text` | chuỗi hoặc stream | Văn bản cần đọc. Nhận chuỗi, iterable trả về chuỗi, [stream của LLM](/docs/streaming/) và, trong JavaScript, kết quả của `fetch` hoặc một Promise trả về các giá trị trên |
 | `voice` | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` | Giọng đọc. Cũng nhận tên đầy đủ như `"Mai Anh"` hoặc một phần tử của `tts.voices` |
 | `speed` | 0,5 đến 2 | Tốc độ đọc. Mặc định 1 |
 | `pitch` | -10 đến 10 | Cao độ, tính bằng nửa cung. Mặc định 0 |
@@ -78,7 +78,7 @@ Dùng cho `speak`, `stream`, `astream` (Python) và `play` (JavaScript).
 |---|---|
 | `await tts.speak(text, options)` | Tạo toàn bộ âm thanh, trả về một `Audio` |
 | `tts.stream(text, options)` | Tạo âm thanh từng phần, đọc bằng `for await`. Mỗi phần là một `Float32Array` có thêm `words` và `work` (thời gian xử lý, tính bằng ms). Gọi `stop()` để dừng |
-| `tts.play(text, options)` | Phát ra loa, chỉ có trong trình duyệt. Lần gọi mới dừng lần đang phát |
+| `tts.play(text, options)` | Phát ra loa, chỉ có trong trình duyệt. Lần gọi mới dừng lần đang phát. Để đọc nối tiếp nhiều văn bản, truyền một danh sách, mỗi văn bản kết thúc bằng `\n` |
 | `tts.voices` | Danh sách giọng, gồm `id`, `name`, `gender`, `region`, `moods` |
 | `tts.sampleRate` | Tần số lấy mẫu, luôn là 24000 |
 | `tts.engine` | Cách tính toán đang dùng: `relaxed-simd`, `simd`, hoặc `javascript` khi không có WebAssembly |
@@ -98,7 +98,8 @@ và trả về một đối tượng:
 
 | Tên | Mô tả |
 |---|---|
-| `started`, `finished` | Promise hoàn tất khi bắt đầu phát và khi phát xong |
+| `started` | Promise hoàn tất khi bắt đầu phát |
+| `finished` | Promise trả về `true` khi đã phát hết, `false` khi bị dừng trước đó bằng `stop()` hoặc bởi một lần gọi `play` khác. Mọi lỗi được chuyển tới đây |
 | `currentTime` | Số giây đã phát |
 | `words` | Các từ đã có âm thanh, kèm thời điểm bắt đầu và kết thúc |
 | `stop()` | Dừng phát |

@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 export const command = fileURLToPath(new URL('../bin/vivut.js', import.meta.url));
@@ -70,6 +71,10 @@ export const alive = (pid) => {
 
 const META = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': {} };
 
+/** A test that fails leaves its server alone, and the tests would never end. */
+const servers = new Set();
+after(() => servers.forEach((child) => child.kill('SIGKILL')));
+
 /** A client of `vivut mcp` that can also misbehave. All that comes back has to be JSON-RPC, line by line. */
 export class Client {
   messages = []; // what came without being an answer to `request`
@@ -81,7 +86,12 @@ export class Client {
   constructor({ env = {}, version = META['io.modelcontextprotocol/protocolVersion'], args = [command, 'mcp'] } = {}) {
     this.meta = version ? { ...META, 'io.modelcontextprotocol/protocolVersion': version } : null;
     this.child = spawn(process.execPath, args, { env: { ...process.env, ...env }, windowsHide: true });
-    this.gone = new Promise((resolve) => this.child.on('exit', (code, signal) => resolve({ code, signal })));
+    servers.add(this.child);
+    this.gone = new Promise((resolve) => this.child.on('exit', (code, signal) => {
+      servers.delete(this.child);
+      resolve({ code, signal });
+    }));
+    this.child.on('close', () => this.#answers.forEach((answer, id) => answer({ error: { message: `The server ended without an answer to ${id}. ${this.errors}` } })));
     this.child.stdin.on('error', () => {});
     this.child.stderr.setEncoding('utf8').on('data', (text) => (this.errors += text));
     let rest = '';

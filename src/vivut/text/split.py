@@ -40,6 +40,14 @@ _ENDLESS = re.compile(r"[^\W\d_]{60}(?=[^\W\d_])|\S{159}[^\w\s](?=\S)|\S{160}(?=
 # A text without any of these has no Markdown, LaTeX or HTML. What has them is cleaned in blocks of about so many characters.
 _MARKUP, BLOCK = re.compile(r"[]*_`#|<>$\\~=[]|^[ \t]*[-+•‣◦–:]", re.M), 2000
 _PROGRAM = re.compile(r"[ \t]*(```|~~~)")  # begins and ends with such a line
+# "<b>" and "<a href=...>", but not "<y và y>" in "x<y và y>z", nor "<A>", which is one of several answers.
+HTML_NAMES = (
+    "[abipqsu]|(?i:abbr|article|aside|audio|big|blockquote|body|br|break|button|caption|center|cite|code|col|dd|del|details|dfn|div|dl|dt|em|figcaption|"
+    "figure|font|footer|form|h[1-6]|head|header|hr|html|iframe|img|input|ins|kbd|label|li|link|main|mark|meta|nav|ol|option|pre|samp|script|section|select|"
+    "small|source|span|speak|strike|strong|style|sub|summary|sup|svg|table|tbody|td|textarea|tfoot|th|thead|time|title|tr|tt|ul|var|video|wbr)"
+)
+HTML = rf"</?(?:{HTML_NAMES})(?:\s+[a-zA-Z:-]+\s*=[^<>\n]*)?\s*/?>"
+_NO_HTML = re.compile(rf"(?!{HTML})<(?=/?[a-zA-Z])")
 _log = logging.getLogger("vivut")
 _warned: set[str] = set()
 _vocabs: dict[Path, dict[str, int]] = {}  # of the models that have been loaded
@@ -108,7 +116,10 @@ def text_to_phoneme_ids(text: str, vocab_path: str | Path, voice: str = "vf_") -
 
 def without_markup(text: str) -> str:
     """A text without its Markdown, LaTeX and HTML. Most texts have none and stay as they are."""
-    return "".join(map(without_markdown, _blocks(text))) if _MARKUP.search(text) else text
+    if not _MARKUP.search(text):
+        return text
+    # With a space behind it, "<" is never taken for the beginning of a tag.
+    return "".join(map(without_markdown, _blocks(_NO_HTML.sub("< ", text))))
 
 
 def _blocks(text: str) -> Iterator[str]:

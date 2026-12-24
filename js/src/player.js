@@ -1,20 +1,51 @@
 /** Plays a stream of sound in a browser, without a gap and without a server that needs special headers. */
 const RATE = 24000, LEAD = 0.03, FADE = 0.012; // seconds before the first sample, and in which `stop` fades out
 const AHEAD = 10; // seconds of sound that are planned at most: nobody may hear the end of a long text
+const REST = 10000; // milliseconds without a voice after which the sound card may rest
+const TOUCHES = ['pointerup', 'touchend', 'keydown'];
+const EARLY = Symbol.for('vivut.context'); // see global.js
 let shared = null; // one AudioContext for the whole page: browsers allow only a few
+let users = 0, resting = 0; // who speaks there now, and the timer that switches it off
 
 function contextOfPage() {
   const Context = globalThis.AudioContext ?? globalThis.webkitAudioContext;
   if (!Context) throw new Error('play() needs a browser. Elsewhere use speak() or stream() and play the samples yourself.');
   if (!shared || shared.state === 'closed') {
     try {
-      shared = new Context({ sampleRate: RATE, latencyHint: 'interactive' });
+      shared = globalThis[EARLY] ?? new Context({ sampleRate: RATE, latencyHint: 'interactive' });
+      delete globalThis[EARLY];
     } catch { // it only knows the rate of the sound card
       shared = new Context();
     }
   }
   return shared;
 }
+
+/** One more (1) or one less (-1) speaks in the context of the page. An idle one takes 2% of a processor for ever. */
+function use(change) {
+  users += change;
+  clearTimeout(resting);
+  if (!users) resting = setTimeout(() => shared.suspend().catch(() => {}), REST);
+}
+
+/**
+ * Browsers start sound only while a touch or a key counts, and Safari is the strictest: who waits for an answer
+ * before he calls `play` is too late. So the first touch after `load` starts the context, which then rests again.
+ */
+export function unlock() {
+  if (shared || !globalThis.document || !(globalThis.AudioContext ?? globalThis.webkitAudioContext)) return;
+  const done = () => {
+    if (shared.state === 'running') for (const name of TOUCHES) document.removeEventListener(name, start, true);
+  };
+  const start = () => {
+    use(1);
+    contextOfPage().resume().then(done, () => {}).finally(() => use(-1));
+  };
+  if (navigator.userActivation?.isActive || globalThis[EARLY]) start();
+  for (const name of TOUCHES) document.addEventListener(name, start, true);
+}
+
+const divisor = (a, b) => (b ? divisor(b, a % b) : a);
 
 /** Sound of 24 kHz at another rate, piece by piece without a seam (a windowed sinc). */
 export class Resampler {
@@ -23,24 +54,27 @@ export class Resampler {
   #at = 2 * Resampler.half; // the place of the next sample, counted from the begin of the past
 
   constructor(rate) {
+    const { half } = Resampler, cut = Math.min(1, rate / RATE) * 0.95; // of the smaller of both ranges
     this.step = RATE / rate;
-    this.cut = Math.min(1, 1 / this.step) * 0.95; // of the smaller of both ranges
+    // Between two samples there are only so many places: 2 for 48 kHz, 147 for 44.1. For odd rates the nearest of many will do.
+    this.places = Math.min(rate / divisor(rate, RATE), 4096);
+    this.weights = Float32Array.from({ length: this.places * 2 * half }, (_, i) => {
+      const t = Math.floor(i / (2 * half)) / this.places + half - 1 - (i % (2 * half)), a = Math.PI * cut * t;
+      return cut * (Math.abs(a) < 1e-8 ? 1 : Math.sin(a) / a) * (0.5 + 0.5 * Math.cos((Math.PI * t) / half));
+    });
   }
 
   push(samples) {
-    const { half } = Resampler, x = new Float32Array(this.#past.length + samples.length), { step, cut } = this;
+    const { half } = Resampler, x = new Float32Array(this.#past.length + samples.length), { step, places, weights } = this;
     x.set(this.#past);
     x.set(samples, this.#past.length);
-    const out = new Float32Array(Math.max(0, Math.ceil((x.length - half - this.#at) / step)));
+    const end = x.length - half - 1e-6, out = new Float32Array(Math.max(0, Math.ceil((end - this.#at) / step)));
     let n = 0;
-    for (; this.#at < x.length - half; n++, this.#at += step) {
-      const from = Math.floor(this.#at) - half + 1;
+    for (; this.#at < end; n++, this.#at += step) {
+      const place = Math.round(this.#at * places), whole = Math.floor(place / places), from = whole - half + 1, row = (place - whole * places) * 2 * half;
       let sum = 0;
-      for (let i = from; i < from + 2 * half; i++) {
-        const t = this.#at - i, a = Math.PI * cut * t;
-        sum += x[i] * (Math.abs(a) < 1e-8 ? 1 : Math.sin(a) / a) * (0.5 + 0.5 * Math.cos((Math.PI * t) / half));
-      }
-      out[n] = sum * cut;
+      for (let i = 0; i < 2 * half; i++) sum += x[from + i] * weights[row + i];
+      out[n] = sum;
     }
     this.#past = x.slice(x.length - 2 * half);
     this.#at -= x.length - 2 * half;
@@ -66,9 +100,10 @@ export class Playing {
   #goOn = () => {};
   #onChunk;
   #signal;
+  #inPage = false; // whether it is one of `users`
   #abort = () => {
     this.#silence();
-    this.#end(this.#signal.reason ?? new DOMException('The speech was ended.', 'AbortError'));
+    this.#end({ error: this.#signal.reason ?? new DOMException('The speech was ended.', 'AbortError') });
   };
 
   /** `open(left)` gives the stream; `left` tells it how many seconds are still to be heard. */
@@ -81,11 +116,15 @@ export class Playing {
       if (destination && !destination.context) throw new TypeError('destination must be an AudioNode, such as context.destination.');
       this.#context = destination?.context ?? contextOfPage();
       if (this.#context.state === 'closed') throw new Error('The AudioContext of this destination is closed.');
+      if (!destination) {
+        this.#inPage = true;
+        use(1);
+      }
       this.#gain = this.#context.createGain();
       this.#gain.connect(destination ?? this.#context.destination);
       this.#stream = open(() => this.#made - this.currentTime);
     } catch (error) { // all errors arrive at the same place
-      this.#end(error);
+      this.#end({ error });
       return;
     }
     signal?.addEventListener('abort', this.#abort); // also when all the sound is made and only has to be heard
@@ -95,13 +134,13 @@ export class Playing {
 
   /**
    * Sound needs a touch or a key first, on phones above all, and sometimes another one after a call. Without
-   * one it waits for the next.
+   * one it waits for the next. The context may also have been switched off because nobody spoke.
    */
   #wakeUp() {
-    const context = this.#context, events = ['pointerup', 'touchend', 'keydown'];
+    const context = this.#context;
     let ran = false;
     const resume = () => context.resume().catch(() => {});
-    this.#look = () => {
+    this.#look = (event) => {
       if (context.state === 'closed' && !this.#over) { // nothing more will be heard, as after stop()
         this.#stream.stop();
         this.#end();
@@ -111,7 +150,8 @@ export class Playing {
       if (ran && this.#begin) this.#started();
       // A page may suspend a context of its own to make a pause: then it is not for us to go on.
       const asleep = !this.#over && context.state !== 'running' && (!ran || context === shared || context.state === 'interrupted');
-      for (const event of events) globalThis.document?.[asleep ? 'addEventListener' : 'removeEventListener'](event, resume, true);
+      for (const name of TOUCHES) globalThis.document?.[asleep ? 'addEventListener' : 'removeEventListener'](name, resume, true);
+      if (asleep && event) resume(); // it has just fallen asleep: perhaps it may go on without a touch
       if (this.#over) context.removeEventListener('statechange', this.#look);
     };
     context.addEventListener('statechange', this.#look);
@@ -131,10 +171,9 @@ export class Playing {
   }
 
   async #play() {
-    const { sampleRate } = this.#context, resampler = sampleRate === RATE ? null : new Resampler(sampleRate);
-    let last = null;
+    const { sampleRate } = this.#context, resampler = sampleRate === RATE ? null : new Resampler(sampleRate), waiting = [];
+    let last = null, failure = null;
     try {
-      const waiting = [];
       let hold = 0; // seconds of sound to have before it goes on
       const plan = (sound) => {
         const time = this.#context.currentTime;
@@ -158,30 +197,35 @@ export class Playing {
         this.#made += sound.length / sampleRate;
         last = node;
       };
-      for await (const chunk of this.#stream) {
-        if (this.#over) return;
-        for (const word of chunk.words) this.words.push(word);
-        this.#onChunk?.(chunk);
-        // A device that is slower than the speech needs some of it in advance, and more every time that was not enough.
-        const slow = chunk.work / 1000 > (0.6 * chunk.length) / RATE;
-        if (slow && this.#begin && this.#begin + this.#made < this.#context.currentTime + 0.005) hold = Math.min(2 * hold + 0.5, 8);
-        const sound = resampler ? resampler.push(chunk) : chunk;
-        if (sound.length) waiting.push(sound);
-        if (waiting.reduce((n, s) => n + s.length, 0) >= hold * sampleRate) {
-          waiting.splice(0).forEach(plan);
-          hold = 0;
+      try {
+        for await (const chunk of this.#stream) {
+          if (this.#over) return;
+          for (const word of chunk.words) this.words.push(word);
+          this.#onChunk?.(chunk);
+          // A device that is slower than the speech needs some of it in advance, and more every time that was not enough.
+          const slow = chunk.work / 1000 > (0.6 * chunk.length) / RATE;
+          if (slow && this.#begin && this.#begin + this.#made < this.#context.currentTime + 0.005) hold = Math.min(2 * hold + 0.5, 8);
+          const sound = resampler ? resampler.push(chunk) : chunk;
+          if (sound.length) waiting.push(sound);
+          if (waiting.reduce((n, s) => n + s.length, 0) >= hold * sampleRate) {
+            waiting.splice(0).forEach(plan);
+            hold = 0;
+          }
+          while (!this.#over && this.#made - this.currentTime > AHEAD) await new Promise((resolve) => (this.#goOn = resolve));
         }
-        while (!this.#over && this.#made - this.currentTime > AHEAD) await new Promise((resolve) => (this.#goOn = resolve));
+      } catch (error) { // what could still be said is heard before the error is told
+        failure = { error };
+        this.#stream.stop();
       }
-      if (resampler) waiting.push(resampler.push(new Float32Array(Resampler.half)));
-      waiting.splice(0).forEach(plan);
       if (this.#over) return;
+      if (resampler && this.#made) waiting.push(resampler.push(new Float32Array(Resampler.half)));
+      waiting.splice(0).forEach(plan);
       if (last && this.#nodes.has(last)) await new Promise((resolve) => last.addEventListener('ended', resolve));
-      this.#end();
+      this.#end(failure ?? { heard: true });
     } catch (error) {
       if (this.#over) return;
       this.#silence();
-      this.#end(error);
+      this.#end({ error });
     }
   }
 
@@ -190,7 +234,8 @@ export class Playing {
     return Math.ceil(time * this.#context.sampleRate) / this.#context.sampleRate;
   }
 
-  #end(error) {
+  /** `how` is `{ error }`, or `{ heard: true }` if nobody has ended it before all was heard. */
+  #end(how = { heard: false }) {
     if (this.#over) return;
     this.#heard = this.currentTime;
     this.#over = true;
@@ -198,10 +243,11 @@ export class Playing {
     this.#look();
     this.#goOn();
     this.#started();
+    if (this.#inPage) use(-1);
     // An error that nobody waits for is shown by the browser, unless it is only what the caller asked for.
     if (this.#signal?.aborted) this.finished.catch(() => {});
-    if (error) this.#settle.reject(error);
-    else this.#settle.resolve();
+    if ('error' in how) this.#settle.reject(how.error);
+    else this.#settle.resolve(how.heard);
   }
 
   #silence() {

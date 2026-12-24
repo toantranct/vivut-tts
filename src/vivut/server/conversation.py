@@ -41,10 +41,12 @@ from collections.abc import Generator, Iterable, Iterator
 from typing import Any
 
 import numpy as np
+from anyio import fail_after, move_on_after
 from starlette.websockets import WebSocket
 
 from .encode import LOWEST_RATE, Unsupported, check, new_encoder
 from .errors import Refused
+from .jobs import Places
 from .manner import understand
 from .names import MODEL, mood_id
 from .service import Service, report
@@ -75,6 +77,20 @@ class Listener:
 
     def has_heard(self, samples: float) -> None:
         self.ends = time.monotonic() + max(self.sent - samples, 0.0) / self.rate
+
+
+class Words(queue.Queue):
+    """The words of a language model. To wait for them is no work, so somebody else may have the place."""
+
+    def __init__(self, places: Places):
+        super().__init__()
+        self._places = places
+
+    def get(self, block: bool = True, timeout: float | None = None) -> str | None:
+        if not self.empty() or timeout == 0:  # nobody else takes them
+            return super().get(block, timeout)
+        with self._places.left():
+            return super().get(block, timeout)
 
 
 class Utterance:
@@ -129,7 +145,7 @@ class Utterance:
             raise Refused("invalid", str(e), field="mood") from None
         self.listener, self.first = listener, 0  # what had been sent before it
         self.made = 0  # samples at 24 kHz
-        self.pieces: queue.Queue[str | None] = queue.Queue()
+        self.pieces = Words(service.jobs.places)
         self.length, self.ended = 0, False
         self.last_word = time.monotonic()
         self.task: asyncio.Task[None] | None = None
@@ -218,14 +234,13 @@ class Conversation:
 
     async def _next(self) -> Any:
         while True:
-            try:
-                message = await asyncio.wait_for(self.socket.receive(), max(SILENT - self.silent, 0.01))
+            with move_on_after(max(SILENT - self.silent, 0.01)):
+                message = await self.socket.receive()
                 self.last = time.monotonic()
                 return message
-            except asyncio.TimeoutError:
-                if self.silent >= SILENT:
-                    await self.leave("Nobody said anything for a long time.")
-                    return {"type": "websocket.disconnect"}
+            if self.silent >= SILENT:
+                await self.leave("Nobody said anything for a long time.")
+                return {"type": "websocket.disconnect"}
 
     @property
     def silent(self) -> float:
@@ -233,15 +248,16 @@ class Conversation:
         return 0.0 if self.now or self.waiting else time.monotonic() - max(self.last, self.listener.ends)
 
     async def leave(self, why: str) -> None:
-        with contextlib.suppress(Exception):
-            await asyncio.wait_for(self.socket.close(1013, why), 5)
+        with contextlib.suppress(Exception), move_on_after(5):
+            await self.socket.close(1013, why)
 
     async def tell(self, kind: str, **data: Any) -> None:
         await self._send({"type": "websocket.send", "text": json.dumps({"type": kind, **data}, ensure_ascii=False)})
 
     async def _send(self, message: dict[str, Any]) -> None:
         async with self._sending:
-            await asyncio.wait_for(self.socket.send(message), self.service.settings.stall)
+            with fail_after(self.service.settings.stall):
+                await self.socket.send(message)
 
     # What the client says
 
@@ -345,6 +361,7 @@ class Conversation:
         self.waiting.clear()
         self.sent.clear()
         if now and now.task:
+            now.pieces.put(None)  # its thread may be waiting for words
             now.task.cancel()
             await asyncio.gather(now.task, return_exceptions=True)
         self.listener.has_heard(self.listener.sent)
@@ -377,7 +394,7 @@ class Conversation:
             await self.tell("end", id=now.id, samples=now.samples, seconds=round(now.samples / now.rate, 3))
         except asyncio.CancelledError:
             raise
-        except (OSError, RuntimeError, asyncio.TimeoutError):  # nobody is there any more
+        except (OSError, RuntimeError):  # nobody is there any more, or TimeoutError: nobody takes anything
             with contextlib.suppress(Exception):
                 await self.socket.close(1011)
         except Exception as e:

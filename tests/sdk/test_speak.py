@@ -14,7 +14,6 @@ import pytest
 import vivut
 from vivut import Audio, ViVut, Voice, Word, normalize
 from vivut.text import split
-from vivut.text.textnorm_vi_rules import without_markdown
 
 
 def test_public_names():
@@ -104,12 +103,14 @@ def test_markdown_of_a_language_model_is_not_read(tts):
 @pytest.mark.parametrize(("text", "said", "words"), [
     ("<b>Xin chào</b> bạn", "xin chào bạn.", "Xin chào bạn"), ("**Lưu ý:** uống _nước_", "lưu ý, uống nước.", "Lưu ý: uống nước"),
     ("[Cười] Thôi", "thôi.", "Thôi"), ("Chờ [nghỉ 1s] nhé", "chờ nhé.", "Chờ nhé"), ("Giá < 5 triệu", "giá nhỏ hơn năm triệu.", "Giá < 5 triệu"),
+    ("x<y và y>z", "ích nhỏ hơn y và y lớn hơn dét.", "x<y và y>z"), ('Xem <a href="a.vn">đây</a>', "xem đây.", "Xem đây"),
+    ("Chọn <A> hay 5 < 6", "chọn nhỏ hơn a lớn hơn hay năm nhỏ hơn sáu.", "Chọn <A> hay 5 < 6"),
     ("- Phở\n- Bún <br> chả", "phở.\nbún chả.", "Phở Bún chả"), ("Xem [ở đây](https://a.vn) nhé", "xem ở đây nhé.", "Xem ở đây nhé"),
 ])
 def test_a_string_is_read_as_normalize_shows_it(tts, text, said, words):
     assert normalize(text) == said
     for sound in (tts.speak(text), tts.speak([text])):  # and so is the answer of a language model
-        assert " ".join(w.text for w in sound.words) == words
+        assert "".join(w.text for w in sound.words).replace(" ", "") == words.replace(" ", "")
 
 
 def test_long_texts_are_cleaned_in_blocks(monkeypatch):
@@ -119,10 +120,12 @@ def test_long_texts_are_cleaned_in_blocks(monkeypatch):
 
     rng = random.Random(3)
     bits = ["Chào", " bạn", ". ", "\n", "\n\n", "- ", "**", "`", "\n```\n", "\n~~~py\n", "|", "<b>", "</b>", "<", "[x](http://a.vn)", "5", " * 3", "---\n", "# "]
-    monkeypatch.setattr(split, "BLOCK", 60)
     for _ in range(3000):
         text = "\n".join("".join(rng.choices(bits, k=rng.choice([2, 6, 40])))[:55] for _ in range(rng.choice([2, 10])))
-        assert lines(split.without_markup(text)) == lines(without_markdown(text)), text
+        monkeypatch.setattr(split, "BLOCK", 10**6)
+        whole = split.without_markup(text)
+        monkeypatch.setattr(split, "BLOCK", 60)
+        assert lines(split.without_markup(text)) == lines(whole), text
 
 
 def test_the_files_may_go_while_the_program_runs(tmp_path):

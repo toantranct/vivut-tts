@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 import re
 from functools import lru_cache
@@ -53,7 +52,7 @@ async def spoken(request: Request) -> Response:
         raise Refused(
             "invalid", f"The text has {len(text)} characters. The limit is {service.limit(LONGEST)}.", field="text"
         )
-    return Json({"normalized": await asyncio.to_thread(normalize, clean(text))})
+    return Json({"normalized": await service.read(normalize, clean(text))})
 
 
 @lru_cache(maxsize=4)

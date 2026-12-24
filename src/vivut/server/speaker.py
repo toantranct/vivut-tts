@@ -23,7 +23,6 @@ SLOWEST, FASTEST = 0.5, 2.0  # what the model can do; beyond that its sound is s
 SPEEDS = 0.25, 4.0  # what can be asked for, also by elements of SSML inside of each other
 SOFTEST, LOUDEST = -96.0, 16.0  # dB
 LOWEST, HIGHEST = -10.0, 10.0  # semitones for which it has been measured that the words stay clear
-MOST_AT_ONCE = 32 << 20  # bytes of sound in one answer: 11 minutes of 24 kHz and 16 bits
 _PAUSE = re.compile(r"\[nghỉ (\d{1,9})ms\]")  # as ssml.pause_tag writes it
 
 
@@ -169,18 +168,11 @@ class Counter:
             yield chunk
 
 
-def at_once(pieces: Iterable[bytes]) -> bytes:
-    """All pieces, for an answer that leaves as a whole and has to fit into the memory until then."""
-    out, size = [], 0
-    for piece in pieces:
-        out.append(piece)
-        size += len(piece)
-        if size > MOST_AT_ONCE:
-            raise Refused(
-                "invalid",
-                f"The sound is larger than {MOST_AT_ONCE >> 20} MB. Ask for MP3 or Opus, for a stream, or for less text.",
-            )
-    return b"".join(out)
+def kept(chunks: Iterable[np.ndarray], keep: Callable[[int], None], per_second: int) -> Iterator[np.ndarray]:
+    """For an answer in one piece: ``keep`` gets the bytes that come together."""
+    for chunk in chunks:
+        keep(len(chunk) * per_second // 24000)
+        yield chunk
 
 
 def encoded(

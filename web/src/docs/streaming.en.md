@@ -46,7 +46,9 @@ The Python package also accepts the streams of LangChain, LlamaIndex, Mistral, C
 
 ## Browser {#browser}
 
-Pass the result of `fetch` to `play`. ViVút reads plain text, the server-sent events of the providers and the JSON Lines of Ollama.
+Pass `fetch(…)` directly to `play`, without `await`. On iPhones, Safari only allows audio to start during the tap, so `play` has to be called before waiting for the answer.
+
+ViVút reads plain text, the server-sent events of the providers and the JSON Lines of Ollama.
 
 {{example:llm_browser.js}}
 

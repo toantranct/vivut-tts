@@ -1,33 +1,33 @@
 <p align="center"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="brand/readme-header-dark.svg">
-  <img src="brand/readme-header.svg" width="600" alt="ViVút. Nhẹ tựa gió, nhanh như chớp, rõ từng dấu.">
+  <img src="brand/readme-header.svg" width="600" alt="ViVút: Vietnamese speech at lightning speed">
 </picture></p>
 
-<p align="center"><strong>Tiếng Việt</strong> · <a href="README.en.md">English</a></p>
+<p align="center"><strong>English</strong> · <a href="README.vi.md">Tiếng Việt</a></p>
 
 <p align="center">
   <a href="https://github.com/toantranct/vivut-tts/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/toantranct/vivut-tts/ci.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;logoColor=white" alt="CI"></a>
   <a href="https://github.com/toantranct/vivut-tts/releases"><img src="https://img.shields.io/github/v/release/toantranct/vivut-tts?include_prereleases&amp;label=Release&amp;color=D02F14&amp;logo=github&amp;logoColor=white" alt="Release"></a>
   <a href="https://pypi.org/project/vivut/"><img src="https://img.shields.io/pypi/v/vivut?label=PyPI&amp;color=D02F14&amp;logo=pypi&amp;logoColor=white" alt="PyPI"></a>
   <a href="https://www.npmjs.com/package/vivut"><img src="https://img.shields.io/npm/v/vivut?label=npm&amp;color=D02F14&amp;logo=npm&amp;logoColor=white" alt="npm"></a>
-  <a href="https://github.com/toantranct/vivut-tts/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-D02F14?logo=apache&amp;logoColor=white" alt="Giấy phép Apache 2.0"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-D02F14?logo=apache&amp;logoColor=white" alt="Apache License 2.0"></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/Python-3.10%E2%80%933.14-141F40?logo=python&amp;logoColor=white" alt="Python 3.10–3.14"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/js/README.md"><img src="https://img.shields.io/badge/Node.js-20%2B-141F40?logo=nodedotjs&amp;logoColor=white" alt="Node.js 20+"></a>
-  <a href="https://vivut.org/"><img src="https://img.shields.io/badge/Tr%C3%ACnh%20duy%E1%BB%87t-WebAssembly-141F40?logo=webassembly&amp;logoColor=white" alt="Trình duyệt"></a>
+  <a href="https://vivut.org/en/"><img src="https://img.shields.io/badge/Browser-WebAssembly-141F40?logo=webassembly&amp;logoColor=white" alt="Browsers"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/Windows-x64-141F40?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTEgMWgxMC40djEwLjRIMXpNMTIuNiAxSDIzdjEwLjRIMTIuNnpNMSAxMi42aDEwLjRWMjNIMXpNMTIuNiAxMi42SDIzVjIzSDEyLjZ6Ii8%2BPC9zdmc%2B&amp;logoColor=white" alt="Windows"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-141F40?logo=linux&amp;logoColor=white" alt="Linux"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-141F40?logo=apple&amp;logoColor=white" alt="macOS"></a>
-  <a href="https://github.com/toantranct/vivut-tts/tree/main/docker"><img src="https://img.shields.io/badge/Docker-m%C3%A1y%20ch%E1%BB%A7-141F40?logo=docker&amp;logoColor=white" alt="Docker"></a>
+  <a href="https://github.com/toantranct/vivut-tts/tree/main/docker"><img src="https://img.shields.io/badge/Docker-server-141F40?logo=docker&amp;logoColor=white" alt="Docker"></a>
 </p>
 
-<p align="center"><a href="https://vivut.org/">Nghe thử trong trình duyệt</a> · <a href="https://vivut.org/docs/">Tài liệu</a> · <a href="https://vivut.org/docs/ai/">Dùng với trợ lý AI</a> · <a href="CHANGELOG.md">Thay đổi</a></p>
+<p align="center"><a href="https://vivut.org/en/">Try it in the browser</a> · <a href="https://vivut.org/en/docs/">Documentation</a> · <a href="https://vivut.org/en/docs/ai/">Use with AI assistants</a> · <a href="CHANGELOG.md">Changes</a></p>
 
-ViVút chuyển văn bản tiếng Việt thành giọng nói trên CPU, dùng được qua Python, JavaScript, dòng lệnh và REST API. Mã nguồn mở theo giấy phép Apache 2.0.
+ViVút turns Vietnamese text into speech on the CPU, from Python, JavaScript, the command line or a REST API. It is open source under the Apache License 2.0.
 
-## Cài đặt
+## Installation
 
 ```sh
 pip install vivut
@@ -40,71 +40,72 @@ tts = ViVut()
 tts.speak("Xin chào! Hôm nay bạn thế nào?").save("chao.wav")
 ```
 
-| Môi trường | Cài đặt | Hướng dẫn |
+| Environment | Installation | Guide |
 |---|---|---|
-| Python 3.10 trở lên | `pip install vivut` | [Python](https://vivut.org/docs/#python) |
-| Trình duyệt, Node.js, Deno, Bun | `npm install vivut` | [JavaScript](js/README.md) |
-| REST API và WebSocket | `pip install "vivut[server]"`, sau đó `vivut serve` | [REST API](https://vivut.org/docs/rest/) |
+| Python 3.10 or later | `pip install vivut` | [Python](https://vivut.org/en/docs/#python) |
+| Browsers, Node.js, Deno, Bun | `npm install vivut` | [JavaScript](js/README.md) |
+| REST API and WebSocket | `pip install "vivut[server]"`, then `vivut serve` | [REST API](https://vivut.org/en/docs/rest/) |
+| AI assistants: Claude Code, Codex, Cursor, VS Code | MCP server `npx -y vivut mcp`, plugin or skill | [AI assistants](https://vivut.org/en/docs/ai/) |
 
-REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và Gemini. Với thư viện OpenAI, chỉ cần đổi `base_url`.
+The REST API is compatible with the APIs of OpenAI, Google Cloud Text-to-Speech and Gemini. With the OpenAI library, only `base_url` has to change.
 
-## Tính năng
+## Features
 
-- Model nằm sẵn trong gói cài đặt: 3,8 MB cho Python, 1,3 MB cho trình duyệt. Không cần GPU, khoá API hay kết nối mạng khi chạy.
-- Bốn giọng: `mai-anh` (nữ, miền Bắc), `duc-tri` (nam, miền Bắc), `kim-thanh` (nữ, miền Nam), `adam` (nam, miền Nam).
-- Đọc số, ngày giờ, đơn vị, địa chỉ và chữ viết tắt, ví dụ "Giá 1,5tr/tháng, hẹn 7h30 T2 ngày 25/12 tại Q.1".
-- Streaming từ LLM: `tts.stream()` nhận trực tiếp stream của OpenAI, Gemini, Anthropic hoặc model chạy trên máy, và tạo âm thanh trong khi LLM đang trả lời.
-- Thẻ trong văn bản cho tiếng cười, tiếng thở dài và khoảng nghỉ: `[cười]`, `[thở dài]`, `[nghỉ 2s]`.
-- Thời điểm bắt đầu và kết thúc của từng từ, phụ đề `.srt` và `.vtt`.
+- The model is inside the package: 3.8 MB for Python, 1.3 MB for browsers. It needs no GPU, no API key and no network at run time.
+- Four voices: `mai-anh` (female, North), `duc-tri` (male, North), `kim-thanh` (female, South), `adam` (male, South).
+- Reads numbers, dates, times, units, addresses and abbreviations, for example "Giá 1,5tr/tháng, hẹn 7h30 T2 ngày 25/12 tại Q.1".
+- Streaming from an LLM: `tts.stream()` takes the stream of OpenAI, Gemini, Anthropic or a local model as it is, and creates audio while the LLM is still answering.
+- Tags in the text for laughter, sighs and pauses: `[cười]`, `[thở dài]`, `[nghỉ 2s]`.
+- The start and end of every word, and subtitles as `.srt` and `.vtt`.
 
-## Kết quả đo
+## Measurements
 
-Đo ngày 24/12/2026 trên một luồng CPU của Intel Core i7-13700F. Hai cột cuối là tỷ lệ âm tiết bị Whisper large-v3 nhận sai trong 60 câu, khi yên tĩnh và khi có tiếng ồn to bằng giọng đọc. Tỷ lệ càng thấp, giọng đọc càng rõ.
+Measured on 24 December 2026 on one CPU thread of an Intel Core i7-13700F. The last two columns are the share of syllables that Whisper large-v3 misrecognized in 60 sentences, in quiet and with noise as loud as the voice. A lower share means a clearer voice.
 
-| Hệ thống | Tốc độ so với thời gian thực | Độ trễ | Model | Yên tĩnh | Có tiếng ồn |
+| System | Speed relative to real time | First audio | Model | Quiet | Noise |
 |---|---|---|---|---|---|
-| **ViVút 1.0** | ×99 | 10 ms | 3,8 MB | 1,6% | 7,9% |
-| sanoTTS vi-nano | ×105 | 28 ms | 0,2 MB | 4,8% | 32,8% |
-| tiny-voca-vi 0.2.1 | ×57 | 70 ms | 14 MB | 1,7% | 10,7% |
-| Piper vais1000 medium | ×9,0 | 351 ms | 63 MB | 3,9% | 22,1% |
-| VieNeu-TTS v3 Turbo int8 | ×1,6 | 378 ms | 211 MB | 2,5% | 12,4% |
+| **ViVút 1.0** | ×99 | 10 ms | 3.8 MB | 1.6% | 7.9% |
+| sanoTTS vi-nano | ×105 | 28 ms | 0.2 MB | 4.8% | 32.8% |
+| tiny-voca-vi 0.2.1 | ×57 | 70 ms | 14 MB | 1.7% | 10.7% |
+| Piper vais1000 medium | ×9.0 | 351 ms | 63 MB | 3.9% | 22.1% |
+| VieNeu-TTS v3 Turbo int8 | ×1.6 | 378 ms | 211 MB | 2.5% | 12.4% |
 
-- Tốc độ là số liệu tạm thời, đo khi máy còn chạy tác vụ khác.
-- Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1 và VieNeu-TTS v3 Turbo int8 nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
-- Hai model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.
-- Bảng này không cho biết giọng đọc có tự nhiên hay không. Trong bài nghe thử đầu tiên, một thành viên của dự án so ViVút với VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện: VieNeu-TTS được chọn 4 lần, ngang nhau 2 lần, ViVút được chọn 0 lần.
+- The speeds are provisional: other tasks were running during the test.
+- Compared sentence by sentence, the difference in clarity to tiny-voca-vi 0.2.1 and VieNeu-TTS v3 Turbo int8 is within the margin of error of at least one of the two recognition models (Whisper large-v3 and PhoWhisper).
+- Both recognition models also helped to sort the training data of ViVút, so the results may favour ViVút.
+- The table does not tell whether a voice sounds natural. In the first listening test, a member of the project compared ViVút with VieNeu-TTS v3 Turbo, the model that created its training data: VieNeu-TTS was chosen 4 times, 2 pairs were equal, and ViVút was chosen 0 times.
 
-**Chuẩn hoá văn bản:** ViVút đọc đúng mọi từ của 332/351 câu kiểm tra (94,6%, khoảng tin cậy 95% từ 91,7 đến 96,5), sea-g2p đạt 68,7%. Mỗi thư viện chỉ chạy một lần trên bộ câu này. Bộ câu do dự án tự soạn, quy tắc của ViVút đã được sửa theo 637 câu cùng loại, nên kết quả có lợi cho ViVút. Đáp án chưa được nhà ngôn ngữ học kiểm tra. Xem [benchmarks/text](benchmarks/text/README.md).
+**Text normalization:** ViVút reads every word correctly in 332 of 351 test sentences (94.6%, 95% confidence interval 91.7 to 96.5), sea-g2p reaches 68.7%. Each library ran only once on this set. The project wrote the set itself and improved the rules of ViVút with 637 sentences of the same kind, so the results favour ViVút. No linguist has checked the answers yet. See [benchmarks/text](benchmarks/text/README.md).
 
-Cách đo, khoảng tin cậy và các hệ thống khác: [Kết quả đo](https://vivut.org/docs/measurements/) và [docs/evaluation.md](docs/evaluation.md).
+Methods, confidence intervals and more systems: [Measurements](https://vivut.org/en/docs/measurements/) and [docs/evaluation.md](docs/evaluation.md).
 
-## Giới hạn
+## Limits
 
-- Chỉ đọc tiếng Việt, không có phiên bản tiếng Anh. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng.
-- Không hát, không sao chép giọng nói của người khác.
-- Thẻ cảm xúc như `[vui]`, `[buồn]` là tính năng thử nghiệm: trong bài nghe đầu tiên, người nghe nhận đúng 5/22 câu.
-- Âm tiết đứng riêng khó nghe hơn khi nằm trong câu.
-- Cùng một văn bản và cùng tham số luôn cho cùng một cách đọc.
-- Gói Python không chạy trên Alpine Linux và hệ điều hành 32 bit, chưa được thử trên Windows dùng chip ARM.
+- Reads Vietnamese only; there is no English version. English words inside a Vietnamese sentence are read approximately.
+- Does not sing and does not clone voices.
+- Mood tags such as `[vui]` and `[buồn]` are experimental: in the first listening test, the listener recognized 5 of 22 sentences.
+- A syllable on its own is harder to understand than inside a sentence.
+- The same text with the same parameters is always read in the same way.
+- The Python package does not run on Alpine Linux and 32-bit systems, and has not been tried on Windows on ARM.
 
-Không dùng ViVút để mạo danh hoặc lừa đảo. Cho người nghe biết đây là giọng tổng hợp khi thông tin đó quan trọng với họ.
+Do not use ViVút to impersonate people or to deceive. Tell listeners that the voice is synthetic where this matters to them.
 
-## Kho mã nguồn
+## Repository
 
-| Thư mục | Nội dung |
+| Folder | Content |
 |---|---|
-| `src/vivut` | Gói Python và máy chủ |
-| `js` | Gói JavaScript |
-| `web` | Trang vivut.org |
-| `benchmarks` | Bộ câu kiểm tra và chương trình đo |
-| `training`, `data`, `scripts` | Dữ liệu và chương trình [huấn luyện](docs/training.md) |
+| `src/vivut` | Python package and server |
+| `js` | JavaScript package |
+| `web` | The website vivut.org |
+| `benchmarks` | Test sentences and measuring programs |
+| `training`, `data`, `scripts` | Data and programs for [training](docs/training.md) |
 
-Đọc thêm: [cách hoạt động](docs/how-it-works.md), [hướng dẫn đóng góp](CONTRIBUTING.md).
+Read more: [how it works](docs/how-it-works.md), [contributing](CONTRIBUTING.md).
 
-Câu bị đọc sai: gửi qua [mẫu báo lỗi](../../issues/new?template=misreading.yml). Nội dung khác: contact@vivut.org.
+Misread sentences: use the [issue form](../../issues/new?template=misreading.yml). Everything else: contact@vivut.org.
 
-## Giấy phép
+## Licence
 
-Apache 2.0, cho phép sử dụng thương mại. ViVút được phát triển từ [Chotu-TTS](https://github.com/KingNish24/chotu-tts) của KingNish. Dữ liệu huấn luyện và các đoạn tiếng cười, tiếng thở được tạo bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) của Phạm Nguyễn Ngọc Bảo. Danh sách đầy đủ nằm trong tệp [NOTICE](NOTICE).
+Apache License 2.0, which allows commercial use. ViVút was developed from [Chotu-TTS](https://github.com/KingNish24/chotu-tts) by KingNish. Its training data and the clips of laughter and breath were created with [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) by Phạm Nguyễn Ngọc Bảo. The complete list is in [NOTICE](NOTICE).
 
-OpenAI, Google Cloud và Gemini là nhãn hiệu của chủ sở hữu tương ứng. ViVút không liên kết với các công ty này.
+OpenAI, Google Cloud and Gemini are trademarks of their respective owners. ViVút is not affiliated with these companies.

@@ -19,16 +19,17 @@ export class Local {
 
   /** One speech: `next()` gives a chunk, or null at the end. Text comes by `push` and `close` if `text` is null. */
   open(options, text) {
-    const speech = new Speech(this.core, options, text), pieces = speech.pieces();
+    const { core } = this, speech = new Speech(core, options, text), pieces = speech.pieces();
     return {
+      set onTaken(f) { speech.onTaken = f; },
       push: (more) => speech.push(more),
       close: () => speech.close(),
       pace: (taken, end) => speech.pace(taken, end),
       stop: () => speech.stop(),
       next: async () => {
-        await breather(); // others may want to do something, too
+        await core.turn();
         if (!this.core) throw new Error('ViVut was closed.');
-        return (await pieces.next()).value ?? null;
+        return speech.stopped ? null : (await pieces.next()).value ?? null; // somebody may have hung up while it waited
       },
     };
   }

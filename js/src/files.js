@@ -12,6 +12,8 @@ const PLACES = {
   'sounds-adam.bin': () => new URL('./sounds-adam.bin', import.meta.url),
 };
 export const NEEDED = ['model.bin', 'voices.bin', 'text.bin']; // before the first word
+const ELSEWHERE = 'The data files of ViVut are not next to its code. A bundler has probably put the code into another file: keep vivut out of ' +
+  'the bundle (external), or say where its folder src is, with ViVut.load({ baseUrl }).';
 
 /**
  * The folder of the data files if it is not that of this module: what the caller says, or, while a site is
@@ -20,7 +22,10 @@ export const NEEDED = ['model.bin', 'voices.bin', 'text.bin']; // before the fir
  */
 export function folderOf(baseUrl) {
   const here = import.meta.url;
-  if (!baseUrl) return here?.includes('/.vite/deps') ? new URL('../../vivut/src/', here).href : null;
+  if (!baseUrl) {
+    if (!here && !own.size) throw new Error(ELSEWHERE);
+    return here?.includes('/.vite/deps') ? new URL('../../vivut/src/', here).href : null;
+  }
   const folder = String(baseUrl).replace(/[^/\\]$/, '$&/');
   if (globalThis.location || /^[a-z][a-z\d+.-]+:/i.test(folder)) return new URL(folder, globalThis.location?.href).href;
   // On a server it may be a folder of this machine, also one like C:\voices.
@@ -49,7 +54,9 @@ export const onServer = (name) => import(/* @vite-ignore */ /* webpackIgnore: tr
 async function bytesOf(url, onBytes) {
   if (url.startsWith('file:')) {
     const { readFile } = await onServer('node:fs/promises');
-    const bytes = await readFile(new URL(url));
+    const bytes = await readFile(new URL(url)).catch((error) => {
+      throw new Error(`${url} could not be read. ${error.code === 'ENOENT' ? ELSEWHERE : error.message}`, { cause: error });
+    });
     onBytes?.(bytes.length);
     return bytes;
   }

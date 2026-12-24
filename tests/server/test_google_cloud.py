@@ -135,10 +135,9 @@ def test_elements_together_stay_in_the_limits(server):
 
 def test_an_answer_in_one_piece_has_a_limit(server, monkeypatch):
     """5,000 digits at a quarter of the speed are an hour of speech."""
-    from vivut.server import encode, speaker
+    from vivut.server import jobs
 
-    monkeypatch.setattr(encode, "MOST_WHOLE", 1 << 20)
-    monkeypatch.setattr(speaker, "MOST_AT_ONCE", 1 << 20)
+    monkeypatch.setattr(jobs, "MOST_AT_ONCE", 1 << 20)
     long = {"text": "Xin chào quý khách, đơn hàng của quý khách sẽ được giao vào sáng mai. " * 12}
     for encoding in ("LINEAR16", "PCM"):
         answer = ask(server, input=long, audioConfig={"audioEncoding": encoding})
@@ -153,6 +152,7 @@ def test_dialogues_and_prompts(server, moods):
     assert sound(server, input=turns, voice=voice) == sound(server, input={"text": "A: Chào anh.\nB: Chào em."}, voice=voice)
     assert ask(server, input={"text": "Thật à?", "prompt": f"Say it in a {moods[0].english} way"}).headers["x-vivut-mood"] == moods[0].id
     assert ask(server, input={"text": "Không có ai nói."}, voice=voice).status == 400
+    assert ask(server, input={"multiSpeakerMarkup": {"turns": []}}, voice=voice).status == 400
 
 
 @pytest.mark.parametrize(("change", "words"), [

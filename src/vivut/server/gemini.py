@@ -14,11 +14,9 @@ streaming and voices (https://aistudio.google.com/docs/speech-generation, read o
 
 from __future__ import annotations
 
-import asyncio
 import base64
 import json
 import re
-import threading
 import uuid
 from collections.abc import Callable, Generator, Iterator
 from datetime import datetime, timezone
@@ -29,7 +27,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from . import proto
-from .encode import Encoder, Unsupported, check, new_encoder
+from .encode import Encoder, Unsupported, bytes_per_second, check, new_encoder
 from .errors import Json, Refused
 from .google_common import (
     SOUND,
@@ -44,10 +42,11 @@ from .google_common import (
     split_prompt,
     with_manner,
 )
+from .jobs import Stop
 from .names import GEMINI_MODELS, LANGUAGE, MODEL, is_speech_model
 from .openai_api import tokens
 from .service import Service, Speech, read_json, service_of
-from .speaker import Counter, at_once, check_script, clean, encoded
+from .speaker import Counter, check_script, clean, encoded, kept
 from .ssml import Line
 
 LONGEST = 8000  # characters; Google writes only of tokens
@@ -259,7 +258,7 @@ async def generate(request: Request) -> Response:
     if method not in ("generateContent", "streamGenerateContent"):
         raise Refused("not found", "Method not found.")
     stream = method.startswith("stream")
-    lines, kind, rate, bits = await asyncio.to_thread(_generate, service, name, await read_json(request))
+    lines, kind, rate, bits = await service.read(_generate, service, name, await read_json(request))
     if kind.endswith("?"):  # nobody asked for a format
         kind = "AUDIO_L16" if stream else kind[:-1]
     form, media, usual = _KINDS[kind]
@@ -283,12 +282,14 @@ async def generate(request: Request) -> Response:
             }
         return json_with(data, out)
 
-    def make(stopped: threading.Event) -> Generator[bytes, None, None]:
+    def make(stopped: Stop) -> Generator[bytes, None, None]:
         counter = Counter()
-        sound = encoded(counter.count(service.speaker.say(lines, stopped)), encoder)
+        chunks = counter.count(service.speaker.say(lines, stopped))
         if not stream:
-            yield answer(at_once(sound), counter, True)
+            chunks = kept(chunks, stopped.keep, bytes_per_second(form, rate, bits and bits / 1000))
+            yield answer(b"".join(encoded(chunks, encoder)), counter, True)
             return
+        sound = encoded(chunks, encoder)
         begun = False
         try:
             for data, last in _pcm_tail(sound):
@@ -400,7 +401,8 @@ def _said(content: Any) -> Iterator[tuple[str, str, str]]:
 
 async def interact(request: Request) -> Response:
     """POST /v1beta/interactions"""
-    return await asyncio.to_thread(_interact, service_of(request), await read_json(request))
+    service, body = service_of(request), await read_json(request)
+    return await service.read(_interact, service, body)
 
 
 def _interact(service: Service, body: dict[str, Any]) -> Response:
@@ -492,13 +494,16 @@ def _interact(service: Service, body: dict[str, Any]) -> Response:
             }
         return out
 
-    def make(stopped: threading.Event) -> Generator[bytes, None, None]:
+    def make(stopped: Stop) -> Generator[bytes, None, None]:
         counter = Counter()
-        sound = encoded(counter.count(service.speaker.say(lines, stopped)), encoder)
+        chunks = counter.count(service.speaker.say(lines, stopped))
         if not stream:
-            data = at_once(sound)
+            bits = form.get("bit_rate")
+            chunks = kept(chunks, stopped.keep, bytes_per_second(_KINDS[kind][0], rate, bits and bits / 1000))
+            data = b"".join(encoded(chunks, encoder))
             yield json_with(data, interaction("completed", counter, SOUND))
             return
+        sound = encoded(chunks, encoder)
         begun = False
         try:
             for data in sound:

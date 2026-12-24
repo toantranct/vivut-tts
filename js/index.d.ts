@@ -13,7 +13,10 @@ export interface Voice {
   readonly moods: readonly string[];
 }
 
-/** A word as it was written ("15/3" is one), and where it is in the sound, in seconds. */
+/**
+ * A word as it was written, and where it is in the sound, in seconds. "15/3" is one word. Numbers and
+ * abbreviations that stand side by side can share one, such as "TP. HCM" or "7h30 T2".
+ */
 export interface Word {
   text: string;
   start: number;
@@ -66,9 +69,10 @@ export interface PlayOptions extends SpeakOptions {
 /**
  * What can be read: a string, or anything that brings text piece by piece. The stream of a language model
  * goes in as its client gives it: OpenAI (chat completions, responses), Anthropic, Gemini, the Vercel AI
- * SDK, Ollama, LangChain, or the answer of `fetch` with text or server-sent events.
+ * SDK, Ollama, LangChain, or the answer of `fetch` with text, server-sent events or JSON line by line. A promise
+ * of one of these will do, so nothing has to be waited for: `tts.play(fetch('/answer'))`.
  */
-export type Text = string | AsyncIterable<unknown> | Iterable<unknown> | ReadableStream<unknown> | Response
+export type Text = PromiseLike<Text> | string | AsyncIterable<unknown> | Iterable<unknown> | ReadableStream<unknown> | Response
   | { readonly textStream: AsyncIterable<string> | ReadableStream<string> }
   | { readonly stream: AsyncIterable<unknown> };
 
@@ -83,10 +87,11 @@ export interface Playing {
   /** When the first sound begins. Browsers may want a touch or a key first: then the voice waits for the next one. */
   readonly started: Promise<void>;
   /**
-   * When all has been heard, or after `stop()`. All errors arrive here: of the text, the language model, the
-   * engine, also a wrong voice or an answer of `fetch` that failed. One that nobody waits for is in the console.
+   * `true` when all has been heard, `false` when it was ended before that, by `stop()` or by another `play`. All
+   * errors arrive here: of the text, the language model, the engine, also a wrong voice or an answer of `fetch`
+   * that failed. What could still be said is heard before. An error that nobody waits for is in the console.
    */
-  readonly finished: Promise<void>;
+  readonly finished: Promise<boolean>;
   /** Seconds that have been heard, in the end also after `stop()`. */
   readonly currentTime: number;
   /** The words so far, also some that are still to be heard; `start` and `end` are times of `currentTime`. */
@@ -105,10 +110,13 @@ export class Audio {
   /** Seconds. */
   readonly duration: number;
   /** A WAV file with 16 bits per sample: a Blob in web pages, bytes elsewhere, or what is asked for. */
-  toWav(): Blob | Uint8Array<ArrayBuffer>;
+  toWav(): Blob | Bytes;
   toWav(as: 'blob'): Blob;
-  toWav(as: 'bytes'): Uint8Array<ArrayBuffer>;
+  toWav(as: 'bytes'): Bytes;
 }
+
+/** `Uint8Array<ArrayBuffer>`, which TypeScript before version 5.7 calls `Uint8Array`. */
+type Bytes = ReturnType<Uint8ArrayConstructor['from']>;
 
 export class ViVut {
   private constructor();
@@ -126,7 +134,13 @@ export class ViVut {
   stream(text: Text, options?: SpeakOptions): SoundStream;
   /**
    * Say it aloud. Only in web pages. It ends what is still being said on the same output (the loudspeaker, or this
-   * `destination`). To say one text after the other, wait for the first: `await tts.play(text).finished`.
+   * `destination`). Several texts one after the other are one `play`, which `stop()` ends as a whole:
+   *
+   *     tts.play(texts.map((text) => `${text}\n`));
+   *
+   * With other options for each of them, wait for the one before:
+   *
+   *     for (const { text, voice } of lines) if (!(await tts.play(text, { voice }).finished)) break;
    */
   play(text: Text, options?: PlayOptions): Playing;
   /** Be silent and free the memory. Nothing can be said after that. */

@@ -126,6 +126,18 @@ def test_interruption(talk):
     assert start["id"] == "4" and len(sound) == 2 * end["samples"]
 
 
+def test_interruption_at_any_moment(talk):
+    """Also just when a piece of sound has been sent, and although the text was never complete."""
+    for i in range(150):
+        talk.say("text", text="Xin chào các bạn. Hôm nay ")
+        time.sleep(i % 30 / 1000)
+        talk.say("cancel")
+        while not isinstance(message := talk.hear(), dict) or message["type"] != "cancelled":
+            pass
+    talk.say("text", text="Vâng ạ.", end=True)
+    assert talk.utterance()[2]["type"] == "end"
+
+
 def test_an_id_can_be_a_number(talk):
     talk.say("start", id=7)
     talk.say("text", text=ANSWER, end=True)

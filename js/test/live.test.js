@@ -110,6 +110,35 @@ test('commas that a voice reads through, for a model that knows them', async () 
   assert.equal(ids.at(-1), words.vocab[',']);
 });
 
+test('what has been put aside is not missed: the sound is that of the whole text, wherever it is cut behind the voice', () => {
+  const SCRAPS = ['Chào bạn', 'Hôm nay trời đẹp', 'mình đi chơi nhé', '**Phở** là món ngon', '- Một', '2. Hai', '# Đầu đề', 'giá 25.000đ', 'lúc 7h30', '[vui] Vui quá', '[cười]', '[buồn]', '[nghỉ 300ms]',
+    'Xem [trang này](https://a.vn/x)', 'TS. Lan', 'v.v.', 'và', 'Do', 'I', 'x = 1', '| a | b |', '```\nmã\n```', 'https://b.vn/y.', '😊', '(nghe nói vậy)', '"Thật à"', 'một câu dài hơn bốn mươi chữ cái để có thể ngắt dòng ở giữa', '...'];
+  const ENDS = [' ', ' ', '. ', '. ', '! ', '? ', ', ', '\n', '\n\n', '.\n', ' \n \n', '... ', ': '];
+  let seed = 1, put = 0;
+  const pick = (list) => list[(seed = (seed * 16807) % 2147483647) % list.length];
+  for (let round = 0; round < 16; round++) {
+    let text = Array.from({ length: 45 }, () => pick(SCRAPS) + pick(ENDS)).join('');
+    // One paragraph without an end, too: without Markdown and "x = 1", which change how what stands before them in the line is read.
+    if (round % 4 === 0) text = text.replace(/x = 1|\| a \| b \||https:\S+|[[\]()#*`]/g, '').split(/\s+/).join(' ');
+    const whole = join([...speech().finish(text)]), live = speech({ settle: 40 }), chunks = [];
+    for (let at = 0, size; at < text.length; at += size) chunks.push(...live.feed(text.slice(at, at + (size = 1 + pick([0, 2, 5, 11])))));
+    chunks.push(...live.finish());
+    assert.ok(same(join(chunks), whole), JSON.stringify(text));
+    const letters = (said) => said.replace(/[\s\ue000-\uf8ff]+/g, ''); // tidy leaves the marks of pauses in
+    assert.equal(letters(live.heard(live.made)), letters(tidy(text)), JSON.stringify(text));
+    put += live.aside / text.length / 16;
+  }
+  assert.ok(put > 0.4, `${put} of the texts were put aside`);
+});
+
+test('the work for every piece does not grow with a text that never ends', () => {
+  for (const joint of [' ', '\n\n']) {
+    const live = speech();
+    for (let i = 0; i < 70; i++) for (const _ of live.feed(`Đây là câu số ${i} của một bài rất dài.${joint}`));
+    assert.ok(live.text.length - live.aside < 1500, `${live.text.length - live.aside} of ${live.text.length} letters are read again`);
+  }
+});
+
 test('it starts after a few words', () => {
   const live = speech(), text = 'Mình nghĩ là bạn nên nghỉ ngơi một chút rồi hãy làm tiếp';
   let n = 0;

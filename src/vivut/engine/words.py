@@ -16,8 +16,14 @@ def find_words(pieces: Iterable[tuple[str, list[str]]], spoken: list[Spoken], ba
     ``spoken``: where every word that was said begins and ends, in samples."""
     vocab, out, rest = load_vocab(backend.vocab_path), list[Word](), iter(spoken)
     clock = Clock(vocab)
+
+    def said_for(sentence: str) -> int:
+        if sentence.rfind("<en>") > sentence.rfind("</en>"):  # the beginning of one
+            sentence += "</en>"
+        return clock.count(text_to_vi_ids(sentence, vocab, normalized=True)[0])
+
     for text, sentences in pieces:
-        said = [w for s in sentences for w in spoken_words(s, clock.count(text_to_vi_ids(s, vocab, normalized=True)[0]))]
+        said = [w for s in sentences for w in spoken_words(s, said_for)]
         for word, count in written_words(text, said):
             own = list(islice(rest, count))
             if len(own) < count:

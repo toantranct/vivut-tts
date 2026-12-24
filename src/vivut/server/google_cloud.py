@@ -20,8 +20,6 @@ Taken from Google's description of the interface (https://texttospeech.googleapi
 
 from __future__ import annotations
 
-import asyncio
-import threading
 from collections.abc import Generator
 from typing import Any
 
@@ -29,7 +27,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from . import proto
-from .encode import RATES, Unsupported, check, new_encoder
+from .encode import RATES, Unsupported, bytes_per_second, check, new_encoder
 from .errors import Json
 from .google_common import (
     SOUND,
@@ -43,10 +41,11 @@ from .google_common import (
     refuse,
     with_manner,
 )
+from .jobs import Stop
 from .manner import understand
 from .names import LANGUAGE, is_speech_model
 from .service import Service, Speech, read_json, service_of
-from .speaker import Moment, at_once, check_script, encoded
+from .speaker import Moment, check_script, encoded, kept
 from .ssml import BadSsml, Line, read_ssml
 
 __all__ = ["refuse", "synthesize", "voices"]
@@ -129,6 +128,8 @@ def _lines(service: Any, ask: dict[str, Any], base: Line) -> list[Line]:
             "input.custom_pronunciations",
         )
     turns = [(t.get("speaker", ""), t.get("text", "")) for t in given.get("multi_speaker_markup", {}).get("turns", [])]
+    if kinds[0] == "multi_speaker_markup" and not turns:
+        raise invalid("`input.multi_speaker_markup.turns` must not be empty.", "input.multi_speaker_markup")
     source = given.get(kinds[0]) if not turns else "\n".join(text for _, text in turns)
     longest = service.settings.max_chars
     if len(source) > longest if longest else len(source.encode()) > LONGEST:
@@ -181,8 +182,8 @@ def _lines(service: Any, ask: dict[str, Any], base: Line) -> list[Line]:
 
 async def synthesize(request: Request) -> Response:
     """POST /v1/text:synthesize and /v1beta1/text:synthesize"""
-    body, beta = await read_json(request), "/v1beta1/" in request.url.path
-    return await asyncio.to_thread(_synthesize, service_of(request), body, beta)
+    service, body, beta = service_of(request), await read_json(request), "/v1beta1/" in request.url.path
+    return await service.read(_synthesize, service, body, beta)
 
 
 def _synthesize(service: Service, body: dict[str, Any], beta: bool) -> Response:
@@ -232,10 +233,11 @@ def _synthesize(service: Service, body: dict[str, Any], beta: bool) -> Response:
         raise invalid(f"{encoding}: {e}", "audio_config") from None
     marks = beta and "SSML_MARK" in ask.get("enable_time_pointing", [])
 
-    def make(stopped: threading.Event) -> Generator[bytes, None, None]:
+    def make(stopped: Stop) -> Generator[bytes, None, None]:
         moments: list[Moment] | None = [] if marks else None
         chunks = service.speaker.say(lines, stopped, moments)
-        sound = at_once(encoded(chunks, lambda: new_encoder(kind, rate, kbps=kbps, whole=True)))
+        chunks = kept(chunks, stopped.keep, bytes_per_second(kind, rate, kbps))
+        sound = b"".join(encoded(chunks, lambda: new_encoder(kind, rate, kbps=kbps, whole=True)))
         answer: dict[str, Any] = {"audioContent": SOUND}
         if beta:
             answer["timepoints"] = [{"markName": m.name, "timeSeconds": m.seconds} for m in moments or []]

@@ -7,30 +7,30 @@ import { parseArgs } from 'node:util';
 const HELP = `usage: vivut TEXT [-o FILE] [options]
        vivut voices | normalize TEXT | mcp
 
-Speak Vietnamese, on this computer and without a network.
+Turn Vietnamese text into speech on this computer, without a network.
 
-  TEXT                  what to say; "-" reads it from the standard input. [cười] in it
-                        laughs, [thở dài] sighs, [nghỉ 2s] is a pause
-  -o, --out FILE        write a WAV file instead of playing; "-" writes it to the
+  TEXT                  text to read; "-" reads it from standard input. Tags: [cười]
+                        laughs, [thở dài] sighs, [nghỉ 2s] pauses
+  -o, --out FILE        write a WAV file instead of playing it; "-" writes WAV to
                         standard output
-  -v, --voice NAME      who speaks, see: vivut voices
-  -s, --speed NUMBER    0.5 to 2 (default: 1)
-  -p, --pitch NUMBER    semitones up or down, -10 to 10 (default: 0)
-  --phrasing 0..1       pauses in long sentences that the text does not show; 0 turns
-                        them off (default: what suits the voice)
-  --mood NAME           an experiment, see: vivut voices
+  -v, --voice NAME      voice, see: vivut voices (default: mai-anh)
+  -s, --speed NUMBER    speed, 0.5 to 2 (default: 1)
+  -p, --pitch NUMBER    pitch in semitones, -10 to 10 (default: 0)
+  --phrasing 0..1       short pauses added to long sentences, 0 (off) to 1 (default: a
+                        level of the voice)
+  --mood NAME           mood, experimental, see: vivut voices
   --version, -h, --help
 
 examples:
   vivut "Xin chào!"                             play it
   vivut "Xin chào!" -o chao.wav --voice adam    write a file
-  some-language-model | vivut -                 speak while the text is still coming
-  vivut - -o truyen.wav < truyen.txt            read a whole file
+  some-language-model | vivut -                 read text while it is still arriving
+  vivut - -o truyen.wav < truyen.txt            read the text in a file
 
 commands:
-  vivut voices                                  who can speak
-  vivut normalize "Giá 1,5tr/tháng"             how numbers and dates are read
-  vivut mcp                                     server for AI assistants (MCP)
+  vivut voices                                  list the voices
+  vivut normalize "Giá 1,5tr/tháng"             show a text after normalization
+  vivut mcp                                     MCP server for AI assistants
 `;
 const MCP_HELP = `usage: vivut mcp
 
@@ -57,12 +57,20 @@ class Usage extends Error {}
 
 const tell = (text) => process.stderr.write(`${text}\n`);
 
+/** Like in Python, a word that begins with a dash and has a space in it is a text: "- Anh đi đâu đấy?" */
+const isText = (word) => /^-.*\s/.test(word) && !/^(-[ovsp]|--(out|voice|speed|pitch|phrasing|mood)=)/.test(word);
+
 function read(args) {
   try {
-    return parseArgs({ args, options: OPTIONS, allowPositionals: true });
+    const { values, positionals } = parseArgs({ args: args.map((word) => (isText(word) ? `\0${word}` : word)), options: OPTIONS, allowPositionals: true }); // no word can have a \0 of its own
+    if (values.out) values.out = values.out.replace('\0', '');
+    return { values, positionals: positionals.map((word) => word.replace('\0', '')) };
   } catch (error) {
     const [, name] = /'(-[^' ,]*)/.exec(error.message) ?? [];
-    if (error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') throw new Usage(`there is no option ${name}. If this is a text, write two dashes before it: vivut -- "${name} ..."`);
+    if (error.code === 'ERR_PARSE_ARGS_UNKNOWN_OPTION') {
+      const word = args.find((one) => one.startsWith(name)) ?? name;
+      throw new Usage(`there is no option ${word}. If this is a text, put it last, after two dashes: vivut [options] -- "${word}"`);
+    }
     throw new Usage(name ? `${name} needs a value` : error.message);
   }
 }
@@ -75,16 +83,21 @@ function number(name, value) {
 
 /** What arrives at the standard input, as soon as it arrives. Windows PowerShell has its own ideas about letters. */
 async function* standardInput() {
-  let decoder, told = process.platform !== 'win32';
+  let decoder, told = false;
+  const look = (text) => {
+    const lost = text.includes('\uFFFD') ? 'this text is not UTF-8, so letters are lost. Save the file as UTF-8 first.'
+      : process.platform === 'win32' && /[a-z]\?[a-z]/.test(text) && 'letters seem to be missing. In Windows PowerShell, run this first: $OutputEncoding = [Text.UTF8Encoding]::new()';
+    if (lost && !told) {
+      told = true;
+      tell(`vivut: ${lost}`);
+    }
+    return text;
+  };
   for await (const bytes of process.stdin) {
     decoder ??= new TextDecoder({ '255,254': 'utf-16le', '254,255': 'utf-16be' }[bytes.subarray(0, 2).join()] ?? 'utf-8');
-    const text = decoder.decode(bytes, { stream: true });
-    if (!told && /[a-z]\?[a-z]/.test(text)) {
-      told = true;
-      tell('vivut: letters seem to be missing. In Windows PowerShell, run this first: $OutputEncoding = [Text.UTF8Encoding]::new()');
-    }
-    yield text;
+    yield look(decoder.decode(bytes, { stream: true }));
   }
+  yield look(decoder?.decode() ?? '');
 }
 
 /** The text of the command line, or what comes through the standard input. */
@@ -150,7 +163,7 @@ async function voices() {
   const { voices: all } = await ViVut.load();
   for (const { id, name, gender, region } of all) console.log(`${id.padEnd(12)}${name.padEnd(12)}${gender.padEnd(8)}${region}`);
   const moods = [...new Set(all.flatMap((voice) => voice.moods))];
-  if (moods.length) console.log(`moods, an experiment: ${moods.join(', ')}`);
+  if (moods.length) console.log(`moods (experimental): ${moods.join(', ')}`);
 }
 
 async function normalize(args) {

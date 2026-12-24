@@ -50,6 +50,12 @@ Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
 
 `vivut --help` liệt kê mọi tuỳ chọn.
 
+Gói npm cũng có lệnh `vivut`, chạy được khi máy không có Python. Lệnh này chỉ ghi tệp WAV:
+
+```sh
+npx vivut "Xin chào!" -o chao.wav
+```
+
 ## JavaScript trong trình duyệt {#javascript}
 
 Trang HTML dưới đây không cần công cụ build:
@@ -121,6 +127,7 @@ API tương thích với OpenAI, Google Cloud Text-to-Speech và Gemini. Với t
 
 ## Xem tiếp {#next}
 
+- [Dùng với trợ lý AI](/docs/ai/): MCP server, skill và prompt cài đặt.
 - [Giọng đọc](/docs/voices/): danh sách giọng, tốc độ, cao độ, tiếng cười, khoảng nghỉ, phụ đề.
 - [Chuẩn hoá văn bản](/docs/text/): cách đọc số, ngày giờ, đơn vị và chữ viết tắt.
 - [Streaming từ LLM](/docs/streaming/): OpenAI, Gemini, Anthropic, Vercel AI SDK và model chạy trên máy.

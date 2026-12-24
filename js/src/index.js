@@ -10,12 +10,13 @@
 import { Audio } from './audio.js';
 import { noOthers, resolve } from './options.js';
 import { Texts } from './pieces.js';
-import { Playing } from './player.js';
+import { Playing, unlock } from './player.js';
 import { Remote } from './remote.js';
 import { SoundStream } from './stream.js';
 
 export { Audio };
 
+const VERSION = '1.0.0-rc.1'; // tools/version.mjs writes it
 const heard = new WeakMap(); // output -> what was last played there
 
 export class ViVut {
@@ -35,12 +36,13 @@ export class ViVut {
    * they are not next to this module, `worker` whether the work is done in a Worker (in browsers it is).
    */
   static async load({ voice, worker, baseUrl, onProgress, kernels, patience, ...rest } = {}) {
+    unlock();
     noOthers(rest, 'voice, baseUrl, worker and onProgress, as in { voice: "adam" }');
     const setup = { baseUrl, onProgress, kernels, patience }, inPage = typeof document !== 'undefined' && typeof Worker === 'function';
     let backend = null;
     if (worker ?? inPage) {
       try {
-        backend = await Remote.load(setup);
+        backend = await Remote.load({ ...setup, version: VERSION });
       } catch (error) { // rather in the thread of the page than not at all
         if (worker || error.code !== 'NO_WORKER') throw error;
         setup.files = error.files; // they are here already
@@ -83,7 +85,7 @@ export class ViVut {
   async speak(text, options = {}) {
     const chunks = [], words = [];
     let length = 0;
-    for await (const chunk of this.#open(text, options)) {
+    for await (const chunk of this.#open(text, { ...options, patient: true })) { // the sound does not depend on when the text comes
       chunks.push(chunk);
       length += chunk.length;
       for (const word of chunk.words) words.push(word);

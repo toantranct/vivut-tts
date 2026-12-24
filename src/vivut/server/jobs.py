@@ -7,14 +7,65 @@ import contextlib
 import threading
 import time
 from collections import deque
-from collections.abc import AsyncIterator, Callable, Generator
+from collections.abc import AsyncIterator, Callable, Generator, Iterator
 from typing import Any, NamedTuple
 
 from .errors import Refused
 
 ROOM = 1 << 20  # bytes of one answer that may wait for its client: 20 seconds of PCM, more of everything else
-MOST_HELD = 256 << 20  # bytes of all answers
-Make = Callable[[threading.Event], Generator[bytes, None, None]]
+MOST_AT_ONCE = 64 << 20  # bytes of sound in an answer that leaves in one piece: 11 minutes of 48 kHz, 22 of 24 kHz
+MOST_HELD = 256 << 20  # bytes of all answers, those that are not complete included
+
+
+class Places:
+    """So many threads may work at the same time. The others follow in the order in which they have come, and a place is
+    only kept for a piece of the work, so everybody gets on."""
+
+    def __init__(self, count: int):
+        self._free, self._line, self._lock = count, deque[threading.Lock](), threading.Lock()
+
+    def take(self) -> None:
+        with self._lock:
+            if self._free:
+                self._free -= 1
+                return
+            mine = threading.Lock()
+            mine.acquire()
+            self._line.append(mine)
+        mine.acquire()  # until somebody hands a place over
+
+    def give_back(self) -> None:
+        with self._lock:
+            if self._line:
+                self._line.popleft().release()
+            else:
+                self._free += 1
+
+    @contextlib.contextmanager
+    def left(self) -> Iterator[None]:
+        """Somebody else may have the place while its owner waits for something."""
+        self.give_back()
+        try:
+            yield
+        finally:
+            self.take()
+
+
+class Stop(threading.Event):
+    """Tells the work that nobody wants it any more. An answer that leaves in one piece tells ``keep`` how many bytes
+    of it have come together; that refuses what the memory is not made for."""
+
+    def __init__(self, places: Places, keep: Callable[[int], None]):
+        super().__init__()
+        self.places, self._keep = places, keep
+
+    def keep(self, size: int) -> None:
+        self._keep(size)
+        with self.places.left():  # the next one in the line has its turn
+            pass
+
+
+Make = Callable[[Stop], Generator[bytes, None, None]]
 
 
 class Turns:
@@ -80,45 +131,79 @@ class Job:
     """A generator at work in a thread of its own. What it yields is taken in the event loop.
 
     Speech is made much faster than it is heard. When ``ROOM`` is full because the client takes it slowly, the thread
-    pauses, and ``slow`` is called: the place can go to somebody else. From then on the client sets the pace.
+    pauses, and ``slow`` is called: somebody else can be served. From then on the client sets the pace.
     """
 
-    def __init__(self, make: Make, slow: Callable[[], None], ended: Callable[[], None]):
-        self.stopped, self._room = threading.Event(), threading.Event()
-        self._room.set()
-        self.held = 0  # bytes that have been made and not been sent
-        self._loop, self._slow, self._ended = asyncio.get_running_loop(), slow, ended
+    def __init__(
+        self,
+        make: Make,
+        places: Places,
+        slow: Callable[[], None],
+        ended: Callable[[], None],
+        check: Callable[[], None],
+    ):
+        self.stopped, self._places, self._room = Stop(places, self._keep), places, threading.Event()
+        self._made = self._sent = 0  # bytes: the first is only changed by the thread, the second by the event loop
+        self._kept = 0  # bytes of an answer in one piece that is not complete
+        self._loop, self._slow, self._ended, self._check = asyncio.get_running_loop(), slow, ended, check
         self._out: asyncio.Queue[bytes | _End] = asyncio.Queue()
         self.thread = threading.Thread(target=self._work, args=(make,), name="vivut-speech", daemon=True)
         self.thread.start()
+
+    @property
+    def held(self) -> int:
+        """Bytes in the memory: those that have not been sent, and those that wait for the rest of their answer."""
+        return self._made - self._sent + self._kept
 
     def stop(self) -> None:
         self.stopped.set()
         self._room.set()
 
+    def _keep(self, size: int) -> None:
+        self._kept += size
+        try:
+            if self._kept > MOST_AT_ONCE:
+                raise Refused(
+                    "invalid",
+                    f"The sound is larger than {MOST_AT_ONCE >> 20} MB. Ask for MP3 or Opus, for a lower sample rate, "
+                    "or for less text.",
+                )
+            self._check()
+        except Refused:
+            self._kept = 0  # it is given up, so the others have the room at once
+            raise
+
     def _work(self, make: Make) -> None:
         error: BaseException | None = None
         try:
             with contextlib.closing(make(self.stopped)) as pieces:
-                for piece in pieces:
-                    if self.stopped.is_set():
-                        break
-                    self._tell(self._put, piece)
-                    self._room.wait()
+                while (piece := self._next(pieces)) is not None:
+                    self._made += len(piece)
+                    self._kept = 0
+                    self._tell(self._out.put_nowait, piece)
+                    if self._made - self._sent > ROOM:
+                        self._tell(self._slow)
+                        self._wait_for_room()
         except BaseException as e:
             error = e
         self._tell(self._finish, error)
 
+    def _next(self, pieces: Generator[bytes, None, None]) -> bytes | None:
+        self._places.take()
+        try:
+            return None if self.stopped.is_set() else next(pieces, None)
+        finally:
+            self._places.give_back()
+
+    def _wait_for_room(self) -> None:
+        while self._made - self._sent > ROOM // 2 and not self.stopped.is_set():
+            self._room.clear()
+            if self._made - self._sent > ROOM // 2 and not self.stopped.is_set():  # nothing has changed in between
+                self._room.wait()
+
     def _tell(self, function: Callable[..., None], *arguments: Any) -> None:
         with contextlib.suppress(RuntimeError):  # the loop has ended, so nobody listens any more
             self._loop.call_soon_threadsafe(function, *arguments)
-
-    def _put(self, piece: bytes) -> None:
-        self._out.put_nowait(piece)
-        self.held += len(piece)
-        if self.held > ROOM and self._room.is_set() and not self.stopped.is_set():
-            self._room.clear()
-            self._slow()
 
     def _finish(self, error: BaseException | None) -> None:
         self._out.put_nowait(_End(error))
@@ -129,9 +214,8 @@ class Job:
         try:
             while not isinstance(piece := await self._out.get(), _End):
                 yield piece
-                self.held -= len(piece)  # whoever asks for the next one has sent this one
-                if self.held < ROOM // 2:
-                    self._room.set()
+                self._sent += len(piece)  # whoever asks for the next one has sent this one
+                self._room.set()
             if piece.error is not None:
                 raise piece.error
         finally:
@@ -142,25 +226,30 @@ class Jobs:
     """All that is being spoken in this process."""
 
     def __init__(self, parallel: int, queue: int, patience: float):
-        self.turns = Turns(parallel, queue, patience)
+        self.turns, self.places = Turns(parallel, queue, patience), Places(parallel)
         self.closing = False
         self._running: set[Job] = set()  # whose threads are there
         self._open: set[Job] = set()  # which are still being sent
 
     @property
     def held(self) -> int:
-        """Bytes that wait for clients."""
-        return sum(job.held for job in self._open)
+        """Bytes that wait for clients or for the rest of their answer."""
+        return sum(job.held for job in list(self._open))  # a copy, since threads ask for it, too
+
+    def _check(self) -> None:
+        if self.held > MOST_HELD:
+            raise self.turns.refusal("Too much sound waits for clients that take it slowly")
 
     async def run(self, make: Make, *, turn: bool = True) -> AsyncIterator[bytes]:
         """The pieces of ``make(stopped)``, which works in a thread as soon as it is its turn.
 
-        ``turn=False`` is for work that mostly waits, such as for the words of a language model.
+        ``turn=False`` is for work that mostly waits, such as for the words of a language model. It begins at once, and
+        while it waits it has to leave its place.
         """
         if self.closing:
             raise Refused("closing", "The server is shutting down.", retry_after=5)
-        if turn and self.held > MOST_HELD:
-            raise self.turns.refusal("Too much sound waits for clients that take it slowly")
+        if turn:
+            self._check()
         since = await self.turns.take() if turn else None
 
         def give_back() -> None:
@@ -174,7 +263,7 @@ class Jobs:
             give_back()
 
         try:
-            job = Job(make, give_back, ended)
+            job = Job(make, self.places, give_back, ended, self._check)
         except BaseException:  # no thread could be started
             give_back()
             raise

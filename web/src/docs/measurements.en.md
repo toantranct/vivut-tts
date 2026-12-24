@@ -50,6 +50,30 @@ Systems without streaming have to finish the whole sentence before there is any 
 
 The page [System requirements](/docs/devices/) has a button that measures the speed on your device.
 
+{{if github}}
+### Repeated on GitHub's machines {#github}
+
+This measurement also runs on the virtual machines of GitHub. The program [benchmarks/speed/systems.py]({{repository}}/blob/main/benchmarks/speed/systems.py) installs each system from its public source and measures it as described above, with the same {{n.speed.sentences}} sentences.
+
+{{github:machines}}
+
+Speed as a multiple of real time:
+
+{{github:speed}}
+
+Time until the first audio, in milliseconds:
+
+{{github:first}}
+
+To measure on your own machine, install [uv](https://docs.astral.sh/uv/) and run these commands. The program downloads about 500 MB of models.
+
+```sh
+git clone {{repository}}
+cd vivut-tts
+python benchmarks/speed/systems.py
+```
+{{end}}
+
 ## Text normalization {#text}
 
 The test set has {{n.text.of}} sentences in {{n.text.categories}} categories: numbers, money, dates and times, phone numbers, addresses, units, abbreviations, chat messages and others. A sentence counts as correct only if every word is right. Each program ran only **once** on this set, on {{date}}.

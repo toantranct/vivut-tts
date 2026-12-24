@@ -46,7 +46,8 @@ class ViVut:
 
     def __init__(self, voice: str | Voice | None = None, *, model: str | Path | None = None, threads: int | None = None):
         """``voice`` is for all that is said without one, ``model`` the folder of another model. ``threads``:
-        1 by default; more of them read a long text a little faster, for much more work."""
+        1 by default; more of them read a long text a little faster, for much more work. There are never more than the
+        cores that the program may use, also in a container."""
         self._arguments = {"model": model, "threads": threads}
         folder = Path(model) if model else files.MODEL
         self._voices = read_voices(folder)
@@ -116,7 +117,8 @@ class ViVut:
         ``text`` may still be in the making: the stream of a language model as its client gives it, or any
         iterable of strings. Markdown in it is not read aloud. Every word is spoken as soon as nothing that
         follows can change its sound; when the text is late, the voice makes a pause where a person would. If the
-        source fails, what has come is spoken before its error is raised.
+        source fails, what has come is spoken before its error is raised. In a paragraph of more than 500 characters a
+        pause between two sentences may be shorter than in ``speak``.
         """
         how, text = self._how(voice, speed, pitch, phrasing, breaths, mood, strength), _source(text)
         if isinstance(text, str):

@@ -25,12 +25,17 @@ const ENOUGH_TOKENS = 42;
 // is made RESERVE before all has been heard, and it lasts for PAUSE_WAIT if there is something to say then.
 const START_WAIT = 0.4, RESERVE = 0.15, PAUSE_WAIT = 1;
 const PLENTY = 1; // with so many seconds left to hear, there is no hurry
+const SETTLE = 600; // after so many new characters, what has been spoken is put aside
 // Seconds of silence before and after a sound, and how much of that a sentence has at its own start and end.
 const AROUND = [['cuoi', 0.25, 0.2], ['tho_dai', 0.35, 0.12], ['', 0.3, 0.28]], EDGE = 0.1;
 const OWN_PAUSE = 0.2; // what the voice is silent for by itself where a phrase ends and the next one begins
 
 const MARKS = /^["'“”‘’()[\]{}«».,;:!?…]+|["'“”‘’()[\]{}«».,;:!?…]+$/g;
 const bare = (word) => word.replace(MARKS, '');
+// Where a text may be cut in two that are read on their own: after a line or after a sentence. How the second half
+// has to begin: with a word that is known, or inside a line with what can never be Markdown or belong to a line break.
+const CUT = /(?:\n|[.!?…]["'”’)»*_]*[^\S\n])\s*(?=\S)/g;
+const BEGINS = /^[ \ue000-\uf8ff]*[\p{L}\p{N}_]{2}/u, GOES_ON = /^[^\s\d#>*+•–|:_=~`-][^\n]{40}/, TAGGED = /[\ue000-\uf8ff]/;
 const SENTENCE_END = /^["'”’)»\]]*(?:[.!?…]+["'”’)»\]]*(?:\s|$)|\n)/;
 
 /** Remembers the last results of a function with a string. */
@@ -178,12 +183,16 @@ export class LiveSpeech {
    * moods, sounds, recordings() }`. `sounds` are the names of its sounds; `recordings` gives them once they
    * have been loaded.
    */
-  constructor(turn, language, manner, { mood = '', speed = 1, pitch = 0, phrasing = null, markdown = true, pause = SENTENCE_PAUSE } = {}) {
-    Object.assign(this, { turn, language, manner, mood, speed, pitch, phrasing, markdown });
+  constructor(turn, language, manner, { mood = '', speed = 1, pitch = 0, phrasing = null, markdown = true, pause = SENTENCE_PAUSE, settle = SETTLE } = {}) {
+    Object.assign(this, { turn, language, manner, mood, speed, pitch, phrasing, markdown, settleAfter: settle });
     this.tags = new Tags(manner.moods.length ? [NEUTRAL, ...manner.moods] : [], manner.sounds);
     this.pauses = [pause, pause + PARAGRAPH_PAUSE - SENTENCE_PAUSE];
     this.recorder = new Recorder();
     this.text = '';
+    this.aside = 0; // so much of it has been spoken and need not be read again,
+    this.behind = [0, 0]; // with so many words and sounds
+    this.within = null; // the mood that goes on after it, if that is inside a paragraph
+    this.settleAt = settle; // the length of the rest at which more of it is put aside
     this.open = ['', '']; // the last piece of the text: what is certain, and the rest
     this.made = 0; // samples
     this.spoken = 0; // words
@@ -217,6 +226,7 @@ export class LiveSpeech {
   /** The audio that can be made now that this text has been added. */
   *feed(text) {
     this.text += text;
+    this.settle();
     yield* this.speak(this.sentences());
   }
 
@@ -234,7 +244,7 @@ export class LiveSpeech {
   *pause() {
     const before = [...this.sentences()], last = before.pop();
     if (!last || last.complete) return;
-    const first = before.reduce((n, s) => n + s.ends.length, 0), [text, rest] = this.open, end = SENTENCE_END.exec(rest);
+    const first = before.reduce((n, s) => n + s.ends.length, this.behind[0]), [text, rest] = this.open, end = SENTENCE_END.exec(rest);
     let phrase;
     if (end) {
       const spoken = this.addPauses(this.language.split(closed(text + rest.slice(0, end[0].length))).at(-1)), { ids, ends } = this.language.tokens(spoken);
@@ -257,13 +267,13 @@ export class LiveSpeech {
   async *follow(get, heard, clock) {
     const left = () => (this.made - heard()) / RATE;
     let made = 0, due = 0, idle = true; // idle: nothing can be said before more text comes
-    let looked = 0, cost = 0, unseen = false; // when the text was last looked at, how long that took, whether more has come
+    let looked = 0, cost = 0, unseen = 0; // when the text was last looked at, how long that took, how much has come since
     for (;;) {
       const text = await get(idle ? Infinity : Math.max(due - clock(), 0));
       // To look at a long text takes a while. If there is no hurry, that is not done for every letter.
-      if (text && left() > PLENTY && clock() < looked + 20 * cost) {
+      if (text && left() > PLENTY && clock() < looked + 20 * cost && unseen < 10000) {
         this.text += text;
-        [due, idle, unseen] = [looked + 20 * cost, false, true];
+        [due, idle, unseen] = [looked + 20 * cost, false, unseen + text.length];
         continue;
       }
       if (text === undefined && !unseen) {
@@ -287,7 +297,7 @@ export class LiveSpeech {
         }
         looked = clock();
         yield* text === '' ? this.pause() : this.feed(text ?? '');
-        [cost, idle, unseen] = [this.looking, false, false];
+        [cost, idle, unseen] = [this.looking, false, 0];
         if (!made) due = clock() + START_WAIT;
       }
       if (this.made > made) {
@@ -315,8 +325,49 @@ export class LiveSpeech {
   // Text
 
   /** The plain text, with marks for the tags. */
-  marked() {
-    return plain(this.tags.mark(this.text), this.markdown);
+  marked(text = this.text) {
+    return plain(this.tags.mark(text), this.markdown);
+  }
+
+  /**
+   * Put aside what has been spoken, so that a long text need not be read from its start for every piece that
+   * comes. It is cut only where both halves on their own are read like the whole, now and later.
+   */
+  settle() {
+    const text = this.text.slice(this.aside);
+    if (text.length < this.settleAt) return;
+    this.settleAt = text.length + this.settleAfter / 2;
+    const parts = [...this.parts(this.marked(text), this.within)], spoken = [this.behind]; // words and sounds after each part
+    for (const part of parts.slice(0, -1)) { // the last of them is still being written
+      const [n, k] = spoken.at(-1), next = [n + this.length(part.text), k + part.sounds.length];
+      if (next[0] > this.spoken || next[1] > this.played) break;
+      spoken.push(next);
+    }
+    const cuts = Array.from(text.trimEnd().matchAll(CUT), (m) => m.index + m[0].length), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const until = (cut) => {
+      const marked = this.marked(text.slice(0, cut)).replace(/\n+$/, '');
+      return { marked, before: [...this.parts(marked, this.within)] };
+    };
+    let low = 0, high = cuts.length; // the first cut with more before it than has been spoken
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (until(cuts[middle]).before.length < spoken.length) low = middle + 1;
+      else high = middle;
+    }
+    for (const cut of cuts.slice(Math.max(low - 8, 0), low).reverse()) {
+      const head = text.slice(0, cut), rest = text.slice(cut), { marked, before } = until(cut), after = this.marked(rest), n = before.length;
+      if (!same(before, parts.slice(0, n))) continue;
+      let within = null;
+      if (head.slice(head.trimEnd().length).includes('\n')) {
+        if (!BEGINS.test(after)) continue; // it may still turn out to go on with the line before
+      } else {
+        if (!GOES_ON.test(rest) || TAGGED.test(marked.split('\n\n').at(-1))) continue;
+        within = parts[n].mood;
+      }
+      if (!same([...this.parts(after, within)], parts.slice(n))) continue;
+      Object.assign(this, { aside: this.aside + cut, behind: spoken[n], within, settleAt: rest.length + this.settleAfter });
+      return;
+    }
   }
 
   addPauses(sentence, final) {
@@ -327,12 +378,15 @@ export class LiveSpeech {
     return this.language.lightCommas(ids, this.manner.name, final);
   }
 
-  /** The parts of a marked text that are normalized one by one: `{ text, pause, mood, sounds }`. */
-  *parts(text) {
+  /**
+   * The parts of a marked text that are normalized one by one: `{ text, pause, mood, sounds }`. `within` is the mood
+   * that goes on if the text begins inside a paragraph.
+   */
+  *parts(text, within = null) {
     const [between, before] = this.pauses;
+    let pause = within === null ? before : between, mood = within ?? this.mood;
     for (const paragraph of text.split('\n\n')) {
-      let pause = before;
-      for (const segment of this.tags.segments(paragraph, this.mood)) {
+      for (const segment of this.tags.segments(paragraph, mood)) {
         let start = 0;
         for (const piece of linePieces(segment.text)) {
           const stop = start + piece.length, last = segment.text.length;
@@ -342,6 +396,7 @@ export class LiveSpeech {
           pause = between;
         }
       }
+      [pause, mood] = [before, this.mood];
     }
   }
 
@@ -363,7 +418,10 @@ export class LiveSpeech {
    * middle of a written word.
    */
   *sentences(final = false) {
-    const begin = performance.now(), text = this.marked().replace(/\n+$/, '\n'), parts = final ? this.parts(text) : [...this.parts(text)];
+    const begin = performance.now(), rest = this.text.slice(this.aside);
+    // A tag at the very end is the text of a link if "(" follows.
+    const text = this.marked(final ? rest : rest.replace(/\[[^[\]\n]{1,30}\]$/, '')).replace(/\n+$/, '\n');
+    const parts = final ? this.parts(text, this.within) : [...this.parts(text, this.within)];
     this.looking = (performance.now() - begin) / 1000;
     let i = 0;
     for (const { text: part, pause: before, mood, sounds } of parts) {
@@ -445,7 +503,7 @@ export class LiveSpeech {
 
   /** The audio of the words that have not been spoken yet, as far as it is certain. */
   *speak(sentences) {
-    let count = 0, sounds = 0;
+    let [count, sounds] = this.behind;
     for (const s of sentences) {
       const first = count;
       count += s.ends.length;

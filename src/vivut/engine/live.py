@@ -15,6 +15,8 @@ import numpy as np
 
 from ..text.phrasing import LIGHT_COMMA, add_pauses, belong_together, light_commas
 from ..text.split import (
+    HTML,
+    HTML_NAMES,
     LOOKAHEAD_TOKENS,
     MAX_TOKENS,
     PARAGRAPH_PAUSE,
@@ -67,7 +69,7 @@ _MARKDOWN = [
         (r"^[ \t]*(```|~~~)[^\n`]*$.*?(?:^[ \t]*\1[^\n]*$|\Z)", ""),  # code, also before it ends
         (r"^[ \t|:*_=-]+$", ""),  # rules, also those of tables
         (r"\]\([^)\s]*\)?|!?\[|\]", ""),
-        (r"</?(?!en>)[a-zA-Z][a-zA-Z0-9]*(?:\s[^<>\n]*)?/?>", " "),  # HTML
+        (HTML, " "),
         (r"(?:https?://|www\.)\S*[^\s.,;:!?)]", ""),
         (rf"^[^\S\n]*{_ITEM}", "\n"),
         (r"(?<=\d) ?\* ?(?=\d)", " x "),
@@ -81,7 +83,12 @@ _NOT_LATIN = re.compile(r"[^\x00-\u024f\u1e00-\u1eff]")
 _CUT = re.compile(r"(?:\n|[.!?…][\"'”’)»*_]*[^\S\n])\s*(?=\S)")
 _BEGINS = re.compile("[ \ue000-\uf8ff]*\\w\\w")
 _GOES_ON = re.compile(r"[^\s\d#<>*+•–|:_=~`-][^\n]{40}")
-_LAST_TAG = re.compile(r"(?:\[[^\[\]\n]{1,30}\]|</?(?:[a-zA-Z][^<>\n]{0,200})?)$")  # "[...](" is a link, "<b" may be HTML
+# What may be the beginning of HTML: a name, or one that is known and then attributes.
+_HTML_BEGUN = rf"</?(?:[a-zA-Z][a-zA-Z0-9]{{0,11}}|(?:{HTML_NAMES})(?:\s+(?:[a-zA-Z:-]*\s*|[a-zA-Z:-]+\s*=[^<>\n]{{0,200}})|\s*/))?"
+_LAST_TAG = re.compile(rf"(?:\[[^\[\]\n]{{1,30}}\]|{_HTML_BEGUN})$")  # "[...](" is a link
+# For a text that comes no further: whether it ends with a sentence or a line, and what at its end may be the half of something.
+_ENDED = re.compile(r"(?:[.!?…:][\"'”’)»\]]*\s*|\n)$")
+_HALF = re.compile(rf"(?:\[[^\[\]\n]{{0,30}}\]?|{_HTML_BEGUN}|(?:https?://|www\.)\S*)$")
 # Marks of tags, before an item of a list or alone in a line.
 _TAGGED = re.compile("[\ue000-\uf8ff]")
 _TAGS = " *[\ue000-\uf8ff][\ue000-\uf8ff ]*"
@@ -288,14 +295,27 @@ class LiveSpeech:
         self._text += text
         yield from self._speak(self._sentences(final=True))
 
-    def pause(self) -> Iterator[np.ndarray]:
+    def pause(self, everything: bool = False) -> Iterator[np.ndarray]:
         """Say what is certain and end it like a phrase, so that silence can follow.
 
         The voice stops at the end of the sentence if that has come, else where a sound is wanted,
         else after the last comma, else before the last word that often opens a phrase, else after
-        the last word that can end one.
+        the last word that can end one. Numbers and foreign words at the end of a sentence are said, too, although more
+        text could still change how they are read: to wait for it would be worse. With ``everything`` also those that
+        are not at the end of a sentence.
         """
         sentences = list(self._sentences())
+        rest = self._open[1]
+        if _ENDED.search(rest) or everything and any(map(str.isalnum, rest)):
+            text = _HALF.sub("", self._text[self._aside :])
+            if self._marked(f"{text}\n\nabc").endswith("abc"):  # and not inside a program
+                yield from self._speak(self._sentences(text=text))
+                # What has been said is never looked at again: with more text behind it, it could be read otherwise.
+                self._aside, self._behind, self._settle_at = self._aside + len(text), (self._words, self._sounds), SETTLE
+                self._within = self._parts(self._marked(text), self._within)[-1].mood
+                self._stopped, self._paused = True, self._words
+                self._patience, self._frames, self._states = PAUSE_WAIT, {}, None
+                return
         if not sentences or sentences[-1].complete:
             return
         before = sentences[:-1]
@@ -338,9 +358,12 @@ class LiveSpeech:
                     continue
                 # First the words that only lack what the decoder looks ahead: their pitch changes
                 # by 0.1 semitone at most, and the text may come before the voice has to stop.
-                self._late, self._hurry, self._plenty = left() <= 0, True, False
-                yield from self._speak(self._sentences())
-                self._hurry = False
+                self._late, self._plenty = left() <= 0, False
+                sentences = list(self._sentences())
+                if not _ENDED.search(self._open[1]):
+                    self._hurry = True
+                    yield from self._speak(sentences)
+                    self._hurry = False
                 if self.made == made:
                     yield from self.pause()
                 idle = self.made == made
@@ -359,7 +382,7 @@ class LiveSpeech:
                     idle = False  # it is looked at when little is left to hear, if nothing more comes until then
                     continue
                 news = 0
-                yield from self.feed(text) if text else self.pause()
+                yield from self.feed(text) if text else self.pause(everything=True)
                 idle, due = False, due if made else clock() + START_WAIT
             if self.made > made:
                 made, due = self.made, clock() + left() + self._patience
@@ -428,11 +451,11 @@ class LiveSpeech:
     def _settle(self) -> None:
         """Put aside what has been spoken, so that a long text does not have to be read from its start for every
         piece that comes. It is cut only where both halves on their own are read like the whole, now and later."""
-        text = self._text[self._aside :]
+        text, within = self._ahead()
         if len(text) < self._settle_at:
             return
         self._settle_at = len(text) + SETTLE // 2
-        parts = self._parts(self._marked(text), self._within)  # the last of them is still being written
+        parts = self._parts(self._marked(text), within)  # the last of them is still being written
         spoken: list[tuple[int, int]] = [self._behind]  # words and sounds after each part, as far as all of them have been heard
         for part in parts[:-1]:
             words, sounds = spoken[-1][0] + self._length(part.text), spoken[-1][1] + len(part.sounds)
@@ -443,7 +466,7 @@ class LiveSpeech:
 
         def until(cut: int) -> tuple[str, list[_Part]]:
             marked = self._marked(text[:cut]).rstrip("\n")
-            return marked, self._parts(marked, self._within)
+            return marked, self._parts(marked, within)
 
         # The last cut with no more than has been spoken before it, or one of those before that.
         last = bisect_left(cuts, len(spoken), key=lambda cut: len(until(cut)[1]))
@@ -456,22 +479,29 @@ class LiveSpeech:
             if "\n" in head[len(head.rstrip()) :]:
                 if not _BEGINS.match(after):
                     continue  # it may still turn out to go on with the line before
-                within = None
+                goes_on = None
             else:
                 if not _GOES_ON.match(rest) or _TAGGED.search(marked.split("\n\n")[-1]):
                     continue
-                within = parts[n].mood
-            if self._parts(after, within) == parts[n:]:
-                self._aside, self._behind, self._within = self._aside + cut, spoken[n], within
+                goes_on = parts[n].mood
+            if self._parts(after, goes_on) == parts[n:]:
+                self._aside, self._behind, self._within = self._aside + cut, spoken[n], goes_on
                 self._settle_at = len(rest) + SETTLE
                 return
 
-    def _sentences(self, final: bool = False) -> Iterator[_Sentence]:
-        """All that is certain and has not been put aside."""
+    def _ahead(self) -> tuple[str, str | None]:
+        """The text that has not been put aside, and the mood that goes on in it if it begins inside a paragraph."""
         text = self._text[self._aside :]
-        if not final:
-            text = _LAST_TAG.sub("", text)
-        parts = self._parts(re.sub(r"\n+$", "\n", self._marked(text)), self._within)
+        return text, None if re.match(r"\s*\n", text) else self._within
+
+    def _sentences(self, final: bool = False, text: str | None = None) -> Iterator[_Sentence]:
+        """All that is certain and has not been put aside; all of it if it is ``final``, or this ``text`` from there on."""
+        rest, within = self._ahead()
+        if text is not None:
+            final = True
+        else:
+            text = rest if final else _LAST_TAG.sub("", rest)
+        parts = self._parts(re.sub(r"\n+$", "\n", self._marked(text)), within)
         for n, (part, pause, mood, sounds) in enumerate(parts):
             complete = final or n < len(parts) - 1
             end = len(part)
@@ -673,8 +703,8 @@ class LiveSpeech:
         if self._plenty:
             return 0
         near = [e for e in ends if len(ids) - e >= ENCODER_TOKENS]  # their length is final
-        if near and self._hurry:
-            return near[-1] - at
+        if near and self._hurry:  # but one or two words are no phrase
+            return near[-1] - at if self._words - self._paused + len(near) > 2 else 0
         if len(near) > 1:
             last = self._frame(ids, at, near[-1])
             pace = (last - self._frames.get(at, 0)) / (near[-1] - at)

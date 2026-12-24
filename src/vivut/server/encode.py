@@ -27,7 +27,6 @@ RATES = {
 RATES["m4a"] = RATES["aac"]
 FORMATS = ("wav", "pcm", "mulaw", "alaw", "wav-mulaw", "wav-alaw", "flac", "mp3", "opus", "aac", "m4a")
 LOWEST_RATE, HIGHEST_RATE = 8000, 48000
-MOST_WHOLE = 32 << 20  # bytes of a file that is made as a whole: 11 minutes of 24 kHz and 16 bits
 UNKNOWN = 0xFFFFFFFF  # the length in the head of a WAV stream, as ffmpeg and OpenAI write it
 
 
@@ -117,10 +116,6 @@ class _Wav(Encoder):
             return data
         self._parts.append(data)
         self._size += len(data)
-        if self._size > MOST_WHOLE:
-            raise Unsupported(
-                f"The sound is larger than {MOST_WHOLE >> 20} MB. Ask for MP3 or Opus, for a stream, or for less text"
-            )
         return b""
 
     def end(self) -> bytes:
@@ -317,6 +312,13 @@ def check(kind: str, rate: int = 24000) -> None:
         raise Unsupported(f"The sample rate has to be between {LOWEST_RATE} and {HIGHEST_RATE} Hz, not {rate}")
     if kind in ("aac", "m4a"):
         _av()
+
+
+def bytes_per_second(kind: str, rate: int, kbps: float | None = None) -> int:
+    """About as much as a format needs, rather more than less."""
+    if kind in ("mp3", "opus", "aac", "m4a"):
+        return int((kbps or 128) * 125)
+    return rate if "law" in kind else 2 * rate
 
 
 def new_encoder(kind: str, rate: int = 24000, *, kbps: float | None = None, whole: bool = False) -> Encoder:

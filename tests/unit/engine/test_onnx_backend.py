@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 from types import SimpleNamespace as Thing
 
 import numpy as np
@@ -241,3 +242,34 @@ os.write(2, b"after\\n")
 """.replace("\\\\", "\\")
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=60)
     assert done.stderr.split() == [b"before", b"mine", b"after"], done.stderr
+
+
+def test_the_console_is_left_alone_while_other_threads_run(monkeypatch, tmp_path):
+    """One of them could start a process, and that would lose its messages for ever."""
+    from vivut.engine import onnx
+
+    touched = []
+    monkeypatch.setattr(onnx, "without_chatter", lambda: touched.append(True) or onnx.nullcontext())
+    monkeypatch.setattr(onnx.sys, "platform", "linux")
+    monkeypatch.delitem(onnx.sys.modules, "onnxruntime", raising=False)
+    monkeypatch.setattr(onnx.OnnxBackend, "_open", lambda self: (_ for _ in ()).throw(LookupError))
+    ready, end = threading.Event(), threading.Event()
+
+    def load():
+        with pytest.raises(LookupError):
+            onnx.OnnxBackend("model", "vocab")
+
+    own = [t for t in threading.enumerate() if t is not threading.current_thread()]
+    monkeypatch.setattr(onnx.threading, "enumerate", lambda e=threading.enumerate: [t for t in e() if t not in own])  # pytest may have some
+    load()
+    assert touched == [True]
+    helper = threading.Thread(target=end.wait, name="vivut-start")
+    other = threading.Thread(target=lambda: (ready.set(), end.wait()))
+    helper.start()
+    load()
+    assert touched == [True, True]  # the helper of ViVut does not count
+    other.start()
+    ready.wait(5)
+    load()
+    end.set()
+    assert touched == [True, True]

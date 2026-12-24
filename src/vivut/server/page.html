@@ -141,13 +141,10 @@ const speech = await client.audio.speech.create({
 });
 await writeFile("chao.mp3", Buffer.from(await speech.arrayBuffer()));</code></pre></div>
 
-<div class="example" data-name="Google Cloud"><pre><code data-run="python">from google.auth.credentials import AnonymousCredentials
-from google.cloud import texttospeech as tts
-from google.cloud.texttospeech_v1.services.text_to_speech.transports.rest import (
-    TextToSpeechRestTransport)
+<div class="example" data-name="Google Cloud"><pre><code data-run="python">from google.cloud import texttospeech as tts
 
-client = tts.TextToSpeechClient(transport=TextToSpeechRestTransport(
-    host="{{host}}", url_scheme="{{scheme}}", credentials=AnonymousCredentials()))
+client = tts.TextToSpeechClient(
+    transport="rest", client_options={"api_endpoint": "{{url}}", "api_key": "not-needed"})
 answer = client.synthesize_speech(
     input=tts.SynthesisInput(text="Xin chào các bạn!"),
     voice=tts.VoiceSelectionParams(language_code="vi-VN", name="vi-VN-Wavenet-A"),

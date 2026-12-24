@@ -11,7 +11,7 @@ import { chrome, launch, serve } from './browser/chrome.mjs';
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'none'; img-src data:";
 const options = { skip: chrome ? false : 'no Chrome here; set CHROME to its path' };
 const TEXT = 'Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé!';
-let server, other, browser, strict = [];
+let server, other, browser, strict = [], asked = []; // the last two: what the page and the CDN were asked for
 
 /** Runs in the page: things that several tests need. */
 const TOOLS = `
@@ -19,12 +19,14 @@ const TOOLS = `
   window.get = async (options) => (await import('/src/index.js')).ViVut.load(options);
   window.join = (chunks) => { const all = new Float32Array(chunks.reduce((n, c) => n + c.length, 0)); chunks.reduce((at, c) => (all.set(c, at), at + c.length), 0); return all; };
   window.hash = (samples) => { let h = 0; for (const x of new Int32Array(samples.buffer, samples.byteOffset, samples.length)) h = (Math.imul(h, 31) + x) | 0; return h; };
-  /** What really comes out of a node: it is recorded as the loudspeaker would get it. */
-  window.record = (rate) => {
-    const context = new AudioContext(rate ? { sampleRate: rate } : {}), input = context.createGain(), tap = context.createScriptProcessor(4096, 1, 1), heard = [];
-    tap.onaudioprocess = (e) => heard.push(e.inputBuffer.getChannelData(0).slice());
+  /** What really comes out of a node: it is recorded in the thread of the sound, where nothing is lost on a busy computer. */
+  window.record = async (rate) => {
+    const context = new AudioContext(rate ? { sampleRate: rate } : {}), input = context.createGain(), heard = [];
+    await context.audioWorklet.addModule('/recorder.js');
+    const tap = new AudioWorkletNode(context, 'recorder');
+    tap.port.onmessage = (e) => heard.push(e.data);
     input.connect(tap).connect(context.destination);
-    return { input, context, sound: async () => { await new Promise((r) => setTimeout(r, 1e3 * 3 * 4096 / context.sampleRate)); return join(heard); } };
+    return { input, context, sound: async () => { await new Promise((r) => setTimeout(r, 300)); return join(heard); } };
   };
   /** The place of the first loud sample. */
   window.begin = (samples, least = 1e-3) => samples.findIndex((x) => Math.abs(x) > least);
@@ -39,6 +41,9 @@ before(async () => {
         .end('<!DOCTYPE html><title>t</title><link rel="icon" href="data:,"><script src="/tools.js"></script>');
     } else if (path === '/site/worker.js') { // of the site, and none of ours
       response.writeHead(200, { 'content-type': 'text/javascript' }).end("postMessage('something else');");
+    } else if (path.startsWith('/mixed/')) { // a cache has kept this file of an older version
+      const code = readFileSync(new URL(`../src/${path.slice(7)}`, import.meta.url), 'utf8');
+      response.writeHead(200, { 'content-type': 'text/javascript' }).end(path.endsWith('remote.js') ? code.replace(/const VERSION = '[^']*/, "const VERSION = '0.9.0") : code);
     } else if (path.startsWith('/site/')) { // the package, moved by a bundler that knows nothing of Workers
       const file = new URL(`../src/${path.slice(6)}`, import.meta.url);
       if (!existsSync(file)) return false;
@@ -55,13 +60,18 @@ before(async () => {
       response.writeHead(200, { 'content-type': type });
       for (const piece of body) response.write(piece);
       response.end();
+    } else if (path === '/recorder.js') {
+      response.writeHead(200, { 'content-type': 'text/javascript' }).end(`registerProcessor('recorder', class extends AudioWorkletProcessor {
+        process([[channel]]) { this.port.postMessage(channel ? channel.slice() : new Float32Array(128)); return true; }
+      });`);
     } else if (path === '/tools.js') response.writeHead(200, { 'content-type': 'text/javascript' }).end(TOOLS);
     else return false;
     return true;
   };
   const folder = fileURLToPath(new URL('..', import.meta.url));
   const cdn = (request, response, path) => { // it has the package under a name with its version, and answers for the name alone, too
-    const name = /^\/npm\/vivut@1(\/src\/[^?]*)?$/.exec(path);
+    asked.push(path);
+    const name = /^\/npm\/vivut@[\w.-]+(\/src\/[^?]*)?$/.exec(path);
     if (!name) return false;
     response.writeHead(200, { 'content-type': path.endsWith('.bin') ? 'application/octet-stream' : 'text/javascript', 'access-control-allow-origin': '*' })
       .end(readFileSync(new URL(`..${name[1] ?? '/src/global.js'}`, import.meta.url)));
@@ -100,7 +110,7 @@ test('what is heard is the sound without a gap or a click, at the rates of all s
   for (const rate of [24000, 44100, 48000]) {
     const { exact, worst, words, time } = await page.evaluate(async (text, rate) => {
       const { Resampler } = await import('/src/player.js'), tts = await get(), whole = (await tts.speak(text)).samples;
-      const { input, sound } = record(rate), chunks = [], playing = tts.play(text, { destination: input, onChunk: (c) => chunks.push(c) });
+      const { input, sound } = await record(rate), chunks = [], playing = tts.play(text, { destination: input, onChunk: (c) => chunks.push(c) });
       await playing.finished;
       const heard = await sound(), resampler = new Resampler(rate);
       const wanted = rate === 24000 ? whole : join([resampler.push(whole), resampler.push(new Float32Array(16))]);
@@ -116,8 +126,14 @@ test('what is heard is the sound without a gap or a click, at the rates of all s
   await page.close();
 });
 
-test('the resampler keeps all that can be heard', async () => {
+test('the resampler keeps all that can be heard, and does not keep the page', async () => {
   const { Resampler } = await import('../src/player.js');
+  for (const rate of [48000, 44100, 44099, 192000]) {
+    const resampler = new Resampler(rate), second = new Float32Array(24000).fill(0.5), start = performance.now();
+    for (let i = 0; i < 10; i++) assert.ok(resampler.push(second).every((x, n) => (!i && n < 0.001 * rate) || Math.abs(x - 0.5) < 0.002));
+    const time = performance.now() - start;
+    assert.ok(time < 0.02 * rate, `${time} ms for 10 s at ${rate} Hz`); // it took 60 ms for every second
+  }
   for (const rate of [44100, 48000, 22050]) {
     for (const hz of [200, 3000, 9000]) {
       const tone = Float32Array.from({ length: 9600 }, (_, i) => Math.sin((2 * Math.PI * hz * i) / 24000)), resampler = new Resampler(rate), parts = [];
@@ -132,7 +148,7 @@ test('the resampler keeps all that can be heard', async () => {
 test('stop() is silent within 50 ms and does not disturb another speech', options, async () => {
   const page = await open();
   const seen = await page.evaluate(async (text) => {
-    const tts = await get(), { input, context, sound } = record(24000), second = record(24000);
+    const tts = await get(), { input, context, sound } = await record(24000), second = await record(24000);
     const one = tts.play(text, { destination: input }), two = tts.play(text, { destination: second.input, voice: 'adam' });
     await Promise.all([one.started, two.started]);
     await new Promise((r) => setTimeout(r, 700));
@@ -156,7 +172,7 @@ test('stop() is silent within 50 ms and does not disturb another speech', option
 test('a new play ends the one before it on the same output', options, async () => {
   const page = await open();
   const seen = await page.evaluate(async (text) => {
-    const tts = await get(), { input, sound } = record(24000), whole = (await tts.speak('Xin chào các bạn.')).samples;
+    const tts = await get(), { input, sound } = await record(24000), whole = (await tts.speak('Xin chào các bạn.')).samples;
     const one = tts.play(text, { destination: input });
     await one.started;
     await new Promise((r) => setTimeout(r, 400));
@@ -220,8 +236,8 @@ test('errors arrive in `finished`', options, async () => {
   const page = await open();
   assert.deepEqual(await page.evaluate(async () => {
     async function* broken() { yield 'xin chào các bạn, '; throw new RangeError('fell over'); }
-    const tts = await get(), out = [];
-    await tts.play(broken()).finished.catch((e) => out.push(`${e.name} ${e.message}`));
+    const tts = await get(), out = [], said = tts.play(broken()), whole = (await tts.speak('xin chào các bạn')).duration;
+    await said.finished.catch((e) => out.push(`${e.name} ${e.message}`, said.currentTime > 0.9 * whole)); // first it says what has come
     await tts.play('xin chào', { onChunk() { throw new Error('mine'); } }).finished.catch((e) => out.push(e.message));
     for (const play of [() => tts.play('xin', { voice: 'x' }), async () => tts.play(await fetch('/answer/nothing')), () => tts.play(5), () => tts.play('xin', { destination: new AudioContext() }), () => tts.play('xin', { signal: 5 })]) {
       const playing = await play();
@@ -231,7 +247,7 @@ test('errors arrive in `finished`', options, async () => {
     }
     await get({ baseUrl: '/nowhere/' }).catch((e) => out.push(/nowhere\/\w+.bin could not be loaded: 404/.test(e.message)));
     return out;
-  }), ['RangeError fell over', 'mine', 'Unknown voice "x"', 0, 'The language mode', 0, 'ViVut can read a ', 0, 'destination must ', 0, 'signal must be an', 0, true]);
+  }), ['RangeError fell over', true, 'mine', 'Unknown voice "x"', 0, 'The language mode', 0, 'ViVut can read a ', 0, 'destination must ', 0, 'signal must be an', 0, true]);
   assert.deepEqual(page.errors.filter((error) => !error.includes('404')), []);
   await page.close();
 });
@@ -277,7 +293,10 @@ test('after an interruption the next touch goes on, but a pause of the page stay
     window.tts = await get();
     window.playing = tts.play(text);
     await playing.started;
-    await contexts[0].suspend(); // as a phone does when somebody calls
+    const { resume } = contexts[0]; // as a phone does when somebody calls: then only a touch helps
+    contexts[0].resume = () => Promise.reject(new Error('not now'));
+    document.addEventListener('pointerdown', () => delete contexts[0].resume, true);
+    await contexts[0].suspend();
   }, TEXT);
   const [a, b] = [await time(0), await time(200)];
   await page.click();
@@ -302,7 +321,7 @@ test('after an interruption the next touch goes on, but a pause of the page stay
 test('close() while the voice speaks is quiet, and no Worker is started again', options, async () => {
   const page = await browser.open(server.url, { before: 'const Real = Worker; window.workers = 0; window.Worker = class extends Real { constructor(...a) { super(...a); workers++; } };' });
   const seen = await page.evaluate(async (text) => {
-    const tts = await get(), { input } = record(24000), one = tts.play(text), two = tts.play(text, { destination: input });
+    const tts = await get(), { input } = await record(24000), one = tts.play(text), two = tts.play(text, { destination: input });
     await Promise.all([one.started, two.started]);
     tts.close();
     await Promise.all([one.finished, two.finished]);
@@ -315,12 +334,49 @@ test('close() while the voice speaks is quiet, and no Worker is started again', 
   await page.close();
 });
 
+test('`finished` tells whether all was heard', options, async () => {
+  const page = await open();
+  assert.deepEqual(await page.evaluate(async () => {
+    const tts = await get(), say = (text) => tts.play(text).finished, out = [await say('Vâng.'), await say('')], stopped = tts.play('Xin chào.'), first = say('Xin chào.');
+    stopped.stop();
+    out.push(await stopped.finished, await Promise.all([first, say('Vâng.')]));
+    // Two clicks on a button that reads a list: the first loop ends, the second goes on.
+    const read = async (name) => { for (const text of ['Một.', 'Hai.', 'Ba.']) if (!(await say(text))) return name; return `${name} to the end`; };
+    const one = read('one');
+    await new Promise((r) => setTimeout(r, 150));
+    return [...out, await Promise.all([one, read('two')]), await say(['Một.', 'Hai.'].map((text) => `${text}\n`))];
+  }), [true, true, false, [false, true], ['one', 'two to the end'], true]);
+  await page.close();
+});
+
+test('the sound card may rest when nobody has spoken for a while', options, async () => {
+  const page = await browser.open(server.url, { before: `const Real = AudioContext; window.contexts = []; window.AudioContext = class extends Real { constructor(...a) { super(...a); contexts.push(this); } };
+    const later = setTimeout; window.setTimeout = (f, ms, ...a) => later(f, ms === 10000 ? 300 : ms, ...a);` });
+  const seen = await page.evaluate(async () => {
+    const tts = await get(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), out = [];
+    await tts.play('Vâng.').finished;
+    out.push(contexts[0].state);
+    await wait(600);
+    out.push(contexts[0].state);
+    const again = tts.play('Xin chào các bạn, hôm nay trời đẹp quá.'); // without a touch
+    await again.started;
+    await wait(600);
+    out.push(contexts[0].state, await again.finished, contexts.length);
+    tts.play('Xin chào.');
+    tts.close();
+    await wait(600);
+    return [...out, contexts[0].state];
+  });
+  assert.deepEqual(seen, ['running', 'suspended', 'running', true, 1, 'suspended']);
+  await page.close();
+});
+
 test('a signal ends what is heard, also when all of it is made', options, async () => {
   const page = await open();
   const seen = await page.evaluate(async (text) => {
     const tts = await get(), out = [];
     for (const said of [text, `${text} `.repeat(9)]) {
-      const { input, sound } = record(24000), control = new AbortController(), playing = tts.play(said, { destination: input, signal: control.signal });
+      const { input, sound } = await record(24000), control = new AbortController(), playing = tts.play(said, { destination: input, signal: control.signal });
       await playing.started;
       await new Promise((r) => setTimeout(r, 700));
       const at = playing.currentTime;
@@ -366,7 +422,7 @@ test('a Worker that died is started again', options, async () => {
     tts.close();
     return out;
   }, TEXT);
-  assert.match(seen.shift(), /does not answer any more/);
+  assert.match(seen.shift(), /does not answer. Try again/);
   assert.deepEqual(seen, [true, 2, true, 3]);
   await page.close();
 });
@@ -396,6 +452,55 @@ test('where no Worker may start, the page does the work', options, async () => {
   await page.close();
 });
 
+test('whatever goes wrong on the way to the Worker is an error of the speech', options, async () => {
+  const page = await browser.open(server.url, { before: `const { postMessage } = Worker.prototype; window.broken = null;
+    Worker.prototype.postMessage = function (message, ...more) { if (message.type === broken) { if (broken === 'open') throw new DOMException('it cannot be cloned', 'DataCloneError'); return; } return postMessage.call(this, message, ...more); };` });
+  const seen = await page.evaluate(async () => {
+    const tts = await get({ patience: 600 }), out = [];
+    broken = 'open';
+    out.push(await tts.play('Xin chào').finished.catch((e) => e.name), await tts.speak('Xin chào').catch((e) => e.name));
+    broken = 'load'; // it says hello and then nothing any more
+    const start = performance.now();
+    out.push(await get({ patience: 600 }).catch((e) => e.message), performance.now() - start < 3000);
+    broken = null;
+    return [...out, (await (await get({ patience: 600 })).speak('Xin chào')).duration > 0.4, (await tts.speak('Xin chào')).duration > 0.4];
+  });
+  assert.deepEqual(seen, ['DataCloneError', 'DataCloneError', 'The Worker of ViVut does not answer. Try again, that starts a new one.', true, true, true]);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('a Worker that has no time is not dead: nothing is decided while the page is hidden', options, async () => {
+  const page = await browser.open(server.url, { before: `const { postMessage } = Worker.prototype; let seen = true; window.mute = false;
+    Object.defineProperty(Document.prototype, 'hidden', { get: () => !seen }); window.hide = (hidden) => (seen = !hidden);
+    Worker.prototype.postMessage = function (message, ...more) { if (!mute) postMessage.call(this, message, ...more); };` });
+  const seen = await page.evaluate(async () => {
+    const tts = await get({ patience: 400 }), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    mute = true; // the Worker hears nothing and says nothing
+    hide(true);
+    let error = null;
+    tts.speak('Xin chào').catch((e) => (error = e.message));
+    await wait(2000);
+    const before = error;
+    hide(false);
+    for (let i = 0; i < 100 && !error; i++) await wait(50);
+    mute = false;
+    return [before, error, (await tts.speak('Xin chào')).duration > 0.4];
+  });
+  assert.deepEqual(seen, [null, 'The Worker of ViVut does not answer. Try again, that starts a new one.', true]);
+  await page.close();
+});
+
+test('files of two versions say so', options, async () => {
+  const page = await open();
+  assert.match(await page.evaluate(async () => (await import('/mixed/index.js')).ViVut.load().catch((e) => e.message)), /index.js belongs to version \S+ of ViVut and remote.js to 0.9.0. A cache has mixed them/);
+  assert.match(await page.evaluate(async () => {
+    const { Remote } = await import('/mixed/remote.js');
+    return Remote.load({ baseUrl: '/src/', version: '0.9.0' }).catch((e) => e.message);
+  }), /worker.js belongs to version \S+ of ViVut and remote.js to 0.9.0/);
+  await page.close();
+});
+
 test('a worker.js that belongs to the site is not taken for ours', options, async () => {
   const page = await open();
   const seen = await page.evaluate(async () => {
@@ -422,6 +527,8 @@ test('from another server than the page, as from a CDN, with and without modules
     const own = await window.ViVut.load({ voice: 'adam' });
     return [module, (await own.speak('Xin chào')).duration, await window.ViVut.normalize('Xin chào')];
   }, `${other.url}/npm/vivut@1`);
+  const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url)));
+  assert.ok(asked.includes(`/npm/vivut@${version}/src/worker.js`)); // the script tag asks for exactly its own version
   assert.ok(seen[0] > 1 && seen[1] > 0.4 && seen[2].startsWith('xin chào'), JSON.stringify(seen));
   await page.close();
 });
@@ -439,6 +546,40 @@ test('a file that somebody opens with a double click', options, async () => {
     assert.deepEqual(page.errors, []);
     await page.close();
   } finally { rmSync(folder, { recursive: true }); }
+});
+
+test('where sound may only begin during a touch, as in Safari, the touch may come long before the sound', options, async () => {
+  const strict = `const Real = AudioContext; window.AudioContext = class extends Real {
+    #free = false;
+    constructor(...a) { super(...a); super.suspend(); }
+    resume() {
+      if (['pointerup', 'touchend', 'keydown', 'click'].includes(window.event?.type)) this.#free = true;
+      return this.#free ? super.resume() : new Promise(() => {});
+    }
+  };`;
+  for (const when of ['before', 'during', 'tag']) { // the voice was loaded before the touch, or only because of it, also by the script tag
+    const page = await browser.open(server.url, { before: strict });
+    await page.evaluate(async (when) => {
+      const { ViVut } = when === 'tag' ? window : await import('/src/index.js'), early = when === 'before' && await ViVut.load(), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      if (when === 'tag') await new Promise((onload) => document.head.append(Object.assign(document.createElement('script'), { src: '/src/global.js', onload })));
+      document.onclick = async () => {
+        document.onclick = null;
+        const tts = early || await (ViVut ?? window.ViVut).load();
+        await wait(300);
+        window.first = tts.play('Vâng.').finished;
+        await first;
+        window.second = tts.play(wait(200).then(() => fetch('/answer/text'))).finished; // a promise will do
+      };
+    }, when);
+    await page.click();
+    assert.deepEqual(await page.evaluate(async () => {
+      const late = (promise) => Promise.race([promise, new Promise((r) => setTimeout(r, 15000, 'silence'))]);
+      while (!window.first) await new Promise((r) => setTimeout(r, 20));
+      const heard = await late(first);
+      return [heard, heard === 'silence' ? heard : await late(second)];
+    }), [true, true], when);
+    await page.close();
+  }
 });
 
 test('sound that may not begin yet waits for the first touch', options, async () => {

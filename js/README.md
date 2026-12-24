@@ -1,9 +1,23 @@
 # ViVút for JavaScript
 
+<p align="center"><strong>English</strong> · <a href="https://github.com/toantranct/vivut-tts/blob/main/js/README.vi.md">Tiếng Việt</a></p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/vivut"><img src="https://img.shields.io/npm/v/vivut?label=npm&amp;color=D02F14&amp;logo=npm&amp;logoColor=white" alt="npm"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-D02F14?logo=apache&amp;logoColor=white" alt="Apache 2.0 licence"></a>
+</p>
+
+<p align="center">
+  <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-20%2B-141F40?logo=nodedotjs&amp;logoColor=white" alt="Node.js 20+"></a>
+  <a href="https://vivut.org/en/"><img src="https://img.shields.io/badge/Browsers-WebAssembly-141F40?logo=webassembly&amp;logoColor=white" alt="Browsers: WebAssembly"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/js/package.json"><img src="https://img.shields.io/badge/Dependencies-0-141F40" alt="No dependencies"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/js/src/sizes.js"><img src="https://img.shields.io/badge/Download-1.4%20MB-141F40" alt="A page downloads 1.4 MB"></a>
+</p>
+
 ViVút turns Vietnamese text into speech in browsers, Node.js, Deno, Bun and Cloudflare Workers. The model is inside the package `vivut`.
 The package has no dependencies and needs no server and no API key.
 
-[Try it](https://vivut.org/en/) · [Documentation](https://vivut.org/en/docs/) · [Tiếng Việt](https://github.com/toantranct/vivut-tts/blob/main/js/README.vi.md)
+[Try it](https://vivut.org/en/) · [Documentation](https://vivut.org/en/docs/)
 
 ```sh
 npm install vivut
@@ -14,12 +28,13 @@ npm install vivut
 ```js
 import { ViVut } from 'vivut';
 
-const tts = await ViVut.load();
-button.onclick = () => tts.play('Xin chào! Hôm nay bạn thế nào?');
+const voice = ViVut.load();
+button.onclick = async () => (await voice).play('Xin chào! Hôm nay bạn thế nào?');
 ```
 
 - Browsers play audio only after a click, a tap or a key press. If `play` is called before that, the audio starts with the first interaction.
-- A new call of `play` stops the one before it. To read one text after the other, wait for the first: `await tts.play(text).finished`.
+- A new call of `play` stops the one before it. To read several texts one after the other, pass them in one call:
+  ``tts.play(texts.map((text) => `${text}\n`))``.
 - ViVút computes in a Worker, so it does not block the page.
 
 Vite, webpack and Next.js bundle the Worker and the data files automatically. With esbuild, copy the folder `node_modules/vivut/src` into your site and pass
@@ -48,6 +63,16 @@ await writeFile('don-hang.wav', audio.toWav('bytes'));
 
 Create one `tts` object and share it across the whole program, also for many requests at the same time.
 
+## Command line and AI assistants
+
+```sh
+npx vivut "Xin chào!"                              # play it
+npx vivut "Xin chào!" -o chao.wav --voice adam     # write a WAV file
+```
+
+The command `npx -y vivut mcp` runs an MCP server for Claude Code, Codex, Cursor, VS Code and other assistants. How to install the MCP server and the skill:
+[Use with AI assistants](https://vivut.org/en/docs/ai/).
+
 ## Streaming from an LLM
 
 Pass the stream of the library to `stream` or `play` as it is. ViVút creates audio while the large language model (LLM) is still answering, with the same
@@ -66,7 +91,7 @@ for await (const chunk of tts.stream(stream)) send(chunk);   // Float32Array, 24
 | Anything else | Any iterable of strings |
 
 ```js
-tts.play(await fetch('/api/chat', { method: 'POST', body: question }));
+tts.play(fetch('/api/chat', { method: 'POST', body: question }));   // no await needed
 ```
 
 In a stream, ViVút skips Markdown marks, code blocks, URLs and emoji. Calling `stop()` or leaving the loop also closes the request to the LLM. If the LLM
@@ -96,7 +121,7 @@ const playing = tts.play(text);
 await playing.started;      // playback has started
 playing.currentTime;        // seconds that have been played
 playing.stop();             // stop playback
-await playing.finished;     // playback has ended, all errors arrive here
+await playing.finished;     // true: played to the end, false: stopped before. All errors arrive here
 
 audio.samples;              // Float32Array from -1 to 1
 audio.duration;             // duration in seconds
@@ -117,7 +142,7 @@ The complete list is in the [API reference](https://vivut.org/en/docs/reference/
 | Tried (December 2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, Cloudflare's `workerd`, Vite 5 to 8, webpack 5, Next.js 16 |
 | Not tried yet | Firefox, Safari, phones |
 
-- **Loading the model:** `load()` downloads 1.3 MB: `model.bin`, `voices.bin` and `text.bin`. `onProgress({ loaded, total })` reports the progress. The audio
+- **Loading the model:** `load()` downloads 1.4 MB: `model.bin`, `voices.bin` and `text.bin`. `onProgress({ loaded, total })` reports the progress. The audio
   for tags such as `[cười]` takes 0.14 MB per voice and is only downloaded when the text contains a tag.
 - **Speed:** creating one second of audio takes about 0.01 seconds on one fast CPU core (Intel Core i7-13700F, Node.js 22, December 2026). `npm run bench` in
   the [repository](https://github.com/toantranct/vivut-tts/tree/main/js) measures your computer.

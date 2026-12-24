@@ -83,7 +83,13 @@ def cpu_name() -> str:
     if sys.platform == "darwin":
         return subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip()
     with open("/proc/cpuinfo", encoding="utf-8") as f:
-        return next((line.split(":")[1].strip() for line in f if line.startswith("model name")), platform.machine())
+        about = f.read()
+    try:  # on ARM only lscpu knows the name
+        about += subprocess.run(["lscpu"], capture_output=True, text=True, env={**os.environ, "LC_ALL": "C"}).stdout
+    except OSError:
+        pass
+    names = (line.split(":")[1].strip() for line in about.splitlines() if line.lower().startswith("model name"))
+    return next(names, platform.machine())
 
 
 def load() -> float:

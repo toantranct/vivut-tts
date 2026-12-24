@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "vivut"
 dynamic = ["version", "readme"]
-description = "Vietnamese speech at lightning speed: a small, clear voice that runs offline on any computer, also while a language model is still writing."
+description = "Vietnamese text to speech with four voices. Runs offline on the CPU, needs no API key, and speaks while a language model is still writing."
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -35,7 +35,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-audio = ["soundfile>=0.12.1"]
+audio = ["soundfile>=0.13"]
 play = ["sounddevice>=0.4.6"]
 server = ["starlette>=0.40", "uvicorn>=0.30", "websockets>=13", "soundfile>=0.13"]
 aac = ["av>=12"]  # AAC and M4A from the server; everything else works without

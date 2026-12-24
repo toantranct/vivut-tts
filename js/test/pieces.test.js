@@ -95,7 +95,7 @@ test('line breaks and quotation marks in the text of events', async () => {
 
 test('what is no text says so', async () => {
   for (const wrong of [undefined, null, 5, {}, { a: 1 }, () => 'x']) assert.throws(() => new Texts(wrong), /ViVut can read a string, an iterable of strings or the stream/);
-  assert.throws(() => new Texts(Promise.resolve(['x'])), /not a promise. Write `await` before it/);
+  await assert.rejects(read(answer('data: {"choices":[{"del', 'text/event-stream')), /has broken off, or it is no JSON: \{"choices":\[\{"del/);
   assert.throws(() => new Texts({ id: 'x', choices: [] }), /an object with id, choices. If this is the whole answer of a language model, ask it for a stream/);
   assert.throws(() => new Texts(answer('{}', 'application/json; charset=utf-8')), /answered with application\/json.*ask the language model for a stream/);
   assert.throws(() => new Texts(answer('<!DOCTYPE html>', 'text/html')), /answered with text\/html.*is the address right/);
@@ -120,6 +120,22 @@ test('to stop frees the language model at once, also when it stalls', async () =
     void reading;
   }
   assert.deepEqual(freed, ['web stream', 'client', 'own']);
+});
+
+test('a promise of a text is one, too', async () => {
+  assert.equal(await read(Promise.resolve('Xin chào')), 'Xin chào');
+  assert.equal(await read(Promise.resolve(answer('data: {"choices":[{"delta":{"content":"Xin chào"}}]}\n\n', 'text/event-stream'))), 'Xin chào');
+  await assert.rejects(read(Promise.resolve(new Response('no', { status: 500 }))), /answered 500/);
+  await assert.rejects(read(Promise.reject(new TypeError('no network'))), /no network/);
+  await assert.rejects(read(Promise.resolve({ id: 1 })), /an object with id/);
+  // Whoever stops before it has come: it is freed when it comes.
+  const seen = [], late = new Texts(new Promise((resolve) => setTimeout(resolve, 20, new ReadableStream({ cancel: () => seen.push('freed') })))), reading = read(late);
+  late.stop();
+  assert.equal(await reading, '');
+  new Texts(Promise.resolve(new ReadableStream({ cancel: () => seen.push('never read') }))).stop();
+  new Texts(Promise.reject(new Error('nobody wants to know'))).stop();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(seen, ['freed', 'never read']);
 });
 
 test('to stop before it has begun asks nothing of the source, and frees it', async () => {

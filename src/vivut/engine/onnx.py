@@ -14,42 +14,46 @@ import numpy as np
 
 from ..text.split import is_vietnamese_voice
 from .base import EXACT_STREAM, EXACT_WHOLE, SAMPLE_RATE, ChunkedBackend, Schedule, check_speed, wants_style
+from .cores import usable_cores
 from .style import VoiceFiles, load_voice
 
 _FIXED_INPUTS = {"phoneme_chunk", "voice_vec", "commit_len"}
 PACKED = "vivut.packed"  # the mark of a graph that scripts/pack_model.py has optimized: once is enough
 
 
-_quiet = threading.Lock()  # held while the console belongs to one of them
+def _alone() -> bool:
+    """Whether no other thread of the program is running, but for the one of ours that loads the dictionary."""
+    others = (t.name for t in threading.enumerate() if t is not threading.current_thread())
+    return all(name == "vivut-start" for name in others)
 
 
 @contextmanager
 def without_chatter() -> Iterator[None]:
     """ONNX Runtime looks for graphics cards when it is loaded, and on many Linux computers it writes a yellow warning
-    about them to the console before anybody can tell it not to. Only that is left out: what the program writes in the
-    meantime follows a moment later."""
-    with _quiet:
-        try:
-            console = os.dup(2)
-        except OSError:  # there is none
-            yield
-            return
-        if in_memory := getattr(os, "memfd_create", None):  # not every Python for Linux has it
-            store = open(in_memory("vivut"), "w+b")
-        else:
-            import tempfile
+    about them to the console before anybody can tell it not to. Only that is left out: what else is written in the
+    meantime follows a moment later. A process that another thread starts now would keep our store for its messages, and
+    nobody would ever see them, so this is only for a program without other threads."""
+    try:
+        console = os.dup(2)
+    except OSError:  # there is none
+        yield
+        return
+    if in_memory := getattr(os, "memfd_create", None):  # not every Python for Linux has it
+        store = open(in_memory("vivut"), "w+b")
+    else:
+        import tempfile
 
-            store = tempfile.TemporaryFile()
-        with store:
-            os.dup2(store.fileno(), 2)
-            try:
-                yield
-            finally:
-                os.dup2(console, 2)
-                os.close(console)
-                store.seek(0)
-                if rest := re.sub(rb"[^\n]*\bdevice_discovery\.cc\b[^\n]*\n?", b"", store.read()):
-                    os.write(2, rest)
+        store = tempfile.TemporaryFile()
+    with store:
+        os.dup2(store.fileno(), 2)
+        try:
+            yield
+        finally:
+            os.dup2(console, 2)
+            os.close(console)
+            store.seek(0)
+            if rest := re.sub(rb"[^\n]*\bdevice_discovery\.cc\b[^\n]*\n?", b"", store.read()):
+                os.write(2, rest)
 
 
 def _require_ort() -> Any:
@@ -84,15 +88,16 @@ class OnnxBackend(ChunkedBackend):
         num_threads: int | None = None,
     ):
         """``num_threads``: 1 by default. More of them read a long text up to a third faster, for three times
-        the work, and the first sound does not come sooner."""
+        the work, and the first sound does not come sooner. There are never more than cores that may be used."""
         if num_threads is not None and (not isinstance(num_threads, int) or num_threads < 1):
             raise ValueError(f"The number of threads must be a whole number, at least 1, not {num_threads!r}.")
         self.model_path = str(model_path)
         self.vocab_path = Path(vocab_path)
         self.sample_rate = sample_rate
-        self._options = providers or ["CPUExecutionProvider"], num_threads or 1
+        threads = min(num_threads, usable_cores()) if num_threads and num_threads > 1 else 1
+        self._options = providers or ["CPUExecutionProvider"], threads
         self._lock, self._inherited = threading.Lock(), []
-        with without_chatter() if sys.platform == "linux" and "onnxruntime" not in sys.modules else nullcontext():
+        with without_chatter() if sys.platform == "linux" and "onnxruntime" not in sys.modules and _alone() else nullcontext():
             self._open()
         inputs = {i.name: i for i in self._session.get_inputs()}
         self._zeros = {

@@ -21,12 +21,16 @@ To download: 62 MB (macOS) to 77 MB (Linux on Intel), most of it ONNX Runtime (1
 | | adds | for |
 |---|---|---|
 | `vivut[audio]` | soundfile | mp3, flac, ogg and opus files; wav needs nothing |
-| `vivut[play]` | sounddevice | hearing a stream while it is made. Without it `audio.play()` uses what the system has |
+| `vivut[play]` | sounddevice | hearing a stream while it is made. Windows needs nothing for it; on Linux aplay, paplay or ffplay will do, too |
 | `vivut[server]` | starlette, uvicorn, websockets, soundfile | `vivut serve` |
 
 ## Many at once
 
 One `ViVut` is enough for a whole program: threads and asyncio tasks share it. It uses one thread per text, and nothing between two texts. After a `fork`, as in
 gunicorn with `preload_app`, every process opens the model again by itself; with `spawn` a `ViVut` can be handed to the new process.
+
+`ViVut(threads=4)` reads a long text up to a third faster, for three times the work. It never takes more threads than the cores that the program may use, also in a container.
+
+Programs made with PyInstaller need no options: the package brings its own hook.
 
 How fast it is on your computer: `python benchmarks/speed/python.py`.

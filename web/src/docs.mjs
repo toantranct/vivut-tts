@@ -9,16 +9,18 @@
  *     {{tabs}} ... {{/tabs}}                       the same with Markdown in them: every line "#### Codex" begins a tab
  *     {{reads: ... }}                              a sentence in each line -> a table of how the package reads them
  *     {{chart:whisper}} {{speed}} {{texts}}        the tables of measurements
+ *     {{github:speed}}                             those of the machines of GitHub: "machines", "speed" or "first", see github.mjs
  *     {{device}}                                   measures the device of the reader, see src/js/device.js
  *     {{n.python.work}} {{date}} {{web_mb}} {{repository}}
  *     {{prompt:python}}                            a prompt of src/prompts, to be copied
  *     {{equal:any:quiet}}                          the systems whose clarity cannot be told apart from ours: by "whisper", "pho" or "any" of the two, in "quiet" or "noise"
- *     {{if docker}} ... {{end}}                    only when site.config.mjs says so
+ *     {{if docker}} ... {{end}}                    only when site.config.mjs says so, or with "github" when there are numbers of it
  *
  * The pages are numbered chapters, and "6.2" is the second ## heading of the sixth: no number is ever written by hand.
  */
 import { Marked } from 'marked';
 import { escape } from './highlight.mjs';
+import { github } from './github.mjs';
 import { counted, textsTable } from './texts.mjs';
 
 /** The menu. A name is part of the address; the first one is /docs/ itself. */
@@ -34,12 +36,14 @@ export const addressOf = (name) => (name === 'start' ? '/docs/' : `/docs/${name}
 /**
  * A table whose rows become blocks on a phone. That takes their meaning from the elements, so it is said with roles.
  * With three columns or more, a cell like "có" needs the heading of its column there; a last column of whole sentences does not.
+ * Columns that Markdown aligns to the right are numbers.
  */
-function stacked(head, rows, name = '', attribute = '') {
+function stacked(head, rows, { name = '', attribute = '', align = [] } = {}) {
   const last = head.length - 1, sentences = rows.some((cells) => plain(cells[last]).length > 24);
   const label = (i) => (last > 1 && i > 0 && !(i === last && sentences) ? ` data-head="${escape(plain(head[i])).replaceAll('"', '&quot;')}"` : '');
-  return `<table class="stacked ${name}" role="table"><thead role="rowgroup"><tr role="row">${head.map((cell) => `<th role="columnheader" scope="col">${cell}</th>`).join('')}</tr></thead>
-<tbody role="rowgroup">${rows.map((cells) => `<tr role="row">${cells.map((cell, i) => `<td role="cell"${label(i)}${attribute}>${cell}</td>`).join('')}</tr>`).join('\n')}</tbody></table>\n`;
+  const number = (i) => (align[i] === 'right' ? ' class="number"' : '');
+  return `<table class="stacked ${name}" role="table"><thead role="rowgroup"><tr role="row">${head.map((cell, i) => `<th role="columnheader" scope="col"${number(i)}>${cell}</th>`).join('')}</tr></thead>
+<tbody role="rowgroup">${rows.map((cells) => `<tr role="row">${cells.map((cell, i) => `<td role="cell"${number(i)}${label(i)}${attribute}>${cell}</td>`).join('')}</tr>`).join('\n')}</tbody></table>\n`;
 }
 
 const plain = (html) => html.replace(/<[^>]*>/g, '');
@@ -62,7 +66,7 @@ function reader({ lang, block, sections, chapter }) {
       },
       code: ({ text, lang: language }) => block(text, language),
       table(token) {
-        return stacked(token.header.map((cell) => this.parser.parseInline(cell.tokens)), token.rows.map((cells) => cells.map((cell) => this.parser.parseInline(cell.tokens))));
+        return stacked(token.header.map((cell) => this.parser.parseInline(cell.tokens)), token.rows.map((cells) => cells.map((cell) => this.parser.parseInline(cell.tokens))), { align: token.align });
       },
       link({ href, tokens }) {
         const inner = this.parser.parseInline(tokens);
@@ -119,14 +123,15 @@ function parse(file) {
  * parts for people are left ({{example:...}} and such), and `readings`, how the package reads the sentences of {{reads}}.
  * `normalize` of the package turns text into words; the page about it is left out if it cannot do numbers yet.
  */
-export async function docs({ LANGUAGES, config, exists, read, spoken, block, example, tabs, panels, prompt, chart, speed, normalize }) {
+export async function docs({ LANGUAGES, config, exists, read, spoken, block, example, tabs, panels, prompt, chart, speed, runs, normalize }) {
   const complete = (await normalize('12')).startsWith('mười hai'), readings = new Map(), out = [], texts = counted((name) => read('../../benchmarks/text/results', `${name}.json`));
   if (!complete) console.warn('The text part of the package cannot read numbers yet: the page about text is left out.');
   for (const lang of LANGUAGES) {
     const words = WORDS[lang], prefix = lang === 'en' ? '/en' : '';
     const all = ORDER.filter((name) => exists(`docs/${name}.${lang}.md`) && (complete || name !== 'text')).map((name) => {
       const { body, ...meta } = parse(read('docs', `${name}.${lang}.md`));
-      const wanted = body.replace(/\{\{if (\w+)\}\}\n([^]*?)\{\{end\}\}\n/g, (_, flag, part) => (config[flag] ? part : ''));
+      const wanted = body.replace(/\{\{if (\w+)\}\}\n([^]*?)\{\{end\}\}\n/g, (_, flag, part) => (config[flag] || (flag === 'github' && runs.length) ? part : ''))
+        .replace(/\{\{github:(\w+)\}\}/g, (_, what) => github(runs, what, lang));
       return { name, ...meta, short: meta.short ?? meta.title, n: ORDER.indexOf(name) + 1, group: GROUPS.find(({ names }) => names.includes(name)), source: spoken(wanted, lang), path: addressOf(name) };
     });
     for (const { source } of all) for (const [, lines] of source.matchAll(READS)) for (const line of lines.split('\n')) readings.set(line, await normalize(line));
@@ -139,7 +144,7 @@ export async function docs({ LANGUAGES, config, exists, read, spoken, block, exa
         .replace(/\{\{prompt:([\w-]+)\}\}/g, (_, name) => keep(block(prompt(name, lang), 'text')))
         .replace(/\{\{tabs:([^}]+)\}\}/g, (_, list) => keep(tabs(list.split('|').map((x) => x.split('=')), lang)))
         .replace(READS, (_, lines) => keep(stacked([words.written, words.read],
-          lines.split('\n').map((line) => [`<button type="button" class="say">${escape(line)}</button>`, escape(readings.get(line))]), 'reads', ' lang="vi"')))
+          lines.split('\n').map((line) => [`<button type="button" class="say">${escape(line)}</button>`, escape(readings.get(line))]), { name: 'reads', attribute: ' lang="vi"' })))
         .replace('{{device}}', () => keep(device(lang)))
         .replace('{{speed}}', () => keep(speed(lang)))
         .replace('{{texts}}', () => keep(textsTable(texts, lang)))
