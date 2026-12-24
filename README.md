@@ -99,7 +99,7 @@ Updated on 24 December 2026. Suggest a feature: [open an issue](../../issues/new
 
 - [x] A model with 0.9 million weights, trained on 59 hours of speech by VieNeu-TTS v3 Turbo
 - [x] Four voices: a man and a woman each from the North and the South of Vietnam
-- [x] Numbers, dates, times, units, addresses, abbreviations, and text typed without diacritics
+- [x] Numbers, dates, times, units, addresses and abbreviations, also in messages typed without diacritics
 - [x] Python package and command line
 - [x] JavaScript package for browsers, Node.js, Deno, Bun and Cloudflare Workers
 - [x] Streaming from LLMs

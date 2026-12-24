@@ -99,7 +99,7 @@ Cập nhật ngày 24/12/2026. Đề xuất tính năng: [mở issue](../../issu
 
 - [x] Model 0,9 triệu tham số, học từ 59 giờ giọng đọc của VieNeu-TTS v3 Turbo
 - [x] Bốn giọng: nam và nữ, miền Bắc và miền Nam
-- [x] Đọc số, ngày giờ, đơn vị, địa chỉ, chữ viết tắt và văn bản gõ không dấu
+- [x] Đọc số, ngày giờ, đơn vị, địa chỉ và chữ viết tắt, kể cả trong tin nhắn gõ không dấu
 - [x] Gói Python và dòng lệnh
 - [x] Gói JavaScript cho trình duyệt, Node.js, Deno, Bun và Cloudflare Workers
 - [x] Streaming từ LLM
