@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import itertools
 import json
 import os
 import platform
@@ -93,9 +94,20 @@ def cpu_name() -> str:
 
 
 def load() -> float:
-    """How busy the computer is, from 0 to 1."""
+    """How busy the computer is during a second, from 0 to 1."""
+    if sys.platform == "darwin":
+        lines = subprocess.run(["top", "-l", "2", "-n", "0", "-s", "1"], capture_output=True, text=True).stdout.splitlines()
+        idle = [line for line in lines if line.startswith("CPU usage")][-1].split(",")[-1]  # " 84.61% idle"
+        return 1 - float(idle.split("%")[0]) / 100
     if sys.platform != "win32":
-        return os.getloadavg()[0] / (os.cpu_count() or 1)
+        def ticks() -> list[int]:
+            with open("/proc/stat", encoding="ascii") as f:
+                return [int(x) for x in f.readline().split()[1:9]]  # user, nice, system, idle, waiting for a disk, ...
+
+        before = ticks()
+        time.sleep(1)
+        spent = [b - a for a, b in zip(before, ticks())]
+        return 1 - (spent[3] + spent[4]) / max(sum(spent), 1)
     import ctypes
 
     def times() -> list[int]:
@@ -157,7 +169,13 @@ def measure(threads: int, starts: int, seconds: float) -> dict:
     out["seconds_of_speech"] = speech / 24000
     out["whole"] = best_work(lambda: sum(len(tts.speak(s).samples) for s in SENTENCES), seconds)
     out["chunks"] = best_work(lambda: sum(len(c) for s in SENTENCES for c in tts.stream(s)), seconds)
-    out["answer"] = best_work(lambda: Answer(" ".join(SENTENCES)).speak(tts.live()), seconds)
+    turn = itertools.count(1)
+
+    def answer() -> int:  # a new one every time: how a sentence is read is remembered, so the same one again is too easy
+        n = next(turn)
+        return Answer(" ".join(f"Lượt {n}: {s}" for s in SENTENCES)).speak(tts.live())
+
+    out["answer"] = best_work(answer, seconds)
 
     def text_only() -> int:
         for s in SENTENCES:

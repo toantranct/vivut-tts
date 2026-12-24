@@ -41,12 +41,14 @@ _ENDLESS = re.compile(r"[^\W\d_]{60}(?=[^\W\d_])|\S{159}[^\w\s](?=\S)|\S{160}(?=
 _MARKUP, BLOCK = re.compile(r"[]*_`#|<>$\\~=[]|^[ \t]*[-+•‣◦–:]", re.M), 2000
 _PROGRAM = re.compile(r"[ \t]*(```|~~~)")  # begins and ends with such a line
 # "<b>" and "<a href=...>", but not "<y và y>" in "x<y và y>z", nor "<A>", which is one of several answers.
-HTML_NAMES = (
-    "[abipqsu]|(?i:abbr|article|aside|audio|big|blockquote|body|br|break|button|caption|center|cite|code|col|dd|del|details|dfn|div|dl|dt|em|figcaption|"
+_LONG_NAMES = (
+    "(?i:abbr|article|aside|audio|big|blockquote|body|br|break|button|caption|center|cite|code|col|dd|del|details|dfn|div|dl|dt|em|figcaption|"
     "figure|font|footer|form|h[1-6]|head|header|hr|html|iframe|img|input|ins|kbd|label|li|link|main|mark|meta|nav|ol|option|pre|samp|script|section|select|"
     "small|source|span|speak|strike|strong|style|sub|summary|sup|svg|table|tbody|td|textarea|tfoot|th|thead|time|title|tr|tt|ul|var|video|wbr)"
 )
-HTML = rf"</?(?:{HTML_NAMES})(?:\s+[a-zA-Z:-]+\s*=[^<>\n]*)?\s*/?>"
+HTML_NAMES = rf"[abipqsu]|A(?=\s+(?i:href)\s*=)|{_LONG_NAMES}"
+HTML = rf"(?:</(?:[abipqsuA]|{_LONG_NAMES})\s*>|<(?:{HTML_NAMES})(?:\s+[a-zA-Z:-]+\s*=[^<>\n]*)?\s*/?>)"
+LINK = r"<(https?://[^\s<>]+|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)>"  # "<https://vivut.org>", "<lan@vivut.org>"
 _NO_HTML = re.compile(rf"(?!{HTML})<(?=/?[a-zA-Z])")
 _log = logging.getLogger("vivut")
 _warned: set[str] = set()
@@ -119,7 +121,8 @@ def without_markup(text: str) -> str:
     if not _MARKUP.search(text):
         return text
     # With a space behind it, "<" is never taken for the beginning of a tag.
-    return "".join(map(without_markdown, _blocks(_NO_HTML.sub("< ", text))))
+    text = _NO_HTML.sub("< ", re.sub(LINK, r" \1 ", text))
+    return "".join(map(without_markdown, _blocks(text)))
 
 
 def _blocks(text: str) -> Iterator[str]:

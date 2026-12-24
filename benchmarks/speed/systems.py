@@ -5,10 +5,10 @@
     python benchmarks/speed/systems.py --markdown table.md --json numbers.json
 
 Every system is installed into an environment of its own, from where its makers publish it, and works in a process of
-its own. The systems download their models themselves: about 500 MB for all of them. When everybody is ready they take
+its own. The systems download their models themselves: about 1 GB for all of them. When everybody is ready they take
 turns, sentence by sentence, so that a busy moment of the computer hits all alike. Each sentence is read three times and
 the fastest time counts; the table has the middle of the sentences. Everybody gets one thread, whatever they would take
-otherwise: most of them are faster with more. The environments stay in their folder, about 1.5 GB, for the next time.
+otherwise: most of them are faster with more. The environments stay in their folder, about 2.5 GB, for the next time.
 
 first sound  until the first piece of sound is there; for a system that cannot stream inside of a sentence, all of it.
 memory       the most that the process has had, with Python or Node and everything that it has loaded.
@@ -111,21 +111,22 @@ def nano(threads: int) -> Voice:
     return Voice(24000, lambda text: tts.infer(text, voice="Mai Anh"))
 
 
-def voca(threads: int) -> Voice:
+def voca(release: str, speaker: int) -> Voice:
     import numpy as np
     import onnxruntime
     from huggingface_hub import hf_hub_download
     from tiny_voca_vi.g2p import phonemize, stress_features
 
-    model = hf_hub_download("datmt24/pocket-voices", "onnx/vi/tiny-voca-vi-v0.2.4-hnvocos-fp16.onnx")
+    model = hf_hub_download("datmt24/pocket-voices", f"onnx/vi/tiny-voca-vi-v{release}-hnvocos-fp16.onnx")
     session = onnxruntime.InferenceSession(model, providers=["CPUExecutionProvider"])
+    known = {one.name for one in session.get_inputs()}  # the older release takes less
 
     def whole(text: str) -> Any:
         said = phonemize(text)
-        ids = {"phoneme_ids": said.phoneme_ids, "tone_ids": said.tone_ids, "syl_pos": said.syl_pos}
+        ids = {"phoneme_ids": said.phoneme_ids, "tone_ids": said.tone_ids, "syl_pos": said.syl_pos, "voice_id": speaker}
         sizes = {"speed": 1, "pitch_shift": 0, "pause": 1, "stress": stress_features(said)}
-        inputs = {name: np.array([value], np.int64) for name, value in {**ids, "voice_id": 1}.items()}
-        inputs |= {name: np.array([value], np.float32) for name, value in sizes.items()}
+        inputs = {name: np.array([value], np.int64) for name, value in ids.items()}
+        inputs |= {name: np.array([value], np.float32) for name, value in sizes.items() if name in known}
         return session.run(None, inputs)[0][0]
 
     return Voice(24000, whole)
@@ -153,34 +154,58 @@ def vifast(threads: int) -> Voice:
     return Voice(24000, whole)
 
 
+def mms(threads: int) -> Voice:
+    import torch
+    from transformers import AutoTokenizer, VitsModel
+
+    torch.set_num_threads(threads)
+    name = "facebook/mms-tts-vie"
+    tokenizer, model = AutoTokenizer.from_pretrained(name), VitsModel.from_pretrained(name).eval()
+
+    def whole(text: str) -> Any:
+        with torch.inference_mode():
+            return model(**tokenizer(text, return_tensors="pt")).waveform[0].numpy()
+
+    return Voice(model.config.sampling_rate, whole)
+
+
 class System(NamedTuple):
     name: str
-    open: Callable[[int], Voice] | None  # None: it is no Python
-    packages: tuple[str, ...] = ()
+    version: str  # or the package whose version it is
+    open: Callable[[int], Voice] | None = None  # None: it is no Python
     environment: str = ""  # systems with the same one share it
-    version_of: str = ""  # the package whose version is shown, or the version itself if it begins with a digit
-    onnx: bool = True  # whether it runs on ONNX Runtime
+    packages: tuple[str, ...] = ()
     alone: tuple[str, ...] = ()  # packages without what they say that they need
+    runs_on: str = "onnxruntime"  # the package that calculates
 
 
-VOCA = "https://github.com/datmt/tiny-voca-vi/archive/5a9bbbcf3f1a3d95ec1f4c81804df6ff3b61fa88.zip"
-VIFAST = "https://github.com/dvchd/ViFastTts/archive/refs/tags/v0.3.5.zip"
+GITHUB = "https://github.com"
 RUN = "onnxruntime", "huggingface_hub"
-SANO = ("sanotts[piper]==0.7.1",)  # the nano voice reads letters with the espeak-ng of Piper
-VIENEU = ("vieneu==3.9.0",)
+SANO = "sanotts", ("sanotts[piper]==0.7.1",)  # the nano voice reads letters with the espeak-ng of Piper
+PIPER = "piper", ("piper-tts==1.9.2", "huggingface_hub")
+# It says that it needs PyTorch, which is for teaching the model. To speak, ONNX Runtime is enough.
+VOCA = (
+    "voca",
+    ("numpy", *RUN),
+    (f"tiny-voca-vi @ {GITHUB}/datmt/tiny-voca-vi/archive/5a9bbbcf3f1a3d95ec1f4c81804df6ff3b61fa88.zip",),
+)
+VIFAST = "vifasttts", (f"vifasttts @ {GITHUB}/dvchd/ViFastTts/archive/refs/tags/v0.3.5.zip", *RUN)
+# It says that every version of tokenizers since 0.20 will do, but 1.0 of 15 December 2026 has no `encode` any more.
+VIENEU = "vieneu", ("vieneu==3.9.0", "tokenizers<1")
+MMS = "mms", ("torch==2.8.0", "transformers==4.57.6", "--torch-backend=cpu")
 SYSTEMS = {
-    "vivut": System("ViVút, Python", vivut, (str(ROOT),), "vivut", "vivut"),
-    "vivut-js": System("ViVút, JavaScript", None, onnx=False),
-    "sanotts-nano": System("sanoTTS vi-nano", lambda threads: sanotts("vi-nano"), SANO, "sanotts", "sanotts", False),
-    "sanotts": System("sanoTTS vi", lambda threads: sanotts("vi"), SANO, "sanotts", "sanotts", False),
-    "piper": System("Piper vais1000 medium", piper, ("piper-tts==1.9.2", "huggingface_hub"), "piper", "piper-tts"),
-    # It says that it needs PyTorch, which is for teaching the model. To speak, ONNX Runtime is enough.
-    "voca": System("tiny-voca-vi", voca, ("numpy", *RUN), "voca", "0.2.4", alone=(f"tiny-voca-vi @ {VOCA}",)),
-    "vifast": System("ViFastTts", vifast, (f"vifasttts @ {VIFAST}", *RUN), "vifast", "0.3.5"),
-    "vieneu-turbo": System("VieNeu-TTS v3 Turbo int8", turbo, VIENEU, "vieneu", "vieneu"),
-    "vieneu-nano": System("VieNeu-TTS v3 Nano", nano, VIENEU, "vieneu", "vieneu"),
+    "vivut": System("ViVút, Python", "vivut", vivut, "vivut", (str(ROOT),)),
+    "vivut-js": System("ViVút, JavaScript", ""),
+    "sanotts-nano": System("sanoTTS vi-nano", "sanotts", lambda threads: sanotts("vi-nano"), *SANO, runs_on="numpy"),
+    "sanotts": System("sanoTTS vi", "sanotts", lambda threads: sanotts("vi"), *SANO, runs_on="numpy"),
+    "piper": System("Piper vais1000 medium", "piper-tts", piper, *PIPER),
+    "tiny-voca-vi": System("tiny-voca-vi", "0.2.4", lambda threads: voca("0.2.4", 1), *VOCA),
+    "tiny-voca-vi-0.2.1": System("tiny-voca-vi", "0.2.1", lambda threads: voca("0.2.1", 0), *VOCA),
+    "vifasttts": System("ViFastTts", "0.3.5", vifast, *VIFAST),
+    "vieneu-turbo": System("VieNeu-TTS v3 Turbo int8", "vieneu", turbo, *VIENEU),
+    "vieneu-nano": System("VieNeu-TTS v3 Nano", "vieneu", nano, *VIENEU),
+    "mms": System("Meta MMS-TTS", "transformers", mms, *MMS, runs_on="torch"),
 }
-USUAL = [name for name in SYSTEMS if name != "vieneu-nano"]  # that one takes long, and has to be asked for
 
 
 def peak_memory() -> float:
@@ -204,9 +229,9 @@ def work(name: str, threads: int) -> None:
     """The process of one system: a sentence in each line that comes in, its times in each line that goes out."""
     out = os.fdopen(os.dup(1), "w", encoding="utf-8")
     os.dup2(2, 1)  # nothing that a package prints may get between the answers
-    system, runtime, began = SYSTEMS[name], "NumPy", time.perf_counter()
+    system, began = SYSTEMS[name], time.perf_counter()
     assert system.open is not None
-    if system.onnx:
+    if system.runs_on == "onnxruntime":
         import onnxruntime
 
         class Session(onnxruntime.InferenceSession):
@@ -217,14 +242,14 @@ def work(name: str, threads: int) -> None:
                 options.intra_op_num_threads, options.inter_op_num_threads = threads, 1
                 super().__init__(model, options, *args, **more)
 
-        onnxruntime.InferenceSession, runtime = Session, "ONNX Runtime"
+        onnxruntime.InferenceSession = Session
     voice = system.open(threads)
     for _ in range(2):
         voice.whole(WARM_UP)
-    shown = system.version_of if system.version_of[:1].isdigit() else version(system.version_of)
+    runtime = {"onnxruntime": "ONNX Runtime", "numpy": "NumPy", "torch": "PyTorch"}[system.runs_on]
     ready = {
-        "version": shown,
-        "runtime": f"{runtime} {version('onnxruntime' if system.onnx else 'numpy')}",
+        "version": system.version if system.version[0].isdigit() else version(system.version),
+        "runtime": f"{runtime} {version(system.runs_on).split('+')[0]}",
         "streams": voice.stream is not None,
         "ready_s": round(time.perf_counter() - began, 2),
     }
@@ -266,7 +291,7 @@ def install(system: System, folder: Path, onnxruntime: str) -> str:
     add, packages = [uv, "pip", "install", "--quiet", "--python", str(python)], list(system.packages)
     if not any("@" in one or one == str(ROOT) for one in packages):
         packages += ["--only-binary", ":all:"]  # nobody compiles for half an hour where a part of it is not to be had
-    same = [f"onnxruntime=={onnxruntime}"] if system.onnx and onnxruntime else []
+    same = [f"onnxruntime=={onnxruntime}"] if system.runs_on == "onnxruntime" and onnxruntime else []
     try:
         run([*add, *packages, *same], "not installed")  # the same ONNX Runtime for all, if that is possible
     except RuntimeError:
@@ -436,7 +461,12 @@ def table(numbers: dict[str, Any]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument(
-        "--only", nargs="+", choices=SYSTEMS, default=USUAL, metavar="SYSTEM", help=f"some of: {', '.join(SYSTEMS)}"
+        "--only",
+        nargs="+",
+        choices=SYSTEMS,
+        default=list(SYSTEMS),
+        metavar="SYSTEM",
+        help=f"some of: {', '.join(SYSTEMS)}",
     )
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--rounds", type=int, default=3)

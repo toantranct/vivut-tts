@@ -132,7 +132,7 @@ The link in the [installation table](#install) installs a plugin with the MCP se
 
 ### Claude Desktop {#claude-desktop}
 
-If `vivut.mcpb` does not open by itself, go to **Settings > Desktop app > Extensions > Manage > Advanced settings**, select **Install Extension…** and choose the file. The extension does not update itself. For a new version, download and install the file again.
+If `vivut.mcpb` does not open by itself, go to **Settings > Desktop app > Extensions > Manage > Advanced settings**, select **Install Extension…** and choose the file.
 
 ### Gemini CLI {#gemini}
 
@@ -141,6 +141,18 @@ If `vivut.mcpb` does not open by itself, go to **Settings > Desktop app > Extens
 ### Other assistants {#other}
 
 Most assistants with MCP support accept a configuration with `mcpServers` like that of [Cursor](#cursor).
+
+## Updates {#update}
+
+| Installed with | How to update |
+|---|---|
+| `npx -y vivut mcp` | Uses the latest version by itself |
+| `npm install -g vivut` | `npm install -g vivut@latest` |
+| Plugin for Claude Code | `claude plugin update vivut@vivut`, then restart Claude Code |
+| Plugin for Codex | `codex plugin marketplace upgrade vivut` |
+| Plugin for VS Code | Run **Chat: Update Plugins** from the Command Palette |
+| File `vivut.mcpb` for Claude Desktop | Download and install it again |
+| `npx skills add` | `npx skills update vivut-vietnamese-tts` |
 
 ## No audio {#no-sound}
 

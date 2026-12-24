@@ -17,6 +17,7 @@ from ..text.phrasing import LIGHT_COMMA, add_pauses, belong_together, light_comm
 from ..text.split import (
     HTML,
     HTML_NAMES,
+    LINK,
     LOOKAHEAD_TOKENS,
     MAX_TOKENS,
     PARAGRAPH_PAUSE,
@@ -55,6 +56,7 @@ ENOUGH_TOKENS = 42
 # something to say after it.
 START_WAIT, RESERVE, PAUSE_WAIT = 0.4, 0.15, 1.0
 STALLED = 1.0  # after so much more silence of the text, also what could still turn out to be another word is said
+NUMBER_WAIT = 5.0  # but a number only so long after the last text: silence costs less than a wrong sum
 PLENTY = 1.0  # with so many seconds left to hear, it is not worth trying how far the voice can go,
 NEWS = 24  # nor looking at every few letters: only at so many of them
 SETTLE = 600  # after so many new characters, what has been spoken is put aside
@@ -70,6 +72,7 @@ _MARKDOWN = [
         (r"^[ \t]*(```|~~~)[^\n`]*$.*?(?:^[ \t]*\1[^\n]*$|\Z)", ""),  # code, also before it ends
         (r"^[ \t|:*_=-]+$", ""),  # rules, also those of tables
         (r"\]\([^)\s]*\)?|!?\[|\]", ""),
+        (LINK, r" \1 "),
         (HTML, " "),
         (r"(?:https?://|www\.)\S*[^\s.,;:!?)]", ""),
         (rf"^[^\S\n]*{_ITEM}", "\n"),
@@ -84,12 +87,18 @@ _NOT_LATIN = re.compile(r"[^\x00-\u024f\u1e00-\u1eff]")
 _CUT = re.compile(r"(?:\n|[.!?…][\"'”’)»*_]*[^\S\n])\s*(?=\S)")
 _BEGINS = re.compile("[ \ue000-\uf8ff]*\\w\\w")
 _GOES_ON = re.compile(r"[^\s\d#<>*+•–|:_=~`-][^\n]{40}")
-# What may be the beginning of HTML: a name, or one that is known and then attributes.
-_HTML_BEGUN = rf"</?(?:[a-zA-Z][a-zA-Z0-9]{{0,11}}|(?:{HTML_NAMES})(?:\s+(?:[a-zA-Z:-]*\s*|[a-zA-Z:-]+\s*=[^<>\n]{{0,200}})|\s*/))?"
+# What may be the beginning of a link or of HTML: anything without a space, a name and what could be an attribute, a name
+# that is known and attributes.
+_HTML_BEGUN = (
+    r"</?(?:[^\s<>]{0,200}|[a-zA-Z][a-zA-Z0-9]{0,11}\s+[a-zA-Z:-]{0,20}\s*"
+    rf"|(?:{HTML_NAMES})(?:\s+[a-zA-Z:-]+\s*=[^<>\n]{{0,200}}|\s*/))"
+)
 _LAST_TAG = re.compile(rf"(?:\[[^\[\]\n]{{1,30}}\]|{_HTML_BEGUN})$")  # "[...](" is a link
 # For a text that comes no further: whether it ends with a sentence or a line, and what at its end may be the half of something.
 # "1." is no end, because "250.000" may follow it, nor "vivut." before "org": only with a space, or after "nhé".
 _ENDED = re.compile(r"(?:(?:[!?…]|\.\.)[\"'”’)»\]]*\s*|[.:](?:[\"'”’)»\]]+\s*|\s+)|[^\x00-\x7f][.:]|\n)$")
+# "1", "1.", "1tr", "7h": the rest of it may still come.
+_NUMBER = re.compile(r"\d[a-zA-ZđĐ]{0,3}[.,:/%–-]?[*_`]*$")
 _HALF = re.compile(rf"(?:\[[^\[\]\n]{{0,30}}\]?|{_HTML_BEGUN}|(?:https?://|www\.)\S*)$")
 # Marks of tags, before an item of a list or alone in a line.
 _TAGGED = re.compile("[\ue000-\uf8ff]")
@@ -365,7 +374,7 @@ class LiveSpeech:
             return (self.made - played()) / self.backend.sample_rate
 
         made, due, idle, news = 0, 0.0, True, 0  # idle: nothing can be said before more text comes
-        stalled = False  # it has not come in time, and what is left is not certain
+        stalled, came = False, 0.0  # it has not come in time, and what is left is not certain; when the last text came
         while True:
             try:
                 text = pieces.get(timeout=None if idle else max(due - clock(), 0.0))
@@ -385,8 +394,10 @@ class LiveSpeech:
                 if self.made == made:
                     yield from self.pause(everything=stalled)
                 if self.made == made:
-                    idle, stalled, due = stalled, True, clock() + STALLED
+                    number = _NUMBER.search(self._text[-20:])
+                    idle, stalled, due = stalled, True, max(came + NUMBER_WAIT, clock()) if number else clock() + STALLED
             else:
+                came = clock()
                 while text is not None and news < AT_ONCE and not pieces.empty():
                     self._text += text
                     news += len(text)

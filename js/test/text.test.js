@@ -27,6 +27,9 @@ test('texts as they are spoken', () => {
     ['Thật không?\nThật!', 'thật không?\nthật!'],
     ['Đựơc rồi, qúy khách.', 'được rồi, quý khách.'],
     ['ViVút-1.0 đọc tiếng Việt.', 'vi vút một chấm không đọc tiếng việt.'],
+    ['[cười] Thôi, chờ [nghỉ 1s][vui] nhé.', 'thôi, chờ nhé.'], ['[GẤP] Cần bán nhà', 'gấp, cần bán nhà.'],
+    ['<b>Xin</b> chào<br/>bạn', 'xin chào bạn.'], ['x<y và y>z', 'ích nhỏ hơn y và y lớn hơn dét.'],
+    ['# Đầu đề\n\n- **một**\n- [hai](https://vivut.org)', 'đầu đề.\nmột.\nhai.'],
     ['', ''], ['😊', ''], ['...', ''],
   ]) assert.equal(text.normalize(written), spoken);
 });

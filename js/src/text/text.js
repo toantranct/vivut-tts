@@ -8,6 +8,8 @@
  * text.bin is made from its dictionary, both by tools/build_text.py. The other files are written by
  * hand; they follow the Python code function by function.
  */
+import { apart, withoutTags } from '../tags.js';
+import { spareSigns } from './html.js';
 import { normalizeNumbers } from './normalizer.js';
 import { Pauses } from './pauses.js';
 import { expand, is_english_text, repair, without_markdown } from './rules.js';
@@ -24,6 +26,42 @@ const HALF = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\ud
 const LINE_END = /\r\n?|[\n\v\f\x1c-\x1e\x85\u2028\u2029]/g;
 const TONE_MARKS = /[\u0300\u0301\u0303\u0309\u0323]/g;
 const ENDLESS = /(?:(?!\p{Nd})[\p{L}\p{N}\p{M}]){60}(?=[\p{L}\p{M}])|\S{159}[^\p{L}\p{N}\p{M}_\s](?=\S)|\S{160}(?=\S)/gu;
+
+// A text without any of these has no Markdown, LaTeX or HTML. What has them is cleaned in blocks of about so many characters.
+const MARKUP = /[\]*_`#|<>$\\~=[]|^[ \t]*[-+•‣◦–:]/m, BLOCK = 2000;
+const PROGRAM = /^[ \t]*(```|~~~)/; // begins and ends with such a line
+
+/** A text without its Markdown, LaTeX and HTML. Most texts have none and stay as they are. */
+export function withoutMarkup(text) {
+  return MARKUP.test(text) ? [...blocks(spareSigns(text))].map(without_markdown).join('') : text;
+}
+
+/** The same, and its tags stay, also "[nghỉ 1s][cười]", which could be a link. */
+export const cleaned = (text) => withoutMarkup(apart(text));
+
+/**
+ * A long text in parts that can be cleaned on their own, so that none takes more time than its length. They end with
+ * an empty line, or else with any line, but never inside a program.
+ */
+function* blocks(text) {
+  let program = '', block = '';
+  for (let line of text.split(/(?<=[\n\v\f\x1c-\x1e\x85\u2028\u2029]|\r(?!\n))/)) {
+    const mark = PROGRAM.exec(line)?.[1];
+    if (mark) program = program === mark ? '' : program || mark;
+    while (line.length > BLOCK) { // cut before a word: anything else could seem to begin a list
+      const cut = [...line.slice(0, BLOCK).matchAll(/\s(?=[\p{L}\p{N}_])/gu)].at(-1)?.index + 1 || BLOCK;
+      yield block + line.slice(0, cut);
+      block = '';
+      line = line.slice(cut);
+    }
+    block += line;
+    if (block.length > BLOCK && !program && (!line.trim() || block.length > 4 * BLOCK)) {
+      yield block;
+      block = '';
+    }
+  }
+  yield block;
+}
 
 /** The frontend. `bytes`: the content of text.bin, unpacked if it was gzip. */
 export function loadText(bytes) {
@@ -87,14 +125,15 @@ export class TextFrontend {
     return found;
   }
 
-  /** What is said for a whole text, for people to read: line by line and without its Markdown. */
+  /** What is said for a whole text, for people to read: line by line, without its Markdown and without tags that are heard. */
   normalize(text) {
-    const lines = without_markdown(text.replace(HALF, '')).split(LINE_END);
+    const lines = withoutTags(cleaned(text.replace(HALF, ''))).split(LINE_END);
     return lines.map((line) => [...pieces(line)].map((piece) => this.spell(piece)).filter(Boolean).join(' ')).filter(Boolean).join('\n').replace(/<\/?en>/gi, '');
   }
 
   /** normalize_vi: numbers, dates, units and abbreviations of one line in words. */
   spell(text) {
+    if (!text.trim()) return '';
     text = text.replace(ENDLESS, '$& ');
     const ends = /([.!?…]+)[\s"'”’»)\]]*$/.exec(text)?.[1] ?? '', mark = ends.includes('?') ? '?' : ends.includes('!') ? '!' : '';
     text = expand(text.normalize('NFC'));

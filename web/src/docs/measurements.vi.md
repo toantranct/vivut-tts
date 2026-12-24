@@ -65,7 +65,7 @@ Thời gian đến âm thanh đầu tiên, tính bằng mili giây:
 
 {{github:first}}
 
-Để đo trên máy của bạn, cài [uv](https://docs.astral.sh/uv/) rồi chạy các lệnh sau. Chương trình tải khoảng 500 MB model.
+Để đo trên máy của bạn, cài [uv](https://docs.astral.sh/uv/) rồi chạy các lệnh sau. Chương trình tải khoảng 1 GB model.
 
 ```sh
 git clone {{repository}}

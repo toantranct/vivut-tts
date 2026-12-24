@@ -65,7 +65,7 @@ Time until the first audio, in milliseconds:
 
 {{github:first}}
 
-To measure on your own machine, install [uv](https://docs.astral.sh/uv/) and run these commands. The program downloads about 500 MB of models.
+To measure on your own machine, install [uv](https://docs.astral.sh/uv/) and run these commands. The program downloads about 1 GB of models.
 
 ```sh
 git clone {{repository}}

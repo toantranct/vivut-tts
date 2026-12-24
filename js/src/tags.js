@@ -4,12 +4,14 @@
  * the next mood or to the end of the paragraph, and [bình thường] ends it. [nghỉ 2s], [nghỉ 300ms] and
  * [nghỉ] are silence at just this place, and so is [pause 2s].
  */
+import { HTML_NAMES, withoutHtml } from './text/html.js';
 
 export const NEUTRAL = 'binh_thuong';
 const SPELLED = ['vui', 'ân cần', 'buồn', 'ngạc nhiên', 'gấp', 'bực', 'bình thường', 'cười', 'cười nhẹ', 'cười to',
   'thở dài', 'hắng giọng', 'hít thở', 'ừm', 'à', 'ờ'];
 const LABELS = Object.fromEntries(SPELLED.map((tag) => [slug(tag), tag]));
 
+const TAG = /\[([^[\]\n]{1,30})\](?!\()/g; // "[...](" is the text of a link
 // While a text is prepared, a private character stands for each tag. That of a pause tells how long it is.
 const FIRST = 0xe000, FIRST_PAUSE = 0xe100, MARK = /([\ue000-\uf8ff])/;
 const USUAL_PAUSE = 0.8, LONGEST_PAUSE = 10; // seconds; what is longer is cut
@@ -74,7 +76,7 @@ export class Tags {
   /** The text with a private character for every tag. One that is not finished is left out. */
   mark(text) {
     return text.replace(/[\ue000-\uf8ff\u{f0000}-\u{10ffff}]/gu, '')
-      .replace(/\[([^[\]\n]{1,30})\](?!\()/g, (_, tag) => {
+      .replace(TAG, (_, tag) => {
         const seconds = pauseOf(tag), name = this.known(tag);
         if (seconds !== undefined) return String.fromCharCode(FIRST_PAUSE + Math.round(100 * seconds));
         return name ? String.fromCharCode(FIRST + this.names.indexOf(name)) : ' ';
@@ -131,6 +133,35 @@ export class Tags {
   }
 }
 
+/** All tags that a voice can know. */
+const ALL = new Tags([NEUTRAL, 'vui', 'an_can', 'buon', 'ngac_nhien', 'gap', 'buc'], ['cuoi', 'tho_dai', 'hang_giong', 'hit_tho']);
+
+/**
+ * Whether a text has tags without any doubt: "[GẤP] Cần bán nhà" is a title, "[a]" an item. A sound or a pause may
+ * begin with a capital, as phones write it, and what tells seconds is no title.
+ */
+export function hasTags(text) {
+  return Array.from(text.matchAll(TAG)).some(([, tag]) => {
+    const name = ALL.known(tag), small = (word) => word === word.toLowerCase();
+    if (pauseOf(tag) !== undefined || ALL.sounds.includes(name)) return small(tag.slice(1)) || /\p{Nd}/u.test(tag);
+    return Boolean(name) && small(tag);
+  });
+}
+
+/** The text with a space between two tags: "[nghỉ 1s][cười]" could be a link. */
+export const apart = (text) => text.replace(/\[([^[\]\n]{1,30})\](?=\[)/g, (tag, name) => (pauseOf(name) !== undefined || ALL.known(name) ? `${tag} ` : tag));
+
+/** The text without the tags that are heard and not read, for a voice that knows all of them. */
+export const withoutTags = (text) => (hasTags(text) ? dropMarks(ALL.mark(text)) : text);
+
+// The end of a text that is still being written, as long as nobody knows what it will be: a tag, which is the text of a
+// link if "(" follows, or HTML: the beginning of a name, or a name that is known and then attributes.
+const BEGUN = `</?(?:[a-zA-Z][a-zA-Z0-9]{0,11}|(?:${HTML_NAMES})(?:\\s+(?:[a-zA-Z:-]*\\s*|[a-zA-Z:-]+\\s*=[^<>\\n]{0,200})|\\s*/))?`;
+const UNSURE = new RegExp(`(?:\\[[^[\\]\\n]{1,30}\\]|${BEGUN})$`), HALF = new RegExp(`(?:\\[[^[\\]\\n]{0,30}\\]?|${BEGUN}|(?:https?://|www\\.)\\S*)$`);
+
+/** The text without such an end. If it comes no further for now (`late`), also without what makes no sense on its own. */
+export const withoutEnd = (text, late = false) => text.replace(late ? HALF : UNSURE, '');
+
 const LETTER = '[\\p{L}\\p{N}_]';
 const ITEM = '(?:#{1,6}\\s+|>\\s*|[-*+•–]\\s+|\\d{1,3}[.)]\\s+|\\d\\ufe0f?\\u20e3\\s*)+'; // how one of a list begins
 const TAGS = ' *[\\ue000-\\uf8ff][\\ue000-\\uf8ff ]*';
@@ -139,27 +170,31 @@ const MARKDOWN = [
   ['^[ \\t]*(```|~~~)[^\\n`]*$[^]*?(?:^[ \\t]*\\1[^\\n]*$|(?![^]))', 'gmu', ''], // code, also before it ends
   ['^[ \\t|:*_=\\-]+$', 'gmu', ''], // rules, also those of tables
   ['\\]\\([^)\\s]*\\)?|!?\\[|\\]', 'gu', ''],
+  withoutHtml,
   ['(?:https?://|www\\.)\\S*[^\\s.,;:!?)]', 'gu', ''],
   [`^[^\\S\\n]*${ITEM}`, 'gmu', '\n'],
   ['(\\d) ?\\* ?(?=\\d)', 'gu', '$1 x '],
   ['\\*+|`+|~~|~(?!\\d)', 'gu', ''],
   [`(^|[^\\p{L}\\p{N}_])_+|(?<!_)_+(?!${LETTER})`, 'gmu', '$1'],
   ['\\|', 'gu', ','],
-].map(([pattern, flags, by]) => [new RegExp(pattern, flags), by]);
+].map((rule) => {
+  if (typeof rule === 'function') return rule;
+  const pattern = new RegExp(rule[0], rule[1]);
+  return (text) => text.replace(pattern, rule[2]);
+});
 const ONLY_TAGS = new RegExp(`^(${TAGS})\\n+`, 'gm');
 
 /**
- * A text with marks, without emoji, needless spaces and, if wanted, Markdown, code blocks and links. An
+ * A text with marks, without emoji, needless spaces and, if wanted, Markdown, HTML, code blocks and links. An
  * empty line separates paragraphs, and every item of a list is a paragraph.
  */
 export function plain(text, markdown) {
   text = text.normalize('NFC').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n'); // many empty lines would be slow
-  if (markdown) for (const [pattern, by] of MARKDOWN) text = text.replace(pattern, by);
+  if (markdown) for (const rule of MARKDOWN) text = rule(text);
   return text
     .replace(/[^\x00-\u024f\u1e00-\u1eff]/gu, (c) => (/[\p{So}\p{Sk}\p{Me}\p{Cf}\p{Cs}\ufe00-\ufe0f]/u.test(c) ? '' : c))
     .replace(/[^\S\n]+/g, ' ')
-    .replace(/ (?=[,.!?;:…\n])/g, '')
-    .replace(/\n /g, '\n')
+    .replace(/ (?=[,.!?;…\n]|:(?!\S)(?!(?<=\d :) \d))|(?<=\n) /g, '') // but "48 : 6" is a division, and ":D" a face
     // a line break inside a sentence, as in text from an e-mail
     .replace(/([^\n]{40})\n(?=([\p{L}\p{N}_]))/gu, (_, line, next) => line + (next !== next.toUpperCase() ? ' ' : '\n'))
     .replace(ONLY_TAGS, '$1 ') // they are for what follows

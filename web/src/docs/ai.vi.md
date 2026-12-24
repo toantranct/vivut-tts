@@ -132,7 +132,7 @@ Liên kết trong [bảng cài đặt](#install) cài plugin gồm MCP server v�
 
 ### Claude Desktop {#claude-desktop}
 
-Nếu tệp `vivut.mcpb` không tự mở, vào **Settings > Desktop app > Extensions > Manage > Advanced settings**, chọn **Install Extension…** rồi chọn tệp. Tệp này không tự cập nhật. Để dùng phiên bản mới, tải và cài lại.
+Nếu tệp `vivut.mcpb` không tự mở, vào **Settings > Desktop app > Extensions > Manage > Advanced settings**, chọn **Install Extension…** rồi chọn tệp.
 
 ### Gemini CLI {#gemini}
 
@@ -141,6 +141,18 @@ Nếu tệp `vivut.mcpb` không tự mở, vào **Settings > Desktop app > Exten
 ### Trợ lý khác {#other}
 
 Phần lớn trợ lý hỗ trợ MCP nhận cấu hình dạng `mcpServers` như của [Cursor](#cursor).
+
+## Cập nhật {#update}
+
+| Cách cài | Cách cập nhật |
+|---|---|
+| `npx -y vivut mcp` | Tự dùng phiên bản mới nhất |
+| `npm install -g vivut` | `npm install -g vivut@latest` |
+| Plugin của Claude Code | `claude plugin update vivut@vivut`, sau đó khởi động lại Claude Code |
+| Plugin của Codex | `codex plugin marketplace upgrade vivut` |
+| Plugin của VS Code | Chạy **Chat: Update Plugins** trong Command Palette |
+| Tệp `vivut.mcpb` của Claude Desktop | Tải và cài lại |
+| `npx skills add` | `npx skills update vivut-vietnamese-tts` |
 
 ## Không nghe thấy âm thanh {#no-sound}
 

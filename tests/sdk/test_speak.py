@@ -105,6 +105,7 @@ def test_markdown_of_a_language_model_is_not_read(tts):
     ("[Cười] Thôi", "thôi.", "Thôi"), ("Chờ [nghỉ 1s] nhé", "chờ nhé.", "Chờ nhé"), ("Giá < 5 triệu", "giá nhỏ hơn năm triệu.", "Giá < 5 triệu"),
     ("48 : 6 = 8", "bốn mươi tám chia sáu bằng tám.", "48 : 6 = 8"), ("Vui ghê :D", "vui ghê.", "Vui ghê :D"), ("Gồm : phở", "gồm, phở.", "Gồm : phở"),
     ("x<y và y>z", "ích nhỏ hơn y và y lớn hơn dét.", "x<y và y>z"), ('Xem <a href="a.vn">đây</a>', "xem đây.", "Xem đây"),
+    ("Gửi <lan@vivut.org> nhé", "gửi lan a còng vi vút chấm org nhé.", "Gửi lan@vivut.org nhé"), ("<A href='x.vn'>Đây</A> nhé", "đây nhé.", "Đây nhé"),
     ("Chọn <A> hay 5 < 6", "chọn nhỏ hơn a lớn hơn hay năm nhỏ hơn sáu.", "Chọn <A> hay 5 < 6"),
     ("- Phở\n- Bún <br> chả", "phở.\nbún chả.", "Phở Bún chả"), ("Xem [ở đây](https://a.vn) nhé", "xem ở đây nhé.", "Xem ở đây nhé"),
 ])
