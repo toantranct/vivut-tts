@@ -1,6 +1,6 @@
 {
   "name": "vivut",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "ViVút: Vietnamese text to speech that runs in the browser, in Node, Deno, Bun and workers. 1.3 MB in a page, no dependencies, faster than real time, speaks while a language model is still writing.",
   "keywords": [
     "text-to-speech",

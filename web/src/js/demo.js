@@ -1,34 +1,38 @@
-/** The first screen: a sentence, a voice, one button, and the melody of the voice while it speaks. */
+/** The player: a text, a voice, one button, and the melody of the voice while it speaks. */
 import { Score } from './score.js';
 import * as speeds from './speed.js';
-import { load, loadWhenIdle, onState, say, state, tooOld, wav } from './voice.js';
+import { file, load, loadWhenIdle, onState, say, state, tooOld, wav } from './voice.js';
 
 const $ = (selector) => document.querySelector(selector);
-const form = $('#demo'), text = $('#text'), button = $('#speak'), readout = $('#readout'), save = $('#save');
+const form = $('#demo'), text = $('#text'), button = $('#speak'), readout = $('#readout'), save = $('#save'), count = $('#count'), clear = $('#clear');
 const score = new Score($('#score'));
 const number = (x, digits = 0) => x.toLocaleString(document.documentElement.lang, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 const long = (ms) => (ms < 995 ? `${number(ms)} ms` : `${number(ms / 1000, 1)} ${readout.dataset.seconds}`);
 const fill = (name, values) => readout.dataset[name].replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
-let speech = null, sound = [], spoken = '';
+let speech = null, sound = [], spoken = '', heard = '', saving = false; // `heard`: what `sound` is, once it is complete
 
 score.load(JSON.parse($('#first-melody').textContent));
 
-/** The text in letters as large as there is room for. */
+/** The text in letters as large as there is room for, and how long it is. */
 function fit() {
-  const { length } = text.value;
-  form.dataset.size = length <= 90 ? 'l' : length <= 240 ? 'm' : 's';
+  const { value: { length }, maxLength } = text;
+  form.dataset.size = length <= 180 ? 'l' : length <= 420 ? 'm' : 's';
   text.parentNode.dataset.value = `${text.value} `; // its copy gives the field its height
+  count.textContent = `${number(length)} / ${number(maxLength)}`;
+  count.toggleAttribute('data-near', length > maxLength * 0.9);
+  clear.hidden = !length;
 }
 
 function options() {
   const data = new FormData(form);
   return { voice: data.get('voice'), mood: data.get('mood') || undefined, speed: Number(data.get('speed')) };
 }
+const key = (value, chosen) => JSON.stringify([value, chosen]);
 
 function show() {
-  const busy = Boolean(speech), waiting = busy && !state.ready;
-  button.dataset.state = waiting ? 'loading' : busy ? 'speaking' : 'idle';
+  const busy = Boolean(speech), waiting = (busy || saving) && !state.ready;
+  button.dataset.state = busy && waiting ? 'loading' : busy ? 'speaking' : 'idle';
   button.querySelector('span').textContent = button.dataset[button.dataset.state];
   button.style.setProperty('--loaded', state.total ? state.loaded / state.total : 0);
   if (waiting) readout.textContent = fill('load', { loaded: number(state.loaded / 1e6, 1), total: number(state.total / 1e6, 1) });
@@ -42,9 +46,9 @@ function speak() {
   score.reset();
   sound = [];
   spoken = value;
-  save.hidden = true;
+  heard = '';
   let begin = '';
-  const mine = (speech = say(value, options(), {
+  const chosen = options(), mine = (speech = say(value, chosen, {
     first(numbers) {
       begin = numbers.waited ? fill('loaded', { load: long(numbers.load), first: long(numbers.first) }) : fill('first', { first: long(numbers.first) });
       readout.textContent = begin;
@@ -73,8 +77,8 @@ function speak() {
       if (!numbers.compute) return;
       const times = number((numbers.seconds * 1000) / numbers.compute);
       readout.textContent = `${begin} ${fill('done', { seconds: number(numbers.seconds, 1), compute: long(numbers.compute), times })}`;
-      save.hidden = false;
-      if (!speech) speeds.measure(text.defaultValue);
+      if (!numbers.stopped) heard = key(value, chosen);
+      if (!speech && !saving) speeds.measure(text.defaultValue);
     },
   }));
   score.now = -1;
@@ -126,10 +130,39 @@ for (const example of form.querySelectorAll('[data-text]')) {
   });
 }
 
-save.addEventListener('click', () => {
-  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(wav(sound)), download: 'giong-doc.wav' });
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+clear.addEventListener('click', () => {
+  speech?.stop();
+  text.value = '';
+  text.dispatchEvent(new Event('input'));
+  text.focus();
+});
+
+/** "Xin chào, mình là ViVút. Hẹn bạn" -> "xin-chao-minh-la-vivut-hen.wav" */
+const nameOf = (value) => `${value.replace(/\[[^\]]*\]/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase().match(/[a-z0-9]+/g)?.slice(0, 6).join('-').slice(0, 48) ?? 'vivut'}.wav`;
+
+save.addEventListener('click', async () => {
+  const value = text.value.trim(), chosen = options();
+  if (saving) return;
+  if (!value) return text.focus();
+  const busy = (now) => {
+    saving = now;
+    save.toggleAttribute('aria-disabled', now);
+    save.querySelector('span').textContent = now ? save.dataset.busy : save.dataset.idle;
+    show();
+  };
+  speeds.cancel();
+  busy(true);
+  try {
+    // What has just been heard is the file already.
+    const href = URL.createObjectURL(heard === key(value, chosen) ? wav(sound) : await file(value, chosen));
+    Object.assign(document.createElement('a'), { href, download: nameOf(value) }).click();
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
+    if (!speech) readout.textContent = fill('saved', { name: nameOf(value) });
+  } catch (error) {
+    console.error(error);
+    readout.textContent = readout.dataset.failed;
+  }
+  busy(false);
 });
 
 fit();

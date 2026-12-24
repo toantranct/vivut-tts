@@ -3,11 +3,11 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 
 const WORDS = {
   vi: { skip: 'Tới nội dung', docs: 'Tài liệu', short: 'Tài liệu', measured: 'Kết quả đo', source: 'Mã nguồn trên GitHub', main: 'Điều hướng chính', foot: 'Cuối trang', other: 'English', otherLang: 'en',
-    install: 'Cài đặt', examples: 'Ví dụ', assistants: 'Trợ lý AI', compare: 'So sánh', licence: 'Giấy phép và ghi công', limits: 'Câu hỏi thường gặp',
+    install: 'Cài đặt', assistants: 'Trợ lý AI', compare: 'So sánh', licence: 'Giấy phép và ghi công', limits: 'Câu hỏi thường gặp',
     nothing: 'Trang này đếm lượt truy cập bằng Cloudflare Web Analytics, không dùng cookie. Văn bản bạn nhập không rời khỏi trình duyệt.', about: 'Mã nguồn mở theo giấy phép Apache 2.0.',
     contact: 'Liên hệ', weakness: 'Báo lỗ hổng bảo mật' },
   en: { skip: 'Skip to content', docs: 'Documentation', short: 'Docs', measured: 'Measurements', source: 'Source code on GitHub', main: 'Main', foot: 'Footer', other: 'Tiếng Việt', otherLang: 'vi',
-    install: 'Install', examples: 'Examples', assistants: 'AI assistants', compare: 'Benchmarks', licence: 'Licence and credits', limits: 'FAQ',
+    install: 'Install', assistants: 'AI assistants', compare: 'Benchmarks', licence: 'Licence and credits', limits: 'FAQ',
     nothing: 'This site counts visits with Cloudflare Web Analytics, without cookies. The text you enter does not leave your browser.', about: 'Open source under the Apache 2.0 licence.',
     contact: 'Contact', weakness: 'Report a vulnerability' },
 };
@@ -55,8 +55,8 @@ ${missing ? '<meta name="robots" content="noindex">' : `<meta name="description"
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">`}
-<meta name="theme-color" content="#f8fafd" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d142c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0d1117">
+<meta name="color-scheme" content="dark">
 <link rel="preload" href="${site.assets}/fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${site.assets}/fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${site.assets}/css/site.css">${kind === 'docs' ? `\n<link rel="stylesheet" href="${site.assets}/css/docs.css">` : ''}
@@ -74,7 +74,6 @@ ${structured ? `<script type="application/ld+json">${JSON.stringify(structured).
   <a class="brand" href="${home}"${here('/')}>${logo(30)}</a>
   <nav aria-label="${t.main}">
     ${kind === 'home' ? `<a class="wide" href="#install">${t.install}</a>
-    <a class="wide" href="#examples">${t.examples}</a>
     <a class="wide" href="#assistants">${t.assistants}</a>
     <a class="wide" href="#measured">${t.compare}</a>` : ''}
     <a href="${home}docs/"${kind === 'docs' && path !== '/docs/measurements/' ? ' aria-current="true"' : ''}>${t.short}</a>

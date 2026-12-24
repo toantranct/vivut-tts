@@ -59,6 +59,9 @@ export function wav(chunks) {
   return new library.Audio(samples, RATE).toWav();
 }
 
+/** The same for a text that nobody has listened to: the sound is that of `say`. */
+export const file = async (text, options) => (await (await load()).speak(text, options)).toWav();
+
 const PATIENCE = 4000; // milliseconds without a sound after which something is wrong
 const REST = 10000; // milliseconds after which the loudspeaker is switched off: an open one costs a phone its battery
 let context = null, current = null, resting = 0;

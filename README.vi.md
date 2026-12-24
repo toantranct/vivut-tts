@@ -58,6 +58,15 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 - Thẻ trong văn bản cho tiếng cười, tiếng thở dài và khoảng nghỉ: `[cười]`, `[thở dài]`, `[nghỉ 2s]`.
 - Thời điểm bắt đầu và kết thúc của từng từ, phụ đề `.srt` và `.vtt`.
 
+## Dùng để làm gì
+
+- Chatbot, trợ lý ảo và tổng đài trả lời bằng giọng nói
+- Loa báo đơn hàng, báo chuyển khoản, gọi số thứ tự
+- Lồng tiếng cho video, bài giảng, sách nói
+- Đọc báo và tài liệu cho người lớn tuổi, người khiếm thị
+- Nút "Nghe" cho trang web và blog, chạy trên máy của người đọc
+- Để trợ lý AI như Claude Code, Codex đọc kết quả thành tiếng
+
 ## Kết quả đo
 
 Đo ngày 24/12/2026. Tốc độ và độ trễ: một luồng CPU của máy `ubuntu-latest` trên GitHub (AMD EPYC 9V74), mọi hệ thống đọc luân phiên 12 câu. Hai cột cuối là tỷ lệ âm tiết bị Whisper large-v3 nhận sai trong 60 câu mà ViVút chưa từng học, khi yên tĩnh và khi có tiếng ồn to bằng giọng đọc; ViVút đọc bằng cả bốn giọng. Tỷ lệ càng thấp, giọng đọc càng rõ.
@@ -72,6 +81,7 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 
 - Độ trễ: ViVút, sanoTTS vi-nano và VieNeu-TTS được đo khi phát trực tiếp, tức là đến đoạn âm thanh đầu tiên. tiny-voca-vi và Piper không phát được từng phần trong một câu, nên là thời gian tạo cả câu.
 - Trong một lượt đo sớm hơn cùng ngày trên các máy Windows, macOS và ARM của GitHub, ViVút đứng thứ nhất hoặc thứ hai trong bảng về tốc độ, tuỳ máy.
+- Gói JavaScript trong trình duyệt: ×195 với Chrome 159 và ×199 với Firefox 162 trên máy Linux của GitHub, ×219 với Chrome trên điện thoại vivo X200 Pro mini (nút đo tốc độ trên vivut.org, lần nhanh nhất trong 6 lần).
 - Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1 và VieNeu-TTS v3 Turbo int8 nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
 - Hai model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.
 - Bảng này không cho biết giọng đọc có tự nhiên hay không. Trong bài nghe thử đầu tiên, một thành viên của dự án so ViVút với VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện: VieNeu-TTS được chọn 4 lần, ngang nhau 2 lần, ViVút được chọn 0 lần.
@@ -107,17 +117,18 @@ Cập nhật ngày 24/12/2026. Đề xuất tính năng: [mở issue](../../issu
 - [x] Tiếng cười, tiếng thở dài, khoảng nghỉ, thời điểm của từng từ và phụ đề
 - [x] MCP server, skill và plugin cho trợ lý AI
 - [x] Kiểm tra tự động trên Windows, Linux, macOS và trên Chrome, Firefox, Safari
+- [x] Thử trên điện thoại Android bằng Chrome
 - [x] So sánh tốc độ với chín model khác, chạy lại được bằng GitHub Actions
+- [x] Phát hành 1.0 trên PyPI và npm, mở trang vivut.org
 - [x] Gói JavaScript nhanh gấp 1,7 lần bản đầu
 
 **Đang làm**
 
-- [ ] Phát hành 1.0 trên PyPI và npm, mở trang vivut.org
 - [ ] Giọng đọc tự nhiên hơn, với nhịp điệu và ngữ điệu gần giọng người hơn
 - [ ] Model 8 bit, 1,6 MB thay vì 3,8 MB
 - [ ] Cảm xúc mà người nghe nhận ra được
 - [ ] Tạo giọng mới từ một đoạn ghi âm, khi chủ giọng đồng ý
-- [ ] Thử trên iPhone và điện thoại Android
+- [ ] Thử trên iPhone
 
 **Dự kiến**
 

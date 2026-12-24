@@ -34,7 +34,7 @@ Không. Âm thanh được tạo trên máy đang chạy ViVút: máy tính củ
 
 ## Có chạy được trên điện thoại không? {#phones}
 
-Trình duyệt trên điện thoại từ khoảng năm 2023 có đủ tính năng cần thiết, nhưng ViVút chưa được thử trên điện thoại thật. Trang [Yêu cầu hệ thống](/docs/devices/) có nút đo tốc độ trên thiết bị đang dùng. Bạn có thể gửi kết quả đo và lỗi tại [GitHub Issues]({{repository}}/issues).
+Trình duyệt trên điện thoại từ khoảng năm 2023 có đủ tính năng cần thiết. Trên vivo X200 Pro mini bằng Chrome, ViVút nhanh gấp 219 lần thời gian thực (nút đo tốc độ, lần nhanh nhất trong 6 lần, ngày 24/12/2026). iPhone chưa được thử. Trang [Yêu cầu hệ thống](/docs/devices/) có nút đo tốc độ trên thiết bị đang dùng. Bạn có thể gửi kết quả đo và lỗi tại [GitHub Issues]({{repository}}/issues).
 
 ## Vì sao lần phát đầu tiên chậm hơn? {#first-time}
 

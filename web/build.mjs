@@ -58,7 +58,6 @@ for (const folder of ['js', 'css', 'img']) {
   if (existsSync(join(SRC, folder))) for (const file of files(join(SRC, folder))) assets.set(`${folder}/${file}`, readFileSync(join(SRC, folder, file)));
 }
 const brand = join(ROOT, '../brand');
-assets.set('css/tokens.css', readFileSync(join(brand, 'tokens.css')));
 assets.set('css/fonts.css', read(brand, 'fonts/fonts.css').replaceAll('url("', 'url("../fonts/'));
 for (const file of files(join(brand, 'fonts'))) if (file.endsWith('.woff2')) assets.set(`fonts/${file}`, readFileSync(join(brand, 'fonts', file)));
 // One style sheet instead of four requests.
@@ -143,7 +142,7 @@ for (const lang of LANGUAGES) {
     title: pick('[[Chuyển văn bản tiếng Việt thành giọng nói | ViVút||Open-source Vietnamese text to speech | ViVút]]', lang),
     description: pick('[[ViVút chuyển văn bản tiếng Việt thành giọng nói ngay trên máy bạn. Nghe thử trong trình duyệt, cài gói Python, JavaScript hoặc chạy máy chủ REST.||ViVút is an open-source Vietnamese text-to-speech model. Try it in your browser, install the Python or JavaScript package, or run a local REST server.]]', lang),
     body: spoken(pick(home, lang), lang)
-      .replace('{{facts}}', () => facts(data.benchmark, lang))
+      .replace('{{facts}}', () => facts(data.benchmark, data.browsers, lang))
       .replace('{{browsers}}', () => browsers(data.browsers, lang))
       .replace('{{speed}}', () => speed(data.benchmark, lang))
       .replace('{{map}}', () => map(data.benchmark, lang))
@@ -206,7 +205,7 @@ for (const file of ['favicon.svg', 'favicon.ico', 'apple-touch-icon.png', 'icon-
   write(`/${file}`, readFileSync(join(brand, file)));
 }
 write('/site.webmanifest', JSON.stringify({
-  name: config.name, short_name: config.name, lang: 'vi', start_url: '/', display: 'standalone', background_color: '#f8fafd', theme_color: '#f8fafd',
+  name: config.name, short_name: config.name, lang: 'vi', start_url: '/', display: 'standalone', background_color: '#0d1117', theme_color: '#0d1117',
   description: 'Giọng đọc tiếng Việt chạy ngay trên máy của bạn',
   icons: [
     { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },

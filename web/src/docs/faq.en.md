@@ -35,7 +35,7 @@ No. The audio is created on the machine that runs ViVút: your computer, the bro
 
 ## Does it run on phones? {#phones}
 
-Phone browsers since about 2023 have the features that ViVút needs, but it has not been tried on a real phone yet. The page [System requirements](/docs/devices/) has a button that measures the speed on the device in use. You can send your result and any errors to [GitHub Issues]({{repository}}/issues).
+Phone browsers since about 2023 have the features that ViVút needs. On a vivo X200 Pro mini with Chrome, ViVút is 219 times faster than real time (the button that measures the speed, fastest of six runs, 24 December 2026). It has not been tried on an iPhone yet. The page [System requirements](/docs/devices/) has a button that measures the speed on the device in use. You can send your result and any errors to [GitHub Issues]({{repository}}/issues).
 
 ## Why is the first playback slower? {#first-time}
 

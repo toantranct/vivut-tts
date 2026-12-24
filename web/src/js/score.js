@@ -1,6 +1,7 @@
 /**
  * The melody of a voice as brush strokes with the words under them, like lyrics under notes.
- * All that is known is there at once in pale ink; what has been spoken gets its colour.
+ * All that is known is there at once in grey; what has been spoken gets its colour, and a dot as large
+ * as the voice is loud goes along its line.
  *
  *     const score = new Score(canvas);
  *     score.add(samples, words);    // sound at 24 kHz, and [{ text, start, end }] in seconds if known
@@ -80,7 +81,6 @@ export class Score {
     this.now = -1;
     this.reset();
     new ResizeObserver(() => this.resize()).observe(canvas);
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this.resize());
     document.fonts?.ready.then(() => this.resize());
   }
 
@@ -101,7 +101,7 @@ export class Score {
     for (const { text, start } of words) this.stand({ text, start });
   }
 
-  /** What earlier calls of `add` have led to, as values that were measured before. All is in colour. */
+  /** What earlier calls of `add` have led to, as values that were measured before: a picture at rest, all in grey. */
   load({ pitch, level, words, seconds }) {
     this.reset();
     this.phraseLength = seconds;
@@ -162,7 +162,7 @@ export class Score {
     canvas.width = Math.round(this.width * scale);
     canvas.height = Math.round(this.height * scale);
     this.context.setTransform(scale, 0, 0, scale, 0, 0);
-    this.colours = { voice: value('--voice'), later: value('--control'), ink: value('--ink'), soft: value('--ink-faint') };
+    this.colours = { voice: value('--voice'), ink: value('--ink'), said: value('--ink-soft'), soft: value('--ink-faint') };
     this.size = parseFloat(style.fontSize);
     this.font = `${this.size}px ${style.fontFamily}`;
     // The canvas fills the text column. Fit the opening phrase on wide screens
@@ -182,7 +182,7 @@ export class Score {
   /** How far the picture is moved, so that the voice stays in it. */
   place() {
     const room = this.width, all = this.seconds * this.speed, at = Math.max(this.now, 0) * this.speed;
-    if (all <= room || this.rest) return 0;
+    if (all <= room + this.size || this.rest) return 0;
     if (this.still.matches) return Math.min(all - room, Math.floor(at / (room * 0.85)) * room * 0.85);
     return between(at - room * 0.45, 0, all - room);
   }
@@ -192,7 +192,7 @@ export class Score {
     if (!width) return;
     const x = (seconds) => seconds * speed, top = size * 0.6, bottom = height - size * 2.4;
     const toY = (y) => top + ((HIGH - between(y - this.usual, LOW, HIGH)) / (HIGH - LOW)) * (bottom - top);
-    const left = -this.place(), voice = this.rest ? width : now < 0 ? 0 : left + x(now);
+    const left = -this.place(), voice = this.rest || now < 0 ? 0 : left + x(now);
     c.clearRect(0, 0, width, height);
 
     const ends = ({ from, y }) => left + x((from + y.length) * STEP + 0.05);
@@ -211,20 +211,30 @@ export class Score {
         const stroke = this.strokes[i], begin = left + x(stroke.from * STEP);
         if (begin > to) break;
         c.globalAlpha = alpha * seen(begin, ends(stroke), more);
-        c.fill((stroke.path ??= new Path2D(outline(stroke, { x, toY, thick: size * 0.75 }))));
+        c.fill((stroke.path ??= new Path2D(outline(stroke, { x, toY, thick: size * 0.6 }))));
       }
       c.restore();
     };
     paint(0, Math.min(voice, width), colours.voice, 1);
-    paint(Math.max(voice, 0), width, colours.later, 0.32);
+    paint(Math.max(voice, 0), width, colours.voice, 0.34);
+    if (!this.rest && now > 0 && now < this.seconds && !this.still.matches) {
+      const at = Math.round((now - BEFORE) / STEP), stroke = this.strokes[firstOf(this.strokes, ({ from, y }) => from + y.length > at)];
+      if (stroke && at >= stroke.from) {
+        c.fillStyle = colours.ink;
+        c.beginPath();
+        c.arc(voice, toY(stroke.y[at - stroke.from]), size * (0.16 + 0.3 * stroke.level[at - stroke.from]), 0, 7);
+        c.fill();
+      }
+    }
 
     c.font = this.font;
+    if (this.rest) return; // the text stands in the field above
     for (let i = firstOf(this.words, (word) => left + word.at + word.wide > 0); i < this.words.length; i++) {
-      const { text, start, wide } = this.words[i], at = left + this.words[i].at;
+      const { text, start, wide } = this.words[i], at = left + this.words[i].at, next = this.words[i + 1]?.start ?? Infinity;
       if (at > width) break;
       c.globalAlpha = seen(at, at + wide, true);
       if (!c.globalAlpha) continue;
-      c.fillStyle = now >= start || this.rest ? colours.ink : colours.soft;
+      c.fillStyle = now < start ? colours.soft : now < next && now < this.seconds ? colours.ink : colours.said;
       c.fillText(text, at, height - size * 0.5);
     }
     c.globalAlpha = 1;

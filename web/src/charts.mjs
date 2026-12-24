@@ -41,34 +41,30 @@ function more(systems, id, lang, explanation, open = false) {
   return `<details class="more"${open ? ' open' : ''}><summary aria-controls="${id}"><span>${show}</span><span>${hide}</span></summary><p>${explanation}</p></details>`;
 }
 
-/** The overview below the demo. */
-export function facts(data, lang) {
-  const s = main(data), web = data.systems.find(({ id }) => id === 'vivut-js');
-  const speed = times(s.times_real_time, lang), first = long(s.first_sound_ms, lang), size = megabytes(s.files_mb, lang);
-  const work = long(s.rtf * 1000, lang), download = megabytes(web.files_mb, lang);
-  const list = {
-    vi: [
-      [speed, 'Tốc độ so với thời gian thực', `${work} để tạo một giây âm thanh`],
-      [first, 'Độ trễ', 'Đến phần âm thanh đầu tiên'],
-      [size, 'Kích thước model', `Bản cho trình duyệt: ${download}`],
-      [`${data.threads} luồng`, 'CPU', 'Không cần GPU và kết nối mạng'],
-    ],
-    en: [
-      [speed, 'Speed relative to real time', `${work} per second of audio`],
-      [first, 'First audio', 'Time until the first chunk'],
-      [size, 'Model size', `In the browser: ${download}`],
-      [`${data.threads} thread${data.threads === 1 ? '' : 's'}`, 'CPU', 'No GPU or network needed'],
-    ],
+const BROWSERS = { chrome: 'Chrome', firefox: 'Firefox', safari: 'Safari' };
+const browser = (o) => `${BROWSERS[o.browser]} ${o.version.split('.')[0]}`;
+const list = (parts, lang) => new Intl.ListFormat(lang === 'vi' ? 'vi' : 'en-GB').format(parts);
+
+/** The four numbers below the player, and how they were measured. `inBrowsers` is src/data/browsers.json. */
+export function facts(data, inBrowsers, lang) {
+  const s = main(data), figures = [times(s.times_real_time, lang), long(s.first_sound_ms, lang), megabytes(s.files_mb, lang), { vi: '0\u00a0đồng', en: 'Free' }[lang]];
+  const labels = {
+    vi: ['Tốc độ so với thời gian thực', 'Độ trễ đến âm thanh đầu tiên', 'Dung lượng model', 'Miễn phí, kể cả khi dùng thương mại'],
+    en: ['Speed relative to real time', 'Until the first audio', 'Model size', 'Also for commercial use'],
   }[lang];
-  const how = `Python · ${data.cpu}${{ vi: ', máy ảo của GitHub', en: ', virtual machine of GitHub' }[lang]} · ${s.runtime} · ${date(data.date, lang)}`;
-  return `<dl class="facts">${list.map(([figure, label, more]) => `<div><dt>${label}</dt><dd><b>${figure.replace(' ', '&nbsp;')}</b><small>${more}</small></dd></div>`).join('\n')}</dl>
-<div class="how"><p>${how}</p><a href="#measured">${lang === 'vi' ? 'So sánh với hệ thống khác' : 'Compare with other systems'}</a></div>`;
+  const clicks = list(inBrowsers.map((o) => `${say(o.click / 1000, lang, 2)} ${{ vi: 'giây', en: 's' }[lang]} (${browser(o)})`), lang);
+  const how = {
+    vi: `Đo với gói Python, một luồng CPU ${data.cpu} trên máy ảo của GitHub, ${date(data.date, lang)}. Trong trình duyệt, từ lúc bấm đến khi có tiếng mất ${clicks}.`,
+    en: `Measured with the Python package on one thread of an ${data.cpu}, a virtual machine of GitHub, ${date(data.date, lang)}. In a browser, it takes ${clicks} from the click to the sound.`,
+  }[lang];
+  return `<dl class="facts">${figures.map((figure, i) => `<div><dt>${labels[i]}</dt><dd>${figure}</dd></div>`).join('\n')}</dl>
+<p class="how">${how} <a href="#measured">${{ vi: 'So sánh với hệ thống khác', en: 'Compare with other systems' }[lang]}</a></p>`;
 }
 
 /** How fast the voice is in real browsers, on machines of GitHub (src/data/browsers.json). Nothing, as long as nobody has measured. */
-export function browsers(list, lang) {
-  if (!list.length) return '';
-  const NAMES = { chrome: 'Chrome', firefox: 'Firefox', safari: 'Safari' }, days = [...new Set(list.map((o) => o.run))].map((run) => list.find((o) => o.run === run));
+export function browsers(all, lang) {
+  if (!all.length) return '';
+  const days = [...new Set(all.map((o) => o.run))].map((run) => all.find((o) => o.run === run));
   const title = { vi: 'Tốc độ trong trình duyệt', en: 'Speed in web browsers' }[lang];
   const about = {
     vi: 'Tốc độ so với thời gian thực, trung vị trên một luồng CPU, máy ảo của GitHub.',
@@ -76,7 +72,7 @@ export function browsers(list, lang) {
   }[lang];
   const log = (o) => `<a href="${o.run}">${{ vi: 'Nhật ký đo ngày', en: 'Log of' }[lang]} ${date(o.date, lang)}</a>`;
   return `<div class="browsers"><h3>${title}</h3>
-<dl>${list.map((o) => `<div><dt>${NAMES[o.browser]} ${o.version.split('.')[0]}</dt><dd><b>${times(1000 / o.work, lang)}</b>${o.cpu ? ` <small>${processor(o.cpu)}</small>` : ''}</dd></div>`).join('\n')}</dl>
+<dl>${all.map((o) => `<div><dt>${browser(o)}</dt><dd><b>${times(1000 / o.work, lang)}</b>${o.cpu ? ` <small>${processor(o.cpu)}</small>` : ''}</dd></div>`).join('\n')}</dl>
 <p class="aside">${about} ${days.map(log).join(', ')}</p></div>`;
 }
 

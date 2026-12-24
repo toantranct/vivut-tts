@@ -58,6 +58,15 @@ The REST API is compatible with the APIs of OpenAI, Google Cloud Text-to-Speech 
 - Tags in the text for laughter, sighs and pauses: `[cười]`, `[thở dài]`, `[nghỉ 2s]`.
 - The start and end of every word, and subtitles as `.srt` and `.vtt`.
 
+## What it is for
+
+- Chatbots, voice assistants and call centres that answer aloud
+- Loudspeakers that announce orders, payments and queue numbers
+- Voice-over for videos, lessons and audio books
+- Reading news and documents to older people and people with impaired sight
+- A "Listen" button for websites and blogs that runs on the reader's device
+- Letting AI assistants such as Claude Code or Codex read results aloud
+
 ## Measurements
 
 Measured on 24 December 2026. Speed and first audio: one CPU thread of a GitHub `ubuntu-latest` machine (AMD EPYC 9V74), all systems reading 12 sentences in turns. The last two columns are the share of syllables that Whisper large-v3 misrecognized in 60 sentences that ViVút never learned from, in quiet and with noise as loud as the voice; ViVút read them in all four voices. A lower share means a clearer voice.
@@ -72,6 +81,7 @@ Measured on 24 December 2026. Speed and first audio: one CPU thread of a GitHub 
 
 - First audio: ViVút, sanoTTS vi-nano and VieNeu-TTS were timed while they stream, so it is the first piece. tiny-voca-vi and Piper cannot stream inside a sentence, so it is the time for the whole sentence.
 - In an earlier run of the same day on the Windows, macOS and ARM machines of GitHub, ViVút was first or second of the table in speed, depending on the machine.
+- The JavaScript package in a browser: ×195 with Chrome 159 and ×199 with Firefox 162 on GitHub's Linux machine, ×219 with Chrome on a vivo X200 Pro mini phone (the button on vivut.org that measures the speed, fastest of six runs).
 - Compared sentence by sentence, the difference in clarity to tiny-voca-vi 0.2.1 and VieNeu-TTS v3 Turbo int8 is within the margin of error of at least one of the two recognition models (Whisper large-v3 and PhoWhisper).
 - Both recognition models also helped to sort the training data of ViVút, so the results may favour ViVút.
 - The table does not tell whether a voice sounds natural. In the first listening test, a member of the project compared ViVút with VieNeu-TTS v3 Turbo, the model that created its training data: VieNeu-TTS was chosen 4 times, 2 pairs were equal, and ViVút was chosen 0 times.
@@ -107,17 +117,18 @@ Updated on 24 December 2026. Suggest a feature: [open an issue](../../issues/new
 - [x] Laughs, sighs, pauses, word timestamps and subtitles
 - [x] MCP server, skill and plugin for AI assistants
 - [x] Automatic tests on Windows, Linux and macOS, and in Chrome, Firefox and Safari
+- [x] Tried on an Android phone with Chrome
 - [x] Speed comparison with nine other models that anybody can repeat with GitHub Actions
+- [x] Release 1.0 on PyPI and npm, open vivut.org
 - [x] JavaScript package 1.7 times as fast as the first version
 
 **In progress**
 
-- [ ] Release 1.0 on PyPI and npm, open vivut.org
 - [ ] A more natural voice, with rhythm and intonation closer to a person's
 - [ ] An 8-bit model of 1.6 MB instead of 3.8 MB
 - [ ] Moods that listeners recognize
 - [ ] New voices from a recording, with the consent of the speaker
-- [ ] Tests on iPhones and Android phones
+- [ ] Tests on iPhones
 
 **Planned**
 

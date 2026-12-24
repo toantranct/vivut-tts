@@ -8,7 +8,8 @@
   "run": "https://github.com/toantranct/vivut-tts/actions/runs/51534852808",
   "best": 4.293577981655648,
   "first": 2.2000000000116415,
-  "work": 5.136612021854742
+  "work": 5.136612021854742,
+  "click": 120.30000000000291
  },
  {
   "browser": "firefox",
@@ -19,6 +20,7 @@
   "run": "https://github.com/toantranct/vivut-tts/actions/runs/51534852808",
   "best": 4.036697247706422,
   "first": 2,
-  "work": 5.027322404371584
+  "work": 5.027322404371584,
+  "click": 140
  }
 ]

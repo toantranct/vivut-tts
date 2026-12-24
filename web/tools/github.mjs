@@ -31,7 +31,7 @@ for (const log of logs) {
   if (speed && name) {
     if (!machine && !run) throw new Error(`${log}: does not tell its run, give it with --run=ADDRESS`);
     const where = machine ? JSON.parse(machine) : { cpu: null, date: /\b\d{4}-\d\d-\d\d(?=T\d\d:)/.exec(text)[0], run };
-    const one = { browser: name.toLowerCase(), version, platform, ...where, ...JSON.parse(speed) };
+    const one = { browser: name.toLowerCase(), version, platform, ...where, ...JSON.parse(speed), click: JSON.parse(/ℹ say: (\{.*\})/.exec(text)[1]).sound }; // milliseconds from a click to the sound
     browsers.set(one);
     console.log(`${name} ${version} on ${one.cpu ?? 'an unknown processor'}: ${(1000 / one.work).toFixed(0)} times real time, first sound ${one.first.toFixed(1)} ms`);
   } else if (!found.length) throw new Error(`${log}: no numbers in it`);

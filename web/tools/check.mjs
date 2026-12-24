@@ -167,11 +167,22 @@ async function sentences() {
   }
 }
 
+/** Every text on every ground of src/css/tokens.css has 4.5:1, what is to be seen of a control 3:1 (WCAG AA). */
+function colours() {
+  const css = readFileSync(join(WEB, 'src/css/tokens.css'), 'utf8'), colour = (name) => new RegExp(`--${name}: #(\\w{6})`).exec(css)[1];
+  const light = (name) => [0, 2, 4].map((at) => parseInt(colour(name).slice(at, at + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)).reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => ((x, y) => (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))(light(a), light(b)), GROUNDS = ['paper', 'surface', 'hover', 'voice-soft'];
+  const pairs = [...['ink', 'ink-soft', 'ink-faint', 'voice', 'voice-strong'].flatMap((text) => GROUNDS.map((ground) => [text, ground, 4.5])), ...['control', 'focus'].flatMap((edge) => GROUNDS.map((ground) => [edge, ground, 3])),
+    ['on-voice', 'voice', 4.5], ['on-voice', 'voice-strong', 4.5]];
+  const weak = pairs.filter(([a, b, least]) => contrast(a, b) < least).map(([a, b, least]) => `${a} on ${b} ${contrast(a, b).toFixed(2)} < ${least}`);
+  say(weak.length ? 'WRONG' : 'fine', weak.length ? weak.join(', ') : `the contrast of ${pairs.length} pairs of colours, the least is ${Math.min(...pairs.map(([a, b]) => contrast(a, b))).toFixed(1)}`);
+}
+
 /** The commands and links for assistants on the first page are those of the page about them, in both languages. */
 function assistants() {
   for (const [folder, lang] of [['', 'vi'], ['en', 'en']]) {
     const home = readFileSync(join(SITE, folder, 'index.html'), 'utf8'), manual = readFileSync(join(SITE, folder, 'docs/ai/index.html'), 'utf8');
-    const text = (html) => html.replace(/<[^>]+>/g, ''), part = /<section class="helpers[^]*?<\/section>/.exec(home)[0] + /id="panel-ai"[^]*?(?=id="demo")/.exec(home)[0];
+    const text = (html) => html.replace(/<[^>]+>/g, ''), part = /<section class="helpers[^]*?<\/section>/.exec(home)[0] + /id="panel-ai"[^]*?(?=<\/section>)/.exec(home)[0];
     const wanted = [...[...part.matchAll(/<code>([^]*?)<\/code>/g)].flatMap((m) => text(m[1]).split('\n')), ...[...part.matchAll(/href="((?:cursor|https):[^"]*)"/g)].map((m) => m[1])];
     const missing = wanted.filter((one) => !(one.includes('://') ? manual : text(manual)).includes(one));
     say(missing.length || wanted.length < 7 ? 'WRONG' : 'fine', `the first page (${lang}) installs assistants as chapter 2 does`, missing.length ? `not there: ${missing.join(' | ')}` : `${wanted.length} commands and links`);
@@ -287,6 +298,7 @@ if (!only) {
   chapters();
   scores();
   letters();
+  colours();
   assistants();
   await names();
   await sentences();

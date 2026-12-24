@@ -24,7 +24,7 @@ import './text/tables.js';
 import './text/text.js';
 import './text/words.js';
 
-const VERSION = '1.0.0-rc.1'; // tools/version.mjs writes it
+const VERSION = '1.0.0'; // tools/version.mjs writes it
 const AHEAD = 20; // seconds of sound that are made before the listener needs them
 const QUIET = 1000; // milliseconds without a wish after which there is time to practise
 const speeches = new Map(); // id -> { speech, resume }

@@ -49,8 +49,8 @@ for (const code of document.querySelectorAll('.code pre code')) {
   if (box.matches('.terminal > :first-child')) subject = `${words.install} ${platform}`;
   else if (box.previousElementSibling?.matches('.terminal > p')) subject = `${words.install} ${box.previousElementSibling.textContent}`;
   else if (box.closest('dd')) subject = `${words.install} ${box.closest('dd').previousElementSibling.textContent}`;
+  else if (box.closest('.terminal')) subject = platform === 'REST API' ? (code.textContent.startsWith('curl') ? 'curl' : 'vivut serve') : `${words.code} ${platform}`;
   else if (box.closest('.build')) subject = box.parentNode.querySelector('h3').textContent;
-  else if (box.closest('.terminal') && platform === 'REST API') subject = code.textContent.startsWith('curl') ? 'curl' : 'vivut serve';
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'copy', title: `${words.copy} ${subject}` });
   button.setAttribute('aria-label', button.title);
   const label = document.createElement('span');
