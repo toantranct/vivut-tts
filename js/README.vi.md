@@ -84,7 +84,7 @@ for await (const chunk of tts.stream(stream)) send(chunk);   // Float32Array, 24
 
 | Nguồn | Truyền vào |
 |---|---|
-| OpenAI (Chat Completions, Responses), Anthropic, Gemini (Interactions, `generateContentStream`), Ollama, LangChain | Stream của thư viện |
+| OpenAI (Chat Completions, Responses), Anthropic, Gemini (Interactions, `generateContentStream`), Ollama, LangChain, LangGraph | Stream của thư viện |
 | Vercel AI SDK | Kết quả của `streamText`. Không truyền riêng `textStream`, vì `textStream` không báo lỗi |
 | Máy chủ của bạn | Kết quả của `fetch`: văn bản thường, server-sent events hoặc JSON Lines |
 | Nguồn khác | Mọi iterable trả về chuỗi |

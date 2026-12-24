@@ -38,7 +38,7 @@ Ollama, llama.cpp, vLLM và LM Studio có API tương thích với OpenAI:
 
 {{example:llm_local.py}}
 
-Gói Python nhận thêm stream của LangChain, LangGraph (`stream_mode="messages"`), LlamaIndex, Mistral, Cohere và Amazon Bedrock. Gói JavaScript nhận thêm stream của LangChain.
+Gói Python nhận thêm stream của LangChain, LangGraph (`stream_mode="messages"`), LlamaIndex, Mistral, Cohere và Amazon Bedrock. Gói JavaScript nhận thêm stream của LangChain và LangGraph (`streamMode: "messages"`).
 
 `stream` cũng nhận mọi iterable trả về chuỗi, ví dụ một generator:
 

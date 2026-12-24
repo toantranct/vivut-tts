@@ -30,7 +30,7 @@ Gói Python, gói JavaScript trong Node.js và máy chủ có sẵn model, khôn
 
 ## Văn bản có được gửi đi đâu không? {#privacy}
 
-Không. Âm thanh được tạo trên máy đang chạy ViVút: máy tính của bạn, trình duyệt của người dùng hoặc máy chủ của bạn. Trang vivut.org không dùng cookie và không theo dõi lượt truy cập.
+Không. Âm thanh được tạo trên máy đang chạy ViVút: máy tính của bạn, trình duyệt của người dùng hoặc máy chủ của bạn. Trang vivut.org đếm lượt truy cập bằng Cloudflare Web Analytics và không dùng cookie.
 
 ## Có chạy được trên điện thoại không? {#phones}
 

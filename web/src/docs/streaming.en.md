@@ -38,7 +38,7 @@ Ollama, llama.cpp, vLLM and LM Studio have an OpenAI-compatible API:
 
 {{example:llm_local.py}}
 
-The Python package also accepts the streams of LangChain, LangGraph (`stream_mode="messages"`), LlamaIndex, Mistral, Cohere and Amazon Bedrock. The JavaScript package also accepts the stream of LangChain.
+The Python package also accepts the streams of LangChain, LangGraph (`stream_mode="messages"`), LlamaIndex, Mistral, Cohere and Amazon Bedrock. The JavaScript package also accepts the streams of LangChain and LangGraph (`streamMode: "messages"`).
 
 `stream` also accepts any iterable of strings, for example a generator:
 

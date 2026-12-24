@@ -34,7 +34,12 @@ against the real packages. For the JavaScript examples of the language models it
 
 ## Going online
 
-The site is made for Cloudflare Pages. Nothing here deploys anything. To enter in the dashboard (Workers & Pages, Create, Pages, Connect to Git):
+The site is on Cloudflare Pages, project `vivut`. A new version, from a clean copy of `main`:
+
+    npm ci && npm run build
+    npx wrangler pages deploy dist/site --project-name vivut --branch main
+
+With a project that is connected to Git instead, enter in the dashboard (Workers & Pages, Create, Pages, Connect to Git):
 
 | Setting | Value |
 |---|---|
@@ -43,8 +48,8 @@ The site is made for Cloudflare Pages. Nothing here deploys anything. To enter i
 | Build output directory | `dist/site` |
 | Environment variable | `NODE_VERSION` = `22` |
 
-Then add the custom domain `vivut.org`, and a redirect from `www.vivut.org` to it. Leave these features of Cloudflare off, because they put scripts into the pages: Web Analytics,
-Rocket Loader, Email Address Obfuscation. The foot of every page promises that nobody is counted and nothing comes from elsewhere. The addresses `contact@` and `security@vivut.org`
+Then add the custom domain `vivut.org`, and a redirect from `www.vivut.org` to it. Visits are counted by Cloudflare Web Analytics, which puts its script into the pages by itself
+(the owner's decision, 24 December 2026); the policy in `src/_headers` allows this one script, and the foot of every page says so. Leave Rocket Loader off. The addresses `contact@` and `security@vivut.org`
 (`site.config.mjs`) have to be forwarded to somebody. `/.well-known/security.txt` names the second one and is valid for a year after each build. `_headers` carries the security policy and the caching: files under `/assets/<hash>/` and
 `/vivut/<version>/` are kept for a year, because their address changes when they change; pages are always asked for again. Before the first time: the packages have to
 be on PyPI and npm and the repository has to be public, or else the commands and links of the pages lead nowhere.

@@ -85,7 +85,7 @@ for await (const chunk of tts.stream(stream)) send(chunk);   // Float32Array, 24
 
 | Source | What to pass |
 |---|---|
-| OpenAI (Chat Completions, Responses), Anthropic, Gemini (Interactions, `generateContentStream`), Ollama, LangChain | The stream of the library |
+| OpenAI (Chat Completions, Responses), Anthropic, Gemini (Interactions, `generateContentStream`), Ollama, LangChain, LangGraph | The stream of the library |
 | Vercel AI SDK | The result of `streamText`. Do not pass its `textStream` alone, because `textStream` does not report errors |
 | Your own server | The result of `fetch`: plain text, server-sent events or JSON Lines |
 | Anything else | Any iterable of strings |

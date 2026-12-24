@@ -31,7 +31,7 @@ The Python package, the JavaScript package in Node.js and the server contain the
 
 ## Is the text sent anywhere? {#privacy}
 
-No. The audio is created on the machine that runs ViVút: your computer, the browser of your users or your server. The site vivut.org uses no cookies and does not track visits.
+No. The audio is created on the machine that runs ViVút: your computer, the browser of your users or your server. The site vivut.org counts visits with Cloudflare Web Analytics and uses no cookies.
 
 ## Does it run on phones? {#phones}
 

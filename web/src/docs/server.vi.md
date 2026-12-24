@@ -96,6 +96,14 @@ create_app(Settings(hosts=("api.example.com",)))
 
 Cũng có thể đặt biến môi trường `VIVUT_HOSTS=api.example.com`. Giá trị `*` cho phép mọi tên miền.
 
+Trên Windows, khi chạy ứng dụng bằng uvicorn (từ bản 0.36), thêm tuỳ chọn `--loop`:
+
+```sh
+uvicorn main:app --loop asyncio:SelectorEventLoop
+```
+
+Với event loop mặc định của Python trên Windows, chỉ cần vài chục kết nối bị ngắt trước khi được chấp nhận là máy chủ từ chối mọi kết nối mới. `SelectorEventLoop` không có lỗi này, nhưng làm máy chủ dừng khi có trên khoảng 500 kết nối cùng mở, nên cần một proxy giới hạn số kết nối ở phía trước. `vivut serve` đã tự xử lý cả hai trường hợp.
+
 ## Biến môi trường {#settings}
 
 Hầu hết biến có tuỳ chọn cùng tên ở dòng lệnh, xem `vivut serve --help`. Riêng khoá API chỉ đọc từ biến môi trường.

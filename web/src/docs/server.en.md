@@ -96,6 +96,14 @@ create_app(Settings(hosts=("api.example.com",)))
 
 The environment variable `VIVUT_HOSTS=api.example.com` does the same. The value `*` accepts all host names.
 
+On Windows, add the option `--loop` when running the app with uvicorn (0.36 or later):
+
+```sh
+uvicorn main:app --loop asyncio:SelectorEventLoop
+```
+
+With the default event loop of Python on Windows, a few dozen connections that are reset before they are accepted make the server refuse all new connections. `SelectorEventLoop` does not have this fault, but the server stops when more than about 500 connections are open, so put a proxy that limits connections in front of it. `vivut serve` handles both cases by itself.
+
 ## Environment variables {#settings}
 
 Most variables have a command-line option of the same name, see `vivut serve --help`. The API key is only read from the environment.

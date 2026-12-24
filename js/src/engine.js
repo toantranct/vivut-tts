@@ -15,7 +15,6 @@
  * come. All sizes come from the file.
  */
 import { openFile } from './file.js';
-import { signal, spectrum } from './fft.js';
 import { FFT, findKernels, round } from './kernels.js';
 
 export const RATE = 24000, HOP = 300; // samples per second and per frame
@@ -46,7 +45,7 @@ function whole(data, n) {
   return { steps, scale };
 }
 
-/** Places in the memory, given out before there is any. `fill` writes the weights into it. */
+/** Places in the memory, given out before there is any. `fill(F, k)` writes the weights into it, with the kernels if it wants. */
 class Plan {
   size = 8;
   fill = [];
@@ -343,24 +342,6 @@ class Looped extends Part {
   }
 }
 
-/** The curves over the 257 bins that the coefficients of a spectrum stand for, and their phases. */
-function envelopes(coefficients) {
-  const mel = (hz) => 2595 * Math.log10(1 + hz / 700), table = new Float32Array(2 * BINS * coefficients);
-  const x = new Float64Array(WINDOW), re = new Float64Array(BINS), im = new Float64Array(BINS);
-  for (let m = 0; m < coefficients; m++) {
-    for (let b = 0; b < BINS; b++) {
-      re[b] = Math.fround(Math.cos((Math.PI * m * mel((b * RATE) / WINDOW)) / mel(RATE / 2)));
-      table[b * coefficients + m] = re[b];
-    }
-    // The phase of a filter that answers as soon as it can: its cepstrum has no past.
-    signal(re, im.fill(0), x);
-    for (let n = 1; n < WINDOW / 2; n++) x[n] *= 2;
-    x.fill(0, WINDOW / 2 + 1);
-    spectrum(x, re, im);
-    for (let b = 0; b < BINS; b++) table[(BINS + b) * coefficients + m] = -im[b];
-  }
-  return table;
-}
 
 /** Turns the frames of the decoder into sound: a small network, and pulses and noise that it shapes. */
 class Vocoder extends Part {
@@ -388,7 +369,7 @@ class Vocoder extends Part {
     this.head = plan.large(FRAMES, 'voc.head0');
     this.shape = plan.large(FRAMES, 'voc.head2', 'voc.creak_head');
     this.phase = plan.tensor('voc.min_phase_scale').data[0];
-    this.envelopes = plan.panels(envelopes(curves), curves);
+    this.envelopes = plan.room(pad(2 * BINS) * curves);
     this.noiseBands = plan.panels(plan.tensor('voc.bap_mat').data, bands);
     this.zero = plan.room(Math.max(step, 2 * BINS));
 
@@ -409,9 +390,10 @@ class Vocoder extends Part {
     const rooms = { window: WINDOW + 8, frame: WINDOW + 8, re: pad(BINS), im: pad(BINS), fft: FFT.size, turning: 88, sound: FRAMES * HOP };
     for (const [name, floats] of Object.entries(rooms)) this[name] = plan.room(floats); // some kernels write up to 3 numbers more
     this.tail = plan.state(TAIL);
-    plan.fill.push((F) => {
+    plan.fill.push((F, k) => {
       F.set(window, this.window);
       F.set(FFT.tables(), this.fft);
+      this.curve(F, k);
     });
     [this.noise, this.creak] = ['noise', 'creak'].map((name) => this.spectra(plan, plan.tensor(name).data, window));
   }
@@ -421,15 +403,30 @@ class Vocoder extends Part {
     this.P = new Float64Array(F.buffer, 4 * this.turning, 44); // for `chirp`
   }
 
+  /** The curves over the 257 bins that the coefficients of a spectrum stand for, and their phases, as panels of `dense`. */
+  curve(F, k) {
+    const { curves, envelopes, frame, re, im, fft } = this, mel = (hz) => Math.log10(1 + hz / 700) / Math.log10(1 + RATE / 2 / 700);
+    const angles = Float64Array.from({ length: BINS }, (_, b) => Math.PI * mel((b * RATE) / WINDOW));
+    const place = (output, input) => envelopes + (output & -8) * curves + input * 8 + (output & 7);
+    for (let m = 0; m < curves; m++) {
+      for (let b = 0; b < BINS; b++) F[place(b, m)] = F[re + b] = Math.cos(m * angles[b]);
+      // The phase of a filter that answers as soon as it can: its cepstrum has no past.
+      F.fill(0, im, im + BINS);
+      k.signal(fft, re, im, frame);
+      for (let n = 1; n < WINDOW / 2; n++) F[frame + n] *= 2;
+      F.fill(0, frame + WINDOW / 2 + 1, frame + WINDOW);
+      k.spectrum(fft, frame, re, im);
+      for (let b = 0; b < BINS; b++) F[place(BINS + b, m)] = -F[im + b];
+    }
+  }
+
   /** The spectra of all frames of a noise that repeats itself: the place of the first, and how many there are. */
   spectra(plan, stream, window) {
     const frames = stream.length / HOP, at = plan.room(2 * frames * pad(BINS));
-    plan.fill.push((F) => {
-      const x = new Float64Array(WINDOW);
+    plan.fill.push((F, k) => {
       for (let f = 0; f < frames; f++) {
-        const re = at + 2 * f * pad(BINS), im = re + pad(BINS);
-        for (let n = 0; n < WINDOW; n++) x[n] = stream[(f * HOP + n) % stream.length] * window[n];
-        spectrum(x, F.subarray(re, re + BINS), F.subarray(im, im + BINS));
+        for (let n = 0, from = f * HOP; n < WINDOW; n++, from++) F[this.frame + n] = stream[from < stream.length ? from : from - stream.length] * window[n];
+        k.spectrum(this.fft, this.frame, at + 2 * f * pad(BINS), at + (2 * f + 1) * pad(BINS));
       }
     });
     return { at, frames };
@@ -898,7 +895,7 @@ export async function loadEngine(bytes, kernels = '', compiled = null) {
   const { info, tensor } = openFile(bytes), { kind, short, make } = await findKernels(kernels, compiled);
   const plan = new Plan(tensor, short), engine = new Engine(plan, info), spare = plan.room(plan.spare);
   const { F, kernels: k } = await make(plan.size);
-  for (const fill of plan.fill) fill(F);
+  for (const fill of plan.fill) fill(F, k);
   engine.bind(F, k, spare);
   return Object.assign(engine, { kind, bits: short ? 16 : 32 }); // the bits are those of the large layers
 }
