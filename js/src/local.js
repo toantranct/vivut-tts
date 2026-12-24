@@ -6,7 +6,8 @@ import { addresses, loader, provided } from './files.js';
 export class Local {
   static async load({ baseUrl, onProgress, kernels, files = {} }) {
     const get = loader(addresses(baseUrl), onProgress), core = await Core.load((name) => files[name] ?? get(name), kernels);
-    if (!provided('model.bin')) for (const _ of core.warmUp()) await breather(); // small workers are paid by the millisecond
+    // Not in small workers, which are paid by the millisecond, and not in a page, which would stand still.
+    if (!provided('model.bin') && !globalThis.document) for (const _ of core.warmUp()) await breather();
     return new Local(core);
   }
 

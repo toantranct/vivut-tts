@@ -167,6 +167,17 @@ async function sentences() {
   }
 }
 
+/** The commands and links for assistants on the first page are those of the page about them, in both languages. */
+function assistants() {
+  for (const [folder, lang] of [['', 'vi'], ['en', 'en']]) {
+    const home = readFileSync(join(SITE, folder, 'index.html'), 'utf8'), manual = readFileSync(join(SITE, folder, 'docs/ai/index.html'), 'utf8');
+    const text = (html) => html.replace(/<[^>]+>/g, ''), part = /<section class="helpers[^]*?<\/section>/.exec(home)[0] + /id="panel-ai"[^]*?(?=id="demo")/.exec(home)[0];
+    const wanted = [...[...part.matchAll(/<code>([^]*?)<\/code>/g)].flatMap((m) => text(m[1]).split('\n')), ...[...part.matchAll(/href="((?:cursor|https):[^"]*)"/g)].map((m) => m[1])];
+    const missing = wanted.filter((one) => !(one.includes('://') ? manual : text(manual)).includes(one));
+    say(missing.length || wanted.length < 7 ? 'WRONG' : 'fine', `the first page (${lang}) installs assistants as chapter 2 does`, missing.length ? `not there: ${missing.join(' | ')}` : `${wanted.length} commands and links`);
+  }
+}
+
 /** Every public name of both packages has to be on the page "Reference". */
 async function names() {
   const words = new Set((readFileSync(join(WEB, 'src/docs/reference.en.md'), 'utf8').match(/`[^`]*`/g) ?? []).join(' ').match(/[A-Za-z_]\w*/g));
@@ -276,6 +287,7 @@ if (!only) {
   chapters();
   scores();
   letters();
+  assistants();
   await names();
   await sentences();
 }

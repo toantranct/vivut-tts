@@ -109,30 +109,28 @@ class Plan {
     const layer = this.short && this.sizes(names, parts.reduce((n, { shape }) => n + shape.reduce((a, b) => a * b, 1), 0));
     if (!layer || layer.inputs % 8) return this.linear(...names); // the kernel takes eight inputs at a time
     const { inputs, outputs } = layer, scale = this.room(outputs), at = this.room((pad(outputs) * inputs) / 2);
-    const numbers = parts.map((part) => (part.steps ? part : whole(part.data, inputs)));
-    let largest = 0; // sum of the steps of an output
-    for (const { steps } of numbers) {
-      for (let i = 0; i < steps.length;) {
-        let sum = 0;
-        for (const end = i + inputs; i < end; i++) sum += Math.abs(steps[i]);
-        largest = Math.max(largest, sum);
-      }
-    }
     this.spare = Math.max(this.spare, rows + 4 + (rows * inputs) / 2);
+    Object.assign(layer, { w: 2 * at, scale, most: 1 });
     this.fill.push((F) => {
       const S = new Int16Array(F.buffer);
-      let o = 0;
-      for (const { steps, scale: own } of numbers) {
+      let o = 0, largest = 0; // sum of the steps of an output
+      for (const part of parts) {
+        const { steps, scale: own } = part.steps ? part : whole(part.data, inputs), { length } = steps;
         F.set(own, scale + o);
-        for (let i = 0; i < steps.length; o++) {
-          for (let k = 0, to = 2 * at + (o & -8) * inputs + (o & 7) * 2; k < inputs; k += 2, i += 2, to += 16) {
-            S[to] = steps[i];
-            S[to + 1] = steps[i + 1];
+        for (let i = 0; i < length; o++) {
+          let sum = 0;
+          for (let to = 2 * at + (o & -8) * inputs + (o & 7) * 2, end = i + inputs; i < end; i += 2, to += 16) {
+            const a = steps[i], b = steps[i + 1];
+            S[to] = a;
+            S[to + 1] = b;
+            sum += (a < 0 ? -a : a) + (b < 0 ? -b : b);
           }
+          if (sum > largest) largest = sum;
         }
       }
+      layer.most = Math.min(32767, Math.floor((2 ** 31 - 1) / largest)); // of the inputs: no sum of products leaves 32 bits
     });
-    return { ...layer, w: 2 * at, scale, most: Math.min(32767, Math.floor((2 ** 31 - 1) / largest)) };
+    return layer;
   }
 
   norm(name) {

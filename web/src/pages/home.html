@@ -8,6 +8,7 @@
         <button type="button" role="tab" id="tab-python" aria-controls="panel-python" aria-selected="true">Python</button>
         <button type="button" role="tab" id="tab-js" aria-controls="panel-js" aria-selected="false" tabindex="-1">JavaScript</button>
         <button type="button" role="tab" id="tab-rest" aria-controls="panel-rest" aria-selected="false" tabindex="-1">REST API</button>
+        <button type="button" role="tab" id="tab-ai" aria-controls="panel-ai" aria-selected="false" tabindex="-1">[[Trợ lý AI||AI assistants]]</button>
       </div>
       <noscript><h3>Python</h3></noscript>
       <div role="tabpanel" id="panel-python" aria-labelledby="tab-python">
@@ -41,6 +42,15 @@
           </div>
         </div>
         <p class="for-ai">{{ai:rest}} <a href="[[/docs/rest/||/en/docs/rest/]]">[[Hướng dẫn REST API||REST API guide]]</a> <span role="status"></span></p>
+      </div>
+      <noscript><h3>[[Trợ lý AI||AI assistants]]</h3></noscript>
+      <div role="tabpanel" id="panel-ai" aria-labelledby="tab-ai">
+        <div class="terminal">
+          {{code:sh:claude plugin install vivut --marketplace toantranct/vivut-tts}}
+          <p>[[Trợ lý khác hỗ trợ MCP||Other assistants with MCP support]]</p>
+          {{code:sh:npx -y vivut mcp}}
+        </div>
+        <p>[[Lệnh đầu tiên dành cho Claude Code.||The first command is for Claude Code.]] <a class="whole" href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
       </div>
     </div>
   </div>
@@ -155,6 +165,32 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
         <p>[[Gửi từng phần văn bản của LLM và nhận âm thanh PCM trên cùng một kết nối.||Send the text of the LLM in chunks and receive PCM audio over the same connection.]] <a href="[[/docs/rest/#websocket||/en/docs/rest/#websocket]]">[[Giao thức WebSocket||WebSocket protocol]]</a></p>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="helpers wrap" id="assistants" aria-labelledby="assistants-title">
+  <div class="lead">
+    <h2 id="assistants-title">[[Dùng với trợ lý AI||Use with AI assistants]]</h2>
+    <p>[[Qua MCP server của ViVút, trợ lý AI đọc văn bản tiếng Việt ra loa và ghi tệp WAV ngay trên máy của bạn, không cần khoá API. Skill đi kèm hướng dẫn trợ lý tích hợp ViVút vào chương trình.||With the MCP server of ViVút, an AI assistant reads Vietnamese text aloud and writes WAV files on your own computer, without an API key. The skill that comes with it tells the assistant how to build ViVút into a program.]]</p>
+    <h3>[[Ví dụ yêu cầu||What you can ask]]</h3>
+    <ul>
+      <li>[[“Đọc to phần tóm tắt này.”||“Read this summary aloud in Vietnamese.”]]</li>
+      <li>[[“Tạo tệp thong-bao.wav, giọng nam miền Nam.”||“Create thong-bao.wav with a male southern voice.”]]</li>
+    </ul>
+    <p class="aside">[[Trợ lý có năm công cụ: đọc văn bản, dừng đọc, ghi tệp WAV, chuẩn hoá văn bản và liệt kê giọng.||The assistant gets five tools: read text, stop reading, write a WAV file, normalize text and list the voices.]] <a href="[[/docs/ai/#tools||/en/docs/ai/#tools]]">[[Mô tả công cụ||Description of the tools]]</a></p>
+  </div>
+  <div>
+    <h3 class="unseen">[[Cài đặt cho từng trợ lý||Installation for each assistant]]</h3>
+    <dl class="ways">
+      <div><dt>Claude Code</dt><dd>{{code:sh:claude plugin install vivut --marketplace toantranct/vivut-tts}}</dd></div>
+      <div><dt>Codex</dt><dd>{{code:sh:codex plugin marketplace add toantranct/vivut-tts
+codex plugin add vivut@vivut}}</dd></div>
+      <div><dt>Gemini CLI</dt><dd>{{code:sh:gemini mcp add --scope user vivut npx -y vivut mcp}}</dd></div>
+      <div><dt>Cursor</dt><dd><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=vivut&amp;config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInZpdnV0IiwibWNwIl19">[[Thêm MCP server vào Cursor||Add the MCP server to Cursor]]</a></dd></div>
+      <div><dt>VS Code</dt><dd><a href="https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dtoantranct%252Fvivut-tts%26plugin%3Dvivut">[[Cài plugin vào VS Code||Install the plugin in VS Code]]</a></dd></div>
+      <div><dt>Claude Desktop</dt><dd><a href="[[/docs/ai/#install||/en/docs/ai/#install]]">[[Cài tệp vivut.mcpb||Install the file vivut.mcpb]]</a></dd></div>
+    </dl>
+    <p class="aside">[[Cần Node.js 20 trở lên, trừ Claude Desktop.||Node.js 20 or later is required, except for Claude Desktop.]] <a href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
   </div>
 </section>
 

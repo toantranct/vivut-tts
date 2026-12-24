@@ -45,9 +45,9 @@ export class Core {
     this.voices = [...this.manners.values()].map(({ about }) => about);
   }
 
-  /** The first sentences take ten times as long as the others, and so do the first numbers. Better now than when somebody waits. */
+  /** The first sentences take ten times as long as the others, and so do the first numbers. In short steps, for whoever comes meanwhile. */
   *warmUp() {
-    for (const text of ['Hẹn 8h30 ngày 15/3/2025, giá 1.500.000đ, giảm 10%, cao 1m70, nặng 65kg, gọi 0912 345 678.', 'Xin chào các bạn!']) {
+    for (const text of ['Xin chào các bạn!', 'Hẹn 8h30 ngày 15/3/2025.', 'Giá 1.500.000đ, giảm 10%.', 'Cao 1m70, nặng 65kg.', 'Gọi 0912 345 678.', 'Bạn khoẻ không?']) {
       const speech = new Speech(this, { voice: this.voices[0].id }, text);
       speech.live.finish(text).next();
       speech.stop();

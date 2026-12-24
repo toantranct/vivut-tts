@@ -5,7 +5,7 @@ const STRING = `"(?:[^"\\\\\\n]|\\\\.)*"|'(?:[^'\\\\\\n]|\\\\.)*'`;
 const WORDS = {
   python: ['#.*', `(?:\\b[fbr])?(?:"""[^]*?"""|${STRING})`, 'and|as|async|await|break|class|def|elif|else|except|finally|for|from|if|import|in|is|lambda|None|not|or|pass|raise|return|True|False|try|while|with|yield'],
   js: ['//.*|/\\*[^]*?\\*/', `\`(?:[^\`\\\\]|\\\\.)*\`|${STRING}`, 'as|async|await|break|catch|class|const|default|else|export|extends|false|finally|for|from|function|if|import|in|let|new|null|of|return|static|this|throw|true|try|typeof|undefined|while|yield'],
-  sh: ['(?<=^|\\s)#.*', STRING, 'curl|docker|export|npm|npx|pip|vivut|python|systemctl|sudo'],
+  sh: ['(?<=^|\\s)#.*', STRING, '(?<![/@-])(?:curl|docker|export|npm|npx|pip|vivut|python|systemctl|sudo|claude|codex|gemini)(?![/@-])'],
   powershell: ['(?<=^|\\s)#.*', STRING.replaceAll('\\n', ''), 'Invoke-RestMethod|Get-Content|pip|vivut'],
   html: ['<!--[^]*?-->', STRING, 'script|audio|button|type|module|src|import|from|const|await|new'],
   json: ['(?!)', STRING, 'true|false|null'],

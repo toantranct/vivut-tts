@@ -412,9 +412,8 @@ test('a Worker that died is started again', options, async () => {
   const page = await browser.open(server.url, { before: 'const Real = Worker; window.workers = []; window.Worker = class extends Real { constructor(...a) { super(...a); workers.push(this); } };' });
   const seen = await page.evaluate(async (text) => {
     const tts = await get({ patience: 600 }), first = hash((await tts.speak(text)).samples), out = [];
-    const long = tts.speak(`${text} `.repeat(50));
-    setTimeout(() => workers[0].terminate(), 30);
-    await long.catch((e) => out.push(e.message));
+    const long = async () => { for await (const _ of tts.stream(`${text} `.repeat(50))) workers[0].terminate(); }; // at the first sound, however fast it is
+    await long().catch((e) => out.push(e.message));
     out.push(hash((await tts.speak(text)).samples) === first, workers.length);
     workers[1].dispatchEvent(new ErrorEvent('error', { message: 'out of memory' }));
     out.push(hash((await tts.speak(text)).samples) === first, workers.length);

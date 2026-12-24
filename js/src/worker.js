@@ -2,9 +2,31 @@
 import { breather } from './clock.js';
 import { Core, Speech } from './core.js';
 import { loader } from './files.js';
+// All that these need in turn: named here, they come together, and not one after the other with a trip to the server each.
+import './engine.js';
+import './fft.js';
+import './file.js';
+import './kernels.js';
+import './live.js';
+import './options.js';
+import './simd.js';
+import './sizes.js';
+import './sounds.js';
+import './tags.js';
+import './text/html.js';
+import './text/normalizer.js';
+import './text/pauses.js';
+import './text/python.js';
+import './text/rules.js';
+import './text/sounds.js';
+import './text/syllables.js';
+import './text/tables.js';
+import './text/text.js';
+import './text/words.js';
 
 const VERSION = '1.0.0-rc.1'; // tools/version.mjs writes it
 const AHEAD = 20; // seconds of sound that are made before the listener needs them
+const QUIET = 1000; // milliseconds without a wish after which there is time to practise
 const speeches = new Map(); // id -> { speech, resume }
 let core;
 
@@ -45,8 +67,9 @@ const actions = {
       core = await Core.load((name) => files[name] ?? get(name), kernels, () => postMessage({ type: 'step' })); // the page wants signs of life
       files = null;
       postMessage({ type: 'ready', voices: core.voices, sampleRate: core.sampleRate, kernels: core.engine.kind });
-      const practice = core.warmUp();
-      do await breather(); while (!speeches.size && !practice.next().done);
+      // Whoever has just pressed a button speaks at once, and practising would only be in the way.
+      await new Promise((resolve) => setTimeout(resolve, QUIET));
+      for (const practice = core.warmUp(); !speeches.size && !practice.next().done;) await breather();
     } catch (error) {
       postMessage({ type: 'failed', error: told(error) });
     }

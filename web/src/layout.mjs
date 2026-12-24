@@ -3,11 +3,11 @@ const escape = (text) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&
 
 const WORDS = {
   vi: { skip: 'Tới nội dung', docs: 'Tài liệu', short: 'Tài liệu', measured: 'Kết quả đo', source: 'Mã nguồn trên GitHub', main: 'Điều hướng chính', foot: 'Cuối trang', other: 'English', otherLang: 'en',
-    install: 'Cài đặt', examples: 'Ví dụ', compare: 'So sánh', licence: 'Giấy phép và ghi công', limits: 'Câu hỏi thường gặp',
+    install: 'Cài đặt', examples: 'Ví dụ', assistants: 'Trợ lý AI', compare: 'So sánh', licence: 'Giấy phép và ghi công', limits: 'Câu hỏi thường gặp',
     nothing: 'Trang này đếm lượt truy cập bằng Cloudflare Web Analytics, không dùng cookie. Văn bản bạn nhập không rời khỏi trình duyệt.', about: 'Mã nguồn mở theo giấy phép Apache 2.0.',
     contact: 'Liên hệ', weakness: 'Báo lỗ hổng bảo mật' },
   en: { skip: 'Skip to content', docs: 'Documentation', short: 'Docs', measured: 'Measurements', source: 'Source code on GitHub', main: 'Main', foot: 'Footer', other: 'Tiếng Việt', otherLang: 'vi',
-    install: 'Install', examples: 'Examples', compare: 'Benchmarks', licence: 'Licence and credits', limits: 'FAQ',
+    install: 'Install', examples: 'Examples', assistants: 'AI assistants', compare: 'Benchmarks', licence: 'Licence and credits', limits: 'FAQ',
     nothing: 'This site counts visits with Cloudflare Web Analytics, without cookies. The text you enter does not leave your browser.', about: 'Open source under the Apache 2.0 licence.',
     contact: 'Contact', weakness: 'Report a vulnerability' },
 };
@@ -75,6 +75,7 @@ ${structured ? `<script type="application/ld+json">${JSON.stringify(structured).
   <nav aria-label="${t.main}">
     ${kind === 'home' ? `<a class="wide" href="#install">${t.install}</a>
     <a class="wide" href="#examples">${t.examples}</a>
+    <a class="wide" href="#assistants">${t.assistants}</a>
     <a class="wide" href="#measured">${t.compare}</a>` : ''}
     <a href="${home}docs/"${kind === 'docs' && path !== '/docs/measurements/' ? ' aria-current="true"' : ''}>${t.short}</a>
     ${kind === 'home' ? '' : `<a class="wide" href="${home}docs/measurements/"${here('/docs/measurements/')}>${t.measured}</a>`}

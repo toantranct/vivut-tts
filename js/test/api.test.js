@@ -367,3 +367,13 @@ test('HTML, Markdown and formulas are not read, in a string neither', async () =
   assert.equal((await tts.speak('Nếu x<y và y>z thì x khác z.')).words.at(-2).text, 'khác');
   assert.ok((await tts.speak('Nếu x<y và y>z thì x khác z.')).duration > (await tts.speak('Nếu xz thì x khác z.')).duration + 1); // this was no tag
 });
+
+test('the Worker names all modules that it needs, so that they come together', () => {
+  const imports = (name) => [...readFileSync(new URL(`../src/${name}`, import.meta.url), 'utf8').matchAll(/^(?:import|export)\b[^;']*'(\.[^']+)';/gm)]
+    .map(([, to]) => new URL(to, `file:///${name}`).pathname.slice(1));
+  const named = imports('worker.js'), needed = new Set();
+  const visit = (name) => imports(name).forEach((to) => !needed.has(to) && needed.add(to) && visit(to));
+  visit('worker.js');
+  assert.deepEqual([...needed].sort(), [...new Set(named)].sort());
+  assert.ok(needed.size > 20 && needed.has('text/python.js'));
+});
