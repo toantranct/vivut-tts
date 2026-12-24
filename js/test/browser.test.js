@@ -174,8 +174,7 @@ test('a new play ends the one before it on the same output', options, async () =
   const seen = await page.evaluate(async (text) => {
     const tts = await get(), { input, sound } = await record(24000), whole = (await tts.speak('Xin chào các bạn.')).samples;
     const one = tts.play(text, { destination: input });
-    await one.started;
-    await new Promise((r) => setTimeout(r, 400));
+    while (one.currentTime < 0.4) await new Promise((r) => setTimeout(r, 10)); // the clock of a sound card may be slower than ours
     const two = tts.play('Xin chào các bạn.', { destination: input });
     await one.finished;
     const time = one.currentTime;

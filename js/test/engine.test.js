@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { loadEngine, Turn } from '../src/engine.js';
 import { signal, spectrum } from '../src/fft.js';
 import { openFile } from '../src/file.js';
-import { makeKernels } from '../src/kernels.js';
+import { FFT, makeKernels } from '../src/kernels.js';
 import * as simd from '../src/simd.js';
 import { assembled } from '../tools/build_kernels.mjs';
 import { difference, file, join, same } from './helpers.js';
@@ -19,17 +19,19 @@ test('simd.js is what tools/build_kernels.mjs writes', () => {
 test('WebAssembly does what the JavaScript does, for all kinds of sizes', async () => {
   const size = 1 << 15, plain = await makeKernels(size, 'plain');
   let seed = 1;
-  const start = Float32Array.from({ length: size }, () => (seed = (seed * 16807) % 2147483647) / 2 ** 29 - 2);
+  const random = Float32Array.from({ length: size }, () => (seed = (seed * 16807) % 2147483647) / 2 ** 29 - 2);
   for (const kind of KINDS.slice(1)) {
-    const fast = await makeKernels(size, kind);
+    const fast = await makeKernels(size, kind), start = random.slice();
     const check = (name, ...args) => {
       for (const { F, kernels } of [plain, fast]) {
         F.set(start);
         kernels[name](...args);
       }
+      for (const [from, to] of scratch) for (const { F } of [plain, fast]) F.fill(0, from, to);
       const worst = fast.F.reduce((most, x, i) => Math.max(most, Math.abs(x - plain.F[i]) / (1 + Math.abs(plain.F[i]))), 0);
-      assert.ok(worst < 1e-5, `${kind} ${name}(${args}): ${worst}`); // also where nothing should be written
+      assert.ok(worst < (name === 'shape' ? 2e-4 : 1e-5), `${kind} ${name}(${args}): ${worst}`); // also where nothing should be written; `shape` multiplies by up to e^6
     };
+    let scratch = []; // places in which a kernel may leave what it wants
     for (const [rows, inputs, outputs] of [[1, 1, 8], [2, 5, 3], [3, 96, 40], [4, 7, 16], [9, 40, 24], [32, 13, 257]]) {
       check('dense', 0, 264, 10000, 100, 14000, 8 * inputs, 13500, 0, rows, inputs, outputs);
       check('dense', 0, 264, 10000, 100, 14000, 8 * inputs + 16, 0, 264, rows, inputs, outputs); // adds to y
@@ -39,9 +41,39 @@ test('WebAssembly does what the JavaScript does, for all kinds of sizes', async 
       check('add', 0, 48, 1000, 40, 5, n);
       check('silu', 0, 48, 0, 5, n);
       check('silu', 0, 88, 40, 5, n);
+      check('gelu', 0, 48, 5, n);
       check('conv', 0, 48, 1000, 40, 80, 5000, 40, 5400, 5, n);
     }
     for (const [first, last, n] of [[0, 8, 8], [3, 29, 32], [0, 1, 8], [7, 128, 128]]) check('softmax', 0, first, last, n, 1000, 2, 40);
+    for (const n of [8, 24, 36, 38]) check('without', 0, 48, 1000, 40, 2000, 56, 5, n);
+    for (const half of [4, 5, 12, 20]) check('remember', 0, 160, 1000, 2000, 5003, 12008, 16, 600, 4, half);
+    for (const [to, from, n] of [[0, 600, 24], [8, 600, 21], [8, 40, 200]]) check('copy', to, from, n);
+    start.set(FFT.tables(), 0);
+    scratch = [[1680, FFT.size]];
+    check('spectrum', 0, 3000, 4000, 4264);
+    scratch.push([5257, 5264], [5521, 5528]); // behind the 257 bins
+    check('signal', 0, 5000, 5264, 6000);
+    start.fill(0, 5257, 5264).fill(0, 5521, 5528);
+    check('shape', 5000, 5264, 7000, 8000, 8600, 9000, 9600, 0.9, 0.1, 0.8, 0.7);
+    check('shape', 5000, 5264, 7000, 8000, 8600, 9000, 9600, 1, 0, 0, 40); // large angles
+    scratch = [];
+    check('lap', 3000, 4000, 5000, 6000);
+    const r = 0.93, end = r ** 80, sound = (n) => 0.3 + 0.031 * n + 1e-6 * n * n, P = new Float64Array(start.buffer, 8 * 5000, 43);
+    const angles = (at, far, many) => {
+      for (let i = 0; i < 4; i++) {
+        [P[at + i], P[at + 4 + i]] = [Math.cos(many * sound(i)), Math.sin(many * sound(i))];
+        const step = many * (sound(i + 4) - sound(i));
+        [P[at + 8 + i], P[at + 12 + i]] = [Math.cos(step), Math.sin(step)];
+      }
+      [P[far], P[far + 1]] = [Math.cos(many * 32e-6), Math.sin(many * 32e-6)];
+    };
+    angles(0, 32, 1);
+    angles(16, 34, 80);
+    P.set([r, r * r, end * r, end * r * r, 0.7, 2 * r, 1 + r * r], 36);
+    scratch = [[10000, 10086]];
+    check('chirp', 3000, 4000, 5000, 360);
+    const { F } = plain, sum = (n) => { let x = 0; for (let k = 1; k <= 80; k++) x += r ** k * Math.cos(k * sound(n)); return 0.7 * x * F[4000 + n]; };
+    for (const n of [0, 1, 77, 359]) assert.ok(Math.abs(F[3000 + n] - sum(n)) < 1e-5, `sample ${n}: ${F[3000 + n]} and not ${sum(n)}`); // all harmonics
   }
 });
 

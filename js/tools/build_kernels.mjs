@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 // The assembler
 
-const TYPES = { i32: 0x7f, f32: 0x7d, v128: 0x7b };
+const TYPES = { i32: 0x7f, f32: 0x7d, f64: 0x7c, v128: 0x7b };
 const PLAIN = {
   'i32.eqz': 0x45, 'i32.lt_s': 0x48, 'i32.gt_s': 0x4a, 'i32.le_s': 0x4c, 'i32.ge_s': 0x4e,
   'i32.add': 0x6a, 'i32.sub': 0x6b, 'i32.mul': 0x6c, 'i32.and': 0x71, 'i32.shl': 0x74,
@@ -20,11 +20,13 @@ const PLAIN = {
 };
 const VECTOR = {
   'i32x4.splat': 0x11, 'f32x4.splat': 0x13, 'i32x4.lt_s': 0x39, 'i32x4.ge_s': 0x3f, 'f32x4.gt': 0x44,
-  'v128.and': 0x4e, 'v128.bitselect': 0x52, 'f32x4.nearest': 0x6a, 'i32x4.shl': 0xab, 'i32x4.add': 0xae,
+  'v128.and': 0x4e, 'v128.xor': 0x51, 'v128.bitselect': 0x52, 'f32x4.nearest': 0x6a, 'i32x4.shl': 0xab, 'i32x4.add': 0xae,
+  'i32x4.eq': 0x37, 'i32x4.dot_i16x8_s': 0xba, 'f32x4.convert_i32x4_s': 0xfa, 'f32x4.demote_f64x2_zero': 0x5e, 'f64x2.add': 0xf0, 'f64x2.sub': 0xf1, 'f64x2.mul': 0xf2, 'f64x2.div': 0xf3,
+  'f64x2.relaxed_madd': 0x107, 'f64x2.relaxed_nmadd': 0x108, 'f32x4.abs': 0xe0,
   'f32x4.neg': 0xe1, 'f32x4.add': 0xe4, 'f32x4.sub': 0xe5, 'f32x4.mul': 0xe6, 'f32x4.div': 0xe7, 'f32x4.pmin': 0xea,
-  'f32x4.pmax': 0xeb, 'i32x4.trunc_sat_f32x4_s': 0xf8, 'f32x4.relaxed_madd': 0x105,
+  'f32x4.pmax': 0xeb, 'i32x4.trunc_sat_f32x4_s': 0xf8, 'f32x4.relaxed_madd': 0x105, 'f32x4.relaxed_nmadd': 0x106,
 };
-const MEMORY = { 'v128.load': 0x00, 'v128.load32_splat': 0x09, 'v128.store': 0x0b };
+const MEMORY = { 'v128.load': 0x00, 'v128.load32_splat': 0x09, 'v128.load64_splat': 0x0a, 'v128.store': 0x0b, 'v128.store32_lane': 0x5a };
 
 function parse(text) {
   const tokens = text.replace(/;;.*/g, '').match(/[()]|"[^"]*"|[^\s()"]+/g), stack = [[]];
@@ -47,9 +49,8 @@ const float = (x) => [...new Uint8Array(new Float32Array([Number(x)]).buffer)];
 const vector = (items) => [...unsigned(items.length), ...items.flat()];
 const section = (id, items) => { const body = vector(items); return [id, ...unsigned(body.length), ...body]; };
 
-function assembleFunction([, ...parts]) {
+function assembleFunction([, name, ...parts], _, functions) {
   const names = [], params = [], locals = [], code = [];
-  let name = '';
   const labels = [];
   const emit = (part) => {
     const [op, ...args] = part;
@@ -67,6 +68,9 @@ function assembleFunction([, ...parts]) {
       const place = names.indexOf(args[0]);
       if (place < 0) throw new Error(`no local ${args[0]} in ${name}`);
       code.push({ get: 0x20, set: 0x21, tee: 0x22 }[op.slice(6)], ...unsigned(place));
+    } else if (op === 'call') {
+      args.slice(1).forEach(emit);
+      code.push(0x10, ...unsigned(functions.findIndex((f) => f[1][1] === args[0][1])));
     } else if (op === 'i32.const') code.push(0x41, ...signed(Number(args[0])));
     else if (op === 'f32.const') code.push(0x43, ...float(args[0]));
     else if (op === 'f32x4.const') code.push(0xfd, 0x0c, ...args.flatMap(float));
@@ -74,10 +78,16 @@ function assembleFunction([, ...parts]) {
     else if (op === 'f32x4.extract_lane') {
       emit(args[1]);
       code.push(0xfd, 0x1f, Number(args[0]));
-    } else if (op in MEMORY) {
-      const offset = typeof args[0] === 'string' ? Number(args.shift().split('=')[1]) : 0;
+    } else if (op === 'f32.load' || op === 'f32.store') {
       args.forEach(emit);
-      code.push(0xfd, MEMORY[op], op === 'v128.load32_splat' ? 2 : 4, ...unsigned(offset));
+      code.push(op === 'f32.load' ? 0x2a : 0x38, 2, 0);
+    } else if (op === 'shuffle') { // of the numbers 0 to 3 and 4 to 7 of two vectors
+      args.slice(4).forEach(emit);
+      code.push(0xfd, 0x0d, ...args.slice(0, 4).flatMap((n) => [0, 1, 2, 3].map((i) => 4 * n + i)));
+    } else if (op in MEMORY) {
+      const offset = args[0].startsWith?.('offset') ? Number(args.shift().split('=')[1]) : 0, lane = op.endsWith('lane') ? [Number(args.shift())] : [];
+      args.forEach(emit);
+      code.push(0xfd, ...unsigned(MEMORY[op]), op.includes('32') ? 2 : op.includes('64') ? 3 : 4, ...unsigned(offset), ...lane);
     } else {
       args.forEach(emit);
       if (op in PLAIN) code.push(PLAIN[op]);
@@ -86,8 +96,7 @@ function assembleFunction([, ...parts]) {
     }
   };
   for (const part of parts) {
-    if (part[0] === 'export') name = part[1].slice(1, -1);
-    else if (part[0] === 'param' || part[0] === 'local') {
+    if (part[0] === 'param' || part[0] === 'local') {
       const type = TYPES[part.at(-1)];
       for (const n of part.slice(1, -1)) {
         names.push(n);
@@ -96,7 +105,7 @@ function assembleFunction([, ...parts]) {
     } else emit(part);
   }
   const body = [...vector(locals.map((type) => [1, type])), ...code, 0x0b];
-  return { name, type: [0x60, ...vector(params), 0], body: [...unsigned(body.length), ...body] };
+  return { name: name[1].slice(1, -1), exported: name[0] === 'export', type: [0x60, ...vector(params), 0], body: [...unsigned(body.length), ...body] };
 }
 
 /** The bytes of a module with these functions, which work on the memory that it gets as "m" "m". */
@@ -108,7 +117,7 @@ export function assemble(text) {
     ...section(1, functions.map((f) => f.type)),
     ...section(2, [[...word('m'), ...word('m'), 0x02, 0x00, 1]]),
     ...section(3, functions.map((_, i) => unsigned(i))),
-    ...section(7, functions.map((f, i) => [...word(f.name), 0x00, ...unsigned(i)])),
+    ...section(7, functions.flatMap((f, i) => (f.exported ? [[...word(f.name), 0x00, ...unsigned(i)]] : []))),
     ...section(10, functions.map((f) => f.body)),
   ]);
 }
@@ -134,8 +143,9 @@ function repeat(name, body, least = 1) {
 }
 
 function kernels(relaxed) {
-  /** a + b * c */
+  /** a + b * c and a - b * c */
   const madd = (a, b, c) => (relaxed ? op('relaxed_madd', b, c, a) : op('add', a, op('mul', b, c)));
+  const nmadd = (a, b, c) => (relaxed ? op('relaxed_nmadd', b, c, a) : op('sub', a, op('mul', b, c)));
   const sum = (v) => `(f32.add (f32.add (f32x4.extract_lane 0 ${get(v)}) (f32x4.extract_lane 1 ${get(v)}))
     (f32.add (f32x4.extract_lane 2 ${get(v)}) (f32x4.extract_lane 3 ${get(v)})))`;
 
@@ -152,6 +162,9 @@ function kernels(relaxed) {
     ${[8.3334519073e-3, 4.1665795894e-2, 1.6666665459e-1, 5.0000001201e-1, 1, 1].map((c) => set('q', madd(all(c), get('q'), get('e')))).join('\n')}
     ${set('e', `(v128.and ${get('keep')} ${op('mul', get('q'),
       `(i32x4.shl (i32x4.add (i32x4.trunc_sat_f32x4_s ${get('p')}) (i32x4.const 127 127 127 127)) (i32.const 23))`)})`)}`;
+
+  /** y = c[0] x^n + c[1] x^(n - 1) + ... */
+  const polynomial = (y, x, [first, ...rest]) => [set(y, all(first)), ...rest.map((c) => set(y, madd(all(c), get(y), get(x))))].join('\n');
 
   /** The 8 outputs of a panel for `rows` rows. */
   const block = (rows) => {
@@ -217,28 +230,79 @@ function kernels(relaxed) {
         (v128.store ${get('a')} ${get('t')}) ${plus('a', 16)} ${plus('i', -4)}`)}
       ${plus('x', get('xStep'))} ${plus('rows', -1)}`)})
 
-  (func (export "softmax") ${params('s first last n t few scale')} ${locals('i32', 'i at')}
-    ${locals('v128', 'e p q keep most total by place from to')}
+  (func (export "softmax") ${params('s first last n t few scale')} ${locals('i32', 'i at')} ${locals('v128', 'e p q keep most total by')}
     ${bytes('s', 't')} ${(() => {
-      // Both parts have room for a multiple of 4, but only some of it counts.
-      const part = (start, n, first, last, body) => `
-        ${set('at', get(start))} ${set('i', get(n))} ${set('place', '(i32x4.const 0 1 2 3)')}
-        ${set('from', `(i32x4.splat ${first})`)} ${set('to', `(i32x4.splat ${last})`)}
-        ${repeat('i', `${body} ${plus('at', 16)} ${plus('i', -4)} ${set('place', `(i32x4.add ${get('place')} (i32x4.const 4 4 4 4))`)}`)}`;
-      const both = (body) => part('t', 'few', int(0), get('few'), body) + part('s', 'n', get('first'), get('last'), body);
-      const counts = `(v128.and (i32x4.ge_s ${get('place')} ${get('from')}) (i32x4.lt_s ${get('place')} ${get('to')}))`;
-      const load = `(v128.load ${get('at')})`, lowest = all(-1e30);
+      // Both parts have room for a multiple of 4. What does not count becomes so low that its weight is 0.
+      const lowest = all(-1e30), load = `(v128.load ${get('at')})`;
+      const drop = (start, from, to) => `${set('i', `(i32.sub ${to} ${from})`)} ${set('at', `(i32.add ${get(start)} (i32.shl ${from} (i32.const 2)))`)}
+        ${repeat('i', `(f32.store ${get('at')} (f32.const -1e30)) ${plus('at', 4)} ${plus('i', -1)}`)}`;
+      const part = (start, n, body) => `${set('at', get(start))} ${set('i', get(n))} ${repeat('i', `${body} ${plus('at', 16)} ${plus('i', -4)}`)}`;
+      const both = (body) => part('t', 'few', body) + part('s', 'n', body);
       return `
+        ${drop('t', get('few'), `(i32.and (i32.add ${get('few')} (i32.const 3)) (i32.const -4))`)}
+        ${drop('s', int(0), get('first'))} ${drop('s', get('last'), get('n'))}
         ${set('most', lowest)} ${set('total', all(0))} ${set('by', `(f32x4.splat ${'(f32.div (f32.const 1) (f32.sqrt (f32.convert_i32_s (local.get $scale))))'})`)}
-        ${both(set('most', op('pmax', get('most'), `(v128.bitselect ${load} ${lowest} ${counts})`)))}
+        ${both(set('most', op('pmax', get('most'), load)))}
         ${set('most', op('pmax', get('most'), `(f32x4.splat (f32x4.extract_lane 1 ${get('most')}))`))}
         ${set('most', op('pmax', op('pmax', get('most'), `(f32x4.splat (f32x4.extract_lane 2 ${get('most')}))`), `(f32x4.splat (f32x4.extract_lane 3 ${get('most')}))`))}
         ${set('most', `(f32x4.splat (f32x4.extract_lane 0 ${get('most')}))`)}
-        ${both(`${set('e', op('mul', op('sub', `(v128.bitselect ${load} ${lowest} ${counts})`, get('most')), get('by')))} ${exp}
+        ${both(`${set('e', op('mul', op('sub', load, get('most')), get('by')))} ${exp}
           (v128.store ${get('at')} ${get('e')}) ${set('total', op('add', get('total'), get('e')))}`)}
         ${set('by', `(f32x4.splat (f32.div (f32.const 1) ${sum('total')}))`)}
         ${both(`(v128.store ${get('at')} ${op('mul', load, get('by'))})`)}`;
     })()})
+
+  (func (export "without") ${params('z zStep y yStep own ownStep rows n')} ${locals('i32', 'i')} ${locals('v128', 't both by')} ${locals('f32', 'length')}
+    ${bytes('z', 'zStep', 'y', 'yStep', 'own', 'ownStep', 'n')} ${(() => {
+      const at = (name) => `(i32.add ${get(name)} ${get('i')})`, load = (name) => `(v128.load ${at(name)})`;
+      const over = (body) => `${set('i', int(0))} (loop $l${label} ${body} ${plus('i', 16)} (br_if $l${label++} (i32.lt_s ${get('i')} ${get('n')})))`;
+      return repeat('rows', `
+        ${set('both', all(0))} ${set('by', all(0))}
+        ${over(`${set('t', load('own'))} ${set('both', madd(get('both'), load('y'), get('t')))} ${set('by', madd(get('by'), get('t'), get('t')))}`)}
+        ${set('length', `(f32.add (f32.sqrt ${sum('by')}) (f32.const 1e-6))`)}
+        ${set('by', `(f32x4.splat (f32.div ${sum('both')} (f32.mul ${get('length')} ${get('length')})))`)}
+        ${over(`(v128.store ${at('z')} ${nmadd(load('y'), get('by'), load('own'))})`)}
+        ${plus('z', get('zStep'))} ${plus('y', get('yStep'))} ${plus('own', get('ownStep'))} ${plus('rows', -1)}`);
+    })()})
+
+  (func (export "remember") ${params('g dim query own keys values room turn heads half')} ${locals('i32', 'i at to key value')} ${locals('v128', 'c s a b re im')}
+    ${bytes('g', 'dim', 'query', 'own', 'keys', 'values', 'turn', 'half')} ${(() => {
+      const far = (name) => `(i32.add ${get(name)} ${get('half')})`, load = (at) => `(v128.load ${at})`;
+      const turned = (from) => `${set('a', load(get(from)))} ${set('b', load(far(from)))}
+        ${set('re', nmadd(op('mul', get('a'), get('c')), get('b'), get('s')))} ${set('im', madd(op('mul', get('a'), get('s')), get('b'), get('c')))}`;
+      const spread = (to, v) => times(4, (n) => `(v128.store32_lane offset=${32 * n} ${n} ${to} ${get(v)})`); // a number of every eighth place
+      return repeat('heads', `
+        ${set('key', `(i32.add ${get('g')} ${get('dim')})`)} ${set('value', `(i32.add ${get('key')} ${get('dim')})`)}
+        ${set('at', get('turn'))} ${set('to', get('keys'))} ${set('i', get('half'))}
+        ${repeat('i', `
+          ${set('c', load(get('at')))} ${set('s', load(far('at')))}
+          ${turned('g')} (v128.store ${get('query')} ${get('re')}) (v128.store ${far('query')} ${get('im')})
+          ${turned('key')} ${spread(get('to'), 're')} ${spread(`(i32.add ${get('to')} (i32.shl ${get('half')} (i32.const 3)))`, 'im')}
+          ${times(2, (n) => `${set('a', `(v128.load offset=${16 * n} ${get('value')})`)} (v128.store offset=${16 * n} ${get('own')} ${get('a')}) (v128.store offset=${16 * n} ${get('values')} ${get('a')})`)}
+          ${['g', 'key', 'query', 'at'].map((name) => plus(name, 16)).join(' ')} ${plus('value', 32)} ${plus('own', 32)} ${plus('to', 128)}
+          ${plus('values', `(i32.shl ${get('room')} (i32.const 5))`)} ${plus('i', -16)}`)}
+        ${plus('g', get('half'))} ${plus('query', get('half'))}
+        ${plus('keys', `(i32.shl (i32.mul ${get('room')} ${get('half')}) (i32.const 1))`)} ${plus('heads', -1)}`);
+    })()})
+
+  (func (export "copy") ${params('to from n')} ${locals('v128', 'a b')}
+    ${bytes('to', 'from')} ${repeat('n', `${times(2, (i) => set('ab'[i], `(v128.load offset=${16 * i} ${get('from')})`))}
+      ${times(2, (i) => `(v128.store offset=${16 * i} ${get('to')} ${get('ab'[i])})`)} ${plus('from', 32)} ${plus('to', 32)} ${plus('n', -8)}`)})
+
+  (func (export "gelu") ${params('x xStep rows n')} ${locals('i32', 'i a')} ${locals('v128', 'e p q keep size z t')}
+    ${bytes('x', 'xStep')}
+    ${repeat('rows', `
+      ${set('i', get('n'))} ${set('a', get('x'))}
+      ${repeat('i', `
+        ${set('size', op('abs', `(v128.load ${get('a')})`))} ${set('z', op('mul', get('size'), all(Math.SQRT1_2)))}
+        ${set('t', op('div', all(1), madd(all(1), get('z'), all(0.5))))}
+        ${polynomial('e', 't', [0.17087277, -0.82215223, 1.48851587, -1.13520398, 0.27886807, -0.18628806, 0.09678418, 0.37409196, 1.00002368, -1.26551223])}
+        ${set('e', nmadd(get('e'), get('z'), get('z')))} ${exp}
+        (v128.store ${get('a')} ${nmadd(op('pmax', all(0), `(v128.load ${get('a')})`), op('mul', get('size'), all(0.5)), op('mul', get('t'), get('e')))})
+        ${plus('a', 16)} ${plus('i', -4)}`)}
+      ${plus('x', get('xStep'))} ${plus('rows', -1)}`)})
+
+  ${transform(relaxed)}
 
   (func (export "conv") ${params('y yStep x xStep far w wStep b rows n')} ${locals('i32', 'i at v')} ${locals('v128', 'a')}
     ${bytes('y', 'yStep', 'x', 'xStep', 'far', 'w', 'wStep', 'b')} ${set('n', `(i32.shl ${get('n')} (i32.const 2))`)}
@@ -252,6 +316,189 @@ function kernels(relaxed) {
         (br_if $across (i32.lt_s ${get('i')} ${get('n')})))
       ${plus('x', get('xStep'))} ${plus('y', get('yStep'))} ${plus('rows', -1)}`)})`;
 }
+
+/**
+ * The kernels that turn spectra into sound: straight code, in which every value gets a local of its own. Places in the
+ * tables of the Fourier transform are those of FFT in kernels.js.
+ */
+function transform(relaxed) {
+  const madd = (a, b, c, t = 'f32x4') => (relaxed ? `(${t}.relaxed_madd ${b} ${c} ${a})` : `(${t}.add ${a} (${t}.mul ${b} ${c}))`);
+  const nmadd = (a, b, c, t = 'f32x4') => (relaxed ? `(${t}.relaxed_nmadd ${b} ${c} ${a})` : `(${t}.sub ${a} (${t}.mul ${b} ${c}))`);
+  const [add, sub, mul] = ['add', 'sub', 'mul'].map((name) => (a, b) => op(name, a, b));
+  const far = (n) => (n ? `offset=${4 * n} ` : '');
+  let lines = [], own = [];
+  const say = (...text) => lines.push(...text);
+  const keep = (x) => {
+    const name = `v${own.length}`;
+    own.push(name);
+    say(set(name, x));
+    return get(name);
+  };
+  const load = (at, floats = 0) => keep(`(v128.load ${far(floats)}${at})`);
+  const store = (at, x, floats = 0) => say(`(v128.store ${far(floats)}${at} ${x})`);
+  const shuffle = (a, b, ...lanes) => keep(`(shuffle ${lanes.join(' ')} ${a} ${b})`);
+  /** The four numbers up to the one at `floats` - i, the last one first. */
+  const back = (name, floats) => { const x = load(`(i32.sub (i32.add ${get(name)} ${int(4 * (floats - 3))}) ${get('i')})`); return shuffle(x, x, 3, 2, 1, 0); };
+  const place = (name, by = get('i')) => `(i32.add ${get(name)} ${by})`;
+  /** The body for i = from, from + 16, ... in bytes; `floats` are in all. */
+  const over = (floats, body, from = 0) => {
+    const id = label++;
+    say(set('i', int(4 * from)), `(loop $l${id}`);
+    body();
+    say(plus('i', 16), `(br_if $l${id} (i32.lt_s ${get('i')} ${int(4 * floats)})))`);
+  };
+  const func = (name, head, body) => {
+    [lines, own] = [[], []];
+    body();
+    return `(func ${name} ${head} ${locals('i32', 'i j')} ${own.length ? locals('v128', own.join(' ')) : ''} ${lines.join('\n')})`;
+  };
+  const exported = (name) => `(export "${name}")`;
+  /** (a + ib) (c + id) */
+  const complex = ([a, b], [c, d], t) => [keep(nmadd(`(${t ?? 'f32x4'}.mul ${a} ${c})`, b, d, t)), keep(madd(`(${t ?? 'f32x4'}.mul ${a} ${d})`, b, c, t))];
+  const [COS, SIN, RE, IM, RE2, IM2] = [1152, 1416, 1680, 1944, 2208, 2472];
+
+  /** e^x, and [sine, cosine] of x, up to some thousands. */
+  const exp = (x) => {
+    const n = keep(op('nearest', mul(x, all(1.44269504088896341))));
+    const r = keep(nmadd(keep(nmadd(x, n, all(0.693359375))), n, all(-2.1219444e-4)));
+    let p = all(1.98756915e-4);
+    for (const c of [1.3981999507e-3, 8.3334519073e-3, 4.1665795894e-2, 1.6666665459e-1, 5.0000001201e-1, 1, 1]) p = keep(madd(all(c), p, r));
+    return keep(mul(p, `(i32x4.shl (i32x4.add (i32x4.trunc_sat_f32x4_s ${n}) (i32x4.const 127 127 127 127)) (i32.const 23))`));
+  };
+  const turn = (x) => {
+    const n = keep(op('nearest', mul(x, all(2 / Math.PI))));
+    let r = x;
+    for (const c of [1.5703125, 4.837512969970703e-4, 7.54978995489188e-8]) r = keep(nmadd(r, n, all(c)));
+    const r2 = keep(mul(r, r)), q = keep(`(i32x4.trunc_sat_f32x4_s ${n})`), one = '(i32x4.const 1 1 1 1)', two = '(i32x4.const 2 2 2 2)';
+    const s = keep(madd(r, mul(r, r2), madd(all(-1.6666654611e-1), r2, madd(all(8.3321608736e-3), r2, all(-1.9515295891e-4)))));
+    const c = keep(madd(nmadd(all(1), r2, all(0.5)), mul(r2, r2), madd(all(4.166664568298827e-2), r2, madd(all(-1.388731625493765e-3), r2, all(2.443315711809948e-5)))));
+    const odd = keep(`(i32x4.eq (v128.and ${q} ${one}) ${one})`);
+    const sign = (q) => `(i32x4.shl (v128.and ${q} ${two}) (i32.const 30))`;
+    return [keep(`(v128.xor (v128.bitselect ${c} ${s} ${odd}) ${sign(q)})`), keep(`(v128.xor (v128.bitselect ${s} ${c} ${odd}) ${sign(`(i32x4.add ${q} ${one})`)})`)];
+  };
+
+  return [
+    /** 256 complex numbers in the tables (radix 4, sorts itself). */
+    func('(name "transform")', params('t'), () => {
+      for (let stage = 0; stage < 4; stage++) {
+        const [re, im, re2, im2] = stage % 2 ? [RE2, IM2, RE, IM] : [RE, IM, RE2, IM2];
+        over(64, () => {
+          const at = keep4(place('t')), x = [0, 1, 2, 3].map((k) => [load(at, re + 64 * k), load(at, im + 64 * k)]);
+          const plusPair = ([a, b], [c, d]) => [keep(add(a, c)), keep(add(b, d))], minus = ([a, b], [c, d]) => [keep(sub(a, c)), keep(sub(b, d))];
+          const p = plusPair(x[0], x[2]), m = minus(x[0], x[2]), q = plusPair(x[1], x[3]), n = minus(x[1], x[3]);
+          let y = [plusPair(p, q), [keep(add(m[0], n[1])), keep(sub(m[1], n[0]))], minus(p, q), [keep(sub(m[0], n[1])), keep(add(m[1], n[0]))]];
+          if (stage < 3) y = y.map((v, j) => (j ? complex(v, [load(at, 384 * stage + 128 * j - 128), load(at, 384 * stage + 128 * j - 64)]) : v));
+          for (const [part, to] of [[0, re2], [1, im2]]) {
+            let out = y.map((v) => v[part]), base = `(i32.add ${get('t')} (i32.shl ${get('i')} (i32.const 2)))`, step = 4;
+            if (stage === 0) { // the 4 results of a butterfly come to lie side by side
+              const [a, b, c, d] = [shuffle(out[0], out[1], 0, 4, 1, 5), shuffle(out[0], out[1], 2, 6, 3, 7), shuffle(out[2], out[3], 0, 4, 1, 5), shuffle(out[2], out[3], 2, 6, 3, 7)];
+              out = [shuffle(a, c, 0, 1, 4, 5), shuffle(a, c, 2, 3, 6, 7), shuffle(b, d, 0, 1, 4, 5), shuffle(b, d, 2, 3, 6, 7)];
+            } else if (stage === 2) {
+              base = `(i32.add ${get('t')} (i32.add (i32.shl (i32.and ${get('i')} (i32.const -64)) (i32.const 2)) (i32.and ${get('i')} (i32.const 63))))`;
+              step = 16;
+            } else if (stage === 3) [base, step] = [at, 64];
+            say(set('j', base));
+            out.forEach((v, j) => store(get('j'), v, to + step * j));
+          }
+        });
+      }
+    }),
+
+    func(exported('spectrum'), params('t x re im'), () => {
+      say(bytes('t', 'x', 're', 'im'));
+      over(256, () => {
+        const at = place('x', `(i32.shl ${get('i')} (i32.const 1))`), a = load(at), b = load(at, 4);
+        store(place('t'), shuffle(a, b, 0, 2, 4, 6), RE);
+        store(place('t'), shuffle(a, b, 1, 3, 5, 7), IM);
+      });
+      say(`(call (name "transform") ${get('t')})`);
+      for (const part of [RE, IM]) say(`(f32.store (i32.add ${get('t')} ${int(4 * (part + 256))}) (f32.load (i32.add ${get('t')} ${int(4 * part)})))`);
+      over(256, () => {
+        const at = place('t'), [ar, ai] = [load(at, RE), load(at, IM)], [br, bi] = [back('t', RE + 256), back('t', IM + 256)]; // bin 0 seen from the other end
+        const [c, s] = [load(at, COS), load(at, SIN)], or = keep(add(ai, bi)), oi = keep(sub(br, ar));
+        store(place('re'), mul(all(0.5), nmadd(madd(add(ar, br), or, c), oi, s)));
+        store(place('im'), mul(all(0.5), madd(madd(sub(ai, bi), or, s), oi, c)));
+      });
+      const at = (part) => `(f32.load (i32.add ${get('t')} ${int(4 * part)}))`;
+      say(`(f32.store (i32.add ${get('re')} ${int(1024)}) (f32.sub ${at(RE)} ${at(IM)}))`, `(f32.store (i32.add ${get('im')} ${int(1024)}) (f32.const 0))`);
+    }),
+
+    func(exported('signal'), params('t re im x'), () => {
+      say(bytes('t', 're', 'im', 'x'), `(f32.store ${get('im')} (f32.const 0))`, `(f32.store (i32.add ${get('im')} ${int(1024)}) (f32.const 0))`);
+      over(256, () => {
+        const at = place('t'), [ar, ai] = [load(place('re')), load(place('im'))];
+        const [br, bi] = ['re', 'im'].map((name) => back(name, 256));
+        const [c, s] = [load(at, COS), load(at, SIN)], dr = keep(sub(ar, br)), di = keep(add(ai, bi));
+        store(at, nmadd(madd(add(ar, br), dr, s), di, c), IM); // the transform runs backwards when real and imaginary parts change places
+        store(at, madd(madd(sub(ai, bi), dr, c), di, s), RE);
+      });
+      say(`(call (name "transform") ${get('t')})`);
+      over(256, () => {
+        const at = place('t'), by = all(1 / 512), even = keep(mul(by, load(at, IM))), odd = keep(mul(by, load(at, RE)));
+        const to = place('x', `(i32.shl ${get('i')} (i32.const 1))`);
+        store(to, shuffle(even, odd, 0, 4, 1, 5));
+        store(to, shuffle(even, odd, 2, 6, 3, 7), 4);
+      });
+    }),
+
+    func(exported('shape'), `${params('re im raw env noisy noise creak')} ${['open', 'creaky', 'voiced', 'phase'].map((n) => `(param $${n} f32)`).join(' ')}`, () => {
+      say(bytes('re', 'im', 'raw', 'env', 'noisy', 'noise', 'creak'));
+      const [open, creaky, voiced, phase] = ['open', 'creaky', 'voiced', 'phase'].map((n) => keep(`(f32x4.splat ${get(n)})`));
+      const within = (x, low, high) => keep(op('pmin', all(high), op('pmax', all(low), x)));
+      over(257, () => {
+        const raw = place('raw'), size = keep(mul(exp(within(mul(all(4), load(place('env'))), -12, 6)), open));
+        const [s, c] = turn(keep(mul(load(place('env'), 257), phase)));
+        const gain = complex([keep(add(all(1), load(raw))), load(raw, 257)], [c, s]).map((x) => keep(mul(x, size)));
+        const share = keep(nmadd(all(1), voiced, sub(all(1), within(load(place('noisy')), 0.03, 1))));
+        const noise = keep(mul(mul(size, share), exp(within(load(raw, 514), -4, 3))));
+        const source = [['re', 0], ['im', 264]].map(([name, far]) => keep(madd(load(place(name)), creaky, load(place('creak'), far))));
+        const [x, y] = complex(source, gain);
+        store(place('re'), madd(x, noise, load(place('noise'))));
+        store(place('im'), madd(y, noise, load(place('noise'), 264)));
+      });
+    }),
+
+    func(exported('lap'), params('frame window tail out'), () => {
+      say(bytes('frame', 'window', 'tail', 'out'));
+      const within = (x) => op('pmin', all(0.99), op('pmax', all(-0.99), x));
+      over(212, () => store(place('out'), within(madd(load(place('tail')), load(place('frame')), load(place('window'))))));
+      over(300, () => store(place('out'), within(load(place('frame')))), 212);
+      over(212, () => store(place('tail'), mul(load(place('frame'), 300), load(place('window'), 300))));
+    }),
+
+    func(exported('chirp'), params('out window p n'), () => {
+      say(bytes('out', 'window'), set('p', `(i32.shl ${get('p')} (i32.const 3))`)); // these numbers have 64 bits
+      const t = 'f64x2', names = [], value = (n) => { const name = `x${n}`; names.push(name); say(set(name, `(v128.load offset=${8 * n} ${get('p')})`)); return name; };
+      const one = (n) => keep(`(v128.load64_splat offset=${8 * n} ${get('p')})`);
+      // The angle, its step, many times the angle, and its step: each [real, imaginary] of the samples 0 1 and 2 3.
+      const [x, u, y, w] = [0, 8, 16, 24].map((n) => [0, 2].map((k) => [value(n + k), value(n + k + 4)]));
+      const [pr, pi, qr, qi, r, r2, high, higher, gain, twice, below] = Array.from({ length: 11 }, (_, n) => one(32 + n));
+      const id = label++;
+      say(`(loop $l${id}`);
+      const read = (v) => v.map(get), parts = [0, 1].map((k) => {
+        const [xr, xi] = read(x[k]), [yr, yi] = read(y[k]);
+        const both = keep(nmadd(`(f64x2.mul ${xr} ${yr})`, xi, yi, t));
+        const sum = keep(madd(nmadd(`(f64x2.sub (f64x2.mul ${r} ${xr}) ${r2})`, high, both, t), higher, yr, t));
+        return keep(`(f32x4.demote_f64x2_zero (f64x2.mul ${gain} (f64x2.div ${sum} ${nmadd(below, twice, xr, t)})))`);
+      });
+      store(get('out'), mul(shuffle(...parts, 0, 1, 4, 5), load(get('window'))));
+      for (const k of [0, 1]) {
+        const next = [[x, u], [u, [[], []]], [y, w], [w, [[], []]]].map(([a, b], i) => complex(read(a[k]), i % 2 ? (i === 1 ? [pr, pi] : [qr, qi]) : read(b[k]), t));
+        [x, u, y, w].forEach((v, i) => v[k].forEach((name, j) => say(set(name, next[i][j]))));
+      }
+      say(plus('out', 16), plus('window', 16), plus('n', -4), `(br_if $l${id} (i32.gt_s ${get('n')} (i32.const 0))))`);
+      own.push(...names);
+    }),
+  ].join('\n\n');
+
+  function keep4(x) {
+    say(set('j', x));
+    return get('j');
+  }
+}
+
+/** The kernels in the order of the module: the engines do not know their names. */
+export const names = parse(kernels(true)).map(([, name]) => name[1].slice(1, -1));
 
 /** What simd.js has to contain. */
 export const assembled = Object.fromEntries([['simd', false], ['relaxed', true]].map(

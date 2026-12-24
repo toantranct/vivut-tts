@@ -7,13 +7,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { cpus, loadavg } from 'node:os';
+import { TEXTS } from './texts.mjs';
 
-const TEXTS = [
-  'Xin chào các bạn, hôm nay trời đẹp quá.',
-  'Đơn hàng số 1234 trị giá 2.500.000 đồng sẽ được giao vào ngày 24/12/2026.',
-  'Theo dự báo của trung tâm khí tượng, từ chiều tối nay đến hết ngày mai, khu vực đồng bằng và ven biển phía Bắc sẽ có mưa rào và dông.',
-  'Bạn có biết vì sao bầu trời lại có màu xanh không?',
-];
 const kernels = process.argv[2] ?? '', ROUNDS = 12;
 const median = (x) => [...x].sort((a, b) => a - b)[x.length >> 1], best = (x) => Math.min(...x);
 const row = (name, value) => console.log(`${name.padEnd(46)}${value}`);

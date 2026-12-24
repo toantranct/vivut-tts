@@ -185,5 +185,10 @@ def test_many_parts_are_read_while_others_are_served(server):
 def test_nobody_writes_into_the_log(server, caplog):
     caplog.set_level("INFO", "vivut.server")
     assert server.ask("/v1/a%0A10:00:00%20GET%20/admin%20200%1b%5B2J%C3%BA").status == 404
-    (line,) = [r.getMessage() for r in caplog.records if r.name == "vivut.server"]
+    mine = lambda: [r.getMessage() for r in caplog.records if r.name == "vivut.server"]  # noqa: E731
+    for _ in range(500):  # the line is written when the answer has gone
+        if mine():
+            break
+        time.sleep(0.01)
+    (line,) = mine()
     assert line.startswith("GET /v1/a%0A10:00:00%20GET%20/admin%20200%1b%5B2J%C3%BA 404 ") and line.isprintable()

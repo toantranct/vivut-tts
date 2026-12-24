@@ -1,0 +1,81 @@
+/**
+ * Which kernel is the fastest here? node bench/shapes.mjs [milliseconds for each]
+ *
+ * Billions of products per second, as 32-bit floats (with and without an instruction that multiplies and adds) and as
+ * 16-bit whole numbers, for several shapes: rows x outputs at a time. x64 has 16 registers for vectors, ARM has 32. The
+ * layers are the largest ones of the model.
+ */
+import { cpus } from 'node:os';
+import { assemble } from '../tools/build_kernels.mjs';
+
+const get = (n) => `(local.get $${n})`, set = (n, v) => `(local.set $${n} ${v})`, int = (n) => `(i32.const ${n})`;
+const plus = (n, by) => set(n, `(i32.add ${get(n)} ${typeof by === 'number' ? int(by) : by})`);
+const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('\n'), zero = '(f32x4.const 0 0 0 0)';
+let label = 0;
+const repeat = (name, body, least = 1) => {
+  const id = label++;
+  return `(block $e${id} (loop $a${id} (br_if $e${id} (i32.lt_s ${get(name)} ${int(least)})) ${body} (br $a${id})))`;
+};
+
+/** rows x (4 vecs) outputs; `short` with 16-bit numbers in pairs */
+function dense(name, rows, vecs, { relaxed = false, short = false, unroll = 4 } = {}) {
+  const wide = 16 * vecs;
+  const madd = (a, t, w) => (short ? `(i32x4.add ${a} (i32x4.dot_i16x8_s ${t} ${w}))`
+    : relaxed ? `(f32x4.relaxed_madd ${t} ${w} ${a})` : `(f32x4.add ${a} (f32x4.mul ${t} ${w}))`);
+  const step = (n) => times(n, (u) => `${times(vecs, (v) => set(`w${v}`, `(v128.load offset=${wide * u + 16 * v} ${get('v')})`))}
+    ${times(rows, (r) => `${set('t', `(v128.load32_splat offset=${4 * u} ${get(`p${r}`)})`)} ${times(vecs, (v) => set(`a${r}_${v}`, madd(get(`a${r}_${v}`), get('t'), get(`w${v}`))))}`)}`)
+    + `${plus('v', wide * n)} ${times(rows, (r) => plus(`p${r}`, 4 * n))} ${plus('i', -n)}`;
+  const sums = Array.from({ length: rows }, (_, r) => Array.from({ length: vecs }, (_, v) => `a${r}_${v}`)).flat();
+  const names = [...sums, ...Array.from({ length: vecs }, (_, v) => `w${v}`), 't'];
+  const out = (x) => (short ? `(f32x4.mul (f32x4.convert_i32x4_s ${x}) (f32x4.const 0.001 0.001 0.001 0.001))` : x);
+  return `(func (export "${name}") (param $y i32) (param $yStep i32) (param $x i32) (param $xStep i32) (param $w i32) (param $inputs i32) (param $blocks i32) (param $panels i32)
+    (local $i $v $r $xAt $yAt ${times(rows, (r) => `$p${r}`)} i32) (local ${names.map((n) => `$${n}`).join(' ')} v128)
+    ${repeat('panels', `${set('r', get('blocks'))} ${set('xAt', get('x'))} ${set('yAt', get('y'))}
+      ${repeat('r', `${set('p0', get('xAt'))} ${times(rows - 1, (r) => set(`p${r + 1}`, `(i32.add ${get(`p${r}`)} ${get('xStep')})`))}
+        ${sums.map((n) => set(n, zero)).join(' ')} ${set('v', get('w'))} ${set('i', get('inputs'))}
+        ${repeat('i', step(unroll), unroll)} ${repeat('i', step(1))}
+        ${times(rows, (r) => `${times(vecs, (v) => `(v128.store offset=${16 * v} ${get('yAt')} ${out(get(`a${r}_${v}`))})`)} ${plus('yAt', get('yStep'))}`)}
+        ${plus('xAt', `(i32.mul ${get('xStep')} ${int(rows)})`)} ${plus('r', -1)}`)}
+      ${plus('y', wide)} ${plus('w', `(i32.mul ${get('inputs')} ${int(wide)})`)} ${plus('panels', -1)}`)})`;
+}
+
+const shapes = [];
+for (const relaxed of [true, false]) {
+  for (const [r, v] of [[4, 2], [5, 2], [6, 2], [8, 2], [3, 3], [4, 3], [4, 4], [6, 3], [2, 4], [3, 4]]) shapes.push([`f32${relaxed ? ' fused' : ''} ${r}x${4 * v}`, r, v, { relaxed }]);
+}
+for (const [r, v] of [[4, 2], [3, 2], [5, 2], [6, 2], [8, 2], [3, 3], [4, 3], [2, 4], [4, 4]]) shapes.push([`i16 ${r}x${4 * v}`, r, v, { short: true }]);
+
+const ms = Number(process.argv[2] ?? 60), memory = new WebAssembly.Memory({ initial: 64 });
+const F = new Float32Array(memory.buffer), S = new Int16Array(memory.buffer);
+const runs = [];
+for (const [name, r, v, o] of shapes) {
+  try {
+    const { exports } = new WebAssembly.Instance(new WebAssembly.Module(assemble(dense('f', r, v, o))), { m: { m: memory } });
+    runs.push({ name, r, v, o, f: exports.f, best: [] });
+  } catch (error) {
+    console.log(name, 'cannot be compiled here:', error.message.slice(0, 80));
+  }
+}
+const layers = [[160, 640], [160, 480], [320, 160], [120, 240]], W = 1 << 21, X = 1 << 12, Y = 1 << 17; // bytes
+for (const [inputs, outputs] of layers) {
+  const all = runs.map(() => []);
+  for (let round = 0; round < 7; round++) {
+    for (const short of [false, true]) {
+      if (short) for (let i = 0; i < S.length; i++) S[i] = ((i * 7919) % 6000) - 3000;
+      else for (let i = 0; i < F.length; i++) F[i] = ((i * 7919) % 1000) / 1000 - 0.5;
+      runs.forEach(({ r, v, o, f }, k) => {
+        if (Boolean(o.short) !== short) return;
+        const blocks = Math.round(24 / r), panels = Math.ceil(outputs / (4 * v)), n = short ? inputs / 2 : inputs, size = short ? 2 * inputs : 4 * inputs;
+        const go = () => f(Y, 4 * outputs, X, size, W, n, blocks, panels);
+        for (let i = 0; i < 40; i++) go();
+        let count = 0;
+        const t = performance.now();
+        while (performance.now() - t < ms / 7) for (let i = 0; i < 10; i++, count++) go();
+        all[k].push((count * blocks * r * inputs * panels * 4 * v) / (performance.now() - t) / 1e6);
+      });
+    }
+  }
+  runs.forEach((one, k) => one.best.push(all[k].sort((a, b) => b - a)));
+}
+console.log(`${cpus()[0].model.trim()}, ${process.arch}, ${process.version}: billion products per second, best (middle) of 7, layers ${layers.map((l) => l.join('x')).join(', ')}`);
+for (const { name, best } of runs) console.log(name.padEnd(16), best.map((b) => `${b[0].toFixed(1).padStart(6)} (${b[3].toFixed(1).padStart(5)})`).join('  '));

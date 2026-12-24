@@ -16,7 +16,7 @@
  */
 import { openFile } from './file.js';
 import { signal, spectrum } from './fft.js';
-import { makeKernels } from './kernels.js';
+import { FFT, makeKernels } from './kernels.js';
 
 export const RATE = 24000, HOP = 300; // samples per second and per frame
 const WINDOW = 512, TAIL = WINDOW - HOP, BINS = WINDOW / 2 + 1;
@@ -33,15 +33,6 @@ const radians = (logF0) => ((2 * Math.PI) / RATE) * Math.exp(clamp(logF0, 3.85, 
 function round(x) {
   const down = Math.floor(x), rest = x - down;
   return rest > 0.5 || (rest === 0.5 && down % 2) ? down + 1 : down;
-}
-
-/** x times the share of the normal distribution that is below x. */
-function gelu(x) {
-  const z = Math.abs(x) * Math.SQRT1_2, t = 1 / (1 + z / 2);
-  const above = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
-    t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 +
-    t * 0.17087277)))))))));
-  return x > 0 ? x * (1 - above / 2) : (x * above) / 2;
 }
 
 function join(arrays) {
@@ -195,8 +186,7 @@ class Looped extends Part {
     this.speeds = Float64Array.from({ length: half }, (_, i) => Math.fround(1 / Math.pow(10000, i / half)));
     this.turns = 64; // rows for which there are cosines and sines
     while (this.turns < 2 * this.most) this.turns *= 2;
-    this.cos = new Float64Array(this.turns * half);
-    this.sin = new Float64Array(this.turns * half);
+    this.turn = plan.room(this.turns * head); // [row][cosines, sines]
   }
 
   /** `film` [loops][scale, shift][dim] is what the voice does to the first norm. */
@@ -228,12 +218,12 @@ class Looped extends Part {
 
   /** `n` more rows are at x. Returns how many come out there. */
   push(n, end) {
-    const { cos, sin, speeds, turns } = this, half = speeds.length;
+    const { F, turn, speeds, turns, head } = this, half = speeds.length;
     this.behind += n;
     for (const last = this.passed[0] + this.waiting[0] + n; this.turned < last; this.turned++) {
-      for (let i = 0, at = (this.turned & (turns - 1)) * half; i < half; i++, at++) {
-        cos[at] = Math.cos(this.turned * speeds[i]);
-        sin[at] = Math.sin(this.turned * speeds[i]);
+      for (let i = 0, at = turn + (this.turned & (turns - 1)) * head; i < half; i++, at++) {
+        F[at] = Math.cos(this.turned * speeds[i]);
+        F[at + half] = Math.sin(this.turned * speeds[i]);
       }
     }
     for (let l = 0; l < this.loops; l++) n = this.loop(l, n, end);
@@ -242,11 +232,11 @@ class Looped extends Part {
   }
 
   loop(l, n, end) {
-    const { F, k, dim, step, ahead, work, x, t, g, z, qkv, up, fused: [scale, shift] } = this;
+    const { k, dim, step, ahead, work, x, t, g, z, qkv, up, fused: [scale, shift] } = this;
     const wait = this.waiting[l], all = wait + n, m = end ? all : Math.max(all - ahead, 0);
     const part = this.most * step, kept = this.kept + 3 * l * ahead * step;
-    for (let i = 0; i < 3; i++) F.copyWithin(work + i * part, kept + i * ahead * step, kept + (i * ahead + wait) * step);
-    F.copyWithin(work + wait * step, x, x + n * step);
+    for (let i = 0; i < 3; i++) k.copy(work + i * part, kept + i * ahead * step, wait * step);
+    k.copy(work + wait * step, x, n * step);
     k.norm(t, step, x, step, this.emb + l * step, scale + l * step, shift + l * step, n, dim);
     this.apply(qkv, g, qkv.size, t, step, n);
     this.remember(l, wait, n);
@@ -260,7 +250,7 @@ class Looped extends Part {
     this.apply(this.down, t, step, g, up.size, m);
     k.add(x, step, t, step, m, dim);
 
-    for (let i = 0; i < 3; i++) F.copyWithin(kept + i * ahead * step, work + i * part + m * step, work + i * part + all * step);
+    for (let i = 0; i < 3; i++) k.copy(kept + i * ahead * step, work + i * part + m * step, (all - m) * step);
     this.passed[l] += m;
     this.waiting[l] = all - m;
     return m;
@@ -268,26 +258,14 @@ class Looped extends Part {
 
   /** Queries, keys and values of `n` new rows, the first two turned by an angle that tells the row. */
   remember(l, wait, n) {
-    const { F, heads, head, dim, step, room, wide, most, cos, sin, g, qkv } = this, half = head / 2;
+    const { k, heads, head, dim, step, room, wide, most, turn, turns, g, qkv } = this;
     const first = this.passed[l] + wait;
     if (first + n - this.start[l] > room) this.moveUp(l, first + n - room);
+    const keys = this.keys + l * heads * room * head, values = this.values + l * heads * room * wide;
     for (let r = 0; r < n; r++) {
-      const turn = ((first + r) & (this.turns - 1)) * half, place = first + r - this.start[l];
-      for (let j = 0; j < heads; j++) {
-        const q = g + r * qkv.size + j * head, key = q + dim, value = key + dim;
-        const query = this.work + (most + wait + r) * step + j * head, own = query + most * step;
-        const toKey = this.keys + (l * heads + j) * room * head + (place & -8) * head + (place & 7);
-        const toValue = this.values + (l * heads + j) * room * wide + place * 8;
-        for (let i = 0; i < half; i++) {
-          const c = cos[turn + i], s = sin[turn + i];
-          const a = F[q + i], b = F[q + half + i], d = F[key + i], e = F[key + half + i];
-          F[query + i] = a * c - b * s;
-          F[query + half + i] = a * s + b * c;
-          F[toKey + i * 8] = d * c - e * s;
-          F[toKey + (half + i) * 8] = d * s + e * c;
-        }
-        for (let i = 0; i < head; i++) F[toValue + (i & -8) * room + (i & 7)] = F[own + i] = F[value + i];
-      }
+      const place = first + r - this.start[l], query = this.work + (most + wait + r) * step;
+      k.remember(g + r * qkv.size, dim, query, query + most * step, keys + (place & -8) * head + (place & 7), values + place * 8, room,
+        turn + ((first + r) & (turns - 1)) * head, heads, head / 2);
     }
   }
 
@@ -306,7 +284,7 @@ class Looped extends Part {
 
   /** What `n` rows (up to 4) from r on find in the window around them. */
   attend(l, r, n, all) {
-    const { F, k, heads, head, wide, step, room, sinks, scores, few, y, zero, window, ahead, most } = this;
+    const { k, heads, head, wide, step, room, sinks, scores, few, y, zero, window, ahead, most } = this;
     const at = this.passed[l] + r - this.start[l], end = this.passed[l] + all - this.start[l];
     const first = Math.max(at - window + 1, 0) & -8, some = pad(Math.min(at + n + ahead, end)) - first;
     for (let j = 0; j < heads; j++) {
@@ -319,16 +297,7 @@ class Looped extends Part {
       }
       k.dense(y, wide, few, pad(sinks), this.sinkV + block * wide * sinks, 8 * sinks, zero, 0, n, sinks, head);
       k.dense(y, wide, scores, room, this.values + block * room * wide + first * 8, 8 * room, y, wide, n, some, head);
-      for (let i = 0; i < n; i++) { // a row leaves out what it finds of itself
-        const own = query + (most + i) * step, from = y + i * wide, to = this.z + (r + i) * step + j * head;
-        let both = 0, size = 0;
-        for (let c = 0; c < head; c++) {
-          both += F[from + c] * F[own + c];
-          size += F[own + c] * F[own + c];
-        }
-        const by = both / (Math.sqrt(size) + 1e-6) ** 2;
-        for (let c = 0; c < head; c++) F[to + c] = F[from + c] - by * F[own + c];
-      }
+      k.without(this.z + r * step + j * head, step, y, wide, query + most * step, step, n, head); // what it finds of itself
     }
   }
 }
@@ -392,25 +361,37 @@ class Vocoder extends Part {
     this.env = plan.room(FRAMES * pad(2 * BINS));
     this.noisy = plan.room(FRAMES * pad(BINS));
 
-    this.window = Float64Array.from({ length: WINDOW }, (_, n) => {
+    const window = Float64Array.from({ length: WINDOW }, (_, n) => {
       const i = Math.min(n, WINDOW - 1 - n);
       return i < TAIL ? Math.sin((Math.PI * (i + 0.5)) / TAIL / 2) : 1;
     });
-    this.frame = new Float64Array(WINDOW);
-    this.re = new Float64Array(BINS);
-    this.im = new Float64Array(BINS);
-    this.tail = new Float64Array(TAIL);
-    this.noise = this.spectra(plan.tensor('noise').data);
-    this.creak = this.spectra(plan.tensor('creak').data);
+    const rooms = { window: WINDOW + 8, frame: WINDOW + 8, re: pad(BINS), im: pad(BINS), fft: FFT.size, turning: 88, sound: FRAMES * HOP };
+    for (const [name, floats] of Object.entries(rooms)) this[name] = plan.room(floats); // some kernels write up to 3 numbers more
+    this.tail = plan.state(TAIL);
+    plan.fill.push((F) => {
+      F.set(window, this.window);
+      F.set(FFT.tables(), this.fft);
+    });
+    [this.noise, this.creak] = ['noise', 'creak'].map((name) => this.spectra(plan, plan.tensor(name).data, window));
   }
 
-  /** The spectra of all frames of a noise that repeats itself. */
-  spectra(stream) {
-    return Array.from({ length: stream.length / HOP }, (_, f) => {
-      for (let n = 0; n < WINDOW; n++) this.frame[n] = stream[(f * HOP + n) % stream.length] * this.window[n];
-      spectrum(this.frame, this.re, this.im);
-      return [Float32Array.from(this.re), Float32Array.from(this.im)];
+  bind(F, k) {
+    super.bind(F, k);
+    this.P = new Float64Array(F.buffer, 4 * this.turning, 44); // for `chirp`
+  }
+
+  /** The spectra of all frames of a noise that repeats itself: the place of the first, and how many there are. */
+  spectra(plan, stream, window) {
+    const frames = stream.length / HOP, at = plan.room(2 * frames * pad(BINS));
+    plan.fill.push((F) => {
+      const x = new Float64Array(WINDOW);
+      for (let f = 0; f < frames; f++) {
+        const re = at + 2 * f * pad(BINS), im = re + pad(BINS);
+        for (let n = 0; n < WINDOW; n++) x[n] = stream[(f * HOP + n) % stream.length] * window[n];
+        spectrum(x, F.subarray(re, re + BINS), F.subarray(im, im + BINS));
+      }
     });
+    return { at, frames };
   }
 
   setVoice(voice) {
@@ -424,13 +405,13 @@ class Vocoder extends Part {
     this.rows = []; // for every frame { pitch: log F0, voiced, features }: the past, then those not yet used
     for (let i = 0; i < this.past; i++) this.next();
     for (const { x, far } of this.blocks) this.F.fill(0, x, x + 6 * far * this.step);
-    this.tail.fill(0);
+    this.F.fill(0, this.tail, this.tail + TAIL);
     this.angle = 0; // of the pulses
     this.spoken = 0; // frames, for the place in the noise
   }
 
   save() {
-    return { angle: this.angle, spoken: this.spoken, rows: this.rows.slice(), tail: this.tail.slice() };
+    return { angle: this.angle, spoken: this.spoken, rows: this.rows.slice() };
   }
 
   /** How many frames wait to be used. */
@@ -457,54 +438,39 @@ class Vocoder extends Part {
     this.apply(this.stem, t, step, features, inputs, n);
     k.norm(x, step, t, step, zero, ...this.stemNorm, n, dim);
     for (const { far, w, b, fused, up, down, x: before, now } of this.blocks) {
-      F.copyWithin(now, x, x + n * step);
+      k.copy(now, x, n * step);
       k.conv(x, step, before, step, far * step, w, step, b, n, dim);
       k.norm(t, step, x, step, zero, ...fused, n, dim);
       this.apply(up, g, up.size, t, step, n);
       k.silu(g, up.size, 0, n, up.outputs);
       this.apply(down, x, step, g, up.size, n);
       k.add(x, step, now, step, n, dim);
-      F.copyWithin(before, before + n * step, now + n * step);
+      k.copy(before, before + n * step, 6 * far * step);
     }
     k.norm(t, step, x, step, zero, ...this.outNorm, n, dim);
     this.apply(tilt, this.r, 8, t, step, n);
     this.apply(head, h, head.size, t, step, n);
-    for (let i = h; i < h + n * head.size; i++) F[i] = gelu(F[i]);
+    k.gelu(h, head.size, n, head.outputs);
     this.apply(shape, this.raw, shape.size, h, head.size, n);
     const spectra = features + past * inputs + 2;
     k.dense(this.env, pad(2 * BINS), spectra, inputs, this.envelopes, 8 * curves, zero, 0, n, curves, 2 * BINS);
     k.dense(this.noisy, pad(BINS), spectra + curves, inputs, this.noiseBands, 8 * bands, zero, 0, n, bands, BINS);
-    for (let r = 0; r < n; r++) this.synthesize(r, audio, at + r * HOP);
-
+    for (let r = 0; r < n; r++) this.synthesize(r);
+    audio.set(F.subarray(this.sound, this.sound + n * HOP), at);
     rows.splice(0, n); // the last frames are the past of the next ones
   }
 
   /** One frame: pulses and noise, shaped by the envelope and the network, added to the end of the last. */
-  synthesize(r, audio, at) {
-    const { F, re, im, frame, window, tail, spoken } = this;
-    const row = this.past + r, { voiced: v, features } = this.rows[row];
+  synthesize(r) {
+    const { F, k, re, im, fft, frame, spoken, noise, creak } = this;
+    const row = this.past + r, { voiced, features } = this.rows[row], raw = this.raw + r * this.shape.size, both = 2 * pad(BINS);
     this.pulses(row, 0.55 + 0.435 * sigmoid(F[this.r + r * 8] + 1.5));
-    spectrum(frame, re, im);
-
-    const raw = this.raw + r * this.shape.size, env = this.env + r * pad(2 * BINS), noisy = this.noisy + r * pad(BINS);
-    const [noiseRe, noiseIm] = this.noise[spoken % this.noise.length];
-    const [creakRe, creakIm] = this.creak[spoken % this.creak.length];
-    const creak = 0.15 * sigmoid(F[raw + 3 * BINS]) * v;
+    k.spectrum(fft, frame, re, im);
     const open = sigmoid((4 * features[2] - this.gate[0]) * this.gate[1]); // by the first number of the spectrum
-    for (let b = 0; b < BINS; b++) {
-      const size = Math.exp(clamp(4 * F[env + b], -12, 6)) * open, angle = 4 * F[env + BINS + b] * this.phase;
-      const c = Math.cos(angle), s = Math.sin(angle), a = 1 + F[raw + b], d = F[raw + BINS + b];
-      const gainRe = size * (a * c - d * s), gainIm = size * (a * s + d * c);
-      const noise = size * (1 - v * (1 - clamp(F[noisy + b], 0.03, 1))) * Math.exp(clamp(F[raw + 2 * BINS + b], -4, 3));
-      const x = re[b] + creak * creakRe[b], y = im[b] + creak * creakIm[b];
-      re[b] = x * gainRe - y * gainIm + noiseRe[b] * noise;
-      im[b] = x * gainIm + y * gainRe + noiseIm[b] * noise;
-    }
-    signal(re, im, frame);
-    for (let n = 0; n < HOP; n++) {
-      audio[at + n] = clamp(frame[n] * window[n] + (n < TAIL ? tail[n] : 0), -0.99, 0.99);
-    }
-    for (let n = 0; n < TAIL; n++) tail[n] = frame[HOP + n] * window[HOP + n];
+    k.shape(re, im, raw, this.env + r * pad(2 * BINS), this.noisy + r * pad(BINS), noise.at + (spoken % noise.frames) * both,
+      creak.at + (spoken % creak.frames) * both, open, 0.15 * sigmoid(F[raw + 3 * BINS]) * voiced, voiced, 4 * this.phase);
+    k.signal(fft, re, im, frame);
+    k.lap(frame, this.window, this.tail, this.sound + r * HOP);
     this.spoken++;
   }
 
@@ -533,28 +499,40 @@ class Vocoder extends Part {
    * All are found by turning complex numbers, which is exact enough in 64 bits.
    */
   chirp(from, to, a, b, c, many, r, end, gain) {
-    const { frame, window } = this, r2 = r * r, high = end * r, higher = end * r2;
-    let xr = Math.cos(a), xi = Math.sin(a), ur = Math.cos(b + c), ui = Math.sin(b + c);
-    const pr = Math.cos(2 * c), pi = Math.sin(2 * c);
-    let yr = Math.cos(many * a), yi = Math.sin(many * a);
-    let wr = Math.cos(many * (b + c)), wi = Math.sin(many * (b + c));
-    const qr = Math.cos(2 * many * c), qi = Math.sin(2 * many * c);
-    for (let n = from; n < to; n++) {
-      const sum = r * xr - r2 - high * (xr * yr - xi * yi) + higher * yr;
-      frame[n] = (sum / (1 - 2 * r * xr + r2)) * gain * window[n];
-      let t = xr * ur - xi * ui;
-      xi = xr * ui + xi * ur;
-      xr = t;
+    const { P } = this;
+    this.lanes(0, 32, a, b, c);
+    this.lanes(16, 34, many * a, many * b, many * c);
+    [P[36], P[37], P[38], P[39], P[40], P[41], P[42]] = [r, r * r, end * r, end * r * r, gain, 2 * r, 1 + r * r];
+    this.k.chirp(this.frame + from, this.window + from, this.turning / 2, to - from);
+  }
+
+  /**
+   * Four samples go through the loop together: for n = 0, 1, 2, 3 their angles as complex numbers (real parts, then
+   * imaginary ones) at `at`, behind them what turns each into that of n + 4, and at `far` what turns this in turn.
+   */
+  lanes(at, far, a, b, c) {
+    const { P } = this, pr = Math.cos(2 * c), pi = Math.sin(2 * c), step = [];
+    let xr = Math.cos(a), xi = Math.sin(a), ur = Math.cos(b + c), ui = Math.sin(b + c), t = 0;
+    for (let i = 0; i < 7; i++) {
+      if (i < 4) {
+        P[at + i] = xr;
+        P[at + 4 + i] = xi;
+        t = xr * ur - xi * ui;
+        xi = xr * ui + xi * ur;
+        xr = t;
+      }
+      step.push(ur, ui);
       t = ur * pr - ui * pi;
       ui = ur * pi + ui * pr;
       ur = t;
-      t = yr * wr - yi * wi;
-      yi = yr * wi + yi * wr;
-      yr = t;
-      t = wr * qr - wi * qi;
-      wi = wr * qi + wi * qr;
-      wr = t;
     }
+    for (let i = 0; i < 4; i++) { // the product of four single steps
+      let re = 1, im = 0;
+      for (let j = 2 * i; j < 2 * i + 8; j += 2) [re, im] = [re * step[j] - im * step[j + 1], re * step[j + 1] + im * step[j]];
+      P[at + 8 + i] = re;
+      P[at + 12 + i] = im;
+    }
+    [P[far], P[far + 1]] = [Math.cos(32 * c), Math.sin(32 * c)];
   }
 }
 

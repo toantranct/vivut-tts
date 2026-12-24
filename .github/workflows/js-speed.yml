@@ -1,0 +1,34 @@
+# How fast the JavaScript engine is on processors that we do not have, and where its time goes. Started by hand:
+# "Actions" -> "js-speed" -> "Run workflow". The numbers are on the page of the run.
+name: js-speed
+
+on:
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+jobs:
+  speed:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash, working-directory: js } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: node bench/bench.mjs | tee node.txt
+      - run: node bench/bench.mjs simd | tee simd.txt # as in Safari, without an instruction that multiplies and adds
+      - run: node bench/profile.mjs | tee profile.txt
+      - run: node bench/shapes.mjs 100 | tee shapes.txt
+      - name: JavaScriptCore, the engine of Safari
+        if: runner.os == 'macOS'
+        run: npx --yes bun bench/bench.mjs | tee safari.txt
+      - if: always()
+        run: |
+          {
+            echo "## ${{ matrix.os }}"
+            for part in node simd safari profile shapes; do [ -f $part.txt ] && { echo; echo "### $part"; echo '```'; cat $part.txt; echo '```'; }; done
+          } >> "$GITHUB_STEP_SUMMARY"
