@@ -623,6 +623,14 @@ def test_what_is_there_is_said_while_the_text_is_silent(backend, monkeypatch, te
     assert spoken(99) == wanted + sum(words(backend, "Rồi, xong rồi nhé."), [])
 
 
+@pytest.mark.parametrize("text", ["Để mình tìm thử nhé", "Mình đang tra cứu đơn hàng", "Để mình xem lịch", "Chờ chút nhé, để mình mở Google"])
+def test_the_last_words_of_a_silent_text_follow_without_a_hole(backend, text):
+    pieces, live = Pieces((0, text), (30, None)), speech(backend)
+    pieces.listen(live)
+    assert live.heard(live.made) == text and pieces.end < 10
+    assert all(seconds < 0.8 for _, seconds in pieces.waits), pieces.waits
+
+
 @pytest.mark.parametrize("gap", [0.05, 0.3, 0.5, 0.8, 1.2, 2.5, 4.5])
 @pytest.mark.parametrize("tokens", [
     ["Giá", " 1", ".", "250", ".", "000", " đồng", "."], ["Hẹn", " lúc", " 7", ":", "30", " nhé", "."], ["Số", " là", " 3", ".", "14", " đấy", "."],

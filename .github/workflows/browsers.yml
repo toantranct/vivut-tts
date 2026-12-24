@@ -6,14 +6,14 @@ name: browsers
 on:
   workflow_dispatch:
     inputs:
-      machines: { description: Which computers, type: choice, options: [all, linux, apple], default: all }
+      machines: { description: Which computers, type: choice, options: [all, linux, mac, iphone], default: all }
   push: { tags: ["v*"] }
 
 permissions: { contents: read }
 
 jobs:
   linux:
-    if: inputs.machines != 'apple'
+    if: ${{ !inputs.machines || inputs.machines == 'all' || inputs.machines == 'linux' }}
     strategy:
       fail-fast: false
       matrix: { browser: [chrome, firefox] }
@@ -30,14 +30,14 @@ jobs:
           pactl load-module module-null-sink sink_name=nobody && pactl set-default-sink nobody && pactl info
       - run: npm ci && npm run build
         working-directory: web
-      - run: node --test test/real.test.js
+      - run: node --test --test-force-exit test/real.test.js
         working-directory: js
         env: { BROWSER: "${{ matrix.browser }}" }
 
-  apple:
-    if: inputs.machines != 'linux'
+  mac:
+    if: ${{ !inputs.machines || inputs.machines == 'all' || inputs.machines == 'mac' }}
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -47,13 +47,21 @@ jobs:
       - name: What this Mac could play sound with
         run: system_profiler SPAudioDataType || true
       - run: sudo safaridriver --enable
-      - name: Safari on a Mac
-        run: node --test test/real.test.js
+      - run: node --test --test-force-exit test/real.test.js
         working-directory: js
         env: { BROWSER: safari }
-      - name: Start an iPhone
-        if: ${{ !cancelled() }}
+
+  iphone:
+    if: ${{ !inputs.machines || inputs.machines == 'all' || inputs.machines == 'iphone' }}
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - name: Switch an iPhone on
         run: |
+          sudo safaridriver --enable
           device=$(xcrun simctl list devices available --json | node -e '
             const { devices } = JSON.parse(require("fs").readFileSync(0));
             const [system, all] = Object.entries(devices).filter(([name, all]) => /iOS/.test(name) && all.length).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })).at(-1);
@@ -62,11 +70,21 @@ jobs:
             console.log(iphone.udid);')
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device" -b
-          xcrun simctl launch "$device" com.apple.mobilesafari
-          sleep 10
-      - name: Safari on an iPhone
-        if: ${{ !cancelled() }}
-        run: node --test test/real.test.js
+      - run: npm ci && npm run build
+        working-directory: web
+      - name: Wait until it has started, which takes minutes
+        run: |
+          xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
+          open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
+          xcrun simctl launch "$DEVICE" com.apple.mobilesafari
+          sleep 30
+          uptime
+      - run: node --test --test-force-exit test/real.test.js
+        timeout-minutes: 8
         working-directory: js
         env: { BROWSER: iphone }
+      - name: What the driver has noted
+        if: failure()
+        run: |
+          xcrun simctl list devices booted
+          for log in ~/Library/Logs/com.apple.WebDriver/*; do echo "== $log"; tail -n 40 "$log" | cut -c 1-400; done

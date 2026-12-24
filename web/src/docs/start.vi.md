@@ -52,7 +52,7 @@ Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
 
 `vivut --help` liệt kê mọi tuỳ chọn.
 
-Gói npm cũng có lệnh `vivut`, chạy được khi máy không có Python. Lệnh này cũng phát âm thanh; khi ghi tệp thì chỉ ghi được định dạng WAV:
+Gói npm cũng có lệnh `vivut`, chạy được khi máy không có Python. Lệnh này phát ra loa hoặc ghi tệp WAV:
 
 ```sh
 npx vivut "Xin chào!" -o chao.wav
@@ -78,7 +78,7 @@ Các công cụ này tự đóng gói tệp dữ liệu của ViVút. Với esbu
 
 ### Tuỳ chọn khi tải model {#load}
 
-Lần đầu mở trang, trình duyệt tải ViVút ({{web_mb}} MB). `ViVut.load` nhận giọng mặc định, vị trí các tệp dữ liệu và hàm theo dõi tiến độ tải:
+Lần đầu mở trang, trình duyệt tải ViVút ({{web_mb}} MB, gồm cả mã). `ViVut.load` nhận giọng mặc định, vị trí các tệp dữ liệu và hàm theo dõi tiến độ tải:
 
 {{example:load.js}}
 

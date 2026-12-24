@@ -54,6 +54,38 @@ for (const [name, stream] of Object.entries(STREAMS)) {
   test(name, async () => assert.equal(await read(stream), 'Xin chào'));
 }
 
+// LangGraph with streamMode "messages" gives [message, metadata]. A message of LangChain has `type` since version 1,
+// before that only `_getType()` and a getter `text`; over the network it is what JSON.stringify makes of it.
+const about = { langgraph_step: 1, langgraph_node: 'agent', tags: [] };
+const old = (kind, content) => ({ content, additional_kwargs: {}, _getType: () => kind, get text() { return typeof content === 'string' ? content : ''; } });
+const saved = (name, content) => ({ lc: 1, type: 'constructor', id: ['langchain_core', 'messages', name], kwargs: { content } });
+const call = { name: 'weather', args: '{"city":', index: 0, type: 'tool_call_chunk' };
+const GRAPHS = {
+  'version 1': (type, content) => ({ type, content, tool_call_chunks: [] }),
+  'the names of Python': (type, content) => ({ type: { ai: 'AIMessageChunk', tool: 'tool', human: 'human' }[type], content }),
+  'before version 1': old,
+  'as JSON': (type, content) => saved({ ai: 'AIMessageChunk', tool: 'ToolMessage', human: 'HumanMessage' }[type], content),
+};
+for (const [name, message] of Object.entries(GRAPHS)) {
+  test(`LangGraph, ${name}`, async () => {
+    const pieces = [message('human', 'Ai đó?'), { ...message('ai', ''), tool_call_chunks: [call] },
+      message('ai', [{ type: 'tool_use', id: 't', name: 'weather', input: '' }, { type: 'input_json_delta', input: '{' }]),
+      message('tool', '31 độ'), message('ai', 'Xin '), message('ai', [{ type: 'thinking', thinking: 'Hmm' }, { type: 'text', text: 'chào', index: 0 }])];
+    assert.equal(await read(gives(...pieces.map((piece) => [piece, about]))), 'Xin chào'); // the graph
+    assert.equal(await read(gives(...pieces)), 'Xin chào'); // the model alone
+  });
+}
+
+test('other shapes that must not end in silence', async () => {
+  assert.equal(textOf({ type: 'content-delta', delta: { message: { content: { text: 'Xin chào' } } } }), 'Xin chào');
+  assert.equal(textOf({ choices: [{ delta: { content: null, refusal: 'Xin chào' } }] }), 'Xin chào');
+  assert.equal(textOf({ type: 'refusal.delta', delta: 'Xin chào' }), 'Xin chào');
+  const message = { type: 'ai', content: 'Xin chào' };
+  for (const unknown of [{ agent: { messages: [message] } }, ['messages', [message, about]], [{ foo: 1 }, about], [[], [message, about]]]) {
+    await assert.rejects(read(gives(unknown)), /no text in this piece.*stream of a language model.*iterable of strings/);
+  }
+});
+
 const FAILURES = {
   'Vercel AI SDK': [gives({ type: 'start' }, { type: 'error', error: new RangeError('Invalid API key') }), RangeError, /^Invalid API key$/],
   'Vercel AI SDK, messages for a page': [gives({ type: 'error', errorText: 'An error occurred.' }), Error, /reported an error: An error occurred/],

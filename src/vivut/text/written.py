@@ -38,6 +38,29 @@ def spoken_words(sentence: str, count: Callable[[str], int]) -> list[str]:
     return [w for w, n in zip(words, groups) for _ in range(n)] or [""] * total
 
 
+def _same(own: list[str], spoken: list[str]) -> list[tuple[int, int, int]]:
+    """Runs of words that are the same in both: where they begin, and their length. If a word was written once and said
+    twice, as in "5 năm", the first one is taken from the front and the last one from the back: what leaves the fewest
+    words alone is right."""
+    def runs(a: list[str], b: list[str]) -> list[tuple[int, int, int]]:
+        return [(m.a, m.b, m.size) for m in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks()]
+
+    def alone(found: list[tuple[int, int, int]]) -> int:
+        count = i = j = 0
+        for k, l, size in found:  # noqa: E741
+            read = sum(w.isalpha() or w[:1].isdigit() for w in own[i:k])  # a smiley may have no sound
+            count += max(read - (l - j), 0) + (l - j if k == i else 0)
+            i, j = k + size, l + size
+        return count
+
+    front = runs(own, spoken)
+    if not alone(front):
+        return front
+    m, n = len(own), len(spoken)
+    back = [(m - k - size, n - l - size, size) for k, l, size in runs(own[::-1], spoken[::-1]) if size]  # noqa: E741
+    return min(front, [*back[::-1], (m, n, 0)], key=alone)
+
+
 def written_words(text: str, spoken: list[str]) -> list[tuple[str, int]]:
     """The words of a text as they were written, each with how many of the ``spoken`` ones stand for it.
 
@@ -50,7 +73,7 @@ def written_words(text: str, spoken: list[str]) -> list[tuple[str, int]]:
             own[-1] += f" {w}"
         else:
             own.append(w)
-    same = SequenceMatcher(None, [_bare(w) for w in own], spoken, autojunk=False).get_matching_blocks()
+    same = _same([_bare(w) for w in own], spoken)
     out: list[tuple[str, int]] = []
     i = j = early = 0
     for k, l, size in same:  # noqa: E741

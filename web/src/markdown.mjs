@@ -25,7 +25,7 @@ export function speedTable(data, lang) {
 
 /** How many syllables a recognizer misheard, for each system. */
 export function clarityTable({ systems }, machine, lang) {
-  const t = WORDS[lang], heard = (o) => (o.misheard ?? o)[machine], n = (x) => x.toLocaleString(lang, { minimumFractionDigits: 1 }), value = ([middle, low, high]) => `${n(middle)} (${n(low)}–${n(high)})`;
+  const t = WORDS[lang], heard = (o) => (o.misheard ?? o)[machine], n = (x) => x.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), value = ([middle, low, high]) => `${n(middle)} (${n(low)}–${n(high)})`;
   return table([t.system, t.quiet, t.noise], systems.filter(heard).sort((a, b) => heard(a).noise[0] - heard(b).noise[0]).map((o) => [o.name, value(heard(o).quiet), value(heard(o).noise)]));
 }
 

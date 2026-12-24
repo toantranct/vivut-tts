@@ -121,7 +121,8 @@ def signs(text):
     found = _WORD.findall(text)
     first = found[0] if found else ""
     return [first, _WORD.sub("x", text), re.sub(rf"\b{first}\b", "<\\g<0>>".replace("\\g<0>", "0"), text) if first else text,
-            "".join(c for c in text if c not in _SIGNS), text[-3:], text[1:-1], text.rstrip("!. "), any(c in "đ" for c in text), min(len(text), 5)]
+            "".join(c for c in text if c not in _SIGNS), text[-3:], text[1:-1], text.rstrip("!. "), any(c in "đ" for c in text), min(len(text), 5),
+            " ".join(sorted(found, key=len, reverse=True))]
 '''
 
 

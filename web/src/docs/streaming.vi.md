@@ -72,13 +72,13 @@ ViVút chỉ đọc tiếng Việt, và câu trả lời dài có nhiều danh s
 
 ```text
 Trả lời bằng tiếng Việt. Câu trả lời sẽ được đọc thành tiếng, nên viết câu ngắn như đang nói chuyện.
-Mở đầu bằng một câu rất ngắn. Không dùng bảng, danh sách hay emoji.
+Mở đầu bằng một câu rất ngắn. Không dùng bảng, danh sách, công thức LaTeX hay emoji.
 Khi thật sự hợp, có thể chèn [cười] hoặc [thở dài].
 ```
 
-Khi LLM tạm dừng, ví dụ để gọi công cụ, ViVút có thể giữ lại từ cuối của câu chưa có dấu kết thúc hoặc con số ở cuối câu, để chờ phần tiếp theo. Gói Python chờ tối đa 5 giây. Nên yêu cầu LLM viết trọn câu, có dấu chấm và không kết thúc bằng số, trước khi gọi công cụ.
+Khi LLM tạm dừng, ví dụ để gọi công cụ, ViVút đọc câu đã có dấu kết thúc sau khoảng 0,4 giây im lặng. Từ cuối của câu chưa có dấu kết thúc được đọc sau 1,4 đến 2 giây. Con số ở cuối văn bản được đọc sau 5 giây, vì phần còn lại của số có thể đến sau. Nên yêu cầu LLM viết trọn câu, có dấu chấm và không kết thúc bằng số, trước khi gọi công cụ.
 
-Trong stream, ViVút bỏ qua ký hiệu Markdown, khối mã, URL và emoji. Khi `text` là một chuỗi, URL được đọc thành lời.
+Trong stream, ViVút bỏ qua ký hiệu Markdown, thẻ HTML, khối mã, URL và emoji. Công thức LaTeX được đọc từng ký hiệu. Khi `text` là một chuỗi, URL và công thức được đọc thành lời.
 
 ## Phát âm thanh trong Python {#speaker}
 

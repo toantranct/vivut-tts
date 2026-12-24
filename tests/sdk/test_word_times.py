@@ -59,6 +59,8 @@ def test_words_travel_with_the_sound(tts):
 @pytest.mark.parametrize(("text", "spoken", "expected"), [
     ("Hẹn 15/3 nhé", "hẹn mười lăm tháng ba nhé.", [("Hẹn", 1), ("15/3", 4), ("nhé", 1)]),
     ("5kg cam - 3 quả", "năm ki lô gam cam, ba quả.", [("5kg", 4), ("cam -", 1), ("3", 1), ("quả", 1)]),
+    ("Tôi học 5 năm.", "tôi học năm năm.", [("Tôi", 1), ("học", 1), ("5", 1), ("năm.", 1)]),
+    ("Kế hoạch 5 năm 2026", "kế hoạch năm năm hai nghìn không trăm hai mươi sáu.", [("Kế", 1), ("hoạch", 1), ("5", 1), ("năm", 1), ("2026", 7)]),
     ("“Chào” 😊 bạn", "chào bạn.", [("“Chào” 😊", 1), ("bạn", 1)]),
     ("中文 xin chào", "xin chào.", [("xin", 1), ("chào", 1)]),
     ("xin 中文 chào", "xin chào.", [("xin 中文", 1), ("chào", 1)]),

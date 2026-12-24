@@ -70,10 +70,13 @@ while ($true) {
 $null = $voice.WaitUntilDone(-1)
 `;
 
-/** Plays a file and removes it. Its standard input only tells whether we are still there. */
-const AFPLAY = `trap '' INT; exec 3<&0; afplay "$0" & player=$!
+/**
+ * Plays a file and removes it. Its standard input only tells whether we are still there. When we are not, nobody reads
+ * what it writes to its errors, and the shell says "Terminated" there: that must not end it before the file is gone.
+ */
+const AFPLAY = `trap '' INT PIPE; exec 3<&0; afplay "$0" & player=$!
 { cat <&3 >/dev/null; kill $player; } 2>/dev/null & keeper=$!
-wait $player; code=$?; rm -f "$0"; kill $keeper 2>/dev/null; exit $code`;
+wait $player 2>/dev/null; code=$?; rm -f "$0"; kill $keeper 2>/dev/null; exit $code`;
 
 const noSound = (message) => Object.assign(new Error(message), { code: 'NO_SOUND' });
 const now = () => performance.now() / 1000;

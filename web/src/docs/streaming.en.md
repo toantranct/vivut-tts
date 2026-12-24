@@ -72,13 +72,13 @@ ViVút reads Vietnamese only, and long answers full of lists do not work well as
 
 ```text
 Answer in Vietnamese. Your answer will be read aloud, so write short sentences, as in a conversation.
-Begin with a very short one. No tables, lists or emoji.
+Begin with a very short one. No tables, lists, LaTeX formulas or emoji.
 Where it really fits, you may write [cười] (a laugh) or [thở dài] (a sigh).
 ```
 
-When the LLM pauses, for example to call a tool, ViVút may hold back the last word of a sentence without final punctuation, or a number at the end of a sentence, and wait for the rest. The Python package waits at most 5 seconds. It is best to ask the LLM to finish its sentence with a full stop, and not with a number, before it calls a tool.
+When the LLM pauses, for example to call a tool, ViVút reads a sentence with final punctuation after about 0.4 seconds of silence. The last word of a sentence without final punctuation is read after 1.4 to 2 seconds. A number at the end of the text is read after 5 seconds, because the rest of the number may still arrive. It is best to ask the LLM to finish its sentence with a full stop, and not with a number, before it calls a tool.
 
-In a stream, ViVút skips Markdown marks, code blocks, URLs and emoji. When `text` is a string, URLs are read out.
+In a stream, ViVút skips Markdown marks, HTML tags, code blocks, URLs and emoji. LaTeX formulas are read sign by sign. When `text` is a string, URLs and formulas are read in words.
 
 ## Playing audio in Python {#speaker}
 

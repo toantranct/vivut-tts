@@ -9,7 +9,7 @@
  *     {{tabs}} ... {{/tabs}}                       the same with Markdown in them: every line "#### Codex" begins a tab
  *     {{reads: ... }}                              a sentence in each line -> a table of how the package reads them
  *     {{chart:whisper}} {{speed}} {{texts}}        the tables of measurements
- *     {{github:speed}}                             those of the machines of GitHub: "machines", "speed" or "first", see github.mjs
+ *     {{github:speed}}                             those of the machines of GitHub: "machines", "speed", "first" or "rank", see github.mjs
  *     {{device}}                                   measures the device of the reader, see src/js/device.js
  *     {{n.python.work}} {{date}} {{web_mb}} {{repository}}
  *     {{prompt:python}}                            a prompt of src/prompts, to be copied

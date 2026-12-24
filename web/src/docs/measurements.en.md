@@ -56,7 +56,7 @@ The measurement above was repeated on the other kinds of virtual machines of Git
 
 {{github:machines}}
 
-Speed as a multiple of real time:
+The next table shows the speed as a multiple of real time. {{github:rank}}
 
 {{github:speed}}
 

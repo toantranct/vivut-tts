@@ -38,7 +38,7 @@ Trình duyệt trên điện thoại từ khoảng năm 2023 có đủ tính nă
 
 ## Vì sao lần phát đầu tiên chậm hơn? {#first-time}
 
-Lần đầu, trình duyệt phải tải ViVút ({{web_mb}} MB). Từ lần sau, âm thanh bắt đầu sau vài chục mili giây. Trong chương trình của bạn, gọi `ViVut.load()` khi mở trang để model sẵn sàng trước khi cần đọc.
+Lần đầu, trình duyệt phải tải ViVút ({{web_mb}} MB, gồm cả mã). Từ lần sau, âm thanh bắt đầu sau vài chục mili giây. Trong chương trình của bạn, gọi `ViVut.load()` khi mở trang để model sẵn sàng trước khi cần đọc.
 
 ## Văn bản được dài tối đa bao nhiêu? {#length}
 

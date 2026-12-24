@@ -55,8 +55,9 @@ ENOUGH_TOKENS = 42
 # few, a pause is made RESERVE before all has been heard, and it lasts for PAUSE_WAIT if there is
 # something to say after it.
 START_WAIT, RESERVE, PAUSE_WAIT = 0.4, 0.15, 1.0
-STALLED = 1.0  # after so much more silence of the text, also what could still turn out to be another word is said
-NUMBER_WAIT = 5.0  # but a number only so long after the last text: silence costs less than a wrong sum
+# So long after the last text also that is said which could still turn out to be another word, but a number only much later:
+# silence costs less than a wrong sum.
+STALLED, NUMBER_WAIT = 1.4, 5.0
 PLENTY = 1.0  # with so many seconds left to hear, it is not worth trying how far the voice can go,
 NEWS = 24  # nor looking at every few letters: only at so many of them
 SETTLE = 600  # after so many new characters, what has been spoken is put aside
@@ -374,14 +375,17 @@ class LiveSpeech:
             return (self.made - played()) / self.backend.sample_rate
 
         made, due, idle, news = 0, 0.0, True, 0  # idle: nothing can be said before more text comes
-        stalled, came = False, 0.0  # it has not come in time, and what is left is not certain; when the last text came
+        came = usual = 0.0  # when the last text came; ``due`` if more of it comes
         while True:
             try:
                 text = pieces.get(timeout=None if idle else max(due - clock(), 0.0))
             except queue.Empty:
+                silent = came + (NUMBER_WAIT if _NUMBER.search(self._text[-20:]) else STALLED)
+                stalled = clock() >= silent
+                patience = -RESERVE if stalled else self._patience
                 # It may be played later than it was made. ``played`` may be a little behind.
-                if left() + min(self._patience, 0.0) > 0.05:
-                    due = clock() + left() + self._patience
+                if left() + min(patience, 0.0) > 0.05:
+                    due = clock() + left() + patience
                     continue
                 # First the words that only lack what the decoder looks ahead: their pitch changes
                 # by 0.1 semitone at most, and the text may come before the voice has to stop.
@@ -391,11 +395,14 @@ class LiveSpeech:
                     self._hurry = True
                     yield from self._speak(sentences)
                     self._hurry = False
-                if self.made == made:
+                paused = self.made == made
+                if paused:
                     yield from self.pause(everything=stalled)
                 if self.made == made:
-                    number = _NUMBER.search(self._text[-20:])
-                    idle, stalled, due = stalled, True, max(came + NUMBER_WAIT, clock()) if number else clock() + STALLED
+                    idle, due = stalled, silent
+                elif paused and not stalled:  # what is left follows without a hole
+                    made, usual = self.made, clock() + left() + self._patience
+                    due = max(silent, clock() + left() - RESERVE)
             else:
                 came = clock()
                 while text is not None and news < AT_ONCE and not pieces.empty():
@@ -409,13 +416,14 @@ class LiveSpeech:
                 news += len(text)
                 if self._plenty and text and news < NEWS:
                     self._text += text
-                    idle = stalled = False  # it is looked at when little is left to hear, if nothing more comes until then
+                    idle = False  # it is looked at when little is left to hear, if nothing more comes until then
                     continue
-                news, stalled = 0, False
+                news = 0
                 yield from self.feed(text) if text else self.pause(everything=True)
-                idle, due = False, due if made else clock() + START_WAIT
+                idle, due = False, usual if made else clock() + START_WAIT
             if self.made > made:
                 made, due = self.made, clock() + left() + self._patience
+                usual = due
 
     def heard(self, samples: int, tags: bool = False) -> str:
         """The text that has been spoken after so many samples, without Markdown.

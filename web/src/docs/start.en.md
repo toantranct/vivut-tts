@@ -52,7 +52,7 @@ To play while the audio is still being created, macOS needs `pip install "vivut[
 
 `vivut --help` lists all options.
 
-The npm package has a `vivut` command, too, for computers without Python. It also plays the sound; WAV is the only file format that it writes:
+The npm package has a `vivut` command, too, for computers without Python. It plays the audio or writes a WAV file:
 
 ```sh
 npx vivut "Xin chào!" -o chao.wav
@@ -78,7 +78,7 @@ These tools bundle the data files of ViVút automatically. With esbuild, copy th
 
 ### Loading options {#load}
 
-On the first visit, the browser downloads ViVút ({{web_mb}} MB). `ViVut.load` takes the default voice, the location of the data files and a progress callback:
+On the first visit, the browser downloads ViVút ({{web_mb}} MB including the scripts). `ViVut.load` takes the default voice, the location of the data files and a progress callback:
 
 {{example:load.js}}
 

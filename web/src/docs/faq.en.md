@@ -39,7 +39,7 @@ Phone browsers since about 2023 have the features that ViVút needs, but it has 
 
 ## Why is the first playback slower? {#first-time}
 
-The browser has to download ViVút ({{web_mb}} MB) the first time. After that, audio starts within some tens of milliseconds. In your own program, call `ViVut.load()` when the page opens, so that the model is ready before it is needed.
+The browser has to download ViVút ({{web_mb}} MB including the scripts) the first time. After that, audio starts within some tens of milliseconds. In your own program, call `ViVut.load()` when the page opens, so that the model is ready before it is needed.
 
 ## How long can a text be? {#length}
 

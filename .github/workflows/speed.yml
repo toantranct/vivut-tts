@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 75
     defaults: { run: { shell: bash } }
     steps:
+      - if: runner.os == 'macOS'
+        run: sudo mdutil -a -i off # else it reads thousands of new files for its search while we measure
       - uses: actions/checkout@v7
         with: { persist-credentials: false } # programs of others run here later
       - uses: astral-sh/setup-uv@v10.4.2
@@ -39,7 +41,7 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 50
-        run: uv run --no-sync python benchmarks/speed/systems.py --environments "$RUNNER_TEMP/systems" --markdown systems.md --json systems.json
+        run: uv run --no-sync python benchmarks/speed/systems.py --calm 180 --environments "$RUNNER_TEMP/systems" --markdown systems.md --json systems.json
         env: { PYTHONUTF8: "1", MACHINE: "${{ matrix.os }}" }
       - name: Show the numbers
         if: always()

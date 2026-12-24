@@ -11,7 +11,7 @@
   <a href="https://nodejs.org/"><img src="https://img.shields.io/badge/Node.js-20%2B-141F40?logo=nodedotjs&amp;logoColor=white" alt="Node.js 20+"></a>
   <a href="https://vivut.org/"><img src="https://img.shields.io/badge/Tr%C3%ACnh%20duy%E1%BB%87t-WebAssembly-141F40?logo=webassembly&amp;logoColor=white" alt="Trình duyệt: WebAssembly"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/js/package.json"><img src="https://img.shields.io/badge/G%C3%B3i%20ph%E1%BB%A5%20thu%E1%BB%99c-0-141F40" alt="Không phụ thuộc gói nào"></a>
-  <a href="https://github.com/toantranct/vivut-tts/blob/main/js/src/sizes.js"><img src="https://img.shields.io/badge/Trang%20web%20t%E1%BA%A3i-1%2C4%20MB-141F40" alt="Trang web tải 1,4 MB"></a>
+  <a href="https://github.com/toantranct/vivut-tts/blob/main/js/src/sizes.js"><img src="https://img.shields.io/badge/Trang%20web%20t%E1%BA%A3i-1%2C3%20MB-141F40" alt="Trang web tải 1,3 MB"></a>
 </p>
 
 ViVút chuyển văn bản tiếng Việt thành giọng nói trong trình duyệt, Node.js, Deno, Bun và Cloudflare Workers. Model nằm sẵn trong gói `vivut`.
@@ -138,14 +138,14 @@ Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#ja
 |---|---|
 | Trình duyệt | Chrome và Edge 93, Firefox 114, Safari 16.4 trở lên, xác định theo các tính năng mà mã nguồn sử dụng |
 | Node.js | 20 trở lên |
-| Đã thử (tháng 12/2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, `workerd` của Cloudflare, Vite 5 đến 8, webpack 5, Next.js 16 |
-| Chưa thử | Firefox, Safari, điện thoại |
+| Đã thử (tháng 12/2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, `workerd` của Cloudflare, Vite 5 đến 8, webpack 5, Next.js 16, Firefox 162 trên Linux và Safari trên macOS (máy của GitHub) |
+| Chưa thử | Điện thoại |
 
-- **Tải model:** `load()` tải 1,4 MB, gồm `model.bin`, `voices.bin` và `text.bin`. `onProgress({ loaded, total })` cho biết tiến độ. Âm thanh cho các thẻ như
+- **Tải model:** `load()` tải 1,3 MB, gồm `model.bin`, `voices.bin` và `text.bin`. `onProgress({ loaded, total })` cho biết tiến độ. Âm thanh cho các thẻ như
   `[cười]` nặng 0,14 MB mỗi giọng, chỉ tải khi văn bản có thẻ.
-- **Tốc độ:** tạo một giây âm thanh mất khoảng 0,01 giây trên một nhân CPU nhanh (Intel Core i7-13700F, Node.js 22, tháng 12/2026).
+- **Tốc độ:** tạo một giây âm thanh mất khoảng 0,009 giây trên một luồng CPU (máy `ubuntu-latest` của GitHub, Intel Xeon 6973P-C, Node.js 24, tháng 12/2026).
 - **Không có WebAssembly SIMD:** ViVút chuyển sang JavaScript thuần, chậm hơn khoảng chín lần. `tts.engine` cho biết cách tính toán đang dùng.
-- **Content-Security-Policy:** cần `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`.
+- **Content-Security-Policy:** cần `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. Nếu lấy gói từ CDN thì `worker-src` cần thêm `blob:`, nếu không giọng nói sẽ chạy trong luồng của trang.
 - **Next.js trên máy chủ, khi build bằng `--webpack`:** trong `next.config.mjs`, đặt `serverExternalPackages: ['vivut']` và
   `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }`. Turbopack không cần cấu hình.
 - **Cloudflare Workers:** import như bình thường. Nạp model tốn hơn 10 ms CPU của gói miễn phí.

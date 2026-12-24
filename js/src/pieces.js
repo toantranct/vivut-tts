@@ -25,20 +25,39 @@ function errorIn({ type, event_type: event, error, errorText, message, response,
   return new Error(`The language model reported an error: ${reason}`, { cause: error });
 }
 
+/** What LangChain calls its messages. Of these only what the model says is read, not what a tool or the user has said. */
+const SPOKEN = ['ai', 'AIMessage', 'AIMessageChunk'];
+const UNSPOKEN = ['human', 'tool', 'system', 'function', 'remove', 'HumanMessage', 'HumanMessageChunk', 'ToolMessage',
+  'ToolMessageChunk', 'SystemMessage', 'SystemMessageChunk', 'FunctionMessage', 'FunctionMessageChunk', 'RemoveMessage'];
+
+/** A message with what is known about it, as LangGraph gives them with streamMode "messages". */
+const isPair = (x) => x.length === 2 && x.every((part) => part !== null && typeof part === 'object' && !Array.isArray(part))
+  && [x[0].type, x[0]._getType?.(), x[0].id?.at?.(-1)].some((kind) => SPOKEN.includes(kind) || UNSPOKEN.includes(kind));
+
 /** The new text in one piece of a stream, '' if it carries none. */
 export function textOf(piece) {
   if (piece === null || piece === undefined) return '';
   if (isText(piece)) return piece;
-  if (Array.isArray(piece) && isText(piece[0]?.type)) return textOf(piece[0]); // LangGraph: a message, and what is known about it
+  if (Array.isArray(piece) && isPair(piece)) return textOf(piece[0]); // LangGraph
+  if (piece.lc === 1 && piece.kwargs) { // a message of LangChain after JSON.stringify
+    return SPOKEN.includes(piece.id?.at?.(-1)) ? textOfParts(piece.kwargs.content) : '';
+  }
+  // Before version 1 the messages of LangChain tell their type only when they are asked.
+  const kind = piece.type ?? piece._getType?.();
+  if (SPOKEN.includes(kind)) return textOfParts(piece.content);
+  if (UNSPOKEN.includes(kind)) return '';
   const error = errorIn(piece);
   if (error) throw error;
   const { type, event_type: event, choices, candidates, delta } = piece;
-  if (type === 'response.output_text.delta' || type === 'response.refusal.delta' || type === 'content.delta') return isText(delta) ? delta : ''; // OpenAI
+  if (['response.output_text.delta', 'response.refusal.delta', 'content.delta', 'refusal.delta'].includes(type)) return isText(delta) ? delta : ''; // OpenAI
+  if (type === 'content-delta') return textOfParts(delta?.message?.content?.text); // Cohere
   if (type === 'content_block_delta') return delta?.type === 'text_delta' ? delta.text ?? '' : ''; // Anthropic
   if (type === 'text-delta') return [piece.text, piece.textDelta, delta].find(isText) ?? ''; // Vercel AI SDK, fullStream
-  if (Array.isArray(choices)) return textOfParts(choices[0]?.delta?.content) || textOfParts(choices[0]?.text); // OpenAI and compatible
+  if (Array.isArray(choices)) { // OpenAI and compatible
+    const [first] = choices;
+    return textOfParts(first?.delta?.content) || textOfParts(first?.delta?.refusal) || textOfParts(first?.text);
+  }
   if (Array.isArray(candidates)) return textOfParts(candidates[0]?.content?.parts); // Gemini
-  if (type === 'ai') return textOfParts(piece.content); // LangChain
   if (isText(event)) return delta?.type === 'text' ? delta.text ?? '' : ''; // Gemini, interactions
   if (isText(type)) return ''; // an event about something else
   if (typeof piece.text === 'function') return textOf(piece.text());

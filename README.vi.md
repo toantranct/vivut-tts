@@ -60,18 +60,18 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 
 ## Kết quả đo
 
-Đo ngày 24/12/2026 trên một luồng CPU của Intel Core i7-13700F. Hai cột cuối là tỷ lệ âm tiết bị Whisper large-v3 nhận sai trong 60 câu, khi yên tĩnh và khi có tiếng ồn to bằng giọng đọc. Tỷ lệ càng thấp, giọng đọc càng rõ.
+Đo ngày 24/12/2026. Tốc độ và độ trễ: một luồng CPU của máy `ubuntu-latest` trên GitHub (Intel Xeon 6973P-C), mọi hệ thống đọc luân phiên 12 câu. Hai cột cuối là tỷ lệ âm tiết bị Whisper large-v3 nhận sai trong 60 câu mà ViVút chưa từng học, khi yên tĩnh và khi có tiếng ồn to bằng giọng đọc; ViVút đọc bằng cả bốn giọng. Tỷ lệ càng thấp, giọng đọc càng rõ.
 
 | Hệ thống | Tốc độ so với thời gian thực | Độ trễ | Model | Yên tĩnh | Có tiếng ồn |
 |---|---|---|---|---|---|
-| **ViVút 1.0** | ×99 | 10 ms | 3,8 MB | 1,6% | 7,9% |
-| sanoTTS vi-nano | ×105 | 28 ms | 0,2 MB | 4,8% | 32,8% |
-| tiny-voca-vi 0.2.1 | ×57 | 70 ms | 14 MB | 1,7% | 10,7% |
-| Piper vais1000 medium | ×9,0 | 351 ms | 63 MB | 3,9% | 22,1% |
-| VieNeu-TTS v3 Turbo int8 | ×1,6 | 378 ms | 211 MB | 2,5% | 12,4% |
+| **ViVút 1.0** | ×200 | 5,2 ms | 3,8 MB | 1,7% | 7,6% |
+| sanoTTS vi-nano | ×214 | 2,0 ms | 0,2 MB | 4,8% | 32,8% |
+| tiny-voca-vi 0.2.1 | ×99 | 41 ms | 14 MB | 1,7% | 10,7% |
+| Piper vais1000 medium | ×17 | 202 ms | 63 MB | 3,9% | 22,1% |
+| VieNeu-TTS v3 Turbo int8 | ×2,3 | 209 ms | 211 MB | 2,5% | 12,4% |
 
-- Độ trễ: ViVút và VieNeu-TTS được đo khi phát trực tiếp, tức là đến đoạn âm thanh đầu tiên; ba hệ thống còn lại được đo với cả câu.
-- Tốc độ là số liệu tạm thời, đo khi máy còn chạy tác vụ khác.
+- Độ trễ: ViVút, sanoTTS vi-nano và VieNeu-TTS được đo khi phát trực tiếp, tức là đến đoạn âm thanh đầu tiên. tiny-voca-vi và Piper không phát được từng phần trong một câu, nên là thời gian tạo cả câu.
+- Trên các máy Windows, macOS và ARM của GitHub, ViVút đứng thứ nhất hoặc thứ hai trong bảng về tốc độ, tuỳ máy.
 - Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1 và VieNeu-TTS v3 Turbo int8 nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
 - Hai model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.
 - Bảng này không cho biết giọng đọc có tự nhiên hay không. Trong bài nghe thử đầu tiên, một thành viên của dự án so ViVút với VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện: VieNeu-TTS được chọn 4 lần, ngang nhau 2 lần, ViVút được chọn 0 lần.

@@ -56,7 +56,7 @@ Phép đo ở trên được lặp lại trên các loại máy ảo khác của
 
 {{github:machines}}
 
-Tốc độ so với thời gian thực, tính bằng lần:
+Bảng sau ghi tốc độ so với thời gian thực, tính bằng lần. {{github:rank}}
 
 {{github:speed}}
 

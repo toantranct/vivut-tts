@@ -48,7 +48,10 @@ const website = () => serve(SITE, { answer(request, response, path) {
 } });
 
 test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 'set BROWSER to chrome, firefox, safari or iphone', timeout: 900000 }, async (t) => {
-  const server = await package_(), browser = await start(BROWSER), page = `${server.url.replace('127.0.0.1', 'localhost')}/test/browser/real.html`, seen = {};
+  const server = await package_();
+  t.after(() => server.close()); // whatever happens: an open server would keep the program alive
+  const browser = await start(BROWSER), page = `${server.url.replace('127.0.0.1', 'localhost')}/test/browser/real.html`, seen = {};
+  t.after(() => browser.close());
   t.diagnostic(`${browser.version}, ${browser.platform}`);
   /** One step. What is new in the page is told, whether it was right or not, and the next one is taken in any case. */
   const step = (name, f) => t.test(name, async (t) => {
@@ -156,8 +159,6 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
     assert.equal(long.finished, true);
     heard(long, 6);
   });
-  await browser.close();
-  await server.close();
 
   if (GITHUB_STEP_SUMMARY && seen.speed) {
     if (!existsSync(GITHUB_STEP_SUMMARY) || !readFileSync(GITHUB_STEP_SUMMARY, 'utf8').includes('| Browser |')) {

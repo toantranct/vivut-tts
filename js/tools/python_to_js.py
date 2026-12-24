@@ -411,7 +411,10 @@ class Translator:
         f, args = n.func, n.args
         if isinstance(f, ast.Attribute) and isinstance(f.value, ast.Name) and f.value.id == "re":
             return self.re_call(n, f.attr, args)
-        if n.keywords:
+        names = {k.arg: ast.unparse(k.value) for k in n.keywords}
+        if isinstance(f, ast.Name) and f.id == "sorted" and names == {"key": "len", "reverse": "True"}:
+            return f"[...{self.expr(args[0])}].sort((a, b) => b.length - a.length)"
+        if names:
             self.fail(n, "a call with names")
         if isinstance(f, ast.Name):
             a, kind = [self.expr(x) for x in args], f.id

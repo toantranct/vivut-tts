@@ -223,6 +223,15 @@ const wordsOf = (text) => text.split(/\s+/).filter(Boolean);
 const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 const roman = (s) => integer([...s].reduce((sum, c, i) => sum + (ROMAN[c] < ROMAN[s[i + 1]] ? -ROMAN[c] : ROMAN[c]), 0));
 const afterLead = (m) => (ROMAN_LEADS.has(plainWord(wordsOf(m.input.slice(0, m.index)).at(-1) ?? '')) ? ` ${roman(m[0])} ` : m[0]);
+// What rules.js has not seen because no space stands before it: "thứ 6,13h10", "cao:1m75". Not in English.
+const plainInteger = (s) => integer(String(Number(s)));
+const LEFT_OVER = [
+  ['hHg', R`\<(\d{1,3})[hHg]([0-5]\d)(?:[pm]|\s*phút)?\>`, 'g', (m) => `${plainInteger(m[1])} giờ ${plainInteger(m[2])} phút`],
+  ['m', R`\<(\d+)m([1-9]|\d\d)\>`, 'g', (m) => `${integer(m[1])} mét ${m[2][0] === '0' ? spell(m[2]) : integer(m[2])}`],
+  ['t', R`\<(\d+)tr([1-9]?)\>`, 'g', (m) => `${integer(m[1])} triệu${m[2] && ` ${integer(m[2])} trăm nghìn`}`],
+  ['.', R`\<(0?[1-9]|[12]\d|3[01])\.(0?[1-9]|1[0-2])\.(\d{4})\>`, 'g', (m) => `ngày ${plainInteger(m[1])} tháng ${plainInteger(m[2])} năm ${integer(m[3])}`],
+  ['-−', R`(?<![\p{L}\d])[\-−](?=\d)`, 'gu', ' âm '],
+];
 const REST = [
   [DIGIT, R`\<(\d)(?=[A-Z][a-z]|[A-Z][A-Z]?\d|[A-Z][A-Z][a-z])`, 'g', '$1 '],
   ['−', R`(?<=\S)\s+−\s+(?=\S)`, 'g', ' trừ '],
@@ -337,4 +346,4 @@ const maskOf = (i) => `mask${String(i).padStart(4, "0").replace(/\d/g, (d) => "a
 
 // In sentences of any other language, and in English ones.
 const NAMED = [false, true].map((english) => [...TECHNICAL_NAMES(english), ...(english ? [] : [BRAND]), ...NAMES]);
-const MAIN = [false, true].map((english) => [camel(english), ...(english ? [] : [BRAND]), ...REST]);
+const MAIN = [false, true].map((english) => [camel(english), ...(english ? [] : [BRAND, ...LEFT_OVER]), ...REST]);

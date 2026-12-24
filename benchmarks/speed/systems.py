@@ -55,6 +55,7 @@ những vằn sọc độc nhất của ngựa vằn khiến chúng trở thành
 )
 WARM_UP = "xin chào các bạn, hôm nay trời đẹp quá."
 MARK = "SYSTEMS-JSON "  # before the numbers in a log
+CALM = 0.15  # as busy as a computer may be that has nothing else to do
 
 
 class Voice(NamedTuple):
@@ -356,7 +357,23 @@ class Worker:
         self._process.wait()
 
 
-def measure(names: list[str], given: dict[str, str], folder: Path, threads: int, rounds: int) -> dict[str, Any]:
+def tell_if_busy(share: float) -> None:
+    """The numbers are too low if the computer had other things to do. `ps` knows which, where there is one."""
+    if share <= CALM:
+        return
+    try:
+        command, environment = ["ps", "-Ao", "pcpu,comm"], {**os.environ, "LC_ALL": "C"}
+        lines = subprocess.run(command, capture_output=True, text=True, env=environment).stdout.splitlines()[1:]
+    except OSError:
+        lines = []
+    found = [(float(line.split(None, 1)[0]), line.split(None, 1)[1]) for line in lines if len(line.split()) > 1]
+    names = [f"{name.rsplit('/', 1)[-1].strip()} {percent:.0f}%" for percent, name in sorted(found, reverse=True)[:5]]
+    print(f"  The computer is {share:.0%} busy{' with ' if names else ''}{', '.join(names)}", flush=True)
+
+
+def measure(
+    names: list[str], given: dict[str, str], folder: Path, threads: int, rounds: int, calm: float
+) -> dict[str, Any]:
     from python import cpu_name, load  # the neighbour of this file
 
     out: dict[str, Any] = {
@@ -403,7 +420,11 @@ def measure(names: list[str], given: dict[str, str], folder: Path, threads: int,
         except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
             lost(name, error)
 
-    out["load_before"] = round(load(), 3)
+    end = time.monotonic() + calm
+    while (busy := load()) > CALM and time.monotonic() < end:
+        time.sleep(3)
+    out["load_before"] = round(busy, 3)
+    tell_if_busy(busy)
     times: dict[str, list[list[dict[str, Any]]]] = {name: [[] for _ in SENTENCES] for name in workers}
     for _ in range(rounds):
         for i, text in enumerate(SENTENCES):
@@ -413,6 +434,7 @@ def measure(names: list[str], given: dict[str, str], folder: Path, threads: int,
                 except (RuntimeError, OSError) as error:
                     lost(name, error)
     out["load_after"] = round(load(), 3)
+    tell_if_busy(out["load_after"])
     for name, worker in workers.items():
         share = statistics.median(min(one["whole"] / one["speech"] for one in runs) for runs in times[name])
         first = statistics.median(min(one["first"] for one in runs) for runs in times[name])
@@ -471,6 +493,9 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument(
+        "--calm", type=float, default=0, metavar="SECONDS", help="wait so long at most for a computer that is not busy"
+    )
+    parser.add_argument(
         "--environments",
         type=Path,
         default=Path(tempfile.gettempdir()) / "vivut-systems",
@@ -492,9 +517,8 @@ def main() -> None:
         return work(args.work, args.threads)
     sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
     sys.path.insert(0, str(HERE))
-    numbers = measure(
-        args.only, dict(one.split("=", 1) for one in args.use), args.environments, args.threads, args.rounds
-    )
+    given = {name: str(Path(python).absolute()) for name, python in (one.split("=", 1) for one in args.use)}
+    numbers = measure(args.only, given, args.environments, args.threads, args.rounds, args.calm)
     text = table(numbers)
     print(f"\n{text}\n{MARK}{json.dumps(numbers, ensure_ascii=False)}")
     if args.markdown:
