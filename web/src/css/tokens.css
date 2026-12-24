@@ -1,6 +1,6 @@
-/* The look of vivut.org: one dark theme, neutral, and ONE strong colour, a soft coral, for the main button, for what is
-   chosen or being read, and for ViVút among other systems. (Logo and pictures: brand/tokens.css.)
-   `npm run check` measures the contrast of every pair that is used. */
+/* The look of vivut.org: dark, or light on request (src/js/theme.js), neutral, and ONE strong colour, a soft coral, for the
+   main button, for what is chosen or being read, and for ViVút among other systems. (Logo and pictures: brand/tokens.css.)
+   `npm run check` measures the contrast of every pair that is used, in both themes. */
 :root {
   color-scheme: dark;
   --paper: #0d1117;        /* page */
@@ -11,7 +11,8 @@
   --ink: #f3f4f6;          /* text */
   --ink-soft: #9ca3af;     /* second level */
   --ink-faint: #868f9d;    /* captions; still 4.5:1 */
-  --voice: #f58268;        /* the accent */
+  --voice: #f58268;        /* the accent as a ground, with --on-voice on it */
+  --voice-ink: #f58268;    /* the accent as text, line, mark or stroke */
   --voice-strong: #fa967f; /* hover */
   --voice-soft: #252127;   /* a breath of it, as a ground */
   --on-voice: #0d1117;
@@ -57,5 +58,23 @@
   --time-base: 220ms;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
-@media (max-width: 40rem) { :root { --size-xs: .8125rem; --size-s: .9375rem; --size-m: 1rem; --size-l: 1.125rem; --size-xl: 1.375rem; --space-9: 5.5rem; --size-3xl: min(2.375rem, 11vw); } }
+/* The same names in light. Coral as a ground stays; as text or line it has to be darker on white. */
+:root[data-theme=light] {
+  color-scheme: light;
+  --paper: #ffffff;
+  --surface: #f6f7f9;
+  --hover: #eceff3;
+  --line: #dfe3e8;
+  --control: #6b7584;
+  --ink: #0d1117;
+  --ink-soft: #4b5563;
+  --ink-faint: #5f6977;
+  --voice: #f58268;
+  --voice-ink: #b93c26;
+  --voice-strong: #f8977f;
+  --voice-soft: #fdf0ec;
+  --on-voice: #0d1117;
+  --focus: #0d1117;
+}
+@media (max-width: 40rem) { :root { --size-xs: .8125rem; --size-s: .9375rem; --size-m: 1rem; --size-l: 1.125rem; --size-xl: 1.375rem; --space-9: 5.5rem; --size-3xl: min(2.375rem, 6.5vw); } }
 @media (prefers-reduced-motion: reduce) { :root { --time-quick: 1ms; --time-base: 1ms; } }

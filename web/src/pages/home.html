@@ -5,20 +5,20 @@
   <form id="demo" class="player" autocomplete="off" aria-labelledby="demo-title">
     <h2 id="demo-title" class="unseen">[[Nghe thử trong trình duyệt||Try it in your browser]]</h2>
     <noscript><p class="no-js">[[Bật JavaScript để nghe thử ngay trong trình duyệt.||Enable JavaScript to hear the voice in your browser.]]</p></noscript>
-    <label class="unseen" for="text">[[Văn bản cần đọc||Vietnamese text to read]]</label>
-    <div class="field"><textarea id="text" lang="vi" rows="1" maxlength="6000" spellcheck="false" aria-describedby="promise count">Xin chào, mình là ViVút. Hẹn bạn lúc 7h30 sáng thứ Sáu, ngày 25/12 tại Quận 1, TP.HCM.</textarea></div>
+    <div class="write">
+    <label for="text"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>[[Nhập văn bản cần đọc||Type the Vietnamese text to read]]</label>
+    <div class="field"><textarea id="text" lang="vi" placeholder="[[Nhập hoặc dán văn bản tiếng Việt||Type or paste Vietnamese text]]" rows="1" maxlength="6000" spellcheck="false" aria-describedby="promise count">Xin chào, mình là ViVút. Hẹn bạn lúc 7h30 sáng thứ Sáu, ngày 25/12 tại Quận 1, TP.HCM.</textarea></div>
     [[||<p class="translation" id="translation">Hello, I’m ViVút. See you at 7:30 on Friday morning, 25 December, in District 1, Ho Chi Minh City.</p>]]
-    <div class="under">
-      <div class="examples" role="group" aria-labelledby="try">
-        <span id="try">[[Thử||Try]]</span>
-        <button type="button" data-text="Căn hộ 68m2 giá 3,45 tỷ, trả trước 30%, còn lại góp 18,5tr/tháng." data-translation="A flat of 68 m² for 3.45 billion đồng, 30% now, the rest in instalments of 18.5 million a month.">[[Số tiền||Prices]]</button>
-        <button type="button" data-text="Bấy nay bây bày bảy bẫy bậy." data-translation="A classic with all six tones on one syllable: “All this time you have been laying seven wrong traps.”" data-wide>[[Sáu thanh||Six tones]]</button>
-        <button type="button" data-text="Hôm qua mình thi bằng lái. Thắt dây an toàn, chỉnh gương xong xuôi, [cười] mình mới nhớ ra là đang ngồi ghế sau." data-translation="Yesterday I took my driving test. I fastened my seat belt, adjusted the mirror, and only then noticed that I was sitting in the back.">[[Tiếng cười||Laughter]]</button>
-        <button type="button" data-text="Chiều xuống, gió nồm từ sông thổi lên mát rượi. Đám trẻ trong làng kéo nhau ra bãi cỏ, đứa giữ diều, đứa cầm cuộn dây. Một tiếng hô, con diều chao nhẹ rồi bay vút lên, mang theo ống sáo trúc ngân nga giữa trời.
+    <p class="amount"><span id="count" data-of="[[{n} / {most}||{n} / {most}]]">88 / 6.000</span> <button type="button" id="clear">[[Xoá||Clear]]</button></p>
+    </div>
+    <div class="examples" role="group" aria-labelledby="try">
+      <span id="try">[[Nghe câu mẫu||Play a sample]]</span>
+      <button type="button" data-text="Căn hộ 68m2 giá 3,45 tỷ, trả trước 30%, còn lại góp 18,5tr/tháng." data-translation="A flat of 68 m² for 3.45 billion đồng, 30% now, the rest in instalments of 18.5 million a month.">[[Số tiền||Prices]]</button>
+      <button type="button" data-text="Bấy nay bây bày bảy bẫy bậy." data-translation="A classic with all six tones on one syllable: “All this time you have been laying seven wrong traps.”">[[Sáu thanh||Six tones]]</button>
+      <button type="button" data-text="Hôm qua mình thi bằng lái. Thắt dây an toàn, chỉnh gương xong xuôi, [cười] mình mới nhớ ra là đang ngồi ghế sau." data-translation="Yesterday I took my driving test. I fastened my seat belt, adjusted the mirror, and only then noticed that I was sitting in the back.">[[Tiếng cười||Laughter]]</button>
+      <button type="button" data-text="Chiều xuống, gió nồm từ sông thổi lên mát rượi. Đám trẻ trong làng kéo nhau ra bãi cỏ, đứa giữ diều, đứa cầm cuộn dây. Một tiếng hô, con diều chao nhẹ rồi bay vút lên, mang theo ống sáo trúc ngân nga giữa trời.
 
 Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng lại bên đường, ngửa mặt nhìn theo, quên cả quãng đường còn xa." data-translation="Evening comes, and a cool breeze rises from the river. The children of the village go out to the meadow with their kite. One shout, and it soars, with a bamboo flute that sings in the sky. The higher it flies, the clearer the sound. People coming home from the fields stop at the roadside, look up, and forget how far they still have to go.">[[Đoạn dài||Passage]]</button>
-      </div>
-      <p class="amount"><span id="count" data-of="[[{n} / {most}||{n} / {most}]]">88 / 6.000</span> <button type="button" id="clear">[[Xoá||Clear]]</button></p>
     </div>
     <canvas id="score" class="score" aria-hidden="true"></canvas>
     <fieldset>
@@ -153,7 +153,7 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
     <li>[[<b>Lồng tiếng</b> cho video, bài giảng, sách nói||<b>Voice-over</b> for videos, lessons and audio books]]</li>
     <li>[[<b>Đọc báo và tài liệu</b> cho người lớn tuổi, người khiếm thị||<b>News and documents</b> for older people and people with impaired sight]]</li>
     <li>[[<b>Nút “Nghe”</b> cho trang web và blog, chạy trên máy của người đọc||<b>A “Listen” button</b> for websites and blogs that runs on the reader’s device]]</li>
-    <li>[[<b>Claude Code, Codex, Cursor</b> đọc kết quả thành tiếng||<b>Claude Code, Codex, Cursor</b> that read results aloud]]</li>
+    <li>[[<b>Trợ lý AI</b> như Claude Code, Codex đọc kết quả thành tiếng||<b>AI assistants</b> such as Claude Code or Codex read results aloud]]</li>
   </ul>
 </section>
 
@@ -215,7 +215,7 @@ codex plugin add vivut@vivut}}</dd></div>
   <div class="yours" id="yours" data-runs="{{n.browser_runs}}" hidden>
     <div>
       <p role="status"
-        data-done="[[Máy của bạn đạt ×{times} thời gian thực, độ trễ {first} ms. Xem dòng “Máy của bạn” trong bảng.||Your device reaches ×{times} real time, with the first audio after {first} ms. See the row “Your device” in the table.]]"
+        data-done="[[Máy của bạn đạt ×{times} thời gian thực, độ trễ {first} ms. Xem dòng “Máy của bạn” trong bảng ở trên.||Your device reaches ×{times} real time, with the first audio after {first} ms. See the row “Your device” in the table above.]]"
         data-unavailable="[[Trình duyệt này đọc được nhưng không cung cấp thời gian xử lý.||This browser can play the voice but does not report processing times.]]"
         data-failed="[[Không đo được. Kiểm tra kết nối mạng rồi thử lại.||The measurement failed. Check your connection and try again.]]">[[Đo tốc độ trên máy của bạn. Phép đo chạy trong trình duyệt và không phát âm thanh.||Measure the speed on your device. The test runs in the browser and plays no audio.]]</p>
       <small>[[Sau một lần chạy khởi động, trình duyệt tạo âm thanh cho một câu {{n.browser_runs}}&nbsp;lần và lấy thời gian ngắn nhất của từng chỉ số. Kết quả có thể khác với bản Nano trong bảng, đo bằng Node.js, và với phần nghe thử, có thêm độ trễ của loa.||After a warm-up run, the browser creates the audio of one sentence {{n.browser_runs}} times and keeps the shortest time of each metric. The result can differ from Nano in the table, which was measured in Node.js, and from the demo, which includes the latency of the audio device.]]</small>

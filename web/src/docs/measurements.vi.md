@@ -14,7 +14,7 @@ Cách đo:
 2. Một model nhận dạng tiếng nói chép lại âm thanh thành văn bản.
 3. Văn bản gốc và bản chép được đổi sang âm vị rồi so sánh. Hai cách viết có cùng cách đọc không bị tính là sai.
 
-Các bảng dưới đây ghi tỷ lệ âm tiết bị nhận sai, càng thấp càng rõ. Vạch mảnh là khoảng tin cậy {{n.clarity.confidence}}%. Ở cột có tiếng ồn, tiếng ồn to bằng giọng đọc.
+Các bảng dưới đây ghi tỷ lệ âm tiết bị nghe sai, càng thấp càng rõ. Vạch mảnh là khoảng tin cậy {{n.clarity.confidence}}%. Ở cột có tiếng ồn, tiếng ồn to bằng giọng đọc.
 
 ### Nhận dạng bằng Whisper large-v3
 

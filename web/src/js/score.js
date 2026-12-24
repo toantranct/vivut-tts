@@ -81,6 +81,7 @@ export class Score {
     this.now = -1;
     this.reset();
     new ResizeObserver(() => this.resize()).observe(canvas);
+    new MutationObserver(() => this.resize()).observe(document.documentElement, { attributeFilter: ['data-theme'] }); // other colours
     document.fonts?.ready.then(() => this.resize());
   }
 
@@ -162,7 +163,7 @@ export class Score {
     canvas.width = Math.round(this.width * scale);
     canvas.height = Math.round(this.height * scale);
     this.context.setTransform(scale, 0, 0, scale, 0, 0);
-    this.colours = { voice: value('--voice'), ink: value('--ink'), said: value('--ink-soft'), soft: value('--ink-faint') };
+    this.colours = { voice: value('--voice-ink'), ink: value('--ink'), said: value('--ink-soft'), soft: value('--ink-faint') };
     this.size = parseFloat(style.fontSize);
     this.font = `${this.size}px ${style.fontFamily}`;
     // The canvas fills the text column. Fit the opening phrase on wide screens

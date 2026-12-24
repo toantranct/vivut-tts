@@ -10,7 +10,7 @@ import { processor } from './github.mjs';
 const WORDS = {
   vi: {
     system: 'Hệ thống', fast: 'Tốc độ', rtf: 'RTF', first: 'Độ trễ', memory: 'Bộ nhớ', files: 'Model', runtime: 'Môi trường chạy', commercial: 'Dùng thương mại',
-    calm: 'Yên tĩnh', noise: 'Tiếng ồn to bằng giọng đọc', loud: 'Có tiếng ồn', here: 'Máy của bạn', browser: 'ViVút trong trình duyệt', seconds: 'giây', none: 'chưa đo', misheard: 'nhận sai',
+    calm: 'Yên tĩnh', noise: 'Tiếng ồn to bằng giọng đọc', loud: 'Có tiếng ồn', here: 'Máy của bạn', browser: 'ViVút trong trình duyệt', seconds: 'giây', none: 'chưa đo', misheard: 'nghe sai',
   },
   en: {
     system: 'System', fast: 'Speed', rtf: 'RTF', first: 'First audio', memory: 'Memory', files: 'Model', runtime: 'Runtime', commercial: 'Commercial use',
@@ -184,18 +184,18 @@ export function map(data, lang) {
   const sentences = [];
   const equal = others.find((o) => o.times_real_time > own.times_real_time * 0.85 && o.files_mb < own.files_mb && o.wrong > wrong[2]), faster = equal?.times_real_time > own.times_real_time * 1.05;
   if (equal) sentences.push({
-    vi: `${whole(equal)} nhỏ hơn và ${faster ? 'nhanh hơn' : 'có tốc độ gần'} ViVút (${v(equal).times} so với ${mine.times}). Khi có tiếng ồn, tỷ lệ nhận sai là ${v(equal).wrong} với ${whole(equal)} và ${mine.wrong} với ViVút.`,
+    vi: `${whole(equal)} nhỏ hơn và ${faster ? 'nhanh hơn' : 'có tốc độ gần'} ViVút (${v(equal).times} so với ${mine.times}). Khi có tiếng ồn, tỷ lệ nghe sai là ${v(equal).wrong} với ${whole(equal)} và ${mine.wrong} với ViVút.`,
     en: `${whole(equal)} is smaller and ${faster ? 'faster than' : 'runs at a similar speed to'} ViVút (${v(equal).times} vs ${mine.times}). In noise, its error rate is ${v(equal).wrong} compared with ${mine.wrong} for ViVút.`,
   }[lang]);
   const near = others.filter((o) => o.misheard.whisper.noise[1] <= wrong[2] && o.misheard.whisper.noise[2] >= wrong[1] && o.times_real_time < own.times_real_time * 0.85).sort((a, b) => b.times_real_time - a.times_real_time)[0];
   if (near) sentences.push({
-    vi: `${whole(near)} đạt ${v(near).times} với tỷ lệ nhận sai ${v(near).wrong}. Khoảng tin cậy của hệ thống này và của ViVút trùng nhau một phần.`,
+    vi: `${whole(near)} đạt ${v(near).times} với tỷ lệ nghe sai ${v(near).wrong}. Khoảng tin cậy của hệ thống này và của ViVút trùng nhau một phần.`,
     en: `${whole(near)} runs at ${v(near).times} with a ${v(near).wrong} error rate. Its confidence interval overlaps with ViVút’s.`,
   }[lang]);
   const title = { vi: 'Tốc độ và độ rõ khi có tiếng ồn', en: 'Speed and clarity in noise' }[lang];
   const read = { vi: 'Càng sang phải càng nhanh, càng lên cao càng ít bị nghe sai.', en: 'Further right is faster, higher is misheard less often.' }[lang];
   const touch = { vi: 'Trỏ hoặc chạm vào một chấm để xem số liệu.', en: 'Point at a dot or tap it to see its values.' }[lang];
-  const axis = { vi: ['Tỷ lệ nhận sai khi có tiếng ồn', 'Tốc độ so với thời gian thực'], en: ['Error rate in noise', 'Speed relative to real time'] }[lang];
+  const axis = { vi: ['Tỷ lệ nghe sai khi có tiếng ồn', 'Tốc độ so với thời gian thực'], en: ['Error rate in noise', 'Speed relative to real time'] }[lang];
   return `<div class="both"><div>
 <h3>${title}</h3>
 <p>${read}</p>
@@ -218,7 +218,7 @@ export function clarity({ systems }, lang, { machine = 'whisper', labelledby } =
   const t = WORDS[lang], all = systems.filter((o) => heard(o, machine)).sort((a, b) => heard(a, machine).noise[0] - heard(b, machine).noise[0]);
   const max = Math.max(...all.map((o) => heard(o, machine).noise[2])) * 1.02, x = (value) => `${((value / max) * 100).toFixed(2)}%`;
   const cell = ([value, low, high], key) => `<td role="cell" class="${key}"><i aria-hidden="true">${key === 'noise' ? t.loud : t[key]}</i><b>${say(value, lang, 1)}%</b><svg aria-hidden="true"><rect width="${x(value)}" height="8" y="50%" rx="2"/><line x1="${x(low)}" x2="${x(high)}" y1="50%" y2="50%"/></svg><small>${say(low, lang, 1)}–${say(high, lang, 1)}</small></td>`;
-  const extra = lang === 'vi' ? 'Các hàng được xếp theo tỷ lệ nhận sai khi có tiếng ồn, từ thấp đến cao.' : 'Rows are sorted by error rate in noise, lowest first.';
+  const extra = lang === 'vi' ? 'Các hàng được xếp theo tỷ lệ nghe sai khi có tiếng ồn, từ thấp đến cao.' : 'Rows are sorted by error rate in noise, lowest first.';
   const toggle = labelledby ? more(all, 'clarity-table', lang, extra) : '';
   return `<div class="measure">${toggle}<table class="clarity"${labelledby ? ' id="clarity-table"' : ''} role="table"${labelledby ? ` aria-labelledby="${labelledby}"` : ''}>
 <thead role="rowgroup"><tr role="row">${['system', 'calm', 'noise'].map((key) => `<th role="columnheader" scope="col">${t[key]}</th>`).join('')}</tr></thead>

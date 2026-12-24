@@ -223,7 +223,7 @@ const sent = (path) => {
   const bytes = readFileSync(join(finished, path));
   return /\.(html|css|js|json|svg)$/.test(path) ? compressed(bytes) : bytes.length;
 };
-const first = ['/index.html', `${assetPath}/css/site.css`, ...['demo', 'score', 'pitch', 'speed', 'voice', 'tones', 'writing', 'code', 'offline', 'old'].map((name) => `${assetPath}/js/${name}.js`),
+const first = ['/index.html', `${assetPath}/css/site.css`, ...['demo', 'score', 'pitch', 'speed', 'voice', 'tones', 'writing', 'code', 'offline', 'old', 'theme'].map((name) => `${assetPath}/js/${name}.js`),
   ...[...assets.keys()].filter((name) => name.endsWith('.woff2')).map((name) => `${assetPath}/${name}`)].filter((path) => existsSync(join(finished, path)));
 const sizes = first.map((path) => [relative(assetPath, path).replaceAll('\\', '/'), sent(path)]);
 console.log(sizes.map(([name, size]) => `${(size / 1000).toFixed(1).padStart(7)} KB  ${name}`).join('\n'));

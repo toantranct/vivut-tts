@@ -19,7 +19,7 @@ stays fast and everybody can change it. One build script puts the frame around t
 | `src/data/benchmark.json` | what the systems of the comparison are, and how clear they are |
 | `src/data/browsers.json` | how fast the voice is in real browsers, from the logs of the workflow "browsers", by the same tool. The first page leaves the place out as long as the list is empty |
 | `src/data/github.json` | how fast they are, on the machines of GitHub. Never written by hand: start the workflow "speed", then `gh run view RUN --log > speed.log` and `node tools/github.mjs speed.log`. The big tables show `ubuntu-latest`, so all systems have to be in it |
-| `src/js/`, `src/css/` | what the browser gets, as it is. Colours, type and spaces come from `src/css/tokens.css`: the site has a dark theme of its own, the logo and the pictures use `../brand/tokens.css` |
+| `src/js/`, `src/css/` | what the browser gets, as it is. Colours, type and spaces come from `src/css/tokens.css`: the site has a dark theme (the default) and a light one of its own, the logo and the pictures use `../brand/tokens.css` |
 | `src/_headers`, `src/sw.js` | security policy and caching; the service worker that lets the page speak without a network |
 
 If the package in this worktree is incomplete, set `VIVUT_JS` to the local JavaScript package directory for both the build and the checks.
@@ -50,7 +50,7 @@ With a project that is connected to Git instead, enter in the dashboard (Workers
 | Environment variable | `NODE_VERSION` = `22` |
 
 Then add the custom domain `vivut.org`, and a redirect from `www.vivut.org` to it. Visits are counted by Cloudflare Web Analytics, which puts its script into the pages by itself
-(the owner's decision, 24 December 2026); the policy in `src/_headers` allows this one script, and the foot of every page says so. Leave Rocket Loader off. The addresses `contact@` and `security@vivut.org`
+(the owner's decision, 24 December 2026); the policy in `src/_headers` allows this one script, and the foot of every page says so. Leave Rocket Loader off. `<!--email_off-->` around every page (`src/layout.mjs`) stays: without it Cloudflare takes `vivut@1.0.0` for an e-mail address and puts "[email protected]" in its place. The addresses `contact@` and `security@vivut.org`
 (`site.config.mjs`) have to be forwarded to somebody. `/.well-known/security.txt` names the second one and is valid for a year after each build. `_headers` carries the security policy and the caching: files under `/assets/<hash>/` and
 `/vivut/<version>/` are kept for a year, because their address changes when they change; pages are always asked for again. Before the first time: the packages have to
 be on PyPI and npm and the repository has to be public, or else the commands and links of the pages lead nowhere.
@@ -66,8 +66,10 @@ be on PyPI and npm and the repository has to be public, or else the commands and
   All home panels are in the HTML and readable with scripting disabled. The copy buttons appear when the script runs and select the text if the browser denies clipboard access.
 - **The voice is the picture.** The strokes follow the measured pitch and get thicker where the voice gets louder. At rest they are inked. During playback the ones still to come are pale.
   The canvas uses the width of its own column and the duration of the opening phrase. On phones it follows the voice. With reduced motion it turns pages instead of gliding.
-- **One strong colour** (`--voice`, a soft coral) for the main button, for what is chosen or being read, and for ViVút among other systems. Everything else is neutral, links too. Separate sections with space and an occasional hairline, not with boxes.
+- **One strong colour** (`--voice`, a soft coral) for the main button, for what is chosen or being read, and for ViVút among other systems. It is `--voice` as a ground with dark text on it, and `--voice-ink` as text, line or mark, because coral has to be darker on white. Everything else is neutral, links too. Separate sections with space and an occasional hairline, not with boxes.
   No gradients, shadows, card grids, stock illustrations or decoration on scroll. Moods are off in `site.config.mjs`.
+- **Two themes.** Dark, unless the visitor presses the button in the header. `src/js/theme.js` keeps the choice and sets `data-theme` before the style sheet is read; it is the only blocking script.
+  Use the names of `tokens.css`, never a fixed colour, and look at every change in both themes.
 - **Two weights.** Be Vietnam Pro for the page, JetBrains Mono for code and aligned figures in the tables. Vietnamese letters can carry two marks, so keep at least
   `--leading-tight` even in headings. Keep the name intact. A word or a stroke of the melody fades before it reaches an edge. The name goes last in page titles.
 - **Keep comparisons reproducible.** Use the values, conditions and dates in `src/data/`. The browser model size comes from the actual package files.

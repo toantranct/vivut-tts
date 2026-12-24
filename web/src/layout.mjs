@@ -5,11 +5,11 @@ const WORDS = {
   vi: { skip: 'Tới nội dung', docs: 'Tài liệu', short: 'Tài liệu', measured: 'Kết quả đo', source: 'Mã nguồn trên GitHub', main: 'Điều hướng chính', foot: 'Cuối trang', other: 'English', otherLang: 'en',
     install: 'Cài đặt', assistants: 'Trợ lý AI', compare: 'So sánh', licence: 'Giấy phép và ghi công', limits: 'Câu hỏi thường gặp',
     nothing: 'Trang này đếm lượt truy cập bằng Cloudflare Web Analytics, không dùng cookie. Văn bản bạn nhập không rời khỏi trình duyệt.', about: 'Mã nguồn mở theo giấy phép Apache 2.0.',
-    contact: 'Liên hệ', weakness: 'Báo lỗ hổng bảo mật' },
+    light: 'Chuyển sang nền sáng', dark: 'Chuyển sang nền tối', contact: 'Liên hệ', weakness: 'Báo lỗ hổng bảo mật' },
   en: { skip: 'Skip to content', docs: 'Documentation', short: 'Docs', measured: 'Measurements', source: 'Source code on GitHub', main: 'Main', foot: 'Footer', other: 'Tiếng Việt', otherLang: 'vi',
     install: 'Install', assistants: 'AI assistants', compare: 'Benchmarks', licence: 'Licence and credits', limits: 'FAQ',
     nothing: 'This site counts visits with Cloudflare Web Analytics, without cookies. The text you enter does not leave your browser.', about: 'Open source under the Apache 2.0 licence.',
-    contact: 'Contact', weakness: 'Report a vulnerability' },
+    light: 'Switch to the light theme', dark: 'Switch to the dark theme', contact: 'Contact', weakness: 'Report a vulnerability' },
 };
 
 export function layout({ site, path, lang, title, description, body, kind, scripts, file }) {
@@ -57,6 +57,7 @@ ${missing ? '<meta name="robots" content="noindex">' : `<meta name="description"
 <meta name="twitter:card" content="summary_large_image">`}
 <meta name="theme-color" content="#0d1117">
 <meta name="color-scheme" content="dark">
+<script src="${site.assets}/js/theme.js"></script>
 <link rel="preload" href="${site.assets}/fonts/be-vietnam-pro-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${site.assets}/fonts/be-vietnam-pro-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${site.assets}/css/site.css">${kind === 'docs' ? `\n<link rel="stylesheet" href="${site.assets}/css/docs.css">` : ''}
@@ -68,6 +69,7 @@ ${modules.map((name) => `<link rel="modulepreload" href="${site.assets}/${name}"
 ${structured ? `<script type="application/ld+json">${JSON.stringify(structured).replaceAll('<', '\\u003c')}</script>` : ''}
 </head>
 <body class="${kind}">
+<!--email_off-->
 <a class="skip" href="#content">${t.skip}</a>
 <header class="top">
 <div class="wrap">
@@ -80,6 +82,7 @@ ${structured ? `<script type="application/ld+json">${JSON.stringify(structured).
     ${kind === 'home' ? '' : `<a class="wide" href="${home}docs/measurements/"${here('/docs/measurements/')}>${t.measured}</a>`}
     <a href="${site.repository}" aria-label="${t.source}">GitHub<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
     <a class="language" href="${other}" lang="${t.otherLang}" hreflang="${t.otherLang}">${t.other}</a>
+    <button type="button" class="theme" aria-label="${t.light}" data-light="${t.light}" data-dark="${t.dark}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
   </nav>
 </div>
 </header>
@@ -103,6 +106,7 @@ ${body}
 </footer>
 ${scripts.map((name) => `<script type="module" src="${site.assets}/${name}"></script>`).join('\n')}
 ${kind === 'home' ? `<script defer src="${site.assets}/js/old.js"></script>\n` : ''}<script type="module" src="${site.assets}/js/offline.js"></script>
+<!--/email_off-->
 </body>
 </html>
 `;
