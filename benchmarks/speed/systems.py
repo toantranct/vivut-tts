@@ -5,10 +5,11 @@
     python benchmarks/speed/systems.py --markdown table.md --json numbers.json
 
 Every system is installed into an environment of its own, from where its makers publish it, and works in a process of
-its own. The systems download their models themselves: about 1 GB for all of them. When everybody is ready they take
-turns, sentence by sentence, so that a busy moment of the computer hits all alike. Each sentence is read three times and
-the fastest time counts; the table has the middle of the sentences. Everybody gets one thread, whatever they would take
-otherwise: most of them are faster with more. The environments stay in their folder, about 2.5 GB, for the next time.
+its own. The systems download their models themselves: about 2 GB for all of them, half of it for ZeroTTS. When
+everybody is ready they take turns, sentence by sentence, so that a busy moment of the computer hits all alike. Each
+sentence is read three times and the fastest time counts; the table has the middle of the sentences. Everybody gets one
+thread, whatever they would take otherwise: most of them are faster with more. Only `zerotts-4`, which is measured when
+--only names it, has four. The environments stay in their folder, about 2.5 GB, for the next time.
 
 first sound  until the first piece of sound is there; for a system that cannot stream inside of a sentence, all of it.
 memory       the most that the process has had, with Python or Node and everything that it has loaded.
@@ -155,6 +156,28 @@ def vifast(threads: int) -> Voice:
     return Voice(24000, whole)
 
 
+def zerotts(threads: int) -> Voice:
+    import numpy as np
+    from zerotts import ZeroTTS, normalize_vi_text
+
+    tts = ZeroTTS.from_pretrained(
+        "zeroweight-ai/ZeroTTS",
+        revision="18d6681518a4becaed3c125ceb3c7db59905fe86",  # main on 24 December 2026
+        intra_op_num_threads=threads,
+    )
+
+    # It draws random numbers from NumPy for every frame: without a seed each run differs in sound and in length. With
+    # the same one before every sentence, all rounds have the same work. Its command line normalizes the text first.
+    def prepared(text: str) -> str:
+        np.random.seed(0)
+        return normalize_vi_text(text)
+
+    def whole(text: str) -> Any:
+        return tts.synthesize(prepared(text), voice="baotrang")[0]  # one channel: (1, samples)
+
+    return Voice(tts.sample_rate, whole, lambda text: tts.synthesize_stream(prepared(text), voice="baotrang"))
+
+
 def mms(threads: int) -> Voice:
     import torch
     from transformers import AutoTokenizer, VitsModel
@@ -178,6 +201,7 @@ class System(NamedTuple):
     packages: tuple[str, ...] = ()
     alone: tuple[str, ...] = ()  # packages without what they say that they need
     runs_on: str = "onnxruntime"  # the package that calculates
+    threads: int = 0  # its own number instead of everybody's; such a system is measured only when it is asked for
 
 
 GITHUB = "https://github.com"
@@ -193,6 +217,7 @@ VOCA = (
 VIFAST = "vifasttts", (f"vifasttts @ {GITHUB}/dvchd/ViFastTts/archive/refs/tags/v0.3.5.zip", *RUN)
 # It says that every version of tokenizers since 0.20 will do, but 1.0 of 15 December 2026 has no `encode` any more.
 VIENEU = "vieneu", ("vieneu==3.9.0", "tokenizers<1")
+ZERO = "zerotts", ("zerotts==0.1.5", "tokenizers<1")  # tokenizers: as for VieNeu
 MMS = "mms", ("torch==2.8.0", "transformers==4.57.6", "--torch-backend=cpu")
 SYSTEMS = {
     "vivut": System("ViVút, Python", "vivut", vivut, "vivut", (str(ROOT),)),
@@ -205,6 +230,8 @@ SYSTEMS = {
     "vifasttts": System("ViFastTts", "0.3.5", vifast, *VIFAST),
     "vieneu-turbo": System("VieNeu-TTS v3 Turbo int8", "vieneu", turbo, *VIENEU),
     "vieneu-nano": System("VieNeu-TTS v3 Nano", "vieneu", nano, *VIENEU),
+    "zerotts": System("ZeroTTS", "zerotts", zerotts, *ZERO),
+    "zerotts-4": System("ZeroTTS, 4 threads", "zerotts", zerotts, *ZERO, threads=4),  # its default; its makers show 8
     "mms": System("Meta MMS-TTS", "transformers", mms, *MMS, runs_on="torch"),
 }
 
@@ -232,6 +259,7 @@ def work(name: str, threads: int) -> None:
     os.dup2(2, 1)  # nothing that a package prints may get between the answers
     system, began = SYSTEMS[name], time.perf_counter()
     assert system.open is not None
+    threads = system.threads or threads
     if system.runs_on == "onnxruntime":
         import onnxruntime
 
@@ -433,6 +461,8 @@ def measure(
                     times[name][i].append(workers[name].ask(text))
                 except (RuntimeError, OSError) as error:
                     lost(name, error)
+                if SYSTEMS[name].threads:
+                    time.sleep(1)  # its threads spin on for a moment and would slow down the next one
     out["load_after"] = round(load(), 3)
     tell_if_busy(out["load_after"])
     for name, worker in workers.items():
@@ -468,9 +498,10 @@ def table(numbers: dict[str, Any]) -> str:
             f"{one['memory_mb']} MB",
         )
         rows.append(f"| {' | '.join(cells)} |")
+    own = " unless the name says otherwise" if any(SYSTEMS[one["id"]].threads for one in numbers["systems"]) else ""
     notes = [
         f"{numbers['cpu']}, {numbers['cores']} logical cores, {numbers['system']}, {numbers['date']}. "
-        f"{numbers['threads']} thread(s), {numbers['sentences']} sentences in turns, "
+        f"{numbers['threads']} thread(s){own}, {numbers['sentences']} sentences in turns, "
         f"the best of {numbers['rounds']} runs of each, then the middle. "
         f"The computer was {numbers['load_before']:.0%} busy before and {numbers['load_after']:.0%} after."
     ]
@@ -486,7 +517,7 @@ def main() -> None:
         "--only",
         nargs="+",
         choices=SYSTEMS,
-        default=list(SYSTEMS),
+        default=[name for name, system in SYSTEMS.items() if not system.threads],
         metavar="SYSTEM",
         help=f"some of: {', '.join(SYSTEMS)}",
     )

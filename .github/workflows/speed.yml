@@ -10,6 +10,10 @@ on:
         type: choice
         options: [all, ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-latest, macos-15-intel]
         default: all
+      systems:
+        description: Which systems to compare, with spaces between (empty for all; the names are in benchmarks/speed/systems.py)
+        type: string
+        default: ""
 
 permissions: { contents: read }
 
@@ -41,8 +45,8 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 50
-        run: uv run --no-sync python benchmarks/speed/systems.py --calm 180 --environments "$RUNNER_TEMP/systems" --markdown systems.md --json systems.json
-        env: { PYTHONUTF8: "1", MACHINE: "${{ matrix.os }}" }
+        run: uv run --no-sync python benchmarks/speed/systems.py ${SYSTEMS:+--only $SYSTEMS} --calm 180 --environments "$RUNNER_TEMP/systems" --markdown systems.md --json systems.json
+        env: { PYTHONUTF8: "1", MACHINE: "${{ matrix.os }}", SYSTEMS: "${{ inputs.systems }}" }
       - name: Show the numbers
         if: always()
         run: |
