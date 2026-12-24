@@ -14,7 +14,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, r
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
-import { clarity, facts, map, name as nameOf, speed } from './src/charts.mjs';
+import { browsers, clarity, facts, map, name as nameOf, speed } from './src/charts.mjs';
 import { docs } from './src/docs.mjs';
 import { escape, highlight, lines } from './src/highlight.mjs';
 import { layout } from './src/layout.mjs';
@@ -144,6 +144,7 @@ for (const lang of LANGUAGES) {
     description: pick('[[ViVút chuyển văn bản tiếng Việt thành giọng nói ngay trên máy bạn. Nghe thử trong trình duyệt, cài gói Python, JavaScript hoặc chạy máy chủ REST.||ViVút is an open-source Vietnamese text-to-speech model. Try it in your browser, install the Python or JavaScript package, or run a local REST server.]]', lang),
     body: spoken(pick(home, lang), lang)
       .replace('{{facts}}', () => facts(data.benchmark, lang))
+      .replace('{{browsers}}', () => browsers(data.browsers, lang))
       .replace('{{speed}}', () => speed(data.benchmark, lang))
       .replace('{{map}}', () => map(data.benchmark, lang))
       .replace('{{clarity}}', () => clarity(data.benchmark, lang, { labelledby: 'clear-title' }))

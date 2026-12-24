@@ -624,3 +624,18 @@ test('a computer that cannot play sound says so, but only after a touch', option
     await page.close();
   } finally { await careful.close(); }
 });
+
+test('a laugh is heard in a page, too, and its recording is asked for once', options, async () => {
+  const texts = ['Xin chào [cười] bạn.', '[thở dài] Mệt quá.', '[cười] Vui ghê!'], node = await ViVut.load(), lengths = [];
+  for (const text of texts) lengths.push((await node.speak(text)).samples.length);
+  strict.length = 0;
+  const page = await open(), seen = await page.evaluate(async (texts) => {
+    const tts = await get(), out = [];
+    for (const text of texts) out.push((await tts.speak(text)).samples.length);
+    return out;
+  }, texts);
+  assert.deepEqual(seen, lengths);
+  assert.deepEqual(strict.filter((path) => path.includes('sounds-')), ['/src/sounds-mai-anh.bin']);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

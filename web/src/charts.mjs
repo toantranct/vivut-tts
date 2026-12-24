@@ -5,6 +5,8 @@
  * The bars are SVG without a viewBox: positions are per cent of the width, so nothing is distorted, and
  * src/js/speed.js can move everything with `data-x` when the device of the visitor needs a longer scale.
  */
+import { processor } from './github.mjs';
+
 const WORDS = {
   vi: {
     system: 'Hệ thống', fast: 'Tốc độ', rtf: 'RTF', first: 'Độ trễ', memory: 'Bộ nhớ', files: 'Model', runtime: 'Môi trường chạy', commercial: 'Dùng thương mại',
@@ -63,6 +65,21 @@ export function facts(data, lang) {
 <div class="how"><p>${how}</p><a href="#measured">${lang === 'vi' ? 'So sánh với hệ thống khác' : 'Compare with other systems'}</a></div>`;
 }
 
+/** How fast the voice is in real browsers, on machines of GitHub (src/data/browsers.json). Nothing, as long as nobody has measured. */
+export function browsers(list, lang) {
+  if (!list.length) return '';
+  const NAMES = { chrome: 'Chrome', firefox: 'Firefox', safari: 'Safari' }, days = [...new Set(list.map((o) => o.run))].map((run) => list.find((o) => o.run === run));
+  const title = { vi: 'Tốc độ trong trình duyệt', en: 'Speed in web browsers' }[lang];
+  const about = {
+    vi: 'Tốc độ so với thời gian thực, trung vị trên một luồng CPU, máy ảo của GitHub.',
+    en: 'Speed relative to real time, median on one CPU thread, virtual machines of GitHub.',
+  }[lang];
+  const log = (o) => `<a href="${o.run}">${{ vi: 'Nhật ký đo ngày', en: 'Log of' }[lang]} ${date(o.date, lang)}</a>`;
+  return `<div class="browsers"><h3>${title}</h3>
+<dl>${list.map((o) => `<div><dt>${NAMES[o.browser]} ${o.version.split('.')[0]}</dt><dd><b>${times(1000 / o.work, lang)}</b>${o.cpu ? ` <small>${processor(o.cpu)}</small>` : ''}</dd></div>`).join('\n')}</dl>
+<p class="aside">${about} ${days.map(log).join(', ')}</p></div>`;
+}
+
 /** How fast every system is. The hidden row is the device of the visitor (src/js/speed.js); `device: false` leaves it out. `open`: all rows from the start. */
 export function speed(data, lang, { labelledby = 'speed-title', device = true, open = false } = {}) {
   const t = WORDS[lang], web = data.systems.find(({ id }) => id === 'vivut-js');
@@ -106,45 +123,61 @@ ${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[ke
 <div class="notes"><p>${note}</p><p>${only}</p></div>`;
 }
 
+/**
+ * Finds a place for the name of every dot of the picture: beside it, or a little higher or lower where another dot or name
+ * is in the way. It has to be free at every width that the picture can have, because nothing is moved in the browser.
+ * `across` is from 0 to 1, `ticks` are the heights of the lines with their numbers at the right end.
+ */
+function place(dots, across, down, label, ticks) {
+  const WIDTHS = [280, 330, 390, 460, 600, 730].map((width) => ({ width, phone: width < 400, ...(width < 700 ? { letter: 7.1, half: 7 } : { letter: 7.7, half: 8 }) }));
+  const taken = WIDTHS.map(({ width }) => [
+    ...dots.map((o) => ({ of: o, box: [across(o) * width - 7, across(o) * width + 7, down(o) - 7, down(o) + 7] })),
+    ...ticks.map((at) => ({ box: [width - 30, width, at - 16, at - 3] })),
+    ...dots.filter(({ id }) => id === 'vivut').map((o) => ({ box: [across(o) * width - 52, across(o) * width + 8, down(o) - 36, down(o) - 12] })),
+  ]);
+  const box = (o, { width, phone, letter, half }, dy, left) => {
+    const words = label(o).replace(phone ? /<tspan[^]*?<\/tspan>/ : /<[^>]+>/g, ''), from = across(o) * width + (left ? -1 : 1) * (Math.abs(dy) > 9 ? 17 : 11), to = from + (left ? -1 : 1) * words.length * letter;
+    return [Math.min(from, to), Math.max(from, to), down(o) + dy - half, down(o) + dy + half];
+  };
+  const tries = Array.from({ length: 80 }, (_, i) => i).flatMap((far) => [[far, false], [-far, false], [far, true], [-far, true]]);
+  for (const o of dots.filter(({ id }) => id !== 'vivut').sort((a, b) => down(a) - down(b))) {
+    const free = ([dy, left]) => WIDTHS.every((size, i) => {
+      const [a, b, top, bottom] = box(o, size, dy, left), others = taken[i].filter(({ of }) => of !== o).map(({ box }) => box);
+      // The line to a name that stands higher or lower must not run through anything either.
+      const line = Math.abs(dy) > 9 ? [0.3, 0.5, 0.7, 0.9].map((far) => [across(o) * size.width + (left ? -14 : 14) * far, down(o) + dy * far]) : [];
+      return a >= -2 && b <= size.width + 2 && others.every(([c, d, high, low]) => (b <= c || a >= d || bottom <= high || top >= low) && line.every(([p, q]) => p < c || p > d || q < high || q > low));
+    });
+    const [dy, left] = tries.find(free) ?? [0, across(o) > 0.7];
+    Object.assign(o, { dy, left });
+    WIDTHS.forEach((size, i) => taken[i].push({ box: box(o, size, dy, left) }));
+  }
+}
+
 /** Speed and clarity in one picture: up is clearer, right is faster. */
 export function map(data, lang) {
   const t = WORDS[lang], all = data.systems.filter((o) => o.misheard).map((o) => ({ ...o, wrong: o.misheard.whisper.noise[0] }));
   const wide = Math.max(...all.map((o) => o.times_real_time)) * 1.08, deep = Math.ceil(Math.max(...all.map((o) => o.wrong)) / 10) * 10;
-  const TOP = 48, HIGH = 360, GAP = 21;
+  const TOP = 48, HIGH = 360;
   const x = (value) => `${((value / wide) * 100).toFixed(2)}%`, y = (wrong) => Math.round(TOP + (wrong / deep) * HIGH);
-  // The slow ones stand so close together that their names are written beside them, in a column.
-  const slow = all.filter((o) => o.times_real_time < wide / 6).sort((a, b) => a.wrong - b.wrong), column = Math.max(0, ...slow.map((o) => o.times_real_time)) + wide / 50;
-  // Each stands as near to its dot as there is room, below the one before and not on a dot (or its name) in the way of the
-  // column, which takes about a third of the width on a phone.
-  const inTheWay = all.filter((o) => !slow.includes(o) && o.times_real_time < column + wide / 3).map((o) => [y(o.wrong), o.times_real_time < column + wide / 5 ? GAP : 14]);
-  const free = (level) => inTheWay.every(([dot, room]) => Math.abs(level - dot) >= room);
-  let last = TOP - GAP;
-  for (const o of slow) {
-    const levels = Array.from({ length: HIGH }, (_, i) => last + GAP + i).filter(free);
-    last = o.label = levels.reduce((best, level) => (Math.abs(level - y(o.wrong)) < Math.abs(best - y(o.wrong)) ? level : best));
-  }
-  // Of two whose names both stand lower than their dots, the one nearer to the column gets the upper name: else the line of the other runs through its dot.
-  slow.forEach((o, i) => {
-    const next = slow[i + 1];
-    if (next && next.times_real_time > o.times_real_time && o.label > y(o.wrong) + 5 && next.label > y(next.wrong) + 5) [o.label, next.label] = [next.label, o.label];
-  });
   // Shorten only the plotted labels on phones. Keep the complete name in the title and table.
   const label = (o) => name(o).replace('-TTS', '').replace(/-vi(?= \d)| Turbo(?= int8)/, '<tspan class="detail">$&</tspan>');
+  place(all, (o) => o.times_real_time / wide, (o) => y(o.wrong), label, Array.from({ length: Math.floor(deep / 20) + 1 }, (_, i) => y(20 * i)));
   const point = (o) => {
-    const at = x(o.times_real_time), level = y(o.wrong), beside = o.label !== undefined, left = o.times_real_time > wide * 0.7;
-    const words = o.id === 'vivut' ? `<text class="name" x="${at}" y="${level - 18}" dx="8" text-anchor="end">ViVút</text>`
-      : `<text x="${beside ? x(column) : at}" y="${(beside ? o.label : level) + 4}" dx="${left ? -11 : beside ? 4 : 11}"${left ? ' text-anchor="end"' : ''}>${label(o)}</text>`;
-    return `<g${o.ours ? ' class="ours"' : ''}>${beside ? `<line x1="${at}" y1="${level}" x2="${x(column)}" y2="${o.label}"/>` : ''}<circle cx="${at}" cy="${level}" r="${o.ours ? 7 : 5}"><title>${name(o)}: ${times(o.times_real_time, lang)}, ${t.misheard} ${say(o.wrong, lang, 1)}%</title></circle>${words}</g>`;
+    const { dy = 0, left } = o, side = left ? -1 : 1;
+    const words = o.id === 'vivut' ? '<text class="name" x="8" y="-18" text-anchor="end">ViVút</text>'
+      : `${Math.abs(dy) > 9 ? `<line x2="${side * 14}" y2="${dy}"/>` : ''}<text x="${side * (Math.abs(dy) > 9 ? 17 : 11)}" y="${dy + 4}"${left ? ' text-anchor="end"' : ''}>${label(o)}</text>`;
+    // An SVG of its own at the place of the dot: inside of it everything is in pixels.
+    return `<svg x="${x(o.times_real_time)}" y="${y(o.wrong)}"${o.ours ? ' class="ours"' : ''}><g>${words}<circle r="${o.ours ? 7 : 5}"><title>${name(o)}: ${times(o.times_real_time, lang)}, ${t.misheard} ${say(o.wrong, lang, 1)}%</title></circle></g></svg>`;
   };
   const lines = []; for (let at = 0; at <= deep; at += 20) lines.push(`<line class="grid" x2="100%" y1="${y(at)}" y2="${y(at)}"/><text class="tick" x="100%" y="${y(at) - 5}" text-anchor="end">${at}%</text>`);
   const steps = [1]; for (let at = 50; at <= wide; at += wide > 250 ? 100 : 50) steps.push(at);
   const own = main(data), wrong = own.misheard.whisper.noise, others = all.filter((o) => !o.ours);
   const v = (o) => ({ times: times(o.times_real_time, lang), wrong: `${say(o.wrong, lang, 1)}%` }), mine = v({ ...own, wrong: wrong[0] });
   const sentences = [];
-  const equal = others.find((o) => Math.abs(o.times_real_time / own.times_real_time - 1) < 0.15 && o.files_mb < own.files_mb && o.wrong > wrong[2]);
+  const equal = others.find((o) => o.times_real_time > own.times_real_time * 0.85 && o.files_mb < own.files_mb && o.wrong > wrong[2]), faster = equal?.times_real_time > own.times_real_time * 1.05;
   if (equal) sentences.push({
-    vi: `${whole(equal)} nhỏ hơn và có tốc độ gần ViVút (${v(equal).times} so với ${mine.times}). Khi có tiếng ồn, tỷ lệ nhận sai là ${v(equal).wrong} với ${whole(equal)} và ${mine.wrong} với ViVút.`,
-    en: `${whole(equal)} is smaller and runs at a similar speed to ViVút (${v(equal).times} vs ${mine.times}). In noise, its error rate is ${v(equal).wrong} compared with ${mine.wrong} for ViVút.`,
+    vi: `${whole(equal)} nhỏ hơn và ${faster ? 'nhanh hơn' : 'có tốc độ gần'} ViVút (${v(equal).times} so với ${mine.times}). Khi có tiếng ồn, tỷ lệ nhận sai là ${v(equal).wrong} với ${whole(equal)} và ${mine.wrong} với ViVút.`,
+    en: `${whole(equal)} is smaller and ${faster ? 'faster than' : 'runs at a similar speed to'} ViVút (${v(equal).times} vs ${mine.times}). In noise, its error rate is ${v(equal).wrong} compared with ${mine.wrong} for ViVút.`,
   }[lang]);
   const near = others.filter((o) => o.misheard.whisper.noise[1] <= wrong[2] && o.misheard.whisper.noise[2] >= wrong[1] && o.times_real_time < own.times_real_time * 0.85).sort((a, b) => b.times_real_time - a.times_real_time)[0];
   if (near) sentences.push({

@@ -313,6 +313,14 @@ fieldset input:active + span { border-color: var(--ink); }
 .yours > div { flex: 1 1 24rem; }
 .yours p { font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
 .yours small { display: block; margin-top: var(--space-2); max-width: 92ch; color: var(--ink-soft); font-size: var(--size-s); }
+/* The voice in real browsers: one line below the box in which visitors measure their own. */
+.browsers { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3) var(--space-7); margin-top: var(--space-5); padding-inline: var(--space-5); }
+.browsers h3 { font-size: var(--size-m); }
+.browsers dl { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); }
+.browsers div { display: grid; }
+.browsers dt { font-size: var(--size-s); color: var(--ink-soft); }
+.browsers b { display: block; font-size: var(--size-xl); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; color: var(--voice); }
+.browsers small { color: var(--ink-faint); font-size: var(--size-xs); }
 
 /* Tables */
 .scroll { overflow-x: auto; }
@@ -425,7 +433,8 @@ tbody th, tbody td { padding: 0 var(--space-4) 0 0; border-top: 1px solid var(--
 .both { margin-top: var(--space-8); }
 .both h3 { margin-top: 0; }
 .both p { margin-top: var(--space-3); color: var(--ink-soft); }
-.map { display: block; width: 100%; overflow: visible; }
+.map, .map svg { overflow: visible; }
+.map { display: block; width: 100%; }
 .map .grid { stroke: var(--line); }
 .map g line { stroke: var(--control); }
 .map circle { fill: var(--control); stroke: var(--paper); stroke-width: 2; }
@@ -443,6 +452,7 @@ tbody th, tbody td { padding: 0 var(--space-4) 0 0; border-top: 1px solid var(--
   .both { margin-top: var(--space-7); }
   .both p { max-width: var(--measure); }
   .yours { padding: var(--space-4); }
+  .browsers { padding-inline: var(--space-4); }
   .yours small { font-size: var(--size-xs); }
 }
 

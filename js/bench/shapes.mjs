@@ -2,8 +2,9 @@
  * Which kernel is the fastest here? node bench/shapes.mjs [milliseconds for each]
  *
  * Billions of products per second, as 32-bit floats (with and without an instruction that multiplies and adds) and as
- * 16-bit whole numbers, for several shapes: rows x outputs at a time. x64 has 16 registers for vectors, ARM has 32. The
- * layers are the largest ones of the model.
+ * 16-bit whole numbers, for several shapes: rows x outputs at a time. x64 has 16 registers for vectors, ARM has 32.
+ * "lanes" loads four inputs together and takes them one by one, which ARM can do while it multiplies. The layers are the
+ * largest ones of the model.
  */
 import { cpus } from 'node:os';
 import { assemble } from '../tools/build_kernels.mjs';
@@ -18,15 +19,15 @@ const repeat = (name, body, least = 1) => {
 };
 
 /** rows x (4 vecs) outputs; `short` with 16-bit numbers in pairs */
-function dense(name, rows, vecs, { relaxed = false, short = false, unroll = 4 } = {}) {
+function dense(name, rows, vecs, { relaxed = false, short = false, lanes = false, unroll = 4 } = {}) {
   const wide = 16 * vecs;
   const madd = (a, t, w) => (short ? `(i32x4.add ${a} (i32x4.dot_i16x8_s ${t} ${w}))`
     : relaxed ? `(f32x4.relaxed_madd ${t} ${w} ${a})` : `(f32x4.add ${a} (f32x4.mul ${t} ${w}))`);
-  const step = (n) => times(n, (u) => `${times(vecs, (v) => set(`w${v}`, `(v128.load offset=${wide * u + 16 * v} ${get('v')})`))}
-    ${times(rows, (r) => `${set('t', `(v128.load32_splat offset=${4 * u} ${get(`p${r}`)})`)} ${times(vecs, (v) => set(`a${r}_${v}`, madd(get(`a${r}_${v}`), get('t'), get(`w${v}`))))}`)}`)
+  const step = (n) => (lanes && n === 4 ? times(rows, (r) => set(`x${r}`, `(v128.load ${get(`p${r}`)})`)) : '') + times(n, (u) => `${times(vecs, (v) => set(`w${v}`, `(v128.load offset=${wide * u + 16 * v} ${get('v')})`))}
+    ${times(rows, (r) => `${set('t', lanes && n === 4 ? `(shuffle ${u} ${u} ${u} ${u} ${get(`x${r}`)} ${get(`x${r}`)})` : `(v128.load32_splat offset=${4 * u} ${get(`p${r}`)})`)} ${times(vecs, (v) => set(`a${r}_${v}`, madd(get(`a${r}_${v}`), get('t'), get(`w${v}`))))}`)}`)
     + `${plus('v', wide * n)} ${times(rows, (r) => plus(`p${r}`, 4 * n))} ${plus('i', -n)}`;
   const sums = Array.from({ length: rows }, (_, r) => Array.from({ length: vecs }, (_, v) => `a${r}_${v}`)).flat();
-  const names = [...sums, ...Array.from({ length: vecs }, (_, v) => `w${v}`), 't'];
+  const names = [...sums, ...Array.from({ length: vecs }, (_, v) => `w${v}`), ...(lanes ? Array.from({ length: rows }, (_, r) => `x${r}`) : []), 't'];
   const out = (x) => (short ? `(f32x4.mul (f32x4.convert_i32x4_s ${x}) (f32x4.const 0.001 0.001 0.001 0.001))` : x);
   return `(func (export "${name}") (param $y i32) (param $yStep i32) (param $x i32) (param $xStep i32) (param $w i32) (param $inputs i32) (param $blocks i32) (param $panels i32)
     (local $i $v $r $xAt $yAt ${times(rows, (r) => `$p${r}`)} i32) (local ${names.map((n) => `$${n}`).join(' ')} v128)
@@ -42,6 +43,9 @@ function dense(name, rows, vecs, { relaxed = false, short = false, unroll = 4 } 
 const shapes = [];
 for (const relaxed of [true, false]) {
   for (const [r, v] of [[4, 2], [5, 2], [6, 2], [8, 2], [3, 3], [4, 3], [4, 4], [6, 3], [2, 4], [3, 4]]) shapes.push([`f32${relaxed ? ' fused' : ''} ${r}x${4 * v}`, r, v, { relaxed }]);
+}
+for (const relaxed of [true, false]) {
+  for (const [r, v] of [[4, 2], [4, 4], [6, 3], [3, 4], [2, 6]]) shapes.push([`f32${relaxed ? ' fused' : ''} lanes ${r}x${4 * v}`, r, v, { relaxed, lanes: true }]);
 }
 for (const [r, v] of [[4, 2], [3, 2], [5, 2], [6, 2], [8, 2], [3, 3], [4, 3], [2, 4], [4, 4]]) shapes.push([`i16 ${r}x${4 * v}`, r, v, { short: true }]);
 
@@ -78,4 +82,4 @@ for (const [inputs, outputs] of layers) {
   runs.forEach((one, k) => one.best.push(all[k].sort((a, b) => b - a)));
 }
 console.log(`${cpus()[0].model.trim()}, ${process.arch}, ${process.version}: billion products per second, best (middle) of 7, layers ${layers.map((l) => l.join('x')).join(', ')}`);
-for (const { name, best } of runs) console.log(name.padEnd(16), best.map((b) => `${b[0].toFixed(1).padStart(6)} (${b[3].toFixed(1).padStart(5)})`).join('  '));
+for (const { name, best } of runs) console.log(name.padEnd(22), best.map((b) => `${b[0].toFixed(1).padStart(6)} (${b[3].toFixed(1).padStart(5)})`).join('  '));

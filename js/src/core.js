@@ -60,8 +60,8 @@ export class Core {
     if (this.recordings.has(id)) return;
     try {
       this.recordings.set(id, readSounds(openFile(await unzip(await this.get(`sounds-${id}.bin`)))));
-    } catch {
-      // the next text that wants them tries again
+    } catch (error) { // the next text that wants them tries again
+      if (error instanceof TypeError) throw error; // no network is to blame for this one, but we are
     }
   }
 }

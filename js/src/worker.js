@@ -65,7 +65,7 @@ const actions = {
     const get = loader(urls);
     try {
       core = await Core.load((name) => files[name] ?? get(name), kernels, () => postMessage({ type: 'step' })); // the page wants signs of life
-      files = null;
+      files = {}; // the memory is free, and the recordings that a text may want later are asked for
       postMessage({ type: 'ready', voices: core.voices, sampleRate: core.sampleRate, kernels: core.engine.kind });
       // Whoever has just pressed a button speaks at once, and practising would only be in the way.
       await new Promise((resolve) => setTimeout(resolve, QUIET));

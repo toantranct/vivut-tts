@@ -1,0 +1,24 @@
+[
+ {
+  "browser": "chrome",
+  "version": "159.0.8154.58",
+  "platform": "linux",
+  "cpu": null,
+  "date": "2026-12-24",
+  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51534852808",
+  "best": 4.293577981655648,
+  "first": 2.2000000000116415,
+  "work": 5.136612021854742
+ },
+ {
+  "browser": "firefox",
+  "version": "162.0",
+  "platform": "linux",
+  "cpu": null,
+  "date": "2026-12-24",
+  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51534852808",
+  "best": 4.036697247706422,
+  "first": 2,
+  "work": 5.027322404371584
+ }
+]

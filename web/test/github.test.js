@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { browsers } from '../src/charts.mjs';
 import { github, measured } from '../src/github.mjs';
 
 const system = (id, times, streams = true) => ({ id, name: id, version: '1.0', runtime: 'NumPy 2', streams, rtf: 1 / times, times_real_time: times, first_sound_ms: 100 / times, memory_mb: 100 });
@@ -28,7 +29,14 @@ test('the tables of all machines name what is missing', () => {
 });
 
 test('the sentence about the place of ViVút says what the numbers say', () => {
-  const runs = [machine('ubuntu-latest', 'x', [system('vivut', 200), system('a', 214)]), machine('windows-latest', 'x', [system('vivut', 142), system('a', 115)]), machine('macos-15-intel', 'x', [system('vivut', 84), system('a', 48)])];
-  assert.equal(github(runs, 'rank', 'vi'), 'Gói Python của ViVút nhanh nhất trên Windows x64 và macOS Intel, nhanh thứ hai trên Linux x64.');
-  assert.equal(github(runs, 'rank', 'en'), 'The Python package of ViVút is the fastest on Windows x64 and macOS Intel, and the second fastest on Linux x64.');
+  const runs = [machine('ubuntu-latest', 'x', [system('vivut', 200), system('a', 214)]), machine('windows-latest', 'x', [system('vivut', 142), system('vivut-js', 157), system('a', 115)]), machine('macos-15-intel', 'x', [system('vivut', 84), system('a', 48)])];
+  assert.equal(github(runs, 'rank', 'vi'), 'ViVút nhanh nhất trên Windows x64 và macOS Intel, nhanh thứ hai trên Linux x64.');
+  assert.equal(github(runs, 'rank', 'en'), 'ViVút is the fastest on Windows x64 and macOS Intel, and the second fastest on Linux x64.');
+});
+
+test('the speed in browsers, and no empty place without one', () => {
+  assert.equal(browsers([], 'vi'), '');
+  const html = browsers([{ browser: 'firefox', version: '162.0', cpu: 'AMD EPYC 7763 64-Core Processor', date: '2026-12-24', run: 'https://github.com/run/1', work: 5.03, first: 2 }], 'vi');
+  assert.match(html, /<dt>Firefox 162<\/dt><dd><b>×199<\/b> <small>AMD EPYC 7763<\/small>/);
+  assert.match(html, /<a href="https:\/\/github\.com\/run\/1">Nhật ký đo ngày 24\/12\/2026<\/a>/);
 });

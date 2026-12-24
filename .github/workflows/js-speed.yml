@@ -25,7 +25,9 @@ jobs:
       - run: node bench/shapes.mjs 100 | tee shapes.txt
       - name: JavaScriptCore, the engine of Safari
         if: runner.os == 'macOS'
-        run: npx --yes bun bench/bench.mjs | tee safari.txt
+        run: |
+          npx --yes bun bench/bench.mjs | tee safari.txt
+          npx --yes bun bench/shapes.mjs 100 | tee -a safari.txt
       - if: always()
         run: |
           {

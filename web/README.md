@@ -17,6 +17,7 @@ stays fast and everybody can change it. One build script puts the frame around t
 | `src/examples/` | the examples of the pages as files that can be run |
 | `src/data/numbers.json` | all measured numbers, with date and conditions: change them only here. The size of the web model is read from its files |
 | `src/data/benchmark.json` | what the systems of the comparison are, and how clear they are |
+| `src/data/browsers.json` | how fast the voice is in real browsers, from the logs of the workflow "browsers", by the same tool. The first page leaves the place out as long as the list is empty |
 | `src/data/github.json` | how fast they are, on the machines of GitHub. Never written by hand: start the workflow "speed", then `gh run view RUN --log > speed.log` and `node tools/github.mjs speed.log`. The big tables show `ubuntu-latest`, so all systems have to be in it |
 | `src/js/`, `src/css/` | what the browser gets, as it is. Colours, type and spaces come from `../brand/tokens.css` |
 | `src/_headers`, `src/sw.js` | security policy and caching; the service worker that lets the page speak without a network |
