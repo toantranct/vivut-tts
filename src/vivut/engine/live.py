@@ -54,6 +54,7 @@ ENOUGH_TOKENS = 42
 # few, a pause is made RESERVE before all has been heard, and it lasts for PAUSE_WAIT if there is
 # something to say after it.
 START_WAIT, RESERVE, PAUSE_WAIT = 0.4, 0.15, 1.0
+STALLED = 1.0  # after so much more silence of the text, also what could still turn out to be another word is said
 PLENTY = 1.0  # with so many seconds left to hear, it is not worth trying how far the voice can go,
 NEWS = 24  # nor looking at every few letters: only at so many of them
 SETTLE = 600  # after so many new characters, what has been spoken is put aside
@@ -87,7 +88,8 @@ _GOES_ON = re.compile(r"[^\s\d#<>*+•–|:_=~`-][^\n]{40}")
 _HTML_BEGUN = rf"</?(?:[a-zA-Z][a-zA-Z0-9]{{0,11}}|(?:{HTML_NAMES})(?:\s+(?:[a-zA-Z:-]*\s*|[a-zA-Z:-]+\s*=[^<>\n]{{0,200}})|\s*/))?"
 _LAST_TAG = re.compile(rf"(?:\[[^\[\]\n]{{1,30}}\]|{_HTML_BEGUN})$")  # "[...](" is a link
 # For a text that comes no further: whether it ends with a sentence or a line, and what at its end may be the half of something.
-_ENDED = re.compile(r"(?:[.!?…:][\"'”’)»\]]*\s*|\n)$")
+# "1." is no end, because "250.000" may follow it, nor "vivut." before "org": only with a space, or after "nhé".
+_ENDED = re.compile(r"(?:(?:[!?…]|\.\.)[\"'”’)»\]]*\s*|[.:](?:[\"'”’)»\]]+\s*|\s+)|[^\x00-\x7f][.:]|\n)$")
 _HALF = re.compile(rf"(?:\[[^\[\]\n]{{0,30}}\]?|{_HTML_BEGUN}|(?:https?://|www\.)\S*)$")
 # Marks of tags, before an item of a list or alone in a line.
 _TAGGED = re.compile("[\ue000-\uf8ff]")
@@ -305,18 +307,32 @@ class LiveSpeech:
         text could still change how they are read: to wait for it would be worse. With ``everything`` also those that
         are not at the end of a sentence.
         """
+        made = self.made
+        yield from self._pause(everything)
+        if everything and self.made == made:
+            yield from self._say_all()
+
+    def _say_all(self) -> Iterator[np.ndarray]:
+        """All that is there, as if it was the end of the text."""
+        text, within = self._ahead()
+        text = _HALF.sub("", text)
+        if not self._marked(f"{text}\n\nabc").endswith("abc"):
+            return  # inside a program
+        before = self._words, self._sounds
+        yield from self._speak(self._sentences(text=text))
+        if (self._words, self._sounds) != before:
+            # What has been said is never looked at again: with more text behind it, it could be read otherwise.
+            self._aside, self._behind, self._settle_at = self._aside + len(text), (self._words, self._sounds), SETTLE
+            self._within = self._parts(self._marked(text), within)[-1].mood
+            self._stopped, self._paused = True, self._words
+            self._patience, self._frames, self._states = PAUSE_WAIT, {}, None
+
+    def _pause(self, everything: bool) -> Iterator[np.ndarray]:
         sentences = list(self._sentences())
         rest = self._open[1]
         if _ENDED.search(rest) or everything and any(map(str.isalnum, rest)):
-            text = _HALF.sub("", self._text[self._aside :])
-            if self._marked(f"{text}\n\nabc").endswith("abc"):  # and not inside a program
-                yield from self._speak(self._sentences(text=text))
-                # What has been said is never looked at again: with more text behind it, it could be read otherwise.
-                self._aside, self._behind, self._settle_at = self._aside + len(text), (self._words, self._sounds), SETTLE
-                self._within = self._parts(self._marked(text), self._within)[-1].mood
-                self._stopped, self._paused = True, self._words
-                self._patience, self._frames, self._states = PAUSE_WAIT, {}, None
-                return
+            yield from self._say_all()
+            return
         if not sentences or sentences[-1].complete:
             return
         before = sentences[:-1]
@@ -349,6 +365,7 @@ class LiveSpeech:
             return (self.made - played()) / self.backend.sample_rate
 
         made, due, idle, news = 0, 0.0, True, 0  # idle: nothing can be said before more text comes
+        stalled = False  # it has not come in time, and what is left is not certain
         while True:
             try:
                 text = pieces.get(timeout=None if idle else max(due - clock(), 0.0))
@@ -361,13 +378,14 @@ class LiveSpeech:
                 # by 0.1 semitone at most, and the text may come before the voice has to stop.
                 self._late, self._plenty = left() <= 0, False
                 sentences = list(self._sentences())
-                if not _ENDED.search(self._open[1]):
+                if not (stalled or _ENDED.search(self._open[1])):
                     self._hurry = True
                     yield from self._speak(sentences)
                     self._hurry = False
                 if self.made == made:
-                    yield from self.pause()
-                idle = self.made == made
+                    yield from self.pause(everything=stalled)
+                if self.made == made:
+                    idle, stalled, due = stalled, True, clock() + STALLED
             else:
                 while text is not None and news < AT_ONCE and not pieces.empty():
                     self._text += text
@@ -380,9 +398,9 @@ class LiveSpeech:
                 news += len(text)
                 if self._plenty and text and news < NEWS:
                     self._text += text
-                    idle = False  # it is looked at when little is left to hear, if nothing more comes until then
+                    idle = stalled = False  # it is looked at when little is left to hear, if nothing more comes until then
                     continue
-                news = 0
+                news, stalled = 0, False
                 yield from self.feed(text) if text else self.pause(everything=True)
                 idle, due = False, due if made else clock() + START_WAIT
             if self.made > made:

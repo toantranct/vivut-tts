@@ -5,12 +5,15 @@ name: browsers
 
 on:
   workflow_dispatch:
+    inputs:
+      machines: { description: Which computers, type: choice, options: [all, linux, apple], default: all }
   push: { tags: ["v*"] }
 
 permissions: { contents: read }
 
 jobs:
   linux:
+    if: inputs.machines != 'apple'
     strategy:
       fail-fast: false
       matrix: { browser: [chrome, firefox] }
@@ -20,6 +23,11 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: "24" }
+      - name: A loudspeaker that nobody hears # without one the clock of Firefox's AudioContext stands still
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=nobody && pactl set-default-sink nobody && pactl info
       - run: npm ci && npm run build
         working-directory: web
       - run: node --test test/real.test.js
@@ -27,6 +35,7 @@ jobs:
         env: { BROWSER: "${{ matrix.browser }}" }
 
   apple:
+    if: inputs.machines != 'linux'
     runs-on: macos-latest
     timeout-minutes: 40
     steps:

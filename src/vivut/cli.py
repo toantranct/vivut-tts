@@ -77,14 +77,20 @@ def _standard_input(windows: bool = sys.platform == "win32") -> Iterator[str]:
     marks = {codecs.BOM_UTF16_LE: "utf-16", codecs.BOM_UTF16_BE: "utf-16", codecs.BOM_UTF8: "utf-8-sig"}
     encoding = next((name for mark, name in marks.items() if data.startswith(mark)), "utf-8")
     decoder = codecs.getincrementaldecoder(encoding)("replace")
-    told = not windows
-    while data:
-        text = decoder.decode(data)
+    told, lost = not windows, False
+    while True:
+        text = decoder.decode(data, final=not data)
         if not told and text.isascii() and re.search(r"[A-Za-z]\?[a-z]|\s\?+\s", text):
             told = True
             print("vivut: letters seem to be missing. In Windows PowerShell, run this first: "
                   "$OutputEncoding = [Text.UTF8Encoding]::new()", file=sys.stderr)
-        yield text
+        if not lost and "\ufffd" in text:
+            lost = True
+            print("vivut: this text is not UTF-8, so letters are lost. Save the file as UTF-8 first.", file=sys.stderr)
+        if text:
+            yield text
+        if not data:
+            return
         data = read(1 << 16)
 
 

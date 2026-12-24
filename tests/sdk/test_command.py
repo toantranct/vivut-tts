@@ -3,13 +3,16 @@ from __future__ import annotations
 
 import io
 import os
+import signal
 import subprocess
 import sys
 import threading
+import time
 import wave
 
 import numpy as np
 import pytest
+from around import run_python, soon
 
 from vivut import __version__, cli, player
 
@@ -152,20 +155,54 @@ def test_pyinstaller_finds_its_hook():
 
 def test_ctrl_c_while_it_waits_for_more_text(tmp_path):
     """Not a crash: nobody may hold the lock of the standard input when Python closes it."""
+    out = tmp_path / "a.wav"
     code = f"""
-import _thread, sys, threading
+import _thread, os, sys, threading, time
 from vivut.cli import main
-threading.Timer(3, _thread.interrupt_main).start()
-sys.exit(main(["-", "-o", {str(tmp_path / 'a.wav')!r}]))
+def interrupt():  # Windows cannot send Ctrl+C to a single program
+    while not os.path.exists({f'{out}.part'!r}): time.sleep(0.05)
+    time.sleep(0.5)
+    _thread.interrupt_main()
+if os.name == "nt": threading.Thread(target=interrupt, daemon=True).start()
+sys.exit(main(["-", "-o", {str(out)!r}]))
 """
     command = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     late = threading.Timer(60, command.kill)
     late.start()
     command.stdin.write("Xin chào các bạn, mình chờ thêm chữ đây. ".encode())
     command.stdin.flush()
+    if os.name != "nt":
+        assert soon((tmp_path / "a.wav.part").exists, 60)
+        time.sleep(0.5)
+        command.send_signal(signal.SIGINT)
     assert (command.wait(), command.stderr.read(), list(tmp_path.iterdir())) == (130, b"", [])
     late.cancel()
     command.stdin.close()
+
+
+def test_the_voice_is_loaded_before_the_first_thread(tmp_path):
+    """Only then a warning of ONNX Runtime can be kept from the console, see ``without_chatter``."""
+    done = run_python(f"""
+import io, sys
+from vivut import cli
+from vivut.engine import onnx
+alone, load = [], cli.ViVut
+cli.ViVut = lambda *names, **options: alone.append(onnx._alone()) or load(*names, **options)
+sys.stdin = io.TextIOWrapper(io.BytesIO(b"Xin chao. "))
+assert cli.main(["-", "-o", {str(tmp_path / 'a.wav')!r}]) == 0 and alone == [True], alone
+""")
+    assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.parametrize(("data", "text", "told"), [
+    ("Xin chào".encode("cp1258"), "Xin ch\ufffdo", True), ("Xin chà".encode("cp1258", "replace")[:7] + b"\xe0", "Xin ch\ufffd\ufffd", True),
+    ("Xin chào".encode(), "Xin chào", False), ("Xin chào".encode("utf-16"), "Xin chào", False), (b"", "", False),
+])
+def test_a_text_of_an_old_editor(monkeypatch, capsys, data, text, told):
+    """Letters are lost if a file is not UTF-8, also at its very end. It is read all the same, but somebody says so."""
+    monkeypatch.setattr(sys, "stdin", type("In", (), {"buffer": io.BytesIO(data)})())
+    assert "".join(cli._standard_input(windows=False)) == text
+    assert capsys.readouterr().err.count("this text is not UTF-8") == told
 
 
 def test_a_file_that_cannot_be_written_is_told_before_the_work(run, tmp_path, monkeypatch):

@@ -98,13 +98,16 @@ def test_states_begin_with_zeros_that_nobody_can_change(make):
         states["enc_pos"][0] = 1
 
 
-def test_one_thread_unless_more_are_wanted_and_none_spins(make):
+def test_one_thread_unless_more_are_wanted_and_none_spins(make, monkeypatch):
+    monkeypatch.setattr("vivut.engine.onnx.usable_cores", lambda: 8)
     session = FakeSession()
     make(session)
     assert session.options.intra_op_num_threads == 1
     assert session.options.config["session.force_spinning_stop"] == "1"
     make(session, num_threads=7)
     assert session.options.intra_op_num_threads == 7
+    make(session, num_threads=99)
+    assert session.options.intra_op_num_threads == 8
     with pytest.raises(ValueError, match="at least 1"):
         make(session, num_threads=0)
 

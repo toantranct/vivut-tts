@@ -601,12 +601,14 @@ def test_a_few_letters_are_spoken_even_if_nothing_follows(backend, texts):
     assert live.heard(live.made).endswith("Dạ,") and pieces.end < 30
 
 
-@pytest.mark.parametrize("text", [
-    "Ok. ", "Đang gọi API... ", "Năm 2024.", "Giá 25.000đ. ", "Xin chao cac ban, hom nay troi dep. ", "Kết quả là 5. ", "**Ok.**", "Mình gọi API:", "Tìm Google\n",
-    "Dạ vâng. Theo Google. ", "- Vàng: 84 triệu.\n- Bạc: 2 triệu.", "Xem https://a.",
+@pytest.mark.parametrize(("text", "first"), [
+    ("Ok. ", 0.5), ("Đang gọi API... ", 0.5), ("Giá 25.000đ. ", 0.5), ("Xin chao cac ban, hom nay troi dep. ", 0.5), ("Kết quả là 5. ", 0.5), ("Tìm Google\n", 0.5),
+    ("Dạ vâng. Theo Google. ", 0.5), ("- Vàng: 84 triệu.\n- Bạc: 2 triệu.", 0.5), ("Mình gọi API: ", 0.5),
+    # More could follow these without a space, as in "2024.5" and "Ok.vn". After another second nobody waits for it.
+    ("Năm 2024.", 1.5), ("**Ok.**", 1.5), ("Xem https://a.", 1.5), ("Đang gọi API", 1.5), ("Để mình xem", 1.5),
 ])
-def test_a_finished_sentence_does_not_wait_for_the_next_one(backend, monkeypatch, text):
-    """A language model that asks a tool is silent for seconds after it. What has been said is not said again."""
+def test_what_is_there_is_said_while_the_text_is_silent(backend, monkeypatch, text, first):
+    """A language model that asks a tool writes nothing for seconds. What has been said before is not said again."""
     pieces, live, said = Pieces((0, text), (5, " Rồi, xong rồi nhé."), (5, None)), speech(backend), []
     out = live._out
     monkeypatch.setattr(live, "_out", lambda audio, n: said.append((pieces.now, live._saying[0])) or out(audio, n))
@@ -617,8 +619,22 @@ def test_a_finished_sentence_does_not_wait_for_the_next_one(backend, monkeypatch
         return [i for i in ids if i and i not in MARKS]
 
     wanted = sum(words(backend, plain(text)), [])
-    assert said[0][0] < 1 and spoken(5) == wanted
+    assert said[0][0] < first and spoken(5) == wanted
     assert spoken(9) == wanted + sum(words(backend, "Rồi, xong rồi nhé."), [])
+
+
+@pytest.mark.parametrize("gap", [0.05, 0.3, 0.5, 0.8, 1.2])
+@pytest.mark.parametrize("tokens", [
+    ["Giá", " 1", ".", "250", ".", "000", " đồng", "."], ["Hẹn", " lúc", " 7", ":", "30", " nhé", "."], ["Số", " là", " 3", ".", "14", " đấy", "."],
+    ["Dùng", " Qwen", " 2", ".", "5", " nhé", "."], ["Xem", " trang", " vivut", ".", "org", " nhé", "."], ["Tốc", " độ", " 5", " km", "/h", " thôi", "."],
+])
+def test_a_slow_language_model_never_makes_another_number(backend, monkeypatch, tokens, gap):
+    """ "1." is no "một", as long as "250.000" may still come."""
+    pieces, live, ids = Pieces(*((i * gap, t) for i, t in enumerate(tokens)), (20, None)), speech(backend), []
+    out = live._out
+    monkeypatch.setattr(live, "_out", lambda audio, n: ids.extend(live._saying[0]) or out(audio, n))
+    pieces.listen(live)
+    assert [i for i in ids if i and i not in MARKS] == sum(words(backend, "".join(tokens)), [])
 
 
 def test_everything_is_said_when_somebody_says_that_no_more_comes(backend):
