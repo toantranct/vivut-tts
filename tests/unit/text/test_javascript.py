@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -45,8 +46,7 @@ def load(name: str, path: Path):
 
 
 def test_the_rules_are_the_present_ones():
-    source = Path(textnorm_vi_rules.__file__).read_text(encoding="utf-8")
-    assert build_text.RULES.read_text(encoding="utf-8") == python_to_js.module_text(textnorm_vi_rules, source), "run js/tools/build_text.py"
+    assert build_text.RULES.read_text(encoding="utf-8") == build_text.rules(), "run js/tools/build_text.py"
 
 
 def test_the_functions_written_by_hand_follow_the_present_ones():
@@ -131,13 +131,41 @@ def test_the_translation_does_what_python_does(tmp_path):
     (tmp_path / "sample.py").write_text(SAMPLE, encoding="utf-8")
     sample = load("sample", tmp_path / "sample.py")
     (tmp_path / "rules.js").write_text(python_to_js.module_text(sample, SAMPLE), encoding="utf-8")
-    shutil.copy(ROOT / "js/src/text/python.js", tmp_path)
+    for name in ("python.js", "letters.js"):
+        shutil.copy(ROOT / "js/src/text" / name, tmp_path)
     (tmp_path / "package.json").write_text('{"type": "module"}')
     letters = random.Random(3)
     texts = ["50% của A là 7k, 8k và 12", "hai mươi ba nghìn", "một 1 hai", "a=1 b=b c_d=x_y", "a=2b", "", " - ", "đi đâu, Đi!", "2b A a. 100 %"]
     texts += ["".join(letters.choice(["a", "b", "đ", "Đ", "ế", " ", "=", "_", "2", "9", "0", "k", "%", "-", "+", ".", "!", "²"]) for _ in range(12)) for _ in range(300)]
     own = node("const m = await import('RULES'); console.log(JSON.stringify(input.map((t) => [m.read(t), m.signs(t)])));", texts, RULES=tmp_path / "rules.js")
     assert own == [[sample.read(t), sample.signs(t)] for t in texts]
+
+
+def test_every_match_of_a_rule_has_one_of_its_shapes():
+    """JavaScript does not try a rule for a text without them, so one that is wrong would silently switch the rule off."""
+    practical, rnd = load("practical", ROOT / "data/vi/practical.py"), random.Random(5)
+    texts = [practical.render(template, rnd)[0] for template in practical.TEMPLATES]
+    texts += [text for group in json.loads(build_text.SENTENCES.read_text(encoding="utf-8")).values() for text, *_ in group]
+    texts += [t.upper() for t in texts] + [t.lower() for t in texts] + [t.replace(" ", "\xa0") for t in texts]
+    seen, matches = [python_to_js.look(text) for text in texts], 0
+    for _, pattern, flags, _ in textnorm_vi_rules._RULES:
+        rest, sets = python_to_js.shapes(python_to_js.P.parse(pattern, flags), bool(flags & re.I), [])
+        sets, found = sets + python_to_js.stretches(rest), re.compile(pattern, flags)
+        for text, stretches in zip(texts, seen):
+            if found.search(text):
+                matches += 1
+                assert not any(stretches.isdisjoint(x) for x in sets), (pattern, text)
+    assert matches > 5000
+
+
+@needs_node
+def test_a_text_has_the_same_shapes_in_javascript():
+    texts = ["Giá 5.000đ, 25 m², ngày 24/12", "ĐẸP\xa0QUÁ\u2003VÀ\u3000THẾ", "٣ và ³", "İstanbul Đà Nẵng", "a\tb\r\nc", "\ufeffXin", "", "7", "x² ≥ 0 😊"]
+    given = [[text, [x for x in sorted(python_to_js.look(text)) if "|" not in x]] for text in texts]
+    assert node("""
+        const { look, fits } = await import('PYTHON');
+        console.log(JSON.stringify(input.map(([text, all]) => { const seen = look(text); return all.filter((x) => !fits(x, seen)); })));
+    """, given, PYTHON=ROOT / "js/src/text/python.js") == [[] for _ in texts]
 
 
 @pytest.mark.parametrize("line", [

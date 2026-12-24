@@ -18,7 +18,7 @@ Bấm nút dưới đây để đo tốc độ trên máy đang dùng:
 | Firefox | 114 | 2023 |
 | Safari trên macOS, iOS, iPadOS | 16.4 | 2023 |
 
-Phiên bản tối thiểu được xác định theo các tính năng mà mã nguồn sử dụng. ViVút đã được chạy thử trên Chrome, Firefox 162 (Linux), Safari (macOS) và một điện thoại Android bằng Chrome. iPhone chưa được thử. Bạn có thể gửi kết quả đo tại [GitHub Issues]({{repository}}/issues).
+Phiên bản tối thiểu được xác định theo các tính năng mà mã nguồn sử dụng. ViVút đã được chạy thử trên Chrome, Firefox 162 (Linux), Safari (macOS), một điện thoại Android bằng Chrome và một iPhone. Bạn có thể gửi kết quả đo tại [GitHub Issues]({{repository}}/issues).
 
 Lần đầu, trình duyệt tải {{web_mb}} MB, gồm cả mã, và lưu trong bộ nhớ đệm. Tiếng cười và tiếng thở nặng thêm khoảng 0,14 MB cho mỗi giọng, chỉ tải khi văn bản có thẻ như `[cười]`.
 

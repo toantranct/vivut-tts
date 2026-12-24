@@ -14,6 +14,7 @@ import './sizes.js';
 import './sounds.js';
 import './tags.js';
 import './text/html.js';
+import './text/letters.js';
 import './text/normalizer.js';
 import './text/pauses.js';
 import './text/python.js';

@@ -117,7 +117,7 @@ Cập nhật ngày 24/12/2026. Đề xuất tính năng: [mở issue](../../issu
 - [x] Tiếng cười, tiếng thở dài, khoảng nghỉ, thời điểm của từng từ và phụ đề
 - [x] MCP server, skill và plugin cho trợ lý AI
 - [x] Kiểm tra tự động trên Windows, Linux, macOS và trên Chrome, Firefox, Safari
-- [x] Thử trên điện thoại Android bằng Chrome
+- [x] Thử trên điện thoại Android và iPhone
 - [x] So sánh tốc độ với chín model khác, chạy lại được bằng GitHub Actions
 - [x] Phát hành 1.0 trên PyPI và npm, mở trang vivut.org
 - [x] Gói JavaScript nhanh gấp 1,7 lần bản đầu
@@ -128,7 +128,6 @@ Cập nhật ngày 24/12/2026. Đề xuất tính năng: [mở issue](../../issu
 - [ ] Model 8 bit, 1,6 MB thay vì 3,8 MB
 - [ ] Cảm xúc mà người nghe nhận ra được
 - [ ] Tạo giọng mới từ một đoạn ghi âm, khi chủ giọng đồng ý
-- [ ] Thử trên iPhone
 
 **Dự kiến**
 

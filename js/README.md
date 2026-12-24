@@ -139,8 +139,7 @@ The complete list is in the [API reference](https://vivut.org/en/docs/reference/
 |---|---|
 | Browsers | Chrome and Edge 93, Firefox 114, Safari 16.4 or later, by the features that the code uses |
 | Node.js | 20 or later |
-| Tried (December 2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, Cloudflare's `workerd`, Vite 5 to 8, webpack 5, Next.js 16, Firefox 162 on Linux and Safari on macOS (GitHub's machines), Chrome on an Android phone (vivo X200 Pro mini) |
-| Not tried yet | iPhones |
+| Tried (December 2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, Cloudflare's `workerd`, Vite 5 to 8, webpack 5, Next.js 16, Firefox 162 on Linux and Safari on macOS (GitHub's machines), Chrome on an Android phone (vivo X200 Pro mini), an iPhone |
 
 - **Loading the model:** `load()` downloads 1.3 MB: `model.bin`, `voices.bin` and `text.bin`. `onProgress({ loaded, total })` reports the progress. The audio
   for tags such as `[cười]` takes 0.14 MB per voice and is only downloaded when the text contains a tag.

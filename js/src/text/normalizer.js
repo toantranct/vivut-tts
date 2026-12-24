@@ -9,12 +9,13 @@
  * The order of the rules is the one of the original. A rule is [need, pattern, flags, replacement]: it is only
  * tried if the text has one of the characters in `need`, or always if that is empty.
  */
-import { apply, r, sub, WORD as W } from './python.js';
+import { Pattern } from './letters.js';
+import { apply, r, search, sub } from './python.js';
 import { plainSyllable } from './syllables.js';
 import { ABOVE, BELOW, BRANDS, DOMAINS, ELEMENTS, ENGLISH_LETTERS, ENGLISH_PAIRS, FILES, LETTERS, PLAIN, READ_AS_WORDS, ROMAN_LEADS,
   SHORT_FORMS, SIGNS, TERMS, UNITS } from './tables.js';
 
-const R = String.raw, DIGIT = '0123456789', CAPITAL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZĐĂÂÊÔƠƯ';
+const R = String.raw, W = '\ue002', DIGIT = '0123456789', CAPITAL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZĐĂÂÊÔƠƯ';
 const escaped = (s) => s.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
 const longestFirst = (table) => Object.keys(table).sort((a, b) => b.length - a.length);
 const oneOf = (keys) => keys.map(escaped).join('|');
@@ -80,7 +81,7 @@ const letterNames = (s) => [...s.toLowerCase()].map((c) => LETTERS[c] ?? DIGITS[
 
 /** No Vietnamese letter and at least three words. Two are enough if neither is a Vietnamese syllable. */
 export function isEnglish(text, vietnamese) {
-  if (r(R`(?![\x00-\x7f])[${W}]`).test(text)) return false;
+  if (search(r(R`(?![\x00-\x7f])[${W}]`), text)) return false;
   const all = (text.match(/(?<![A-Za-z0-9_])[a-zA-Z]{2,}(?![A-Za-z0-9_])/g) ?? []).filter((w) => /[a-z]/.test(w));
   return all.length >= 3 || all.filter((w) => /^[a-z]*[aeiouy][a-z]*$/.test(w) && !vietnamese(w)).length >= 2;
 }
@@ -133,11 +134,12 @@ function englishWord(w, _, mail) {
   const spelled = w.length === 1 || (!mail && (w.length === 2 || (w.length <= 4 && w === w.toUpperCase())));
   return spelled ? `<en>${[...w.toLowerCase()].join(' ')}</en>` : w.toLowerCase();
 }
+const LETTER = new Pattern(R`[\p{L}]`, 'u'), PIECES = new Pattern(R`[\p{L}\p{M}]+|\d+|[^\s\p{L}\p{M}\d]+`, 'gu');
 function technical(text, english, mail) {
   const say = english ? SAY_IN_ENGLISH : SAY, word = english ? englishWord : technicalWord, parts = text.split(/([./:?&=_\-\\#@+ ])/);
   return parts.map((part, i) => {
     if (part.length === 1 && say[part]) return say[part]; // one sign, not "constructor"
-    return (part.match(/[\p{L}\p{M}]+|\d+|[^\s\p{L}\p{M}\d]+/gu) ?? []).map((w) => word(w, parts[i - 1], mail)).join(' ');
+    return (part.match(PIECES.for(part)) ?? []).map((w) => word(w, parts[i - 1], mail)).join(' ');
   }).filter(Boolean).join(' ');
 }
 
@@ -146,9 +148,11 @@ const TECHNICAL_NAMES = (english) => [
   ['./\\_-:', TECHNICAL, 'giu', (m) => {
     if (/^[A-Za-z-]+$/.test(m[0]) && /[a-z]/.test(m[0]) && m[0].includes('-')) return m[0].replaceAll('-', ' ');
     const next = m.input[m.index + m[0].length] ?? '';
-    return keep((!english && TERMS[m[0]]) || technical(m[0], english)) + (/\p{L}/u.test(next) ? ' ' : '');
+    return keep((!english && TERMS[m[0]]) || technical(m[0], english)) + (LETTER.for(next).test(next) ? ' ' : '');
   }],
   ['.', R`(?<!\.)\.(${oneOf(Object.keys(DOMAINS))})\>`, 'gi', (m) => ` chấm ${DOMAINS[m[1].toLowerCase()]}`], // "tên miền .vn"
+];
+const TERM = (english) => [
   [CAPITAL, R`\<(?:${oneOf(english ? ['arXiv', 'SaaS'] : longestFirst(TERMS))})\>`, 'g', (m) => keep(TERMS[m[0]])],
 ];
 const BRAND = ['', R`\<(?:${longestFirst(BRANDS).map((k) => escaped(k).replace(/ /g, "\\s+")).join("|")})\>`, 'gi',
@@ -209,7 +213,7 @@ function isMolecule(w) { // NaCl, CaCO3, but not CoCo
 const UP = 'A-ZĐĂÂÊÔƠƯ', LOW = 'a-zđăâêôơư';
 const ACRONYM = R`\<(?=[${LOW}0-9]*[${UP}])(?:[${UP}][${LOW}]?\d*){2,}(?:(?<=\d)[${LOW}]+)?\>`;
 const camel = (english) => [CAPITAL, R`\<[a-zA-Z]{3,}\>`, 'g', ([w]) => { // "HelloWorld" -> "Hello World"
-  if ((/[a-z]/.test(w) ? isMolecule(w) : r(ACRONYM).test(w)) || UNITS[w.toLowerCase()]) return w;
+  if ((/[a-z]/.test(w) ? isMolecule(w) : search(r(ACRONYM), w)) || UNITS[w.toLowerCase()]) return w;
   const parts = w.split(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/);
   return parts.length === 1 ? w : parts.map((part) => (!english && SHORT_FORMS[part]) || part).join(' ');
 }];
@@ -277,7 +281,7 @@ function acronym(s, english) {
 /** Acronyms, but not in a sentence that is all capitals. */
 const acronyms = (text, english) => text.split(/([.!?]+(?:\s+|$)|\n+)/).map((part, i) => {
   if (i % 2) return part;
-  const all = part.split(/\s+/).filter((w) => /\p{L}/u.test(w));
+  const all = part.split(/\s+/).filter((w) => LETTER.for(w).test(w));
   return all.length && !all.some((w) => /[\p{N}\p{Ll}]/u.test(w)) ? part : apply([[CAPITAL, ACRONYM, 'g', (m) => acronym(m[0], english)]], part);
 }).join('');
 
@@ -299,7 +303,7 @@ const MARKDOWN = [
   ['[', R`!?\[([^\]\n]+)\]\([^)\s]+(?:\s+"[^"]*")?\)`, 'g', '$1'],
   ['-*_', R`^[ \t]*(?:-(?:[ \t]*-){2,}|\*(?:[ \t]*\*){2,}|_(?:[ \t]*_){2,})[ \t]*$`, 'gm', ''],
   ['#', R`^[ \t]{0,3}#{1,6}[ \t]+`, 'gm', ''],
-  ['>', R`^[ \t]*>[ \t]*(\p{L})`, 'gmu', '$1'],
+  ['>', R`^[ \t]*>[ \t]*([\p{L}])`, 'gmu', '$1'],
   ['-*+', R`^[ \t]*[-*+][ \t]+`, 'gm', ''],
   ...EMPHASIS,
 ];
@@ -322,6 +326,7 @@ export function normalizeNumbers(text, word) {
   let t = clean(text).trim();
   const english = isEnglish(t.replace(/<en>.*?<\/en>/gis, ' 0 '), word.vietnamese);
   t = t.replace(/<en>.*?<\/en>/gis, keep);
+  if (/[@./\\_:-]\S/.test(t)) t = apply(ADDRESSES[+english], t);
   t = apply(NAMED[+english], t);
   if (english) t = apply(ENGLISH, t);
   t = apply(MAIN[+english], t);
@@ -345,5 +350,6 @@ export function normalizeNumbers(text, word) {
 const maskOf = (i) => `mask${String(i).padStart(4, "0").replace(/\d/g, (d) => "abcdefghij"[d])}mask`;
 
 // In sentences of any other language, and in English ones.
-const NAMED = [false, true].map((english) => [...TECHNICAL_NAMES(english), ...(english ? [] : [BRAND]), ...NAMES]);
+const ADDRESSES = [TECHNICAL_NAMES(false), TECHNICAL_NAMES(true)];
+const NAMED = [false, true].map((english) => [...TERM(english), ...(english ? [] : [BRAND]), ...NAMES]);
 const MAIN = [false, true].map((english) => [camel(english), ...(english ? [] : [BRAND, ...LEFT_OVER]), ...REST]);

@@ -18,7 +18,7 @@ Press the button to measure the speed on this device:
 | Firefox | 114 | 2023 |
 | Safari on macOS, iOS, iPadOS | 16.4 | 2023 |
 
-The minimum versions follow from the features that the code uses. ViVút has been tried in Chrome, in Firefox 162 (Linux), in Safari (macOS) and on an Android phone with Chrome. It has not been tried on iPhones. You can send your result to [GitHub Issues]({{repository}}/issues).
+The minimum versions follow from the features that the code uses. ViVút has been tried in Chrome, in Firefox 162 (Linux), in Safari (macOS), on an Android phone with Chrome and on an iPhone. You can send your result to [GitHub Issues]({{repository}}/issues).
 
 On the first visit, the browser downloads {{web_mb}} MB, including the scripts, and keeps them in its cache. Laughter and breaths take about 0.14 MB more per voice. They are only downloaded when the text contains a tag such as `[cười]`.
 

@@ -46,8 +46,8 @@ export class Pauses {
     const take = (n) => numbers.subarray(at, (at += n));
     Object.assign(this, { mix: take(inputs * hidden), bias: take(hidden), last: take(lasts * hidden), next: take(nexts * hidden), out: take(hidden * voices), outBias: take(voices) });
     Object.assign(this, { hidden, voices: data.voices, limits: data.limits, defaults: data.defaults, pairs: data.pairs, width: scale.length });
-    const signed = new Int8Array(data.vectors.buffer, data.vectors.byteOffset, data.vectors.byteLength);
-    this.vectors = Float32Array.from(signed, (x, i) => x * scale[i % scale.length]);
+    this.vectors = new Int8Array(data.vectors.buffer, data.vectors.byteOffset, data.vectors.byteLength); // times the scale of their column
+    this.scale = scale;
     this.rows = new Map(data.words.split(' ').map((w, i) => [w, i + OTHER + 1]));
     this.split = (BEFORE + 1) * this.width;
     this.unknown = this.layer(Array(AFTER - 1).fill(OTHER), this.split); // if the words after the next one are not known yet
@@ -62,7 +62,7 @@ export class Pauses {
   layer(rows, from, out = new Float32Array(this.hidden)) {
     for (const row of rows) {
       for (let k = 0; k < this.width; k++, from++) {
-        const x = this.vectors[row * this.width + k];
+        const x = Math.fround(this.vectors[row * this.width + k] * this.scale[k]);
         for (let h = 0; h < this.hidden; h++) out[h] += x * this.mix[from * this.hidden + h];
       }
     }

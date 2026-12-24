@@ -1,76 +1,83 @@
-// What rules.js uses of Python: regular expressions that know the letters of all alphabets, and a few functions.
+// What rules.js uses of Python: regular expressions and a few functions.
+import { isCommon, Pattern } from './letters.js';
 
-// The characters of \w in Python, as ranges for [...]. Patterns write \ue000 for them, and \ue001 for a \b.
-const LETTERS = '0-9A-Z_a-z\xaa\xb2\xb3\xb5\xb9\xba\xbc-\xbe\xc0-\xd6\xd8-\xf6\xf8-\u02c1\u02c6-\u02d1\u02e0-\u02e4\u02ec\u02ee'
-  + '\u0370-\u0374\u0376-\u037d\u037f\u0386\u0388-\u03f5\u03f7-\u0481\u048a-\u0559\u0560-\u0588\u05d0-\u05f2\u0620-\u064a\u0660-\u0669'
-  + '\u066e-\u1dbf\u1e00-\u1fbc\u1fbe\u1fc2-\u1fcc\u1fd0-\u1fdb\u1fe0-\u1fec\u1ff2-\u1ffc\u2070-\u2079\u207f-\u2089\u2090-\u209c'
-  + '\u2102\u2107\u210a-\u2113\u2115\u2119-\u211d\u2124\u2126\u2128\u212a-\u2139\u213c-\u213f\u2145-\u2149\u214e\u2150-\u2189'
-  + '\u2460-\u249b\u24ea-\u24ff\u2776-\u2793\u2c00-\u2dff\u3041-\ud7ff\uf900-\ufdff\uff10-\uff19\uff21-\uff3a\uff41-\uff5a\uff66-\uffdc';
-// The same in Rust, for normalizer.js: without signs like "²". \< and \> are the beginning and the end of a word.
-export const WORD = '0-9A-Z_a-z\xaa\xb5\xba\xc0-\xd6\xd8-\xf6\xf8-\u02d1\u02e0-\u02ee\u0300-\u1fff\u200c\u200d\u203f\u2040\u2054'
-  + '\u2071\u207f\u2090-\u209c\u20d0-\u20f0\u2102\u2107\u210a-\u2115\u2119-\u211d\u2124-\u2139\u2145-\u2188\u24b6-\u24e9'
-  + '\u2c00-\u2dff\u3041-\ud7ff\uf900-\ufdff';
-const EDGE = `(?:(?<=[${LETTERS}])(?![${LETTERS}])|(?<![${LETTERS}])(?=[${LETTERS}]))`;
-
-const compiled = new Map();
+const known = new Map();
+/** A pattern by its source, see letters.js. */
 export function r(source, flags = 'g') {
   const key = flags + source;
-  let found = compiled.get(key);
+  let found = known.get(key);
   if (!found) {
-    if (compiled.size > 3000) compiled.clear(); // some patterns contain words of the text
-    found = new RegExp(source.replaceAll('\ue000', LETTERS).replaceAll('\ue001', EDGE)
-      .replaceAll('\\<', `(?<![${WORD}])`).replaceAll('\\>', `(?![${WORD}])`), flags);
-    compiled.set(key, found);
+    if (known.size > 3000) known.clear(); // some patterns contain words of the text
+    known.set(key, (found = new Pattern(source, flags)));
   }
-  found.lastIndex = 0;
   return found;
 }
 
 /** re.sub: `to` is a function of the match, or a text with $1, $2. A group that took no part is empty. */
-export function sub(pattern, to, text) {
+export function sub(pattern, to, text, common = isCommon(text)) {
   const make = typeof to === 'function' ? to : to.includes('$') ? (m) => to.replace(/\$(\d)/g, (_, i) => m[i] ?? '') : () => to;
+  const found = pattern.for(text, common);
   let out = '', from = 0;
-  pattern.lastIndex = 0;
-  for (let m; (m = pattern.exec(text)); ) {
+  for (let m; (m = found.exec(text)); ) {
     out += text.slice(from, m.index) + make(m);
     from = m.index + m[0].length;
-    if (!m[0]) pattern.lastIndex++;
+    if (!m[0]) found.lastIndex++;
   }
   return from || out ? out + text.slice(from) : text;
 }
-export function search(pattern, text) {
-  pattern.lastIndex = 0;
-  return pattern.exec(text);
-}
-export const match = (pattern, text) => r(`^(?:${pattern.source})`, pattern.flags).exec(text);
-export const fullmatch = (pattern, text) => r(`^(?:${pattern.source})$`, pattern.flags).exec(text);
+export const search = (pattern, text) => pattern.for(text).exec(text);
+export const match = (pattern, text) => search(r(`^(?:${pattern.source})`, pattern.flags), text);
+export const fullmatch = (pattern, text) => search(r(`^(?:${pattern.source})$`, pattern.flags), text);
 /** The matches; if the pattern has a group, what is in it, and lists if it has several. */
 export function findall(pattern, text) {
-  pattern.lastIndex = 0;
-  const found = [...text.matchAll(pattern)], groups = found[0]?.length - 1;
+  const found = [...text.matchAll(pattern.for(text))], groups = found[0]?.length - 1;
   return found.map((m) => (groups > 1 ? m.slice(1).map((g) => g ?? '') : m[groups || 0] ?? ''));
 }
-export const splitAt = (pattern, text) => text.split(pattern);
+export const splitAt = (pattern, text) => text.split(pattern.for(text));
 
 /**
- * The rules one after the other: [need, source, flags, replacement]. `need` has groups of characters, and every match
- * has one of each group; so for most texts most rules need not be tried, nor their patterns compiled. `signs` gives the
- * characters of a text, and some that stand for more ("a known short form").
+ * The rules one after the other: [need, source, flags, replacement, shapes]. Most texts need only a few of them, and the
+ * patterns of the others are not even built. `need` has groups of characters, and every match has one of each group;
+ * `signs` gives the characters of a text, and some that stand for more ("a known short form"). `shapes` has stretches of
+ * one to three characters, "kg|km" or "0/0", and every match has one of them, see tools/python_to_js.py.
  */
 export function apply(rules, text, signs = (t) => new Set(t)) {
-  let found = signs(text);
-  for (const [need, source, flags, to] of rules) {
+  let found = signs(text), common = isCommon(text), seen = 0;
+  for (const [need, source, flags, to, shapes] of rules) {
     if (need && !groups(need).every((group) => group.some((c) => found.has(c)))) continue;
-    const after = sub(r(source, flags), to, text);
-    if (after !== text) [text, found] = [after, signs(after)];
+    if (shapes) {
+      if (!seen || seen !== looks) seen = look(text); // a replacement may have looked at another text
+      if (!fits(shapes, seen)) continue;
+    }
+    const after = sub(r(source, flags), to, text, common);
+    if (after !== text) [text, found, common, seen] = [after, signs(after), isCommon(after), 0];
   }
   return text;
 }
-const needed = new Map();
-function groups(need) {
-  let found = needed.get(need);
-  if (!found) needed.set(need, (found = need.split(' ').map((group) => [...group])));
-  return found;
+const once = (make, made = new Map()) => (key) => made.get(key) ?? made.set(key, make(key)).get(key);
+const groups = once((need) => need.split(' ').map((group) => [...group]));
+const hashes = once((shapes) => shapes.split('|').map((s) => hash(...[0, 0, ...[...s].map((c) => c.charCodeAt(0))].slice(-3))));
+
+const SEEN = new Uint32Array(1 << 16); // which look at a text has found a shape last. If two shapes share a place, a rule is tried in vain
+let looks = 0;
+const hash = (a, b, c) => (Math.imul(a, 0x2f0b4c47) ^ Math.imul(b, 0x6f4f2a35) ^ Math.imul(c, 0x9e3779b1)) >>> 16;
+/** Whether the text of this look has one of these stretches. */
+export const fits = (shapes, seen) => hashes(shapes).some((h) => SEEN[h] === seen);
+/** Remembers all stretches of a text, as it is and in small letters. Every digit is "0", white space is " ". */
+export function look(text) {
+  looks++;
+  const small = text.toLowerCase();
+  for (const form of small === text ? [text] : [text, small]) {
+    for (let i = 0, a = 0, b = 0; i < form.length; i++) {
+      let c = form.charCodeAt(i);
+      if (c >= 48 && c < 58) c = 48;
+      else if ((c >= 9 && c < 14) || c === 160 || (c > 5000 && /\s/.test(form[i]))) c = 32;
+      SEEN[hash(0, 0, c)] = SEEN[hash(0, b, c)] = SEEN[hash(a, b, c)] = looks;
+      a = b;
+      b = c;
+    }
+  }
+  return looks;
 }
 
 export const has = (all, x) => (typeof all === 'string' || Array.isArray(all) ? all.includes(x) : all instanceof Set ? all.has(x) : Object.hasOwn(all, x));

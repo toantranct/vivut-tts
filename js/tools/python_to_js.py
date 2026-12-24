@@ -9,7 +9,9 @@ that a rule can never be lost or changed silently. js/src/text/python.js has wha
 from __future__ import annotations
 
 import ast
+import itertools
 import json
+import math
 import re
 import re._constants as C
 import re._parser as P
@@ -177,6 +179,145 @@ def regex(pattern: str, flags: int = 0) -> tuple[str, str]:
     names = {i: n for n, i in tree.state.groupdict.items()}
     found = tree.state.flags | flags
     return sequence(tree, False, names), "g" + "".join(letter for f, letter in FLAGS if found & f)
+
+
+# -- shapes ----------------------------------------------------------------------------------------
+# Every match of a pattern has one of a few stretches of one to three characters: "kg" or "km", or "0/0" for a date.
+# A text without any of them need not be searched, and the pattern not even be built, which takes most of the time of a
+# first sentence. A digit counts as "0" and white space as " "; python.js does the same with the text. Where a pattern
+# ignores the difference between small and capital letters, they are small, and a text has both of its forms there.
+
+SPACES = "\t\n\v\f\r \xa0\u1680\u2028\u2029\u202f\u205f\u3000\ufeff" + "".join(map(chr, range(0x2000, 0x200B)))  # \s in JavaScript
+MOST = 90  # stretches in one set
+AS_WRITTEN, SMALL = 1, 2  # letters; 0 for characters without a small and a capital form
+Step = tuple[set[str], int, bool]  # the characters at one place, which letters they are, and whether the place can be missing
+
+
+def shape_of(c: str) -> str:
+    return "0" if c in "0123456789" else " " if c in SPACES else c
+
+
+def place(op, av, ignore: bool) -> tuple[set[str], int] | None:
+    """The characters that an item stands for, if these are few."""
+    if op is not C.LITERAL and (op is not C.IN or av[0][0] is C.NEGATE):
+        return None
+    found: set[str] = set()
+    for o, a in [(op, av)] if op is C.LITERAL else av:
+        if o is C.LITERAL:
+            found.add(chr(a))
+        elif o is C.RANGE and a[1] - a[0] < 40:
+            found |= {chr(c) for c in range(a[0], a[1] + 1)}
+        elif o is C.CATEGORY and a in (C.CATEGORY_DIGIT, C.CATEGORY_SPACE):
+            found.add("0" if a is C.CATEGORY_DIGIT else " ")
+        else:
+            return None
+    letters = {c for c in found if c.lower() != c or c.upper() != c}
+    if ignore and any(len(c.upper()) > 1 or c.upper().lower() != c.lower() for c in letters):
+        return None  # "\xb5" is also the small form of a Greek letter
+    return {shape_of(c.lower() if ignore else c) for c in found}, (SMALL if ignore else AS_WRITTEN) if letters else 0
+
+
+def border(items, ignore: bool, last: bool) -> tuple[set[str], int] | None:
+    """The characters with which a part begins (ends), if it cannot be empty and these are few."""
+    for op, av in reversed(list(items)) if last else items:
+        if op in (C.AT, C.ASSERT, C.ASSERT_NOT):
+            continue
+        if op is C.SUBPATTERN:
+            return border(av[3], ignore or bool(av[1] & IGNORE), last)
+        if op is C.BRANCH:
+            found = [border(x, ignore, last) for x in av[1]]
+            if not all(found) or len({kind for _, kind in found if kind}) > 1:
+                return None
+            return set().union(*(chars for chars, _ in found)), max(kind for _, kind in found)
+        if op in (C.MAX_REPEAT, C.MIN_REPEAT) and av[0] > 0:
+            return border(av[2], ignore, last)
+        return place(op, av, ignore)
+    return None
+
+
+def stretches(steps: list[Step]) -> list[set[str]]:
+    """What places side by side offer: one, two or three of them, or two around one that can be missing."""
+    out = []
+    for i, (chars, _, missing) in enumerate(steps):
+        for size in (1, 2, 3):
+            part = steps[i:i + size]
+            if missing or len(part) < size or part[-1][2] or len({kind for _, kind, _ in part if kind}) > 1:
+                continue
+            ways = [[c for c, _, _ in part]]
+            if size == 3 and part[1][2]:
+                ways.append([chars, part[2][0]])
+            elif size == 2 and part[1][2]:
+                continue
+            if sum(math.prod(map(len, way)) for way in ways) <= MOST:
+                out.append({"".join(x) for way in ways for x in itertools.product(*way)})
+    return out
+
+
+def shapes(items, ignore: bool, steps: list[Step]) -> tuple[list[Step], list[set[str]]]:
+    """Sets of stretches; every match of the items has one of each set. ``steps``: the places right before them, and
+    in the result those at their end, to go on with."""
+    out: list[set[str]] = []
+
+    def stop(after: tuple[set[str], int] | None = None) -> None:
+        """What follows is not right beside these places, but beside ``after``."""
+        nonlocal steps
+        out.extend(stretches(steps))
+        steps = [(*after, False)] if after else []
+
+    for op, av in items:
+        if found := place(op, av, ignore):
+            steps = [*steps, (*found, False)]
+        elif op in (C.AT, C.ASSERT_NOT):
+            pass  # no character of its own
+        elif op is C.ASSERT:  # what it sees is right behind these places, and so is what follows
+            rest, more = shapes(av[1], ignore, steps if av[0] > 0 else [])
+            out += more + stretches(rest)
+        elif op is C.SUBPATTERN:
+            steps, more = shapes(av[3], ignore or bool(av[1] & IGNORE), steps)
+            out += more
+        elif op in (C.MAX_REPEAT, C.MIN_REPEAT):
+            low, high, item = av
+            single = place(*item[0], ignore) if len(item) == 1 else None
+            if single and (low, high) == (0, 1):
+                steps = [*steps, (*single, True)]
+            elif single and low:
+                steps = [*steps, *[(*single, False)] * min(low, 3)]
+                if high > min(low, 3):
+                    stop()
+                    steps = [(*single, False)] * min(low, 3)
+            elif low:
+                if first := border(item, ignore, False):
+                    steps = [*steps, (*first, False)]
+                stop(border(item, ignore, True))
+                rest, more = shapes(item, ignore, [])
+                out += more + stretches(rest)
+            else:
+                stop()
+        elif op is C.BRANCH:
+            if first := border([(op, av)], ignore, False):
+                steps = [*steps, (*first, False)]
+            stop(border([(op, av)], ignore, True))
+            branches = [more + stretches(rest) for rest, more in (shapes(x, ignore, []) for x in av[1])]
+            if all(branches):  # the longest stretches of each branch, or the fewest
+                for order in (lambda found: (-min(map(len, found)), len(found)), len):
+                    out.append(set().union(*(min(found, key=order) for found in branches)))
+        else:
+            stop()
+    return steps, out
+
+
+def best_shapes(pattern: str, flags: int, texts: list[set[str]]) -> str:
+    """The set that the fewest of these texts have, "" if there is none. ``texts``: the stretches of each one."""
+    rest, found = shapes(P.parse(pattern, flags), bool(flags & IGNORE), [])
+    sets = [x for x in found + stretches(rest) if len(x) <= MOST and "|" not in "".join(x)]
+    best = min(sets, key=lambda x: (sum(not x.isdisjoint(t) for t in texts), sum(map(len, x)), sorted(x)), default=())
+    return "|".join(sorted(best))
+
+
+def look(text: str) -> set[str]:
+    """All stretches of a text, as python.js sees them."""
+    forms = ["".join(map(shape_of, form)) for form in (text, text.lower())]
+    return {form[i:i + n] for form in forms for n in (1, 2, 3) for i in range(len(form) - n + 1)}
 
 
 # -- the module ------------------------------------------------------------------------------------
@@ -570,50 +711,8 @@ def template(s: str) -> str:
     return out
 
 
-# How often letters are seen in Vietnamese sentences, in percent; what is not here is rare.
-OFTEN = {" ": 100, **dict.fromkeys("nhti", 95), **dict.fromkeys("cgaomu", 80), **dict.fromkeys("đlyrvb.", 60), **dict.fromkeys("sdkpàáôếạ", 40),
-         **dict.fromkeys("xeqộấ,ưảơậờớủ", 25), **dict.fromkeys("NTHC0123456789", 12), **dict.fromkeys("ABDĐGKLMPQSV", 8)}
-
-
-def needs(pattern: str, flags: int) -> str:
-    """Characters of which every match has at least one: a quick test that most texts fail. Empty: there is none."""
-
-    def sets(items, ignore):  # sets of characters; every match has one of each set
-        out = []
-        for op, av in items:
-            if op is C.LITERAL:
-                out.append(set(map(chr, cases(av))) if ignore else {chr(av)})
-            elif op is C.IN and av[0][0] is not C.NEGATE:
-                found = set()
-                for o, a in av:
-                    if o is C.CATEGORY and a is not C.CATEGORY_DIGIT:
-                        break
-                    found |= set("0123456789") if o is C.CATEGORY else {chr(a)} if o is C.LITERAL else {chr(c) for c in range(a[0], a[1] + 1)}
-                else:
-                    out.append({chr(x) for c in found for x in cases(ord(c))} if ignore else found)
-            elif op is C.SUBPATTERN:
-                out += sets(av[3], ignore or bool(av[1] & re.I))
-            elif op in (C.MAX_REPEAT, C.MIN_REPEAT) and av[0] > 0:
-                out += sets(av[2], ignore)
-            elif op is C.ASSERT:
-                out += sets(av[1], ignore)
-            elif op is C.BRANCH:
-                parts = [sets(x, ignore) for x in av[1]]
-                if all(parts):
-                    out.append(set().union(*(min(p, key=often) for p in parts)))
-        return out
-
-    def often(chars):
-        return sum(OFTEN.get(c, 2) for c in chars)
-
-    ignore = flags & re.I
-    found = [s for s in sets(P.parse(pattern, ignore), bool(ignore)) if " " not in s]
-    best = min(found, key=often, default=set(OFTEN))
-    return "".join(sorted(best)) if often(best) < 300 else ""
-
-
-def translate(module, source: str) -> str:
-    """The body of rules.js: only what the public functions and the rules reach."""
+def translate(module, source: str, texts: list[str]) -> str:
+    """The body of rules.js: only what the public functions and the rules reach. ``texts`` are samples, see ``best_shapes``."""
     t = Translator(module, source)
     functions = {n.name: n for n in t.tree.body if isinstance(n, ast.FunctionDef)}
     names, rows = [], None
@@ -628,12 +727,14 @@ def translate(module, source: str) -> str:
             t.fail(n, type(n).__name__)
     if rows is None or len(rows) != len(module._RULES):
         raise SystemExit(f"{module.__file__}: _RULES is not a list of (need, pattern, flags, replacement) any more")
+    seen = [(module._signs(text), look(text)) for text in texts]
     rules, needed = "", ["_signs", *(name for name in functions if not name.startswith("_"))]
     for row, (need, pattern, bits, replacement) in zip(rows, module._RULES):
         out, flags = regex(pattern, bits)
         t.lists = set()
         what = quote(template(replacement)) if isinstance(replacement, str) else t.expr(row.elts[3])
-        rules += f"  [{quote(' '.join(filter(None, [need, needs(pattern, bits)])))}, {quote(out)}, {quote(flags)}, {what}],\n"
+        tried = [stretch for signs, stretch in seen if all(not signs.isdisjoint(group) for group in need.split())]
+        rules += f"  [{quote(need)}, {quote(out)}, {quote(flags)}, {what}, {quote(best_shapes(pattern, bits, tried))}],\n"
         needed += [x.id for x in ast.walk(row.elts[3]) if isinstance(x, ast.Name)]
     code, done = {}, set()
     while needed:
@@ -655,8 +756,8 @@ import { HELPERS } from "./python.js";
 """
 
 
-def module_text(module, source: str) -> str:
-    code = translate(module, source)
+def module_text(module, source: str, texts: list[str] = ()) -> str:
+    code = translate(module, source, texts)
     helpers = ("r", "sub", "search", "match", "fullmatch", "findall", "splitAt", "apply", "has", "get", "sum", "any", "all", "zip", "enumerate", "isdisjoint", *HELPERS)
     names = [n for n in helpers if re.search(rf"(?:(?<=\.\.\.)|(?<![\w.])){n}\(", code)]
     exported = [n.name for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and not n.name.startswith("_")]

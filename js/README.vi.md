@@ -138,8 +138,7 @@ Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#ja
 |---|---|
 | Trình duyệt | Chrome và Edge 93, Firefox 114, Safari 16.4 trở lên, xác định theo các tính năng mà mã nguồn sử dụng |
 | Node.js | 20 trở lên |
-| Đã thử (tháng 12/2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, `workerd` của Cloudflare, Vite 5 đến 8, webpack 5, Next.js 16, Firefox 162 trên Linux và Safari trên macOS (máy của GitHub), Chrome trên điện thoại Android (vivo X200 Pro mini) |
-| Chưa thử | iPhone |
+| Đã thử (tháng 12/2026) | Chrome, Node.js 20, 22, 24, Deno 2.9, Bun 1.5, `workerd` của Cloudflare, Vite 5 đến 8, webpack 5, Next.js 16, Firefox 162 trên Linux và Safari trên macOS (máy của GitHub), Chrome trên điện thoại Android (vivo X200 Pro mini), iPhone |
 
 - **Tải model:** `load()` tải 1,3 MB, gồm `model.bin`, `voices.bin` và `text.bin`. `onProgress({ loaded, total })` cho biết tiến độ. Âm thanh cho các thẻ như
   `[cười]` nặng 0,14 MB mỗi giọng, chỉ tải khi văn bản có thẻ.

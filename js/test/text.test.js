@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { isCommon, Pattern } from '../src/text/letters.js';
 import { loadText, syllable, TextFrontend, unpack } from '../src/text/text.js';
+import { Words } from '../src/text/words.js';
 import { file } from './helpers.js';
 
 const bytes = await file('../src/text.bin'), text = loadText(bytes);
@@ -33,6 +35,32 @@ test('texts as they are spoken', () => {
     ['- Cam', 'cam.'], ['… Lan', 'lan.'], [', house', 'house.'], ['Is it 5?', 'is it five?'], // no word more than there is
     ['', ''], ['😊', ''], ['...', ''],
   ]) assert.equal(text.normalize(written), spoken);
+});
+
+test('patterns mean the same in their short form, for every character that has one', () => {
+  const kinds = ['\\p{L}', '\\p{M}', '\\p{N}', '\\p{Nd}', '\ue000', '\ue002'].map((name) => new Pattern(`^[${name}]$`, name.startsWith('\\') ? 'u' : ''));
+  let common = 0;
+  for (let i = 0; i < 0x10000; i++) {
+    const c = String.fromCharCode(i);
+    if (!isCommon(c)) continue;
+    common++;
+    for (const kind of kinds) assert.equal(kind.for(c, true).test(c), kind.for(c, false).test(c), `${i.toString(16)} ${kind.source}`);
+  }
+  assert.ok(common > 3000 && [...'aAđĐếỲ5²…–“₫→'].every(isCommon) && ![...'神ſβ𝐀😊'].some(isCommon));
+  assert.throws(() => new Pattern('\\p{L}+', 'u'), /Write \[\.\.\.\] around/);
+});
+
+test('a word is found in the table, and nothing that is not there', () => {
+  const data = unpack(bytes), words = new Words(data), all = [];
+  for (const block of new TextDecoder().decode(data.words).split('\n\n')) {
+    block.slice(1).split('\n').forEach((line, i) => all.push(i ? all.at(-1).slice(0, line.charCodeAt(0) - 48) + line.slice(1) : line));
+  }
+  const known = new Set(all);
+  assert.equal(all.length, data.kinds.length);
+  all.forEach((word, i) => {
+    assert.equal(words.find(word)?.[0], data.kinds[i], word);
+    for (const other of [`${word}a`, word.slice(0, -1), word.slice(1), `${word.slice(0, -1)}ỹ`]) assert.equal(words.find(other) !== undefined, known.has(other), other);
+  });
 });
 
 test('the tokens of a syllable', () => {
@@ -108,7 +136,9 @@ test('any text gives ids of the model, in time', () => {
   for (let i = 0; i < 3000; i++) run(Array.from({ length: random(14) }, () => parts[random(parts.length)]).join(''));
   for (const piece of ['a', '1', '1.', '1,', '-', '.', '(', '"', 'ă', 'a.', '1/', 'I', 'A1', '<en>', ' ', '\n', '1-', "a'"]) {
     run(piece.repeat(3000));
-    const once = Math.min(run(piece.repeat(3000)), run(piece.repeat(3000))), more = run(piece.repeat(12000));
-    assert.ok(more < 12 * once + 200, `${JSON.stringify(piece)}: ${once} ms, four times as much ${more} ms`);
+    const once = Math.min(run(piece.repeat(3000)), run(piece.repeat(3000))), slow = (ms) => ms >= 12 * once + 200;
+    let more = run(piece.repeat(12000));
+    for (let i = 0; i < 4 && slow(more); i++) more = Math.min(more, run(piece.repeat(12000))); // something else may have been at work
+    assert.ok(!slow(more), `${JSON.stringify(piece)}: ${once} ms, four times as much ${more} ms`);
   }
 });

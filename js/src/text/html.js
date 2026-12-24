@@ -2,6 +2,8 @@
  * HTML in a text is not read: "<b>", "<br/>", "<a href=...>". But "<" and ">" are in "x<y và y>z", and so is
  * "<A>", one of several answers. The same patterns as in src/vivut/text/split.py.
  */
+import { Pattern } from './letters.js';
+
 const LONGER = 'abbr|article|aside|audio|big|blockquote|body|br|break|button|caption|center|cite|code|col|dd|del|details|dfn|div|dl|dt|em|figcaption|'
   + 'figure|font|footer|form|h[1-6]|head|header|hr|html|iframe|img|input|ins|kbd|label|li|link|main|mark|meta|nav|ol|option|pre|samp|script|section|select|'
   + 'small|source|span|speak|strike|strong|style|sub|summary|sup|svg|table|tbody|td|textarea|tfoot|th|thead|time|title|tr|tt|ul|var|video|wbr';
@@ -12,7 +14,8 @@ const HTML = `(?:</(?:[abipqsuA]|${anyCase(LONGER)})\\s*>|<(?:${HTML_NAMES})(?:\
 const TAG = new RegExp(HTML, 'g'), NO_TAG = new RegExp(`(?!${HTML})<(?=/?[a-zA-Z])`, 'g');
 
 // "<https://vivut.org>" and "<lan@vivut.org>" lose the brackets that Markdown wants for them.
-const bareLinks = (text) => text.replace(/<(https?:\/\/[^\s<>]+|[\p{L}\p{N}_.+-]+@[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+)>/gu, ' $1 ');
+const LINK = new Pattern(String.raw`<(https?://[^\s<>]+|[\p{L}\p{N}_.+\-]+@[\p{L}\p{N}_\-]+(?:\.[\p{L}\p{N}_\-]+)+)>`, 'gu');
+const bareLinks = (text) => text.replace(LINK.for(text), ' $1 ');
 
 /** The text with a space for every tag, and with links that have no brackets. */
 export const withoutHtml = (text) => bareLinks(text).replace(TAG, ' ');

@@ -10,6 +10,7 @@
  */
 import { apart, withoutTags } from '../tags.js';
 import { spareSigns } from './html.js';
+import { Pattern } from './letters.js';
 import { normalizeNumbers } from './normalizer.js';
 import { Pauses } from './pauses.js';
 import { expand, is_english_text, repair, without_markdown } from './rules.js';
@@ -19,13 +20,15 @@ import { Words } from './words.js';
 export { syllable };
 
 // A sentence longer than MAX_TOKENS is spoken in parts, see textnorm.py.
-const MAX_TOKENS = 150, CONTEXT_TOKENS = 48, LOOKAHEAD_TOKENS = 25, MAX_CHARS = 500;
+const R = String.raw, MAX_TOKENS = 150, CONTEXT_TOKENS = 48, LOOKAHEAD_TOKENS = 25, MAX_CHARS = 500;
 const SENTENCE_PAUSE = 0.35, PARAGRAPH_PAUSE = 0.55;
 // What nobody writes: 60 letters or 160 other signs without a space. They get one.
 const HALF = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g; // half an emoji is not a character
 const LINE_END = /\r\n?|[\n\v\f\x1c-\x1e\x85\u2028\u2029]/g;
 const TONE_MARKS = /[\u0300\u0301\u0303\u0309\u0323]/g;
-const ENDLESS = /(?:(?!\p{Nd})[\p{L}\p{N}\p{M}]){60}(?=[\p{L}\p{M}])|\S{159}[^\p{L}\p{N}\p{M}_\s](?=\S)|\S{160}(?=\S)/gu;
+const ENDLESS = new Pattern(R`(?:(?![\p{Nd}])[\p{L}\p{N}\p{M}]){60}(?=[\p{L}\p{M}])|\S{159}[^\p{L}\p{N}\p{M}_\s](?=\S)|\S{160}(?=\S)`, 'gu');
+const BROKEN_LINE = new Pattern(R`(?<=[^\n]{40})\n(?=([\p{L}\p{N}_]))`, 'gu'), BEFORE_WORD = new Pattern(R`\s(?=[\p{L}\p{N}_])`, 'gu');
+const SPOKEN = new Pattern(R`[\p{L}\p{N}]`, 'u'), WORD = new Pattern(R`[\p{L}\p{M}]+`, 'gu'), MARKED = new Pattern(R`(?![\x00-\x7f])[\p{L}]`, 'u');
 
 // A text without any of these has no Markdown, LaTeX or HTML. What has them is cleaned in blocks of about so many characters.
 const MARKUP = /[\]*_`#|<>$\\~=[]|^[ \t]*[-+•‣◦–:]/m, BLOCK = 2000;
@@ -49,7 +52,7 @@ function* blocks(text) {
     const mark = PROGRAM.exec(line)?.[1];
     if (mark) program = program === mark ? '' : program || mark;
     while (line.length > BLOCK) { // cut before a word: anything else could seem to begin a list
-      const cut = [...line.slice(0, BLOCK).matchAll(/\s(?=[\p{L}\p{N}_])/gu)].at(-1)?.index + 1 || BLOCK;
+      const head = line.slice(0, BLOCK), cut = [...head.matchAll(BEFORE_WORD.for(head))].at(-1)?.index + 1 || BLOCK;
       yield block + line.slice(0, cut);
       block = '';
       line = line.slice(cut);
@@ -87,7 +90,7 @@ export class TextFrontend {
     this.dotted = new Set(data.dotted); // "môt" is "một", "nươc" is "nước"
     this.pauses = new Pauses({ ...data.pauses, vectors: data.pauseVectors, numbers: data.pauseNumbers, pairs: data.pausePairs }, data.vocab);
     // What the normalizer wants to know about a word.
-    this.tells = { vietnamese: (w) => Boolean(this.words.lookup(w).vi) && this.words.isVietnamese(w), known: (w) => this.words.exceptions.has(w) };
+    this.tells = { vietnamese: (w) => Boolean(this.words.lookup(w).vi) && this.words.isVietnamese(w), known: (w) => this.words.find(w) !== undefined };
   }
 
   /**
@@ -107,15 +110,15 @@ export class TextFrontend {
   /** The text as it is spoken, sentence by sentence: [{text, pause}]. English parts stand in <en>...</en>. */
   sentences(text) {
     // A line break inside a sentence comes from a PDF or an e-mail.
-    text = text.replace(HALF, '').replace(LINE_END, '\n')
-      .replace(/(?<=[^\n]{40})\n(?=([\p{L}\p{N}_]))/gu, (_, c) => (c !== c.toUpperCase() ? ' ' : '\n'));
+    text = text.replace(HALF, '').replace(LINE_END, '\n');
+    text = text.replace(BROKEN_LINE.for(text), (_, c) => (c !== c.toUpperCase() ? ' ' : '\n'));
     const found = [];
     let pause = 0;
     for (const line of text.split('\n')) {
       for (const piece of pieces(line)) {
         // Numbers and abbreviations are words now: a full stop is the end of a sentence.
         for (const sentence of this.spell(piece).split(/(?<=[.!?])\s+/)) {
-          if (!/[\p{L}\p{N}]/u.test(sentence)) continue;
+          if (!SPOKEN.for(sentence).test(sentence)) continue;
           found.push({ text: sentence, pause });
           pause = SENTENCE_PAUSE;
         }
@@ -134,7 +137,7 @@ export class TextFrontend {
   /** normalize_vi: numbers, dates, units and abbreviations of one line in words. */
   spell(text) {
     if (!text.trim()) return '';
-    text = text.replace(ENDLESS, '$& ');
+    text = text.replace(ENDLESS.for(text), '$& ');
     const ends = /([.!?…]+)[\s"'”’»)\]]*$/.exec(text)?.[1] ?? '', mark = ends.includes('?') ? '?' : ends.includes('!') ? '!' : '';
     text = expand(text.normalize('NFC'));
     if (!text) return '';
@@ -143,7 +146,8 @@ export class TextFrontend {
     const lead = /[À-ỹ]/.test(text) ? '' : is_english_text(text) ? 'this is the house, ' : 'đấy ', front = lead.replace(/\W+$/, '');
     let said = normalizeNumbers(lead + text, this.tells);
     if (lead) said = said.slice(said.startsWith(front) ? front.length : 0).replace(/^[ .,!?]+/, '');
-    said = repair(text, said).replace(/[\p{L}\p{M}]*[^\x00-\x7f\P{L}][\p{L}\p{M}]*/gu, (word) => this.repairTone(word));
+    said = repair(text, said);
+    said = said.replace(WORD.for(said), (word) => (MARKED.for(word).test(word) ? this.repairTone(word) : word));
     // Short texts always end with a full stop here. But "Thật không?" is a question.
     return mark && said.endsWith('.') ? said.slice(0, -1) + mark : said;
   }

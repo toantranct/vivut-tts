@@ -20,8 +20,10 @@ import argparse
 import ast
 import gzip
 import hashlib
+import importlib.util
 import inspect
 import json
+import random
 import struct
 import subprocess
 import sys
@@ -55,6 +57,8 @@ PORTED = {
         LIGHT_COMMA READ_ON SHORT BREATH spelling pair_bits belong_together find_pauses add_pauses _numerals light_commas"""),
     "python.js": (textnorm_vi_rules, "_compiled _apply"),
 }
+
+BLOCK = 128  # words, the same as in js/src/text/words.js
 
 Ids = list[int]
 Entry = tuple[Ids | None, Ids | None]  # the Vietnamese and the English reading; an empty one follows the rules
@@ -164,18 +168,36 @@ def pauses(path: Path) -> tuple[dict, dict[str, bytes]]:
     return header, {"pauseVectors": m["vectors"].tobytes(), "pauseNumbers": numbers, "pausePairs": m["pairs"].tobytes()}
 
 
+def rules() -> str:
+    """rules.js. The practice sentences tell which test spares most rules, see python_to_js.best_shapes."""
+    spec = importlib.util.spec_from_file_location("practical", ROOT / "data/vi/practical.py")
+    practical = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(practical)
+    texts = [practical.render(template, random.Random(1))[0] for template in practical.TEMPLATES]
+    return python_to_js.module_text(textnorm_vi_rules, inspect.getsource(textnorm_vi_rules), texts)
+
+
 def table(entries: dict[str, Entry]) -> dict[str, bytes]:
-    """The words by alphabet; the first character says how many letters are those of the word before."""
-    lines, kinds, readings, last = [], bytearray(), bytearray(), ""
-    for word in sorted(entries):
-        most = min(len(word), len(last), 70)
-        same = next((i for i in range(most) if word[i] != last[i]), most)
-        lines.append(chr(48 + same) + word[same:])
+    """The words by alphabet, in blocks, so that JavaScript can find one without unpacking them all. The first character
+    of a line says how many letters are those of the word before, that of a block how long the readings of its words are."""
+    kinds, readings, last = bytearray(), bytearray(), ""
+    blocks: list[list[str]] = []
+    begins: list[int] = []
+    for i, word in enumerate(sorted(entries)):
+        if i % BLOCK == 0:
+            blocks.append([word])
+            begins.append(len(readings))
+        else:
+            most = min(len(word), len(last), 70)
+            same = next((k for k in range(most) if word[k] != last[k]), most)
+            blocks[-1].append(chr(48 + same) + word[same:])
         last = word
         kinds.append(sum(1 << i for i, ids in enumerate(entries[word]) if ids is not None))
         for ids in entries[word]:
             readings += b"" if ids is None else bytes(ids) + b"\0"
-    return {"words": "\n".join(lines).encode(), "kinds": bytes(kinds), "readings": bytes(readings)}
+    sizes = np.diff([*begins, len(readings)])
+    words = "\n\n".join(chr(48 + size) + "\n".join(block) for size, block in zip(sizes, blocks))
+    return {"words": words.encode(), "kinds": bytes(kinds), "readings": bytes(readings)}
 
 
 def pack(header: dict, sections: dict[str, bytes]) -> bytes:
@@ -256,7 +278,7 @@ def main() -> None:
         raise SystemExit("These have changed since they were carried over to js/src/text:\n  " + "\n  ".join(changed)
                          + "\nCarry the changes over, then run this again with --accept.")
 
-    RULES.write_text(python_to_js.module_text(textnorm_vi_rules, inspect.getsource(textnorm_vi_rules)), encoding="utf-8", newline="\n")
+    RULES.write_text(rules(), encoding="utf-8", newline="\n")
     vocab = json.loads(VOCAB.read_text(encoding="utf-8"))
     net, weights = network(TOOLS / "sounds.npz", vocab)
     breaths, arrays = pauses(phrasing.MODEL)

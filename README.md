@@ -117,7 +117,7 @@ Updated on 24 December 2026. Suggest a feature: [open an issue](../../issues/new
 - [x] Laughs, sighs, pauses, word timestamps and subtitles
 - [x] MCP server, skill and plugin for AI assistants
 - [x] Automatic tests on Windows, Linux and macOS, and in Chrome, Firefox and Safari
-- [x] Tried on an Android phone with Chrome
+- [x] Tried on an Android phone and an iPhone
 - [x] Speed comparison with nine other models that anybody can repeat with GitHub Actions
 - [x] Release 1.0 on PyPI and npm, open vivut.org
 - [x] JavaScript package 1.7 times as fast as the first version
@@ -128,7 +128,6 @@ Updated on 24 December 2026. Suggest a feature: [open an issue](../../issues/new
 - [ ] An 8-bit model of 1.6 MB instead of 3.8 MB
 - [ ] Moods that listeners recognize
 - [ ] New voices from a recording, with the consent of the speaker
-- [ ] Tests on iPhones
 
 **Planned**
 

@@ -5,14 +5,16 @@
  * wrong, and those of other languages that sounds.js gets wrong; sounds.js reads all the rest. The
  * choice between two languages ("bay", "do", "sang") is the one of textnorm_vi.py and of sea-g2p.
  */
+import { Pattern } from './letters.js';
 import { Sounds } from './sounds.js';
 import { syllable } from './syllables.js';
 
 const LETTER = '\\p{L}\\p{N}\\p{M}_';
-const TOKEN = new RegExp(`[${LETTER}]+(?:['’][${LETTER}]+)*|[^${LETTER}\\s]`, 'gu');
+const TOKEN = new Pattern(`[${LETTER}]+(?:['’][${LETTER}]+)*|[^${LETTER}\\s]`, 'gu'), IS_WORD = new Pattern(`^[${LETTER}]`, 'u');
+const LETTERS = new Pattern('[\\p{L}\\p{M}]+', 'gu');
 const MARKS = { '.': '.', '…': '.', '!': '!', '?': '?', ',': ',', ':': ',', ';': ',' };
 const VIETNAMESE = 1, ENGLISH = 2;
-const REMEMBERED = 4000; // words
+const REMEMBERED = 4000, BLOCK = 128; // words, the second as in tools/build_text.py
 
 export class Words {
   /** `data`: the header and the sections `words`, `kinds`, `readings` and `sounds` of text.bin. */
@@ -22,8 +24,6 @@ export class Words {
     // "ChatGPT do OpenAI làm ra", "từ Windows sang Linux", but "made in China".
     this.links = new Set(data.links);
     this.englishDo = new Set(data.englishDo); // the neighbours of the English "do": "just do it"
-    // Vietnamese typed without its marks: "viec" is read as "việc". Where rules are enough, the word is not in this list.
-    this.unmarked = new Map(data.unmarked.split(' ').map((word) => [word.replaceAll('đ', 'd').normalize('NFD').replace(/\p{M}/gu, ''), word]));
     this.space = this.vocab[' '];
     this.data = data;
     this.cache = new Map();
@@ -34,22 +34,50 @@ export class Words {
     this.codas = new Set([...'kmnpŋ'].map(id));
   }
 
-  /** The words of text.bin: word -> [kind, Vietnamese reading, English reading]; an empty reading follows the rules. */
-  get exceptions() {
-    if (this.table) return this.table;
-    const { words, kinds, readings } = this.data, table = new Map();
-    let last = '', at = 0;
+  /**
+   * What text.bin has of a word: [kind, Vietnamese reading, English reading], or undefined. An empty reading follows
+   * the rules. The words are sorted, in blocks of BLOCK, so that one is found without unpacking the others.
+   */
+  find(word) {
+    const { blocks, heads, starts } = (this.table ??= this.index()), { kinds, readings } = this.data;
+    let low = 0, high = heads.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (heads[middle] <= word) low = middle + 1;
+      else high = middle;
+    }
+    if (!low--) return undefined;
+    const i = place(typeof blocks[low] === 'string' ? (blocks[low] = blocks[low].slice(1).split('\n')) : blocks[low], word);
+    if (i < 0) return undefined;
+    let at = starts[low];
     const next = () => {
       const from = at;
       while (readings[at]) at++;
       return readings.subarray(from, at++);
     };
-    (words.length ? new TextDecoder().decode(words).split('\n') : []).forEach((line, i) => {
-      last = last.slice(0, line.charCodeAt(0) - 48) + line.slice(1); // how many letters are those of the word before
-      table.set(last, [kinds[i], kinds[i] & VIETNAMESE ? next() : null, kinds[i] & ENGLISH ? next() : null]);
-    });
-    this.table = table;
-    return table;
+    for (let k = low * BLOCK; k < low * BLOCK + i; k++) {
+      if (kinds[k] & VIETNAMESE) next();
+      if (kinds[k] & ENGLISH) next();
+    }
+    const kind = kinds[low * BLOCK + i];
+    return [kind, kind & VIETNAMESE ? next() : null, kind & ENGLISH ? next() : null];
+  }
+
+  /** The blocks, the first word of each, and where its readings begin: the first character says how long these are. */
+  index() {
+    const { words } = this.data, blocks = words.length ? new TextDecoder().decode(words).split('\n\n') : [], starts = [];
+    let at = 0;
+    for (const block of blocks) {
+      starts.push(at);
+      at += block.charCodeAt(0) - 48;
+    }
+    return { blocks, heads: blocks.map((block) => block.slice(1).split('\n', 1)[0]), starts };
+  }
+
+  /** Vietnamese typed without its marks: "viec" is read as "việc". Where rules are enough, the word is not in this list. */
+  marked(word) {
+    this.unmarked ??= new Map(this.data.unmarked.split(' ').map((w) => [w.replaceAll('đ', 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), w]));
+    return this.unmarked.get(word) ?? word;
   }
 
   /** What is known of a word in small letters: {vi, en}, its ids in one or both languages, {viSyllable, enSyllable}. */
@@ -63,7 +91,7 @@ export class Words {
   }
 
   read(word) {
-    const [kind, vi, en] = this.exceptions.get(word) ?? [0], tokens = syllable(this.unmarked.get(word) ?? word);
+    const [kind, vi, en] = this.find(word) ?? [0], tokens = syllable(this.marked(word));
     const spelled = tokens?.map((t) => this.vocab[t]);
     const rest = () => { // no syllable
       const glued = /[^\x00-\x7f]/.test(word) ? this.glued(word) : null;
@@ -162,8 +190,8 @@ export class Words {
       for (const part of text.split(/(<\/?en>)/i)) {
         if (/^<\/?en>$/i.test(part)) tagged = part[1] !== '/';
         else {
-          for (const [token] of part.matchAll(TOKEN)) {
-            const small = token.toLowerCase(), known = /^[\p{L}\p{N}\p{M}_]/u.test(token) ? this.lookup(small) : null;
+          for (const [token] of part.matchAll(TOKEN.for(part))) {
+            const small = token.toLowerCase(), known = IS_WORD.for(token).test(token) ? this.lookup(small) : null;
             word.tokens.push({ text: small, known, tagged, language: !known || (known.vi && known.en && !tagged) ? '' : tagged || !known.vi ? 'en' : 'vi' });
           }
         }
@@ -198,7 +226,8 @@ export class Words {
 
   /** No diacritics, and most words cannot be Vietnamese: an English sentence or title. */
   isEnglish(text) {
-    const words = (text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? []).filter((w) => /[aeiouy]|[^\x00-\x7f]/.test(w));
+    text = text.toLowerCase();
+    const words = (text.match(LETTERS.for(text)) ?? []).filter((w) => /[aeiouy]|[^\x00-\x7f]/.test(w));
     if (words.some((w) => /[^\x00-\x7f]/.test(w))) return false;
     return 2 * words.filter((w) => this.isVietnamese(w)).length < words.length;
   }
@@ -208,6 +237,28 @@ export class Words {
     const known = this.lookup(word);
     return known.vi ? known.viSyllable : known.enSyllable;
   }
+}
+
+/**
+ * Which line of a block is a word, or -1. Every line but the first begins with a character that says how many letters
+ * are those of the word before.
+ */
+function place(lines, word) {
+  let same = 0; // how many letters the word before shares with this one
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i], shared = i ? line.charCodeAt(0) - 48 : 0;
+    if (shared > same) continue; // it differs where the one before does
+    if (shared < same) return -1; // the words are sorted: it comes later
+    let k = i ? 1 : 0;
+    while (k < line.length && same < word.length && line.charCodeAt(k) === word.charCodeAt(same)) {
+      k++;
+      same++;
+    }
+    if (k === line.length) {
+      if (same === word.length) return i;
+    } else if (same === word.length || line.charCodeAt(k) > word.charCodeAt(same)) return -1;
+  }
+  return -1;
 }
 
 /** Words that are in both languages follow the nearest word that is in one of them, and those side by side do it together. */
