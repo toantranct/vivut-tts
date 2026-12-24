@@ -16,6 +16,7 @@ voices/<voice>.bin, and everything is optional:
 """
 from __future__ import annotations
 
+import io
 import json
 import re
 import zipfile
@@ -28,6 +29,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from ..text.split import without_markup
 from ..voices import MOODS, NEUTRAL, SOUNDS, slug
 from .breath import breathe
 
@@ -117,6 +119,20 @@ def has_tags(text: str) -> bool:
         return tag == tag.lower() and bool(_known(tag, (NEUTRAL, *MOODS)))
 
     return any(sure(m[1]) for m in _TAG.finditer(text))
+
+
+def cleaned(text: str) -> str:
+    """A string without Markdown, LaTeX and HTML. Its tags stay, also "[nghỉ 1s][cười]", which could be a link."""
+    def apart(m: re.Match) -> str:
+        known = _pause(m[1]) is not None or _known(m[1], (NEUTRAL, *MOODS, *SOUNDS))
+        return f"{m[0]} " if known and text.startswith("[", m.end()) else m[0]
+
+    return without_markup(_TAG.sub(apart, text) if "][" in text else text)
+
+
+def without_tags(text: str) -> str:
+    """The text without the tags that are heard and not read, for a voice that knows all of them."""
+    return drop_marks(Tags((NEUTRAL, *MOODS), tuple(SOUNDS), pauses=True).mark(text)) if has_tags(text) else text
 
 
 class Segment(NamedTuple):
@@ -242,13 +258,20 @@ def loudness(power: np.ndarray) -> float:
     return float(np.sqrt(loud.mean())) if len(loud) else 0.0
 
 
+@lru_cache(maxsize=2)
+def _read(path: Path, _mtime_ns: int) -> bytes:
+    """All voices have their recordings in the same file."""
+    return path.read_bytes()
+
+
 class Recordings(Mapping[str, list[np.ndarray]]):
     """The takes of every sound of a voice. They are only read when the first of them is needed."""
 
     def __init__(self, path: Path, voice: str):
-        self._path, self._voice = path, voice
+        self._voice = voice
         self._loaded: tuple[dict[str, list[np.ndarray]], float] | None = None
-        with zipfile.ZipFile(path) as f:
+        self._content = _read(path, path.stat().st_mtime_ns)  # now: later the file may be another one
+        with zipfile.ZipFile(io.BytesIO(self._content)) as f:
             own = [m[1] for name in f.namelist() if (m := re.fullmatch(rf"{re.escape(voice)}/(.+)_\d+\.npy", name))]
         self._names = dict.fromkeys(own)
         if own.count("cuoi") > 3:
@@ -256,7 +279,7 @@ class Recordings(Mapping[str, list[np.ndarray]]):
 
     def _load(self) -> tuple[dict[str, list[np.ndarray]], float]:
         voice, takes = self._voice, dict[str, list[np.ndarray]]()
-        with np.load(self._path) as f:
+        with np.load(io.BytesIO(self._content)) as f:
             level = float(f[f"{voice}/level"]) if f"{voice}/level" in f.files else 0.0
             own = {(m[1], int(m[2])): f[k] for k in f.files if (m := re.fullmatch(rf"{re.escape(voice)}/(.+)_(\d+)", k))}
         for (name, _), samples in sorted(own.items(), key=lambda item: item[0]):

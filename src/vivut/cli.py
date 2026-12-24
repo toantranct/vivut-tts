@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import codecs
+import errno
 import io
 import itertools
 import os
@@ -64,7 +65,7 @@ def _speak_parser() -> argparse.ArgumentParser:
     return p
 
 
-def _standard_input() -> Iterator[str]:
+def _standard_input(windows: bool = sys.platform == "win32") -> Iterator[str]:
     """What arrives at the standard input, as soon as it arrives."""
     stream = getattr(sys.stdin, "buffer", None)
     if stream is None:  # it has been replaced, as in a notebook
@@ -76,10 +77,10 @@ def _standard_input() -> Iterator[str]:
     marks = {codecs.BOM_UTF16_LE: "utf-16", codecs.BOM_UTF16_BE: "utf-16", codecs.BOM_UTF8: "utf-8-sig"}
     encoding = next((name for mark, name in marks.items() if data.startswith(mark)), "utf-8")
     decoder = codecs.getincrementaldecoder(encoding)("replace")
-    told = os.name != "nt"
+    told = not windows
     while data:
         text = decoder.decode(data)
-        if not told and re.search(r"[a-z]\?[a-z]", text):
+        if not told and text.isascii() and re.search(r"[A-Za-z]\?[a-z]|\s\?+\s", text):
             told = True
             print("vivut: letters seem to be missing. In Windows PowerShell, run this first: "
                   "$OutputEncoding = [Text.UTF8Encoding]::new()", file=sys.stderr)
@@ -151,7 +152,13 @@ def _serve(argv: list[str]) -> int:
     return serve(argv) or 0
 
 
-COMMANDS = {"voices": _voices, "normalize": _normalize, "serve": _serve}
+def _mcp(argv: list[str]) -> int:
+    """npx may find this command where it looks for its own."""
+    print("vivut: the server for AI assistants is in the npm package: npx -y vivut@latest mcp", file=sys.stderr)
+    return 2
+
+
+COMMANDS = {"voices": _voices, "normalize": _normalize, "serve": _serve, "mcp": _mcp}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -164,12 +171,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     run = COMMANDS.get(argv[0])
     try:
-        return run(argv[1:]) if run else _speak(argv)
+        code = run(argv[1:]) if run else _speak(argv)
+        if sys.stdout:
+            sys.stdout.flush()  # here, where somebody looks at what goes wrong
+        return code
     except KeyboardInterrupt:
         return 130
-    except BrokenPipeError:  # who read our output has enough
-        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-        return 0
     except (ValueError, OSError, RuntimeError, ImportError) as e:
+        # Who read our output has enough. Windows says "invalid argument" then.
+        if isinstance(e, BrokenPipeError) or isinstance(e, OSError) and e.errno == errno.EINVAL and e.filename is None:
+            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+            return 0
         print(f"vivut: {e}", file=sys.stderr)
         return 1

@@ -38,11 +38,13 @@ Trình duyệt trên điện thoại từ khoảng năm 2023 có đủ tính nă
 
 ## Vì sao lần phát đầu tiên chậm hơn? {#first-time}
 
-Lần đầu, trình duyệt phải tải model ({{web_mb}} MB). Từ lần sau, âm thanh bắt đầu sau vài chục mili giây. Trong chương trình của bạn, gọi `ViVut.load()` khi mở trang để model sẵn sàng trước khi cần đọc.
+Lần đầu, trình duyệt phải tải ViVút ({{web_mb}} MB). Từ lần sau, âm thanh bắt đầu sau vài chục mili giây. Trong chương trình của bạn, gọi `ViVut.load()` khi mở trang để model sẵn sàng trước khi cần đọc.
 
 ## Văn bản được dài tối đa bao nhiêu? {#length}
 
-Gói Python và JavaScript không giới hạn độ dài. Máy chủ mặc định nhận tối đa 4.096 ký tự mỗi yêu cầu theo API của OpenAI. Đổi giới hạn bằng [biến môi trường](/docs/server/#settings) `VIVUT_MAX_CHARS`.
+`stream` không giới hạn độ dài văn bản. `speak` giữ toàn bộ âm thanh trong bộ nhớ, khoảng 96 KB cho mỗi giây, nên với văn bản dài cần dùng `stream`.
+
+Máy chủ mặc định nhận tối đa 4.096 ký tự mỗi yêu cầu theo API của OpenAI. Đổi giới hạn bằng [biến môi trường](/docs/server/#settings) `VIVUT_MAX_CHARS`.
 
 ## Làm gì khi văn bản bị đọc sai? {#misreading}
 

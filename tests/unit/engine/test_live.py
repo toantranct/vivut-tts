@@ -606,21 +606,22 @@ def test_a_few_letters_are_spoken_even_if_nothing_follows(backend, texts):
 SCRAPS = [
     "Chào bạn", "Hôm nay trời đẹp quá", "giá là 25.000 đồng", "TS. Lan", "v.v.", "ở TP. HCM", "ChatGPT do OpenAI làm ra", "Vâng ạ",
     "**rất vui**", "_nhé_", "[xem](https://a.vn/b)", "`mã`", "[vui]", "[cười]", "[ho]", "[nghỉ 1s]", "[lạ]", "😊", "(nghe nói vậy)", "12",
+    "<b>rất đậm</b>", "<br/>", "3 < 5", '<a href="b.vn" title="Ở đây. Kia">đó</a>',
 ]
+# A line of more than 500 characters is cut at the end of a sentence. Only between such as these the reading does not depend on it.
+PLAIN = ["Chào bạn", "Hôm nay trời đẹp quá", "giá là 25.000 đồng", "ChatGPT do OpenAI làm ra", "Vâng ạ", "**rất vui**", "_nhé_", "<b>rất đậm</b>"]
 ENDS = [". ", ". ", "! ", "? ", ", ", " ", " ", "... ", "; ", ".\n", "\n", "\n\n", ".\n\n- ", "\n- ", "\n1. ", "\n# ", "\n```\nx = 1\n```\n",
         "\n```\nmã\n", ":\n* ", " \n", "\n[vui]\n", "\n|a|b|\n|---|---|\n", '." ', "\n**", "\n  "]
 
 
-@pytest.mark.parametrize("seed", range(9))
+@pytest.mark.parametrize("seed", range(12))
 def test_what_has_been_put_aside_is_not_missed(lively, monkeypatch, seed):
     """The sound is that of the whole text, wherever a long text is cut behind the voice."""
     monkeypatch.setattr(live_module, "SETTLE", 40)
     rng = np.random.default_rng(seed)
     endless = seed % 3 == 0  # a single paragraph
-    text = "".join(str(rng.choice(SCRAPS)) + str(rng.choice(ENDS)) for _ in range(150 if endless else 90))
-    if endless:  # without "x = 1", which makes variables of the letters in the same line, also of those before it
-        text = text.replace("x = 1", "").replace("|a|b|", "")
-        text = " ".join(text.replace("[", "(").replace("]", ")").replace("`", "").replace("|", "").split())
+    scraps, ends = (PLAIN, [". ", "! ", "? ", ", ", " "]) if endless else (SCRAPS, ENDS)
+    text = "".join(str(rng.choice(scraps)) + str(rng.choice(ends)) for _ in range(150 if endless else 90))
     whole = np.concatenate(list(speech(lively).finish(text)))
     live, chunks, at = speech(lively), [], 0
     while at < len(text):
@@ -629,7 +630,8 @@ def test_what_has_been_put_aside_is_not_missed(lively, monkeypatch, seed):
         at += size
     chunks += live.finish()
     np.testing.assert_array_equal(np.concatenate(chunks), whole)
-    assert live.heard(live.made).split() == plain(text).split()
+    said, wanted = ([w for w in t.split() if any(map(str.isalnum, w))] for t in (live.heard(live.made), plain(text)))
+    assert said == wanted
     assert endless or live._aside > len(text) / 3 or "```\nmã" in text  # an open block of code hides what follows
 
 
@@ -650,7 +652,7 @@ def test_the_work_does_not_grow_with_the_text(lively, monkeypatch):
 
 @pytest.mark.parametrize("unit", [
     "\n", " \n", "- ", "-\n", "_", "a_", "!", "!.", "! ", '."', "[vui] ", "[cười] ", "a [cười] ", "a b c d [vui] ", "http://", "](", "[a](", "`", "```\n",
-    "> ", "1. ", "|", "\ue000", "[nghỉ 1s] ",
+    "> ", "1. ", "|", "\ue000", "[nghỉ 1s] ", "[", "![", "\\(", "<a ", "<http://a", "<",
 ])
 def test_no_text_takes_more_time_than_its_length(lively, unit):
     """A server that reads the texts of strangers must not be stopped by one of them."""
@@ -664,6 +666,7 @@ def test_no_text_takes_more_time_than_its_length(lively, unit):
             for paragraph in live_module._plain(tags.mark(text)).split("\n\n"):
                 tags.segments(paragraph)
             list(split_module._pieces(text))
+            split_module.without_markup(text)
             style_module.drop_marks(tags.mark(text))
             times.append(time.perf_counter() - start)
         return min(times)

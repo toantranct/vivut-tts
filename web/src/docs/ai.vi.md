@@ -1,0 +1,162 @@
+---
+title: Dùng với trợ lý AI
+short: Trợ lý AI
+description: Kết nối ViVút với Claude Code, Claude Desktop, Codex, Cursor, VS Code hoặc Gemini CLI để đọc tiếng Việt thành tiếng, tạo tệp âm thanh và cài vào dự án.
+---
+# Dùng với trợ lý AI
+
+ViVút có MCP server và skill cho trợ lý AI. Qua MCP server, trợ lý đọc văn bản tiếng Việt ra loa và tạo tệp WAV ngay trong cuộc trò chuyện. Skill hướng dẫn trợ lý viết mã với ViVút. Cả hai chạy trên máy của bạn, không cần khoá API.
+
+## Cài đặt {#install}
+
+| Trợ lý | Cách cài |
+|---|---|
+| [Claude Code](#claude-code) | `claude plugin install vivut --marketplace toantranct/vivut-tts` |
+| [Codex](#codex) | `codex plugin marketplace add toantranct/vivut-tts`, sau đó `codex plugin add vivut@vivut` |
+| [Cursor (nay là Grok Build)](#cursor) | <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=vivut&amp;config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInZpdnV0IiwibWNwIl19">Thêm MCP server vào Cursor</a> |
+| [VS Code](#vscode) | [Cài plugin vào VS Code](https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dtoantranct%252Fvivut-tts%26plugin%3Dvivut) |
+| [Claude Desktop](#claude-desktop) | Tải [vivut.mcpb]({{repository}}/releases/latest/download/vivut.mcpb) và mở bằng Claude Desktop |
+| [Gemini CLI](#gemini) | `gemini mcp add --scope user vivut npx -y vivut mcp` |
+| [Trợ lý khác hỗ trợ MCP](#other) | Khai báo lệnh `npx -y vivut mcp` |
+
+Yêu cầu Node.js 20 trở lên. Claude Desktop có sẵn Node.js nên không cần cài thêm.
+
+Sau khi cài, yêu cầu trợ lý bằng lời, ví dụ "Đọc to phần tóm tắt này" hoặc "Tạo tệp `thong-bao.wav` trên Desktop, giọng nam miền Nam".
+
+### Khởi động không qua npx {#installed}
+
+`npx` hỏi registry của npm mỗi lần khởi động. Trên máy thử nghiệm (Core i7-13700F, ngày 24/12/2026), bước này mất từ 1,3 đến 5 giây và cần kết nối mạng. Để bỏ bước này, cài lệnh `vivut` một lần:
+
+```sh
+npm install -g vivut
+```
+
+Sau đó thay `npx -y vivut mcp` bằng `vivut mcp` trong cấu hình của trợ lý. Máy chủ sẵn sàng sau khoảng 0,1 giây.
+
+Plugin của Claude Code, plugin của Codex và tệp `vivut.mcpb` có sẵn máy chủ, không dùng `npx`.
+
+## Công cụ của MCP server {#tools}
+
+| Công cụ | Tham số | Mô tả |
+|---|---|---|
+| `speak` | `text`, `voice`, `speed`, `wait` | Đọc văn bản ra loa. Trả về ngay kèm thời lượng, văn bản tiếp theo chờ đến lượt. Với `wait: true`, chỉ trả về khi đọc xong |
+| `stop` | | Dừng đọc và bỏ các văn bản đang chờ |
+| `save_speech` | `text`, `path`, `voice`, `speed`, `overwrite`, `words` | Ghi tệp WAV. Với `words: true`, trả về thời điểm bắt đầu và kết thúc của từng từ |
+| `normalize_text` | `text` | Trả về văn bản sau khi chuẩn hoá, không tạo âm thanh |
+| `list_voices` | | Danh sách giọng và các thẻ dùng được trong văn bản |
+
+`voice` và `speed` giống như trong [Python và JavaScript](/docs/reference/#options). `path` là đường dẫn đầy đủ hoặc bắt đầu bằng `~`, có đuôi `.wav`.
+
+Máy chủ giao tiếp qua stdio và hỗ trợ giao thức MCP từ phiên bản 2024-11-05 đến 2026-07-28.
+
+## Skill {#skill}
+
+Skill `vivut-vietnamese-tts` hướng dẫn trợ lý đọc văn bản, tạo tệp âm thanh, viết mã với gói Python hoặc JavaScript và tránh các lỗi thường gặp. Plugin của Claude Code, Codex và VS Code đã có skill này. Với trợ lý khác, chạy trong thư mục dự án:
+
+```sh
+npx skills add toantranct/vivut-tts
+```
+
+Lệnh `skills` cần Node.js 22.20 trở lên và hỗ trợ Cursor, Gemini CLI cùng nhiều trợ lý khác. Công cụ này gửi thống kê sử dụng ẩn danh. Đặt biến môi trường `DO_NOT_TRACK=1` để tắt.
+
+## Prompt cài đặt vào dự án {#prompt}
+
+Dán prompt vào trợ lý đang mở dự án của bạn. Trợ lý cài gói, tạo một ví dụ và chạy thử.
+
+{{tabs}}
+#### Python
+
+{{prompt:python}}
+
+#### JavaScript
+
+{{prompt:javascript}}
+
+#### REST API
+
+{{prompt:rest}}
+{{/tabs}}
+
+## Cấu hình từng trợ lý {#assistants}
+
+### Claude Code {#claude-code}
+
+Lệnh ở bảng trên cài plugin gồm MCP server và skill, cần Claude Code 2.1.292 trở lên. Trong phiên làm việc, dùng `/plugin install vivut --marketplace toantranct/vivut-tts`.
+
+Để chỉ cài MCP server:
+
+```sh
+claude mcp add --scope user vivut -- npx -y vivut mcp
+```
+
+`claude mcp list` cho biết máy chủ đã kết nối hay chưa.
+
+### Codex {#codex}
+
+Hai lệnh ở bảng trên cài plugin gồm MCP server và skill. Codex CLI, tiện ích IDE và ứng dụng ChatGPT trên máy tính dùng chung cấu hình này.
+
+Để chỉ cài MCP server:
+
+```sh
+npm install -g vivut
+codex mcp add vivut -- vivut mcp
+```
+
+Codex chờ MCP server khoảng 1 giây trước lượt đầu tiên. Với `npx`, lượt đầu có thể chưa có công cụ của ViVút.
+
+`codex exec` không hỏi được người dùng nên từ chối `save_speech`. Để cho phép, thêm vào `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.vivut.tools.save_speech]
+approval_mode = "approve"
+```
+
+### Cursor (nay là Grok Build) {#cursor}
+
+Từ tháng 12/2026, Cursor có tên mới là Grok Build. Liên kết và tệp cấu hình giữ nguyên. Để cài thủ công, thêm vào `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "vivut": {
+      "command": "npx",
+      "args": ["-y", "vivut", "mcp"]
+    }
+  }
+}
+```
+
+### VS Code {#vscode}
+
+Liên kết ở bảng trên cài plugin gồm MCP server và skill. Để chỉ cài MCP server, dùng [liên kết này](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vivut%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522vivut%2522%252C%2522mcp%2522%255D%257D), hoặc chạy **MCP: Add Server** trong Command Palette, chọn **Command (stdio)** và nhập `npx -y vivut mcp`.
+
+### Claude Desktop {#claude-desktop}
+
+Nếu tệp `vivut.mcpb` không tự mở, vào **Settings > Desktop app > Extensions > Manage > Advanced settings**, chọn **Install Extension…** rồi chọn tệp. Tệp này không tự cập nhật. Để lên phiên bản mới, tải và cài lại.
+
+### Gemini CLI {#gemini}
+
+`gemini mcp list` cho biết máy chủ đã kết nối hay chưa. Cài skill bằng lệnh `npx skills add` ở [phần trên](#skill).
+
+### Trợ lý khác {#other}
+
+Phần lớn trợ lý hỗ trợ MCP nhận cấu hình dạng `mcpServers` như của [Cursor](#cursor).
+
+## Không nghe thấy âm thanh {#no-sound}
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Trợ lý báo đã đọc nhưng không có âm thanh | Máy chủ phát ra loa của máy đang chạy nó. Qua SSH, trong container hoặc trên cloud thường không có loa. Yêu cầu trợ lý ghi tệp WAV |
+| Linux: `There is no program on this computer that plays sound` | Cài `pulseaudio-utils`, `alsa-utils`, `pipewire-bin` hoặc `ffmpeg` |
+| Trợ lý không có công cụ của ViVút | `npx` khởi động chậm hoặc không có mạng. Xem [Khởi động không qua npx](#installed) |
+| Âm thanh dừng giữa chừng với `claude -p`, `codex exec` | Các lệnh này tắt máy chủ khi trả lời xong. Yêu cầu trợ lý dùng `wait: true` |
+| Máy chủ không khởi động, loa đọc "mcp" | Lệnh `vivut` của gói Python đứng trước. Dùng `npx -y vivut@latest mcp` |
+
+Trên Linux, máy chủ dùng chương trình phát đầu tiên hoạt động được. Để chọn chương trình khác, đặt biến môi trường `VIVUT_PLAYER`. Chương trình này nhận mẫu âm thanh 16 bit, một kênh, 24.000 Hz qua stdin.
+
+## Quyền truy cập của máy chủ {#access}
+
+- **Mạng:** không kết nối. Văn bản không rời khỏi máy. Nội dung trò chuyện vẫn được gửi đến nhà cung cấp của trợ lý.
+- **Tệp:** chỉ ghi tệp `.wav` tại đường dẫn mà trợ lý yêu cầu qua `save_speech`, và không ghi đè tệp có sẵn nếu không có `overwrite: true`. Trên macOS, máy chủ tạo tệp tạm để phát và xoá sau khi phát.
+- **Chương trình:** chỉ chạy chương trình phát âm thanh của hệ điều hành: PowerShell trên Windows, `afplay` trên macOS, `paplay`, `aplay`, `pw-cat`, `ffplay` hoặc `play` trên Linux.
+- **Thời gian chạy:** máy chủ do trợ lý khởi động, và dừng cùng trợ lý.

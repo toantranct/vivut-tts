@@ -67,6 +67,7 @@ _MARKDOWN = [
         (r"^[ \t]*(```|~~~)[^\n`]*$.*?(?:^[ \t]*\1[^\n]*$|\Z)", ""),  # code, also before it ends
         (r"^[ \t|:*_=-]+$", ""),  # rules, also those of tables
         (r"\]\([^)\s]*\)?|!?\[|\]", ""),
+        (r"</?(?!en>)[a-zA-Z][a-zA-Z0-9]*(?:\s[^<>\n]*)?/?>", " "),  # HTML
         (r"(?:https?://|www\.)\S*[^\s.,;:!?)]", ""),
         (rf"^[^\S\n]*{_ITEM}", "\n"),
         (r"(?<=\d) ?\* ?(?=\d)", " x "),
@@ -79,8 +80,8 @@ _NOT_LATIN = re.compile(r"[^\x00-\u024f\u1e00-\u1eff]")
 # to begin: with a word that is known, or inside of a line with what can never be Markdown or belong to a line break.
 _CUT = re.compile(r"(?:\n|[.!?…][\"'”’)»*_]*[^\S\n])\s*(?=\S)")
 _BEGINS = re.compile("[ \ue000-\uf8ff]*\\w\\w")
-_GOES_ON = re.compile(r"[^\s\d#>*+•–|:_=~`-][^\n]{40}")
-_LAST_TAG = re.compile(r"\[[^\[\]\n]{1,30}\]$")  # with "(" after it, it is the text of a link
+_GOES_ON = re.compile(r"[^\s\d#<>*+•–|:_=~`-][^\n]{40}")
+_LAST_TAG = re.compile(r"(?:\[[^\[\]\n]{1,30}\]|</?(?:[a-zA-Z][^<>\n]{0,200})?)$")  # "[...](" is a link, "<b" may be HTML
 # Marks of tags, before an item of a list or alone in a line.
 _TAGGED = re.compile("[\ue000-\uf8ff]")
 _TAGS = " *[\ue000-\uf8ff][\ue000-\uf8ff ]*"
@@ -107,7 +108,7 @@ def _plain(text: str, markdown: bool = True) -> str:
         lambda m: "" if "\ufe00" <= m[0] <= "\ufe0f"
         or unicodedata.category(m[0]) in ("So", "Sk", "Me", "Cf", "Cs") else m[0], text)
     text = re.sub(r"[^\S\n]+", " ", text)
-    text = re.sub(r" (?=[,.!?;:…\n])|(?<=\n) ", "", text)
+    text = re.sub(r" (?=[,.!?;…\n]|:(?!(?<=\d :) ?\d))|(?<=\n) ", "", text)  # but "48 : 6" is a division
     # A line break inside a sentence, as in split_vi_text.
     text = re.sub(r"(?<=[^\n]{40})\n(?=(\w))", lambda m: " " if m[1].islower() else "\n", text)
     text = _ONLY_TAGS.sub(r"\1 ", text)  # they are for what follows

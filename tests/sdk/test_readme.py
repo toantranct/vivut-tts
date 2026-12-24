@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-FILES = [f for f in (ROOT / "README.md", ROOT / "README.vi.md") if f.exists()]
+FILES = [f for f in (ROOT / "README.md", ROOT / "README.en.md") if f.exists()]
 
 
 def blocks(file, language):
@@ -22,7 +22,7 @@ def test_the_page_on_pypi_has_no_address_of_this_folder():
         page = re.sub(change["pattern"], change["replacement"], page)
     addresses = re.findall(r'(?:src|srcset|href)="([^"]*)"|\]\(([^)]+)\)', page)
     assert addresses and all(re.match("https?:|#|mailto:", a or b) for a, b in addresses), addresses
-    pictures = re.findall(r'(?:src|srcset)="([^"]*)"', page)
+    pictures = [p for p in re.findall(r'(?:src|srcset)="([^"]*)"', page) if not p.startswith("https://img.shields.io/")]
     assert pictures and all(p.startswith("https://raw.githubusercontent.com/toantranct/vivut-tts/main/") for p in pictures)
     assert all((ROOT / p.split("/main/")[1]).exists() for p in pictures)
 

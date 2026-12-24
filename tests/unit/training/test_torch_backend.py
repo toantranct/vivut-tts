@@ -80,16 +80,15 @@ def test_streaming_equals_synthesis(backend, frames, speed):
 
 def test_the_look_ahead_is_long_enough_and_not_longer(backend):
     _set_mean_duration(backend, 1e-6)  # the worst case: 17 frames are 17 tokens
-    ids = _ids(60)
     voice = backend._voice_input(backend._load_voice("vf_a", {}), 1.0)
     states = backend._init_states()
 
-    def first_chunk(lookahead):
-        return backend._step(ids[: 8 + lookahead], 8, voice, states)[0]
+    def first_chunk(lookahead, seed=0):
+        return backend._step(_ids(60, seed)[: 8 + lookahead], 8, voice, states)[0]
 
-    exact = first_chunk(50)
-    np.testing.assert_allclose(first_chunk(LOOKAHEAD_TOKENS), exact, atol=1e-7)
-    assert np.abs(first_chunk(16) - exact).max() > 1e-6
+    np.testing.assert_allclose(first_chunk(LOOKAHEAD_TOKENS), first_chunk(50), atol=1e-7)
+    # How much the last tokens matter to random weights depends on the tokens: some have to feel them.
+    assert max(np.abs(first_chunk(16, seed) - first_chunk(50, seed)).max() for seed in range(6)) > 1e-6
 
 
 def test_speed_scales_everything_but_the_tone_tokens(backend):

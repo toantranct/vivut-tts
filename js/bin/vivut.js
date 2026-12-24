@@ -96,7 +96,7 @@ function textOf(words, example) {
 
 /** To the standard output: a program may play it while it is made, so its beginning cannot tell how long it is. */
 async function pipe(stream) {
-  const { headOf, pcm } = await import('./wavfile.js');
+  const { headOf, pcm } = await import('../node/wavfile.js');
   const write = (bytes) => new Promise((done, failed) => process.stdout.write(bytes, (error) => (error ? failed(error) : done())));
   if (fstatSync(1).isFile()) {
     const pieces = [];
@@ -131,11 +131,11 @@ async function speak(args) {
   });
   try {
     if (out && out !== '-') {
-      const { save } = await import('./wavfile.js');
+      const { save } = await import('../node/wavfile.js');
       tell(`${out}: ${(await save(resolve(out), await open(), { overwrite: true })).toFixed(1)} s`);
     } else if (out) await pipe(sound());
     else {
-      playing = (await import('./loudspeaker.js')).play(sound()); // it gets ready while the voice is being loaded
+      playing = (await import('../node/loudspeaker.js')).play(sound()); // it gets ready while the voice is being loaded
       await playing.finished;
     }
     if (interrupted) process.exitCode = 130;
@@ -167,7 +167,7 @@ async function normalize(args) {
 const COMMANDS = {
   voices,
   normalize,
-  mcp: async () => (await import('./mcp.js')).serve(),
+  mcp: async () => (await import('../node/mcp.js')).serve(),
   serve() {
     throw new Usage('the REST server is part of the Python package: pip install "vivut[server]"');
   },

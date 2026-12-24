@@ -39,11 +39,13 @@ Phone browsers since about 2023 have the features that ViVút needs, but it has 
 
 ## Why is the first playback slower? {#first-time}
 
-The browser has to download the model ({{web_mb}} MB) the first time. After that, audio starts within some tens of milliseconds. In your own program, call `ViVut.load()` when the page opens, so that the model is ready before it is needed.
+The browser has to download ViVút ({{web_mb}} MB) the first time. After that, audio starts within some tens of milliseconds. In your own program, call `ViVut.load()` when the page opens, so that the model is ready before it is needed.
 
 ## How long can a text be? {#length}
 
-The Python and JavaScript packages have no limit. By default, the server accepts at most 4,096 characters per request, like OpenAI's API. Change the limit with the [environment variable](/docs/server/#settings) `VIVUT_MAX_CHARS`.
+`stream` has no limit. `speak` keeps the whole audio in memory, about 96 KB per second, so use `stream` for long texts.
+
+By default, the server accepts at most 4,096 characters per request, like OpenAI's API. Change the limit with the [environment variable](/docs/server/#settings) `VIVUT_MAX_CHARS`.
 
 ## What can I do when a text is misread? {#misreading}
 

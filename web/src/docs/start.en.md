@@ -56,7 +56,7 @@ This HTML page needs no build tool:
 
 {{example:page.html}}
 
-Browsers play audio only after a click, a tap or a key press, so call `play` in the event handler of a button.
+Browsers play audio only after a click, a tap or a key press, so call `play` in the event handler of a button. In the example, the model starts to load when the page opens. If the user clicks before it is loaded, the audio plays as soon as loading has finished.
 
 With Vite, webpack or Next.js, install the package from npm:
 
@@ -70,7 +70,7 @@ These tools bundle the data files of ViVút automatically. With esbuild, copy th
 
 ### Loading options {#load}
 
-On the first visit, the browser downloads the model ({{web_mb}} MB). `ViVut.load` takes the default voice, the location of the data files and a progress callback:
+On the first visit, the browser downloads ViVút ({{web_mb}} MB). `ViVut.load` takes the default voice, the location of the data files and a progress callback:
 
 {{example:load.js}}
 

@@ -1,5 +1,5 @@
 # From Chotu-TTS v0.3, Copyright 2026 KingNish, Apache License 2.0; changed for ViVút.
-"""80 Hz acoustic feature extraction for ViVut-TTS v0.3 (repo-only).
+"""80 Hz acoustic feature extraction for Chotu-TTS v0.3 (repo-only).
 
 Ported from the v0.3.4 data-prep DSP:
   - 24 kHz mono, n_fft=1024, hop=300 (80 Hz frames), sqrt raised-cosine analysis window

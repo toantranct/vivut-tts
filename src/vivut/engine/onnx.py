@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import os
+import re
+import sys
 import threading
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +18,38 @@ from .style import VoiceFiles, load_voice
 
 _FIXED_INPUTS = {"phoneme_chunk", "voice_vec", "commit_len"}
 PACKED = "vivut.packed"  # the mark of a graph that scripts/pack_model.py has optimized: once is enough
+
+
+_quiet = threading.Lock()  # held while the console belongs to one of them
+
+
+@contextmanager
+def without_chatter() -> Iterator[None]:
+    """ONNX Runtime looks for graphics cards when it is loaded, and on many Linux computers it writes a yellow warning
+    about them to the console before anybody can tell it not to. Only that is left out: what the program writes in the
+    meantime follows a moment later."""
+    with _quiet:
+        try:
+            console = os.dup(2)
+        except OSError:  # there is none
+            yield
+            return
+        if in_memory := getattr(os, "memfd_create", None):  # not every Python for Linux has it
+            store = open(in_memory("vivut"), "w+b")
+        else:
+            import tempfile
+
+            store = tempfile.TemporaryFile()
+        with store:
+            os.dup2(store.fileno(), 2)
+            try:
+                yield
+            finally:
+                os.dup2(console, 2)
+                os.close(console)
+                store.seek(0)
+                if rest := re.sub(rb"[^\n]*\bdevice_discovery\.cc\b[^\n]*\n?", b"", store.read()):
+                    os.write(2, rest)
 
 
 def _require_ort() -> Any:
@@ -57,7 +92,8 @@ class OnnxBackend(ChunkedBackend):
         self.sample_rate = sample_rate
         self._options = providers or ["CPUExecutionProvider"], num_threads or 1
         self._lock, self._inherited = threading.Lock(), []
-        self._open()
+        with without_chatter() if sys.platform == "linux" and "onnxruntime" not in sys.modules else nullcontext():
+            self._open()
         inputs = {i.name: i for i in self._session.get_inputs()}
         self._zeros = {
             name: np.zeros([d if isinstance(d, int) else 1 for d in i.shape], np.int64 if "int64" in i.type else np.float32)

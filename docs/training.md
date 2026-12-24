@@ -1,6 +1,6 @@
 # Train the model yourself
 
-You need an NVIDIA card with about 16 GB, 60 GB of disk and about 15 hours. It was done on Windows 11 with an RTX 4070 Ti SUPER; Linux should work, but
+You need an NVIDIA card with about 16 GB, 70 GB of disk and about 15 hours. It was done on Windows 11 with an RTX 4070 Ti SUPER; Linux should work, but
 nobody has tried yet.
 
 ```

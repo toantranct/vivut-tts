@@ -1,5 +1,5 @@
 # From Chotu-TTS v0.3, Copyright 2026 KingNish, Apache License 2.0; changed for ViVút.
-"""Minimal ViVut-TTS v0.3 DSP neural vocoder (native 80 Hz, hop 300 @ 24 kHz).
+"""Minimal Chotu-TTS v0.3 DSP neural vocoder (native 80 Hz, hop 300 @ 24 kHz).
 
 Ported from the v0.3.3/v0.3.4 reference vocoder: a causal ConvNeXt stack with
 per-block FiLM from the decoder speaker vector, followed by a harmonic glottal

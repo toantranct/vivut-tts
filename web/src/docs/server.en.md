@@ -27,7 +27,17 @@ vivut serve --host 0.0.0.0
 
 Clients send the key in the header `Authorization: Bearer <key>` or `x-goog-api-key: <key>`. The OpenAI and Google libraries add this header when `api_key` is set.
 
-The server does not support HTTPS. On the Internet, put it behind Caddy, Nginx or a service with HTTPS.
+### Behind an HTTPS proxy {#proxy}
+
+The server does not support HTTPS. On the Internet, put it behind Caddy, Nginx or another proxy with HTTPS, and declare the host name with `--allow-host`:
+
+```sh
+VIVUT_API_KEY=a-really-long-key vivut serve --allow-host voice.example.com
+```
+
+When the server runs at `127.0.0.1`, it returns status 403 for host names that have not been declared.
+
+The proxy should buffer responses and limit the number of connections per IP address. Otherwise a few hundred clients that read slowly can use up all connections. With Nginx, `proxy_buffering` is on by default, and `limit_conn` limits the connections.
 
 ### Call the API from a web page {#cors}
 
@@ -60,6 +70,8 @@ Save this file as `/etc/systemd/system/vivut.service`:
 
 {{example:vivut.service}}
 
+Behind a proxy, add `--allow-host voice.example.com` to the line `ExecStart`.
+
 Enable the service:
 
 ```sh
@@ -74,7 +86,15 @@ The server is an ASGI application and can be mounted at a path of an existing ap
 
 With FastAPI, use `app.mount("/giong-doc", create_app())`. The endpoints then look like `/giong-doc/v1/audio/speech`.
 
-By default, the mounted part only answers at `localhost`. If the app receives requests from other machines, set the environment variable `VIVUT_HOST=0.0.0.0`.
+By default, the mounted part only answers at `localhost`. If the app uses another host name, declare it:
+
+```python
+from vivut.server import Settings, create_app
+
+create_app(Settings(hosts=("api.example.com",)))
+```
+
+The environment variable `VIVUT_HOSTS=api.example.com` does the same. The value `*` accepts all host names.
 
 ## Environment variables {#settings}
 
@@ -85,6 +105,7 @@ Most variables have a command-line option of the same name, see `vivut serve --h
 | `VIVUT_HOST`, `VIVUT_PORT` | `127.0.0.1`, `8040` | Address and port of the server |
 | `VIVUT_API_KEY` | none | API key. `/`, `/health`, `/openapi.json` and `/v1/audio/voices` need no key |
 | `VIVUT_CORS` | none | Websites that may call the API from a browser |
+| `VIVUT_HOSTS` | none | Host names that are accepted besides `localhost`, separated by commas. The command-line option is `--allow-host` |
 | `VIVUT_WORKERS` | 1 | Number of processes. Each one loads its own model |
 | `VIVUT_PARALLEL` | twice the number of CPU cores, at most 32 | Requests processed at the same time in one process |
 | `VIVUT_QUEUE` | 100 | Requests that may wait in the queue. The next one gets status 429 |

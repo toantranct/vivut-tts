@@ -27,7 +27,17 @@ vivut serve --host 0.0.0.0
 
 Chương trình gửi khoá trong header `Authorization: Bearer <khoá>` hoặc `x-goog-api-key: <khoá>`. Thư viện của OpenAI và Google tự thêm header này khi có `api_key`.
 
-Máy chủ không hỗ trợ HTTPS. Khi mở ra Internet, đặt máy chủ sau Caddy, Nginx hoặc một dịch vụ có HTTPS.
+### Đặt sau proxy HTTPS {#proxy}
+
+Máy chủ không hỗ trợ HTTPS. Khi mở ra Internet, đặt máy chủ sau Caddy, Nginx hoặc một proxy khác có HTTPS, và khai báo tên miền bằng `--allow-host`:
+
+```sh
+VIVUT_API_KEY=mot-khoa-that-dai vivut serve --allow-host voice.example.com
+```
+
+Khi chạy tại `127.0.0.1`, máy chủ trả về mã 403 cho tên miền chưa được khai báo.
+
+Proxy cần đệm câu trả lời và giới hạn số kết nối từ mỗi địa chỉ IP. Nếu không, vài trăm client nhận dữ liệu chậm có thể chiếm hết kết nối. Với Nginx, `proxy_buffering` được bật sẵn, giới hạn kết nối bằng `limit_conn`.
 
 ### Gọi API từ trang web {#cors}
 
@@ -60,6 +70,8 @@ Lưu tệp dưới đây thành `/etc/systemd/system/vivut.service`:
 
 {{example:vivut.service}}
 
+Nếu đặt sau proxy, thêm `--allow-host voice.example.com` vào dòng `ExecStart`.
+
 Bật dịch vụ:
 
 ```sh
@@ -74,7 +86,15 @@ Máy chủ là một ứng dụng ASGI, gắn được vào một đường dẫ
 
 Với FastAPI, dùng `app.mount("/giong-doc", create_app())`. Endpoint khi đó có dạng `/giong-doc/v1/audio/speech`.
 
-Mặc định, phần của ViVút chỉ trả lời tại `localhost`. Nếu ứng dụng nhận yêu cầu từ máy khác, đặt biến môi trường `VIVUT_HOST=0.0.0.0`.
+Mặc định, phần của ViVút chỉ trả lời tại `localhost`. Nếu ứng dụng dùng tên miền khác, khai báo tên miền đó:
+
+```python
+from vivut.server import Settings, create_app
+
+create_app(Settings(hosts=("api.example.com",)))
+```
+
+Cũng có thể đặt biến môi trường `VIVUT_HOSTS=api.example.com`. Giá trị `*` cho phép mọi tên miền.
 
 ## Biến môi trường {#settings}
 
@@ -85,6 +105,7 @@ Hầu hết biến có tuỳ chọn cùng tên ở dòng lệnh, xem `vivut serv
 | `VIVUT_HOST`, `VIVUT_PORT` | `127.0.0.1`, `8040` | Địa chỉ và cổng của máy chủ |
 | `VIVUT_API_KEY` | không có | Khoá API. `/`, `/health`, `/openapi.json` và `/v1/audio/voices` không yêu cầu khoá |
 | `VIVUT_CORS` | không có | Các trang web được phép gọi API từ trình duyệt |
+| `VIVUT_HOSTS` | không có | Các tên miền được chấp nhận ngoài `localhost`, phân cách bằng dấu phẩy. Tuỳ chọn dòng lệnh là `--allow-host` |
 | `VIVUT_WORKERS` | 1 | Số tiến trình. Mỗi tiến trình nạp một model riêng |
 | `VIVUT_PARALLEL` | gấp đôi số nhân CPU, tối đa 32 | Số yêu cầu được xử lý cùng lúc trong một tiến trình |
 | `VIVUT_QUEUE` | 100 | Số yêu cầu được xếp hàng. Yêu cầu tiếp theo nhận mã 429 |

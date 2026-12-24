@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { check, placeOf, TOOLS } from '../bin/tools.js';
+import { check, placeOf, TOOLS } from '../node/tools.js';
 import { normalize, ViVut } from '../src/index.js';
 import { alive, Client, command, loudspeaker, newFolder, sleep } from './programs.js';
 
@@ -250,6 +250,22 @@ test('two clients at once do not know of each other', async () => {
   assert.deepEqual(both.map(({ isError = false }) => isError).sort(), [false, true]); // one file, one owner
   assert.ok(readFileSync(path).equals((await tts.speak(TEXT)).toWav('bytes')));
   await Promise.all(clients.map((client) => client.close()));
+});
+
+test('the server connects to nothing, whatever it is asked for', async () => {
+  // The first lines of the program: whoever opens a connection or asks for an address is written down, and gets none.
+  const watch = `import net from 'node:net'; import dns from 'node:dns'; import dgram from 'node:dgram';
+    const tell = (what) => { process.stderr.write('NETWORK ' + what + '\\n'); throw new Error('no network'); };
+    const connect = net.Socket.prototype.connect;
+    net.Socket.prototype.connect = function (...args) { const { path } = args[0]?.[0] ?? args[0] ?? {}; return path ? connect.apply(this, args) : tell('connect'); };
+    for (const name of ['lookup', 'resolve']) dns[name] = () => tell(name);
+    dgram.createSocket = () => tell('udp'); globalThis.fetch = () => tell('fetch');`;
+  const player = loudspeaker(folder), client = new Client({ ...player, args: ['--import', `data:text/javascript,${encodeURIComponent(watch)}`, command, 'mcp'] });
+  assert.equal((await client.call('speak', { text: `${TEXT} [cười] Xem https://vivut.org nhé.`, wait: true })).given.status, 'heard');
+  assert.equal((await client.call('save_speech', { text: TEXT, path: join(folder, 'mạng.wav'), voice: 'adam' })).isError, undefined);
+  for (const [tool, args] of [['normalize_text', { text: '15/3' }], ['list_voices', {}], ['stop', {}]]) assert.equal((await client.call(tool, args)).isError, undefined);
+  await client.close();
+  assert.equal(client.errors, '');
 });
 
 test('the clients of the protocol itself', async (t) => {

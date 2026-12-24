@@ -9,7 +9,7 @@ from types import SimpleNamespace as Thing
 import pytest
 from around import soon
 
-from vivut.pieces import AHEAD, LONGEST, AsyncReader, Reader, check, read_all, text_of
+from vivut.pieces import AHEAD, LONGEST, AsyncReader, Reader, answer_of, check, read_all, text_of
 
 
 def thing(value):
@@ -290,7 +290,51 @@ def test_a_source_without_an_end_is_not_read_to_its_end():
     reader = Reader(endless())
     assert soon(reader.full)
     time.sleep(0.05)
-    assert len(read) <= AHEAD // 3 + 1 and reader._queue.qsize() == AHEAD
+    assert len(read) * 3 * LONGEST <= AHEAD + 3 * LONGEST
     assert [len(reader.get()) for _ in range(9)] == [LONGEST] * 9 and soon(reader.full)
     reader.stop()
     assert gone(threads)
+
+
+def test_the_connection_of_a_language_model_never_waits_for_the_voice():
+    """It is read to its end although nobody has listened to a word of it yet: 40,000 characters, which take 45 minutes to say."""
+    done = []
+
+    def answer():
+        yield from ["chào"] * 10_000
+        done.append(True)
+
+    reader = Reader(answer())
+    assert soon(lambda: done) and gone(threads)
+    assert "".join(iter(reader.get, None)) == "chào" * 10_000
+
+
+ANSWERS = {
+    "OpenAI chat": {"object": "chat.completion", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Chào bạn."}}]},
+    "OpenAI chat, it refuses": {"choices": [{"message": {"role": "assistant", "content": None, "refusal": "Chào bạn."}}]},
+    "OpenAI Responses": {"object": "response", "error": None, "output": [
+        {"type": "reasoning", "summary": []}, {"type": "message", "content": [{"type": "output_text", "text": "Chào bạn."}]}]},
+    "Anthropic": {"type": "message", "role": "assistant", "content": [{"type": "thinking", "thinking": "Hmm"}, {"type": "text", "text": "Chào bạn."}]},
+    "Gemini": {"candidates": [{"content": {"parts": [{"text": "Hmm", "thought": True}, {"text": "Chào bạn."}]}}]},
+    "Ollama": {"model": "m", "message": {"role": "assistant", "content": "Chào bạn."}, "done": True},
+    "LangChain": {"type": "ai", "content": "Chào bạn."},
+}
+
+
+@pytest.mark.parametrize("name", ANSWERS)
+def test_an_answer_that_is_complete(tts, name):
+    """Somebody has forgotten ``stream=True``, or does not want it."""
+    for answer in (ANSWERS[name], thing(ANSWERS[name])):
+        assert answer_of(answer) == read_all(answer) == "Chào bạn."
+    assert [w.text for w in tts.speak(answer).words] == ["Chào", "bạn."] and len(list(tts.stream(answer))) > 0
+
+
+def test_what_only_looks_like_a_source():
+    """The objects of many clients can be iterated, but that gives the names of their fields."""
+    fields = type("Usage", (), {"model_dump": lambda self: {}, "__iter__": lambda self: iter([("tokens", 5)])})()
+    with pytest.raises(TypeError, match=r"There is no text that ViVut knows in Usage.*stream=True"):
+        check(fields)
+    for source in ([], "a", iter("a"), {"a": 1}, 5, None, open):
+        assert answer_of(source) is None
+    with pytest.raises(RuntimeError, match="too many requests"):
+        answer_of({"object": "response", "output": [], "error": {"message": "too many requests"}})

@@ -40,8 +40,6 @@ jobs:
       - run: uv build
       - run: uv venv /tmp/clean && uv pip install --python /tmp/clean dist/*.whl
       - run: sudo unshare --net /tmp/clean/bin/vivut "Xin chào, đây là bản vừa cài." -o /tmp/chao.wav && test -s /tmp/chao.wav
-      - uses: actions/upload-artifact@v7
-        with: { name: python, path: dist/ }
 
   training:
     runs-on: ubuntu-latest
@@ -54,6 +52,7 @@ jobs:
 
   javascript:
     strategy:
+      fail-fast: false
       matrix: { node: [20, 22, 24] }
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: js } }
@@ -75,3 +74,19 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check -- --pages
+
+  docker:  # the image can be built, runs without a network, answers and speaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f docker/Dockerfile -t vivut .
+      - run: |
+          docker network create --internal closed
+          docker run -d --name vivut --network closed --read-only vivut
+          docker run -d --name asks --network closed curlimages/curl sleep 300
+          for i in $(seq 30); do docker exec asks curl -sf http://vivut:8040/health && break || sleep 1; done
+          docker exec asks curl -sf --max-time 30 http://vivut:8040/v1/audio/speech -d '{"model": "vivut-1.0", "voice": "mai-anh", "input": "Xin chào!"}' -o /tmp/chao.mp3
+          test "$(docker exec asks stat -c %s /tmp/chao.mp3)" -gt 4000
+          docker image inspect vivut --format '{{.Size}}'
+      - if: failure()
+        run: docker logs vivut

@@ -22,7 +22,7 @@ jobs:
         with: { node-version: "24" }
       - run: uv venv && uv pip install -e .
       - name: Python
-        run: uv run --no-sync python benchmarks/speed/python.py --json python.json | tee python.txt
+        run: uv run --no-sync python benchmarks/speed/python.py | tee python.txt
         env: { PYTHONUTF8: "1" }
       - name: JavaScript
         run: node js/bench/bench.mjs | tee javascript.txt
@@ -33,6 +33,3 @@ jobs:
             echo "## ${{ matrix.os }}"
             for part in python javascript; do echo; echo "### $part"; echo '```'; cat "$part.txt"; echo '```'; done
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with: { name: "speed-${{ matrix.os }}", path: "*.txt\npython.json" }

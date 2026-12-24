@@ -1,4 +1,4 @@
-"""ViVut-TTS v0.3 model definitions (predictor + vocoder)."""
+"""Chotu-TTS v0.3 model definitions (predictor + vocoder)."""
 
 from .predictor import ViVutPredictor
 from .vocoder import ViVutVocoder

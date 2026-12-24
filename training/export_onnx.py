@@ -1,5 +1,5 @@
 # From Chotu-TTS v0.3, Copyright 2026 KingNish, Apache License 2.0; changed for ViVút.
-"""Export ViVut-TTS v0.3 to true stateful streaming ONNX + external voices.
+"""Export Chotu-TTS v0.3 to true stateful streaming ONNX + external voices.
 
 The exported graph mirrors the released HF streaming ONNX API, plus an optional input for the speed:
   Inputs (12, and speed):
@@ -216,7 +216,7 @@ def _looped_block_forward_step(
 
 
 class StreamingViVutTTS(nn.Module):
-    """Unified 100% stateful streaming ViVut-TTS v0.3 (native 80 Hz, no voice_table inside)."""
+    """Unified 100% stateful streaming Chotu-TTS v0.3 (native 80 Hz, no voice_table inside)."""
 
     def __init__(
         self, pred: ViVutPredictor, voc: ViVutVocoder, creak_frames: int = 32

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "vivut",
+  "version": "1.0.0",
+  "description": "Vietnamese text to speech on your own computer: your assistant reads Vietnamese aloud, writes sound files, and builds it into programs. No key, no network.",
+  "author": {
+    "name": "The ViVút contributors",
+    "url": "https://vivut.org"
+  },
+  "homepage": "https://vivut.org",
+  "repository": "https://github.com/toantranct/vivut-tts",
+  "license": "Apache-2.0",
+  "keywords": ["vietnamese", "text-to-speech", "tts", "voice", "tieng-viet"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "ViVút",
+        "shortDescription": "Vietnamese text to speech on your own computer",
+        "developerName": "The ViVút contributors",
+        "category": "Productivity",
+        "websiteURL": "https://vivut.org",
+        "defaultPrompt": ["Đọc to đoạn này giúp mình.", "Tạo tệp WAV đọc đoạn thông báo này."],
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

@@ -132,8 +132,13 @@ Lỗi được trả về theo đúng định dạng của từng dịch vụ, n
 
 | Mã | Nguyên nhân |
 |---|---|
-| 400 | Yêu cầu không hợp lệ: thiếu tham số, giọng không tồn tại, văn bản quá dài. Nội dung lỗi ghi rõ tham số nào sai |
+| 400 | Yêu cầu không hợp lệ: thiếu tham số, giọng không tồn tại, văn bản quá dài, hoặc âm thanh vượt quá 64 MB khi không streaming. Nội dung lỗi ghi rõ nguyên nhân |
 | 401 | Thiếu khoá API hoặc khoá sai. API tương thích Google trả về 403 khi thiếu khoá, 400 khi khoá sai |
-| 403 | Yêu cầu đến từ trang web chưa được cho phép bằng `--cors` |
+| 403 | Yêu cầu đến từ trang web chưa được cho phép bằng `--cors`, hoặc dùng tên miền chưa được khai báo bằng `--allow-host` |
 | 404 | Endpoint hoặc model không tồn tại |
+| 405 | Sai phương thức HTTP |
+| 408 | Máy chủ không nhận đủ yêu cầu trong 10 giây |
+| 413 | Yêu cầu lớn hơn 1 MB. API tương thích Google trả về 400 |
 | 429 | Máy chủ quá tải. Header `Retry-After` cho biết số giây nên chờ trước khi gửi lại |
+| 500 | Lỗi của máy chủ |
+| 503 | Máy chủ đang tắt hoặc có quá nhiều kết nối |

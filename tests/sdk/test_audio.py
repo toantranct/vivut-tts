@@ -1,11 +1,14 @@
 """Files, players and notebooks."""
 from __future__ import annotations
 
+import _thread
 import base64
 import io
 import os
 import re
 import sys
+import threading
+import time
 import wave
 from types import SimpleNamespace as Thing
 
@@ -95,7 +98,7 @@ def nothing(monkeypatch):
 
 
 def test_sounddevice_plays_every_chunk_at_once(monkeypatch):
-    played, open_ = [], []
+    played, open_, aborted = [], [], []
 
     class OutputStream:
         def __init__(self, samplerate, channels, dtype):
@@ -109,15 +112,26 @@ def test_sounddevice_plays_every_chunk_at_once(monkeypatch):
             open_.pop()
 
         def write(self, samples):
-            assert open_ and samples.ndim == 2
+            assert open_ and samples.ndim == 2 and len(samples) <= RATE // 10  # in short steps, for Ctrl+C
             played.append(samples[:, 0])
+
+        def abort(self):
+            aborted.append(True)
 
     monkeypatch.setitem(sys.modules, "sounddevice", Thing(OutputStream=OutputStream, PortAudioError=OSError))
     assert player.can_stream()
     player.play((c for c in np.array_split(TONE.samples, 3)), RATE)
     TONE.play()
     np.testing.assert_array_equal(np.concatenate(played), np.tile(TONE.samples, 2))
-    assert len(played) == 4 and not open_
+    assert not open_ and not aborted
+
+    def interrupted():
+        yield TONE.samples
+        raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        player.play(interrupted(), RATE)
+    assert aborted and not open_
 
 
 def test_no_working_loudspeaker_is_told(monkeypatch):
@@ -141,12 +155,36 @@ def test_programs_of_the_system(nothing, monkeypatch, tmp_path):
     assert (tmp_path / "heard").read_bytes() == TONE.to_bytes("pcm")
 
 
-def test_windows_plays_from_memory(nothing, monkeypatch):
-    heard = []
-    monkeypatch.setattr(player.sys, "platform", "win32")
-    monkeypatch.setitem(sys.modules, "winsound", Thing(SND_MEMORY=4, PlaySound=lambda data, how: heard.append((data, how))))
-    TONE.play()
-    assert heard == [(TONE.to_bytes("wav"), 4)] and not player.can_stream()
+@pytest.mark.parametrize("length", [1, 200])
+def test_a_program_that_fails_is_told(nothing, monkeypatch, length):
+    """aplay without a sound card ends at once, and what is written then finds nobody."""
+    monkeypatch.setattr(player, "_program", lambda rate: [sys.executable, "-c", "import sys; sys.exit(1)"])
+    with pytest.raises(RuntimeError, match="cannot play sound on this computer"):
+        player.play([TONE.samples] * length, RATE)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only for Windows")
+def test_the_output_of_windows(monkeypatch):
+    """With silence, so that nobody is disturbed. It is as long as it should be, and ends at once when it is to."""
+    from vivut.waveout import WaveOut
+
+    monkeypatch.setitem(sys.modules, "sounddevice", None)
+    try:
+        with WaveOut(RATE):
+            pass
+    except RuntimeError as e:
+        pytest.skip(str(e))  # a computer without a sound card
+    assert player.can_stream()
+    start = time.monotonic()
+    player.play((np.zeros(RATE // 10, np.float32) for _ in range(8)), RATE)
+    assert 0.7 < time.monotonic() - start < 5
+
+    timer = threading.Timer(0.5, _thread.interrupt_main)
+    start = time.monotonic()
+    timer.start()
+    with pytest.raises(KeyboardInterrupt):
+        player.play([np.zeros(30 * RATE, np.float32)], RATE)
+    assert time.monotonic() - start < 10
 
 
 def test_nothing_to_play_with_is_told(nothing):

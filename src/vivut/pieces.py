@@ -12,7 +12,10 @@ from collections.abc import AsyncIterable, Awaitable, Callable, Iterable, Iterat
 from numbers import Number
 from typing import Any
 
-AHEAD, LONGEST = 256, 2000  # read ahead so many pieces of so many characters at most: a source may have no end
+# So many characters are read ahead at most, because a source may have no end. No answer of a language model is as long:
+# it is read as fast as it comes, since a server closes the connection of somebody who does not read for a while.
+AHEAD = 200_000
+LONGEST = 2000  # characters in one piece of the queue
 # What a piece without a new text has at least one of.
 _KNOWN = ("text", "candidates", "content", "message", "response", "metadata", "usage")
 
@@ -90,6 +93,22 @@ def text_of(piece: Any) -> str | None:
     return "" if any(str(n).startswith(_KNOWN) for n in names) else None
 
 
+def answer_of(source: Any) -> str | None:
+    """The text of a complete answer, as a language model gives it without ``stream=True``; None for anything else."""
+    choices, output = _get(source, "choices"), _get(source, "output")
+    if isinstance(choices, Sequence) and choices and (message := _get(choices[0], "message")) is not None:  # OpenAI, and all like it
+        return _parts(_get(message, "content")) or _parts(_get(message, "refusal"))
+    if isinstance(output, Sequence) and _get(source, "object") == "response":  # OpenAI, Responses
+        if error := _error_in(source):
+            raise error
+        return "".join(_parts(_get(item, "content")) for item in output if _get(item, "type") == "message")
+    if _get(source, "type") in ("message", "ai"):  # Anthropic, LangChain
+        return _parts(_get(source, "content"))
+    if isinstance(_get(source, "candidates"), Sequence) or _get(_get(source, "message"), "role") == "assistant":  # Gemini, Ollama
+        return text_of(source)
+    return None
+
+
 class _Texts:
     """``text_of`` for a whole stream: it has to know the first piece. Later ones may be anything that a language
     model has to tell, but not a number or a list, which somebody has forgotten to make a text of."""
@@ -116,6 +135,9 @@ def check(source: Any, with_async: bool = False) -> None:
     """TypeError with a hint if this can be no source of text."""
     if isinstance(source, (bytes, bytearray)):
         raise TypeError("The text must be a string, not bytes: decode it first.")
+    if hasattr(source, "model_dump") and not hasattr(source, "__next__"):  # to iterate over it would give its fields
+        raise TypeError(f"There is no text that ViVut knows in {type(source).__name__}. Give it the text, or the stream of a "
+                        "language model (stream=True).")
     if isinstance(source, Iterable) and not isinstance(source, Mapping) or hasattr(source, "__enter__"):
         return
     if isinstance(source, (AsyncIterable, Awaitable)) or hasattr(source, "__aenter__"):
@@ -133,6 +155,8 @@ def read_all(source: Any) -> str:
     """The whole text, for those who do not listen in the meantime."""
     if isinstance(source, str):
         return source
+    if (answer := answer_of(source)) is not None:
+        return answer
     if not isinstance(source, Iterable):  # client.messages.stream(...) without its "with"
         with source as entered:
             return read_all(entered)
@@ -145,17 +169,24 @@ class Pieces:
 
     def __init__(self) -> None:
         self._queue: queue.SimpleQueue[str | None] = queue.SimpleQueue()
-        self.put, self.empty = self._queue.put, self._queue.empty
+        self.empty = self._queue.empty
+        self._came = self._went = 0  # characters: each number is only changed by one thread
+
+    def put(self, text: str | None) -> None:
+        self._came += len(text or "")
+        self._queue.put(text)
 
     def full(self) -> bool:
-        return self._queue.qsize() >= AHEAD
+        return self._came - self._went >= AHEAD
 
     def get(self, timeout: float | None = None) -> str | None:
         end = None if timeout is None else time.monotonic() + timeout
         while True:  # in short steps: on Windows, Ctrl+C does not reach a program that waits for a lock
             left = 0.25 if end is None else min(max(end - time.monotonic(), 0.0), 0.25)
             try:
-                return self._queue.get(timeout=left)
+                text = self._queue.get(timeout=left)
+                self._went += len(text or "")
+                return text
             except queue.Empty:
                 if end is not None and time.monotonic() >= end:
                     raise

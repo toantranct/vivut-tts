@@ -13,6 +13,7 @@ from pathlib import Path
 
 from .phrasing import LIGHT_COMMA, add_pauses, light_commas
 from .textnorm_vi import VI_TOKEN_IDS, is_vietnamese_voice, normalize_vi, text_to_vi_ids
+from .textnorm_vi_rules import without_markdown
 
 # Vietnamese models are trained on single sentences of at most 28 syllables, which is about this
 # many tokens (data/vi/build_corpus.py), so longer text is spoken in parts.
@@ -36,8 +37,12 @@ _SENTENCE_END = re.compile(r"(?<=[a-zà-ỹđ]{2})[.!?…]+\s+")
 # What nobody writes: 60 letters or 160 other signs without a space. sea-g2p needs a second for 500
 # letters in a row, and gives up on numbers such as "1.1.1.1" when they go on for 220 signs.
 _ENDLESS = re.compile(r"[^\W\d_]{60}(?=[^\W\d_])|\S{159}[^\w\s](?=\S)|\S{160}(?=\S)")
+# A text without any of these has no Markdown, LaTeX or HTML. What has them is cleaned in blocks of about so many characters.
+_MARKUP, BLOCK = re.compile(r"[]*_`#|<>$\\~=[]|^[ \t]*[-+•‣◦–:]", re.M), 2000
+_PROGRAM = re.compile(r"[ \t]*(```|~~~)")  # begins and ends with such a line
 _log = logging.getLogger("vivut")
 _warned: set[str] = set()
+_vocabs: dict[Path, dict[str, int]] = {}  # of the models that have been loaded
 
 
 @dataclass(frozen=True)
@@ -58,12 +63,21 @@ def _read_vocab(path: Path, _mtime_ns: int) -> dict[str, int]:
 def load_vocab(path: str | Path) -> dict[str, int]:
     """The vocabulary, read again only when the file has changed."""
     path = Path(path)
-    return _read_vocab(path, path.stat().st_mtime_ns)
+    return _vocabs.get(path) or _read_vocab(path, path.stat().st_mtime_ns)
+
+
+def hold_vocab(path: str | Path) -> None:
+    """Read the vocabulary of a model that is being loaded. It stays as it is now, even if somebody removes the files
+    or puts another version in their place while the program runs."""
+    path = Path(path)
+    _vocabs[path] = _read_vocab(path, path.stat().st_mtime_ns)
 
 
 def _is_left_over(token: str) -> bool:
-    """A letter or digit of the text that nobody has turned into a sound, such as the "Đ" of "khu Đ"."""
-    return token not in VI_TOKEN_IDS and (token in "đ'" or token.isdigit() or len(unicodedata.normalize("NFD", token)) > 1)
+    """A letter or digit of the text that nobody has turned into a sound, such as the "Đ" of "khu Đ", or a mark on a
+    sound, as on the last one of "cotton"."""
+    return token not in VI_TOKEN_IDS and (token in "đ'" or token.isdigit() or len(unicodedata.normalize("NFD", token)) > 1
+                                          or unicodedata.category(token[0]) == "Mn")
 
 
 def _warn_unknown(tokens: Iterable[str]) -> None:
@@ -90,6 +104,30 @@ def text_to_phoneme_ids(text: str, vocab_path: str | Path, voice: str = "vf_") -
     if len(ids) <= 2:
         raise ValueError("No phonemes were produced for the input text: there is nothing in it to read.")
     return ids
+
+
+def without_markup(text: str) -> str:
+    """A text without its Markdown, LaTeX and HTML. Most texts have none and stay as they are."""
+    return "".join(map(without_markdown, _blocks(text))) if _MARKUP.search(text) else text
+
+
+def _blocks(text: str) -> Iterator[str]:
+    """A long text in parts that can be cleaned on their own, so that none takes more time than its length. They end
+    with an empty line, or else with any line, but never inside a program."""
+    program, block, length = "", list[str](), 0
+    for line in text.splitlines(keepends=True):
+        if mark := _PROGRAM.match(line):
+            program = "" if program == mark[1] else program or mark[1]
+        while len(line) > BLOCK:  # cut before a word: anything else could seem to begin a list
+            cut = max((m.end() for m in re.finditer(r"\s(?=\w)", line[:BLOCK])), default=BLOCK)
+            yield "".join([*block, line[:cut]])
+            block, length, line = [], 0, line[cut:]
+        block.append(line)
+        length += len(line)
+        if length > BLOCK and not program and (not line.strip() or length > 4 * BLOCK):
+            yield "".join(block)
+            block, length = [], 0
+    yield "".join(block)
 
 
 def _pieces(line: str) -> Iterator[str]:

@@ -1,134 +1,132 @@
-# Reading written Vietnamese aloud: a test set
+# Đọc văn bản tiếng Việt thành lời: bộ câu kiểm tra
 
-[Tiếng Việt](README.vi.md)
+[English](README.en.md)
 
-"Cọc 1,5tr, giao trước 8h30 T2 nha." Before a voice can say this, a program has to turn it into words: "cọc một triệu rưỡi, giao trước tám giờ ba mươi phút thứ hai nha". This directory tests how well a program
-does that. It holds 988 sentences in 27 categories with all the readings that are accepted, a judge, and a runner for any program.
+"Cọc 1,5tr, giao trước 8h30 T2 nha." Trước khi giọng nói đọc được câu này, một chương trình phải đổi nó thành chữ: "cọc một triệu rưỡi, giao trước tám giờ ba mươi phút thứ hai nha". Thư mục này đo xem một chương trình
+làm việc đó tốt đến đâu. Ở đây có 988 câu thuộc 27 nhóm, kèm mọi cách đọc được chấp nhận, một bộ chấm và một chương trình chạy thử cho bất kỳ bộ chuẩn hoá nào.
 
-## Results
+## Kết quả
 
-Hidden part, 351 sentences, the first and only run, 24 December 2026. A sentence counts only if every word of it is right. In brackets the 95% interval.
+Phần giữ kín, 351 câu, chạy lần đầu và duy nhất ngày 24/12/2026. Một câu chỉ được tính khi đúng từng chữ. Trong ngoặc là khoảng tin cậy 95%.
 
-| Program | Sentences right | |
+| Chương trình | Câu đúng | |
 |---|---:|---|
-| **ViVút** | **94.6%** | (91.7-96.5) |
-| sea-g2p | 68.7% | (63.6-73.3) |
-| ViFastTts | 43.0% | (37.9-48.2) |
-| vietnormalizer | 33.0% | (28.3-38.1) |
-| underthesea | 11.4% | (8.5-15.1) |
-| Nothing | 10.3% | (7.5-13.9) |
+| **ViVút** | **94,6%** | (91,7-96,5) |
+| sea-g2p | 68,7% | (63,6-73,3) |
+| ViFastTts | 43,0% | (37,9-48,2) |
+| vietnormalizer | 33,0% | (28,3-38,1) |
+| underthesea | 11,4% | (8,5-15,1) |
+| Để nguyên | 10,3% | (7,5-13,9) |
 
-On the same sentences ViVút reads more of them right: 25.9 points more than sea-g2p (21.1 to 30.8); 51.6 points more than ViFastTts (46.2 to 57.0); 61.5 points more than vietnormalizer (56.1 to 66.7); 83.2 points more than underthesea (79.2 to 86.9).
+ViVút đọc đúng nhiều hơn, trên cùng các câu: 25,9 điểm so với sea-g2p (21,1 đến 30,8); 51,6 điểm so với ViFastTts (46,2 đến 57,0); 61,5 điểm so với vietnormalizer (56,1 đến 66,7); 83,2 điểm so với underthesea (79,2 đến 86,9).
 
-By category, in percent. Each category has only 13 sentences, so a difference of less than about 30 points between two programs says little there.
+Theo từng nhóm, tính bằng phần trăm. Mỗi nhóm chỉ có 13 câu, nên hai chương trình hơn kém nhau dưới khoảng 30 điểm trong một nhóm thì chưa nói lên điều gì.
 
-| | ViVút | sea-g2p | ViFastTts | vietnormalizer | underthesea | Nothing |
+| | ViVút | sea-g2p | ViFastTts | vietnormalizer | underthesea | Để nguyên |
 |---|---:|---:|---:|---:|---:|---:|
-| number | 100 | 100 | 69 | 46 | 0 | 0 |
-| money | 92 | 77 | 31 | 31 | 0 | 0 |
-| date | 85 | 85 | 38 | 54 | 0 | 0 |
-| time | 92 | 85 | 62 | 46 | 0 | 0 |
-| range | 100 | 54 | 31 | 23 | 0 | 0 |
-| phone | 77 | 77 | 46 | 15 | 0 | 0 |
-| address | 85 | 62 | 15 | 23 | 0 | 0 |
-| code | 100 | 77 | 15 | 31 | 0 | 0 |
-| score | 100 | 54 | 46 | 31 | 0 | 0 |
-| percent | 100 | 62 | 54 | 31 | 0 | 0 |
-| unit | 92 | 92 | 23 | 15 | 0 | 0 |
-| math | 92 | 77 | 38 | 0 | 0 | 0 |
-| roman | 92 | 69 | 77 | 54 | 0 | 0 |
-| version | 100 | 85 | 38 | 46 | 0 | 0 |
-| web | 92 | 92 | 31 | 15 | 15 | 15 |
-| emoji | 100 | 46 | 69 | 62 | 54 | 54 |
-| office | 100 | 69 | 38 | 23 | 0 | 0 |
-| school | 92 | 46 | 23 | 15 | 8 | 8 |
-| medicine | 100 | 77 | 0 | 23 | 0 | 0 |
-| business | 92 | 62 | 31 | 38 | 0 | 0 |
-| chat | 92 | 0 | 0 | 0 | 0 | 0 |
-| english | 100 | 92 | 85 | 69 | 54 | 54 |
-| chemistry | 92 | 69 | 15 | 31 | 8 | 8 |
-| capitals | 100 | 77 | 77 | 31 | 46 | 46 |
-| markdown | 100 | 77 | 69 | 62 | 38 | 38 |
-| quotes | 100 | 92 | 77 | 77 | 54 | 54 |
-| typo | 85 | 0 | 62 | 0 | 31 | 0 |
+| số | 100 | 100 | 69 | 46 | 0 | 0 |
+| tiền | 92 | 77 | 31 | 31 | 0 | 0 |
+| ngày tháng | 85 | 85 | 38 | 54 | 0 | 0 |
+| giờ, thời lượng | 92 | 85 | 62 | 46 | 0 | 0 |
+| khoảng từ đến | 100 | 54 | 31 | 23 | 0 | 0 |
+| số điện thoại | 77 | 77 | 46 | 15 | 0 | 0 |
+| địa chỉ | 85 | 62 | 15 | 23 | 0 | 0 |
+| mã, biển số | 100 | 77 | 15 | 31 | 0 | 0 |
+| tỉ số | 100 | 54 | 46 | 31 | 0 | 0 |
+| phần trăm, phân số | 100 | 62 | 54 | 31 | 0 | 0 |
+| đơn vị đo | 92 | 92 | 23 | 15 | 0 | 0 |
+| toán | 92 | 77 | 38 | 0 | 0 | 0 |
+| số La Mã | 92 | 69 | 77 | 54 | 0 | 0 |
+| phiên bản, tên máy | 100 | 85 | 38 | 46 | 0 | 0 |
+| web, e-mail | 92 | 92 | 31 | 15 | 15 | 15 |
+| biểu tượng cảm xúc | 100 | 46 | 69 | 62 | 54 | 54 |
+| cơ quan | 100 | 69 | 38 | 23 | 0 | 0 |
+| trường học | 92 | 46 | 23 | 15 | 8 | 8 |
+| y tế | 100 | 77 | 0 | 23 | 0 | 0 |
+| kinh doanh | 92 | 62 | 31 | 38 | 0 | 0 |
+| tin nhắn | 92 | 0 | 0 | 0 | 0 | 0 |
+| tiếng Anh xen vào | 100 | 92 | 85 | 69 | 54 | 54 |
+| hoá học | 92 | 69 | 15 | 31 | 8 | 8 |
+| chữ hoa | 100 | 77 | 77 | 31 | 46 | 46 |
+| Markdown | 100 | 77 | 69 | 62 | 38 | 38 |
+| dấu câu | 100 | 92 | 77 | 77 | 54 | 54 |
+| lỗi gõ dấu | 85 | 0 | 62 | 0 | 31 | 0 |
 
-Conditions: every program with the settings that its own documentation shows first. Versions: ViVút 1.0.0, [sea-g2p](https://github.com/pnnbao97/sea-g2p) 0.13.0 (Apache-2.0), [ViFastTts](https://github.com/dvchd/ViFastTts) 0.3.5 (MIT, `normalize_text` of its frontend),
+Điều kiện: mỗi chương trình dùng đúng cách mà tài liệu của nó nêu đầu tiên. Phiên bản: ViVút 1.0.0, [sea-g2p](https://github.com/pnnbao97/sea-g2p) 0.13.0 (Apache-2.0), [ViFastTts](https://github.com/dvchd/ViFastTts) 0.3.5 (MIT, `normalize_text` of its frontend),
 [vietnormalizer](https://github.com/nghimestudio/vietnormalizer) 0.2.3 (MIT), [underthesea](https://github.com/undertheseanlp/underthesea) 9.5.0 (Apache-2.0, `text_normalize`).
 
-What to keep in mind:
+Cần lưu ý:
 
-- The people who make ViVút also made this test. ViVút was improved with the development part of it, the other programs never saw it. Both help ViVút, and the hidden part removes only a part of that advantage.
-- sea-g2p is the base that ViVút's own rules stand on. underthesea's `text_normalize` corrects spelling and was not made for reading aloud; it is here because it is often the first Vietnamese normalizer that people find.
-- "Nothing" is the text as it is: this many sentences are right without any work.
-- Two readings were added while the hidden part was checked, before the run: "two" as well as "tu" in "B2B", and "lun" as well as "luôn" where somebody had written "lun". Without them ViVút would have two sentences less and
-  sea-g2p one less.
-- What ViVút still reads wrongly there: "2k8" for people born in 2008, a place in a video ("3:50"), codes such as `*101#`, a phone number written like a large number, user names, "sắt(III)", and "nhiềuuu" with extra letters.
-- After the run the maintainer decided on two readings: "VND" is now "việt nam đồng", and licence plates are read without "chấm". The test set accepted both forms before, so no reading in it was added. The rules have the
-  SHA-256 `e20acf1cfd3d2f072aa555b051aa3bb7c11504d8965047fd7a722d78f9e30a61` since then; the numbers above are still those of the one run.
+- Người làm ViVút cũng là người làm bộ câu này. ViVút đã được sửa theo phần phát triển của bộ câu, các chương trình khác thì chưa từng thấy nó. Cả hai điều đều có lợi cho ViVút, và phần giữ kín chỉ bớt đi một phần lợi thế đó.
+- sea-g2p là nền mà các quy tắc của ViVút dựa vào. `text_normalize` của underthesea dùng để sửa chính tả, không phải để đọc thành lời; nó có mặt vì thường là bộ chuẩn hoá tiếng Việt đầu tiên mà mọi người tìm thấy.
+- "Để nguyên" là giữ nguyên văn bản: chừng ấy câu vốn đã đúng mà không cần làm gì.
+- Hai cách đọc được thêm vào khi soát phần giữ kín, trước lúc chạy: "two" bên cạnh "tu" trong "B2B", và "lun" bên cạnh "luôn" ở chỗ người viết gõ "lun". Không có chúng thì ViVút đúng ít hơn hai câu và sea-g2p ít hơn một câu.
+- Những gì ViVút còn đọc sai ở phần này: "2k8" chỉ người sinh năm 2008, vị trí trong video ("3:50"), mã như `*101#`, số điện thoại viết cách nhóm như một số lớn, tên người dùng, "sắt(III)", và "nhiềuuu" có thêm chữ.
+- Sau lần chạy đó, người phụ trách dự án chốt lại hai cách đọc: "VND" nay đọc là "việt nam đồng", biển số xe đọc không có "chấm". Bộ câu vốn đã chấp nhận cả hai cách nên không thêm cách đọc nào. Từ đó tệp quy tắc có
+  SHA-256 `e20acf1cfd3d2f072aa555b051aa3bb7c11504d8965047fd7a722d78f9e30a61`; các con số ở trên vẫn là của lần chạy duy nhất.
 
-Not measured: *vinorm* is a program for Linux only and free only for non-commercial use, and *NeMo text processing* needs pynini, which does not exist for Windows, where these measurements were made. *soe-vinorm* loads
-its weights as a Python pickle from the network, and such a file can run any code. If you can run one of them, the runner below takes its output.
+Chưa đo: *vinorm* chỉ chạy trên Linux và chỉ miễn phí cho mục đích phi thương mại; *NeMo text processing* cần pynini, thư viện này không có bản cho Windows, nơi thực hiện phép đo. *soe-vinorm* tải trọng số từ mạng dưới dạng
+pickle của Python, loại tệp có thể chạy mã bất kỳ. Nếu bạn chạy được một trong số đó, chương trình dưới đây nhận kết quả của nó.
 
-## Test your own program
+## Kiểm tra chương trình của bạn
 
-Python 3.10 or later, no packages.
+Cần Python 3.10 trở lên, không cần cài thêm gì.
 
 ```
 python benchmarks/text/run.py --system vivut                        # pip install vivut
-python benchmarks/text/run.py --system my_package.text:normalize    # any function that takes a string and returns one
-python benchmarks/text/run.py --command "node my_normalizer.js"     # any program: a JSON string per line in, one per line out
-python benchmarks/text/run.py --system vivut --part dev --errors    # the development part, with every wrong sentence
+python benchmarks/text/run.py --system my_package.text:normalize    # hàm bất kỳ nhận một chuỗi và trả về một chuỗi
+python benchmarks/text/run.py --command "node my_normalizer.js"     # chương trình bất kỳ: mỗi dòng vào và ra là một chuỗi JSON
+python benchmarks/text/run.py --system vivut --part dev --errors    # phần phát triển, in ra mọi câu sai
 python benchmarks/text/run.py --compare benchmarks/text/results/*.json
 ```
 
-Improve your program with the development part (`--part dev`). The hidden part (`--part test`) is hidden only as long as nobody looks at it while working on the rules: run it at the end, once, and publish that number.
+Hãy sửa chương trình theo phần phát triển (`--part dev`). Phần giữ kín (`--part test`) chỉ còn là kín khi không ai nhìn vào nó trong lúc viết quy tắc: chạy một lần ở cuối và công bố con số đó.
 
-## Files
+## Các tệp
 
-| File | Content |
+| Tệp | Nội dung |
 |---|---|
-| `dev.jsonl` | 637 sentences to work with |
-| `test.jsonl` | 351 sentences to measure with |
-| `judge.py` | decides whether an output is one of the accepted readings |
-| `run.py` | runs a program and counts |
-| `results/` | the results of the table above, with every output |
+| `dev.jsonl` | 637 câu để làm việc |
+| `test.jsonl` | 351 câu để đo |
+| `judge.py` | xét xem kết quả có phải là một cách đọc được chấp nhận không |
+| `run.py` | chạy một chương trình và đếm |
+| `results/` | kết quả của bảng trên, kèm mọi câu đã đọc |
 
-A line of the test set:
+Một dòng của bộ câu:
 
 ```json
 {"id": "dev-money-01", "category": "money", "text": "...", "spoken": "...", "accept": "..."}
 ```
 
-`spoken` is the most natural reading. `accept` holds all readings: `(một|mỗi|trên)` is any one of these, `{PDF}` means letters by any of their names, `[Shopee]` is a foreign word that may be respelled in any way.
+`spoken` là cách đọc tự nhiên nhất. `accept` chứa mọi cách đọc: `(một|mỗi|trên)` là một trong các chữ đó, `{PDF}` là đọc từng chữ cái theo tên bất kỳ của nó, `[Shopee]` là từ nước ngoài, phiên âm thế nào cũng được.
 
-## What counts as right
+## Thế nào là đúng
 
-- What a Vietnamese reader would say. If there are several ways, all of them count: "một triệu rưỡi" and "một phẩy năm triệu", "một tháng" and "mỗi tháng", northern and southern words.
-- These differences never count: capitals, punctuation, "hoà" or "hòa", "kỹ" or "kĩ", "nghìn" or "ngàn", "lẻ" or "linh", "ki-lô-gam" or "kilôgam", and how a foreign word is spelled for the reader.
-- An abbreviation has to be said the way people say it: "UBND" as "uỷ ban nhân dân". If people also spell it out, both count.
-- Typing mistakes that every reader corrects without noticing ("đựơc", "hòan thành") have to be corrected. Emoji, quotation marks and the signs of Markdown are not read.
+- Là cách một người Việt sẽ đọc. Có nhiều cách thì cách nào cũng được tính: "một triệu rưỡi" và "một phẩy năm triệu", "một tháng" và "mỗi tháng", cách nói miền Bắc và miền Nam.
+- Không bao giờ tính các khác biệt này: chữ hoa, dấu câu, "hoà" hay "hòa", "kỹ" hay "kĩ", "nghìn" hay "ngàn", "lẻ" hay "linh", "ki-lô-gam" hay "kilôgam", và cách phiên âm một từ nước ngoài.
+- Chữ viết tắt phải được đọc như người ta vẫn đọc: "UBND" là "uỷ ban nhân dân". Nếu người ta cũng hay đọc từng chữ cái thì cả hai đều đúng.
+- Lỗi gõ mà người đọc tự sửa trong đầu ("đựơc", "hòan thành") phải được sửa. Biểu tượng cảm xúc, dấu ngoặc kép và ký hiệu Markdown thì không đọc.
 
-## How the sentences were made
+## Các câu được làm ra thế nào
 
-The sentences are invented, no real person, number or address is in them. Language models wrote them, following a guide that asks for text as it appears in news, shops, chats, bank messages, schools, offices and answers of
-assistants. The readings were written with the sentences, before any program had read them.
+Các câu đều được nghĩ ra, không có người thật, số điện thoại thật hay địa chỉ thật. Mô hình ngôn ngữ viết các câu theo một bản hướng dẫn, trong đó yêu cầu viết như trên báo, trong tin bán hàng, tin nhắn, tin ngân hàng, thông báo
+của trường học, cơ quan và câu trả lời của trợ lý. Cách đọc được viết cùng lúc với câu, trước khi có chương trình nào đọc chúng.
 
-The development part was used to improve ViVút until nothing in it was wrong. Then the rules and the judge were frozen. After that, three other writers wrote the hidden part. They saw neither the rules nor the development part,
-but general notes of the project lay before them, which name about ten abbreviations with their meaning. 17 sentences came out too close to the development part and were replaced. The author of ViVút's rules checked the readings,
-still without running a program; then every program ran on the hidden part once.
+Phần phát triển được dùng để sửa ViVút cho tới khi không còn câu nào sai. Sau đó các quy tắc và bộ chấm được khoá lại. Rồi ba người viết khác mới viết phần giữ kín. Họ không thấy các quy tắc và cũng không thấy phần phát triển,
+nhưng trước mặt họ có ghi chú chung của dự án, trong đó nêu nghĩa của khoảng mười chữ viết tắt. 17 câu viết ra quá giống phần phát triển và đã được thay. Người viết quy tắc của ViVút soát lại các cách đọc, vẫn chưa chạy chương
+trình nào; sau cùng mỗi chương trình chạy trên phần giữ kín đúng một lần.
 
-The frozen rules are `src/vivut/text/textnorm_vi_rules.py` with the SHA-256 `9ee1d088f8b328fe99ef40dd1a53f0bc4fd7974681da5fcd8958a5ea3fb91dd8`. They are not improved with the hidden part, so its number stays honest until a new hidden part is written.
-Mistakes that we find in the readings later will be corrected in a new version of the test set, with the old numbers next to the new ones.
+Các quy tắc đã khoá là tệp `src/vivut/text/textnorm_vi_rules.py` có SHA-256 `9ee1d088f8b328fe99ef40dd1a53f0bc4fd7974681da5fcd8958a5ea3fb91dd8`. Chúng không được sửa theo phần giữ kín, nên con số của nó còn trung thực cho tới khi có phần giữ kín mới. Nếu sau này thấy cách đọc nào sai, chúng tôi sẽ sửa trong phiên bản mới của bộ câu và ghi số cũ cạnh số mới.
 
-This is version 1.0, 24 December 2026.
+Đây là phiên bản 1.0, ngày 24 tháng 12 năm 2026.
 
-## Limits
+## Giới hạn
 
-- No linguist has checked the readings yet. Corrections and further sentences are welcome: open an issue.
-- The categories are equally large. In real text, dates, amounts and abbreviations are far more frequent than chemistry, so the average says nothing about how many sentences of a newspaper are read well.
-- The sentences are harder than usual text: each one has something to normalize.
-- Only words are judged, not pauses, stress or the pronunciation of foreign words.
+- Chưa có nhà ngôn ngữ học nào soát các cách đọc. Mọi góp ý và câu mới đều được hoan nghênh: hãy mở một issue.
+- Các nhóm có số câu bằng nhau. Trong văn bản thật, ngày tháng, số tiền và chữ viết tắt gặp nhiều hơn hoá học rất nhiều, nên con số trung bình không cho biết bao nhiêu câu trên một tờ báo được đọc đúng.
+- Các câu khó hơn văn bản thường: câu nào cũng có thứ cần chuẩn hoá.
+- Chỉ xét chữ, không xét chỗ nghỉ, chỗ nhấn hay cách phát âm từ nước ngoài.
 
-## Licence
+## Giấy phép
 
-The sentences and readings (`dev.jsonl`, `test.jsonl`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), "The ViVút contributors". The programs: Apache-2.0, like the rest of this repository.
+Các câu và cách đọc (`dev.jsonl`, `test.jsonl`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.vi), "The ViVút contributors". Các chương trình: Apache-2.0, như phần còn lại của kho mã này.

@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from typing import TYPE_CHECKING, Any
 
 from .audio import Audio, to_pcm
@@ -38,7 +38,7 @@ def _program(rate: int) -> list[str] | None:
 
 def can_stream() -> bool:
     """Whether sound can be heard while the rest of it is still being made."""
-    return _sounddevice() is not None or _program(24000) is not None
+    return sys.platform == "win32" or _sounddevice() is not None or _program(24000) is not None
 
 
 @contextmanager
@@ -49,26 +49,56 @@ def _speaker(rate: int) -> Iterator[Any]:
             stream = sounddevice.OutputStream(samplerate=rate, channels=1, dtype="float32")
         except sounddevice.PortAudioError as e:
             raise RuntimeError(f"There is no working sound output on this computer: {e}") from e
+        def write(chunk: np.ndarray) -> None:
+            for i in range(0, len(chunk), rate // 10):  # in short steps, so that Ctrl+C gets through
+                stream.write(chunk[i : i + rate // 10].reshape(-1, 1))
+
         with stream:  # at its end it waits until everything has been heard
-            yield lambda chunk: stream.write(chunk.reshape(-1, 1))
+            try:
+                yield write
+            except BaseException:
+                stream.abort()  # but not if somebody has enough
+                raise
+    elif sys.platform == "win32":
+        from .waveout import WaveOut
+
+        with WaveOut(rate) as output:
+            yield lambda chunk: output.write(to_pcm(chunk))
     elif command := _program(rate):
-        with subprocess.Popen(command, stdin=subprocess.PIPE) as program:
-            pipe = program.stdin
-            assert pipe
-            yield lambda chunk: pipe.write(to_pcm(chunk)) and pipe.flush()
+        yield from _through(command)
     else:
         chunks: list[np.ndarray] = []
         yield chunks.append
         _play_file(Audio.join(chunks, rate))
 
 
-def _play_file(audio: Audio) -> None:
-    """The way of the operating system, which wants to have everything at once."""
-    if sys.platform == "win32":
-        import winsound
+def _through(command: list[str]) -> Iterator[Any]:
+    """The same with a program, which may fail: without a sound card, for example."""
+    failed = RuntimeError(f"{command[0]} cannot play sound on this computer. Install another player with "
+                          'pip install "vivut[play]", or write a file instead.')
+    with subprocess.Popen(command, stdin=subprocess.PIPE) as program:
+        pipe = program.stdin
+        assert pipe
 
-        winsound.PlaySound(audio.to_bytes("wav"), winsound.SND_MEMORY)
-    elif shutil.which("afplay"):  # macOS
+        def write(chunk: np.ndarray) -> None:
+            try:
+                pipe.write(to_pcm(chunk))
+                pipe.flush()
+            except OSError as e:  # it has ended
+                with suppress(OSError):
+                    pipe.close()
+                raise failed from e
+
+        yield write
+        with suppress(OSError):
+            pipe.close()
+    if program.returncode:
+        raise failed
+
+
+def _play_file(audio: Audio) -> None:
+    """The way of macOS, which wants to have everything at once."""
+    if shutil.which("afplay"):
         import tempfile
         from pathlib import Path
 

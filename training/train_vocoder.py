@@ -1,5 +1,5 @@
 # From Chotu-TTS v0.3, Copyright 2026 KingNish, Apache License 2.0; changed for ViVút.
-"""ViVut-TTS v0.3 end-to-end training (stage 3).
+"""Chotu-TTS v0.3 end-to-end training (stage 3).
 
 3-stage recipe:
   1: duration path   (training/train.py --stage 1)
@@ -170,7 +170,7 @@ def _e2e_features(predictor, batch, pred_cfg, amp_ctx=None):
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Train ViVut-TTS v0.3 end-to-end (stage 3)")
+    ap = argparse.ArgumentParser(description="Train Chotu-TTS v0.3 end-to-end (stage 3)")
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--stage", type=int, choices=[3], default=3)

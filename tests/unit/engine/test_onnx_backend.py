@@ -226,3 +226,18 @@ def test_ctrl_c_while_onnx_runtime_is_loading(monkeypatch):
     monkeypatch.setattr(builtins, "__import__", interrupted)
     with pytest.raises(KeyboardInterrupt):
         onnx._require_ort()
+
+
+def test_only_the_warning_about_graphics_cards_is_left_out():
+    import subprocess
+    import sys
+
+    code = r"""
+import os, sys
+from vivut.engine.onnx import without_chatter
+with without_chatter():
+    os.write(2, b"before\\n\\x1b[0;93m2026-12-24 05:06:27 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping\\x1b[m\\nmine\\n")
+os.write(2, b"after\\n")
+""".replace("\\\\", "\\")
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, timeout=60)
+    assert done.stderr.split() == [b"before", b"mine", b"after"], done.stderr

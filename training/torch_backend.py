@@ -25,7 +25,7 @@ from training.models.vocoder import add_colour
 
 
 class TorchBackend(ChunkedBackend):
-    """PyTorch backend for ViVut-TTS v0.3 (predictor + DSP neural vocoder).
+    """PyTorch backend for Chotu-TTS v0.3 (predictor + DSP neural vocoder).
 
     ``vocab_path`` is only needed for a model with another vocabulary than the released English one.
     ``style`` is for Vietnamese voices, see style.py.

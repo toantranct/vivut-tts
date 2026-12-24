@@ -53,8 +53,11 @@ class ViVut:
         self._voice = find_voice(self._voices, voice) if voice else self._voices[0]
         text = _load_text()
         from .engine.onnx import OnnxBackend
+        from .text.split import hold_vocab
 
-        self._engine = OnnxBackend(files.get_onnx_model_path("fp32", folder), files.get_vocab_path(folder), num_threads=threads)
+        vocab = files.get_vocab_path(folder)
+        hold_vocab(vocab)
+        self._engine = OnnxBackend(files.get_onnx_model_path("fp32", folder), vocab, num_threads=threads)
         self._files: dict[Path, VoiceFiles] = {}
         text.join()
         self._engine.warm_up()
@@ -89,9 +92,7 @@ class ViVut:
         phrasing: float | None = None, breaths: bool = False, mood: str | None = None, strength: float = 1.0,
     ) -> Audio:
         """The whole text as one sound."""
-        how = self._how(voice, speed, pitch, phrasing, breaths, mood, strength)
-        if not isinstance(text, str):
-            pieces.check(text)
+        how, text = self._how(voice, speed, pitch, phrasing, breaths, mood, strength), _source(text)
         from .engine.base import EXACT_WHOLE, wants_style
         from .engine.words import find_words
         from .text.split import read_pieces
@@ -117,10 +118,9 @@ class ViVut:
         follows can change its sound; when the text is late, the voice makes a pause where a person would. If the
         source fails, what has come is spoken before its error is raised.
         """
-        how = self._how(voice, speed, pitch, phrasing, breaths, mood, strength)
+        how, text = self._how(voice, speed, pitch, phrasing, breaths, mood, strength), _source(text)
         if isinstance(text, str):
             return self._engine.stream(text, **how)
-        pieces.check(text)
         return self._follow(self._live(how), lambda: pieces.Reader(text))
 
     def astream(
@@ -129,9 +129,7 @@ class ViVut:
         mood: str | None = None, strength: float = 1.0,
     ) -> AsyncGenerator[np.ndarray, None]:
         """``stream`` for asyncio: ``async for chunk in tts.astream(...)``. The text may be asynchronous, too."""
-        how = self._how(voice, speed, pitch, phrasing, breaths, mood, strength)
-        if not isinstance(text, str):
-            pieces.check(text, with_async=True)
+        how, text = self._how(voice, speed, pitch, phrasing, breaths, mood, strength), _source(text, with_async=True)
         return self._astream(text, how)
 
     def live(
@@ -214,6 +212,18 @@ class ViVut:
                 await asyncio.wait({reader.task}, timeout=1)
 
 
+def _source(text: Any, with_async: bool = False) -> Any:
+    """A string as it is to be read, or what brings the text piece by piece."""
+    if isinstance(text, str):
+        from .engine.style import cleaned
+
+        return cleaned(text)
+    if (answer := pieces.answer_of(text)) is not None:
+        return [answer]
+    pieces.check(text, with_async)
+    return text
+
+
 def _join(chunks: Iterable[np.ndarray]) -> np.ndarray:
     import numpy as np
 
@@ -226,7 +236,7 @@ def _load_text() -> threading.Thread:
         try:
             from .text.textnorm_vi import phonemize_vi
 
-            phonemize_vi("Chào bạn, giá là 25.000 đồng, hẹn 7h30 ngày 25/12 ở TP. HCM nhé!")
+            phonemize_vi("Chào bạn, video trên YouTube giá 25.000 đồng, hẹn 7h30 ngày 25/12 ở TP. HCM nhé!")
             from .engine import live  # noqa: F401
             from .text.phrasing import load_model
 

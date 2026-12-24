@@ -132,8 +132,13 @@ Errors follow the format of each service, so the OpenAI and Google libraries can
 
 | Code | Cause |
 |---|---|
-| 400 | Invalid request: missing parameter, unknown voice, text too long. The message names the parameter |
+| 400 | Invalid request: missing parameter, unknown voice, text too long, or more than 64 MB of audio without streaming. The message names the cause |
 | 401 | Missing or wrong API key. The Google-compatible API returns 403 for a missing key and 400 for a wrong one |
-| 403 | The request comes from a website that is not allowed by `--cors` |
+| 403 | The request comes from a website that is not allowed by `--cors`, or uses a host name that is not declared with `--allow-host` |
 | 404 | There is no such endpoint or model |
+| 405 | Wrong HTTP method |
+| 408 | The server did not receive the whole request within 10 seconds |
+| 413 | The request is larger than 1 MB. The Google-compatible API returns 400 |
 | 429 | The server is overloaded. The `Retry-After` header gives the number of seconds to wait |
+| 500 | Error of the server |
+| 503 | The server is shutting down or has too many connections |

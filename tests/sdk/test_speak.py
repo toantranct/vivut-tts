@@ -4,6 +4,8 @@ from __future__ import annotations
 import copy
 import inspect
 import pickle
+import random
+import shutil
 import wave
 
 import numpy as np
@@ -11,6 +13,8 @@ import pytest
 
 import vivut
 from vivut import Audio, ViVut, Voice, Word, normalize
+from vivut.text import split
+from vivut.text.textnorm_vi_rules import without_markdown
 
 
 def test_public_names():
@@ -95,6 +99,43 @@ def test_a_stream_is_the_same_sound(tts):
 def test_markdown_of_a_language_model_is_not_read(tts):
     marked, bare = "## Món ngon\n- **Phở** rất [ngon](https://a.vn)\n- Bún", "Món ngon\n\nPhở rất ngon\n\nBún"
     assert len(tts.speak([marked]).samples) == len(tts.speak(bare).samples)
+
+
+@pytest.mark.parametrize(("text", "said", "words"), [
+    ("<b>Xin chào</b> bạn", "xin chào bạn.", "Xin chào bạn"), ("**Lưu ý:** uống _nước_", "lưu ý, uống nước.", "Lưu ý: uống nước"),
+    ("[Cười] Thôi", "thôi.", "Thôi"), ("Chờ [nghỉ 1s] nhé", "chờ nhé.", "Chờ nhé"), ("Giá < 5 triệu", "giá nhỏ hơn năm triệu.", "Giá < 5 triệu"),
+    ("- Phở\n- Bún <br> chả", "phở.\nbún chả.", "Phở Bún chả"), ("Xem [ở đây](https://a.vn) nhé", "xem ở đây nhé.", "Xem ở đây nhé"),
+])
+def test_a_string_is_read_as_normalize_shows_it(tts, text, said, words):
+    assert normalize(text) == said
+    for sound in (tts.speak(text), tts.speak([text])):  # and so is the answer of a language model
+        assert " ".join(w.text for w in sound.words) == words
+
+
+def test_long_texts_are_cleaned_in_blocks(monkeypatch):
+    """With the same result, and a program is never cut in two."""
+    def lines(text):
+        return [" ".join(line.split()) for line in text.splitlines() if line.strip()]
+
+    rng = random.Random(3)
+    bits = ["Chào", " bạn", ". ", "\n", "\n\n", "- ", "**", "`", "\n```\n", "\n~~~py\n", "|", "<b>", "</b>", "<", "[x](http://a.vn)", "5", " * 3", "---\n", "# "]
+    monkeypatch.setattr(split, "BLOCK", 60)
+    for _ in range(3000):
+        text = "\n".join("".join(rng.choices(bits, k=rng.choice([2, 6, 40])))[:55] for _ in range(rng.choice([2, 10])))
+        assert lines(split.without_markup(text)) == lines(without_markdown(text)), text
+
+
+def test_the_files_may_go_while_the_program_runs(tmp_path):
+    """Somebody installs another version: what has been loaded goes on as it was."""
+    from vivut.engine.files import MODEL
+
+    folder = tmp_path / "model"
+    shutil.copytree(MODEL, folder)
+    tts = ViVut(model=folder)
+    (folder / "vocab.json").write_text("{}", encoding="utf-8")
+    shutil.rmtree(folder)
+    sound = tts.speak("Câu này chưa ai nghe. [cười] Vâng ạ!")
+    assert [w.text for w in sound.words] == "Câu này chưa ai nghe. Vâng ạ!".split() and sound.duration > 2
 
 
 def test_normalize():

@@ -1,0 +1,3 @@
+#!/bin/sh
+# While the plugin is on, Claude Code finds this folder on the PATH of its shell: there `vivut` is a command.
+exec node "$(dirname "$0")/vivut.js" "$@"

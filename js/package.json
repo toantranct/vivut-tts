@@ -46,6 +46,12 @@
   "files": [
     "src",
     "bin",
+    "node",
+    "skills",
+    "assets",
+    ".claude-plugin",
+    "plugin.json",
+    "mcp.json",
     "index.d.ts",
     "NOTICE"
   ],

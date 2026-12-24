@@ -5,8 +5,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import { pauseIn, play, Program } from '../bin/loudspeaker.js';
-import { headOf, save } from '../bin/wavfile.js';
+import { pauseIn, play, Program } from '../node/loudspeaker.js';
+import { headOf, save } from '../node/wavfile.js';
 import { ViVut } from '../src/index.js';
 import { alive, command, loudspeaker, newFolder, run, sleep } from './programs.js';
 

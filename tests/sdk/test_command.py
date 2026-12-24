@@ -125,10 +125,29 @@ def test_output_into_a_file_has_a_length(tmp_path):
     assert 0.3 < seconds((tmp_path / "a.wav").read_bytes()) < 2
 
 
-def test_letters_that_windows_powershell_has_lost(monkeypatch, run):
-    monkeypatch.setattr(cli.os, "name", "nt")
-    monkeypatch.setattr(sys, "stdin", type("In", (), {"buffer": io.BytesIO(b"Ch?o b?n")})())
-    assert "$OutputEncoding" in run("-")[2]
+@pytest.mark.parametrize(("text", "lost"), [
+    (b"Ch?o b?n", True), (b"Gi? 5kg ? ?? N?ng", True), (b"N?ng qu?", True), ("Thật không? Ừ. Có ? hay không".encode(), False), (b"OK? Yes. Xong? 5kg.", False),
+])
+def test_letters_that_windows_powershell_has_lost(monkeypatch, capsys, text, lost):
+    monkeypatch.setattr(sys, "stdin", type("In", (), {"buffer": io.BytesIO(text)})())
+    assert "".join(cli._standard_input(windows=True)) == text.decode()
+    assert ("$OutputEncoding" in capsys.readouterr().err) is lost
+
+
+def test_a_player_that_fails_is_no_success(monkeypatch, capsys):
+    def failing(chunks, rate):
+        raise RuntimeError("aplay cannot play sound on this computer.")
+
+    monkeypatch.setattr(player, "play", failing)
+    assert cli.main(["Chào"]) == 1 and capsys.readouterr().err == "vivut: aplay cannot play sound on this computer.\n"
+
+
+def test_pyinstaller_finds_its_hook():
+    from pathlib import Path
+
+    from vivut._pyinstaller import hook_dirs
+
+    assert all((Path(folder) / "hook-vivut.py").is_file() for folder in hook_dirs())
 
 
 def test_ctrl_c_while_it_waits_for_more_text(tmp_path):

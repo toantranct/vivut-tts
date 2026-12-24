@@ -134,7 +134,7 @@ export function serve({ input = process.stdin, output = process.stdout } = {}) {
     if (leaving) return;
     leaving = true;
     for (const request of open.values()) request.abort();
-    await Promise.race([tools.end(), new Promise((resolve) => setTimeout(resolve, 200))]);
+    await Promise.race([tools.end(), new Promise((resolve) => setTimeout(resolve, 1000))]);
     process.exit(0);
   }
   input.on('end', leave).on('close', leave).on('error', leave);

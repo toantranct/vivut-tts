@@ -1,5 +1,5 @@
 # From Chotu-TTS v0.3, Copyright 2026 KingNish, Apache License 2.0; changed for ViVút.
-"""Manifest-backed dataset for ViVut-TTS v0.3 predictor training.
+"""Manifest-backed dataset for Chotu-TTS v0.3 predictor training.
 
 Manifest format (JSONL, one row per sample):
     {"id": "...", "text": "...", "audio_path": "...", "feat_path": "...npz", "spk_id": 0}

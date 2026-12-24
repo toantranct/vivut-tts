@@ -1,5 +1,5 @@
 # From Chotu-TTS v0.3, Copyright 2026 KingNish, Apache License 2.0; changed for ViVút.
-"""ViVut-TTS v0.3 predictor training entrypoint.
+"""Chotu-TTS v0.3 predictor training entrypoint.
 
 Usage:
     python training/train.py --manifest out/manifest.jsonl --out-dir runs/v03_s1 --steps 1000
@@ -236,7 +236,7 @@ def _save_ckpt(path: Path, model, opt, step: int, cfg: TrainConfig) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Train ViVut-TTS v0.3 predictor")
+    ap = argparse.ArgumentParser(description="Train Chotu-TTS v0.3 predictor")
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--steps", type=int, default=1000)

@@ -1,5 +1,5 @@
 # From Chotu-TTS v0.3, Copyright 2026 KingNish, Apache License 2.0; changed for ViVút.
-"""Minimal ViVut-TTS v0.3 predictor (native 80 Hz, 2 attention sinks).
+"""Minimal Chotu-TTS v0.3 predictor (native 80 Hz, 2 attention sinks).
 
 This is a trimmed port of the v0.3.4 predictor architecture: the checkpoint uses
 ``dur_head``, ``dec_spk_proj``/``dec_film`` and a two-sink XSA-SWA block.  The

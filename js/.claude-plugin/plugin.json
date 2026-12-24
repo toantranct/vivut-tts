@@ -1,0 +1,26 @@
+{
+  "name": "vivut",
+  "displayName": "ViVút",
+  "version": "1.0.0",
+  "description": "Vietnamese text to speech on your own computer: Claude reads Vietnamese aloud, writes sound files, and builds it into programs. No key, no network.",
+  "author": {
+    "name": "The ViVút contributors",
+    "url": "https://vivut.org"
+  },
+  "homepage": "https://vivut.org",
+  "repository": "https://github.com/toantranct/vivut-tts",
+  "license": "Apache-2.0",
+  "keywords": ["vietnamese", "text-to-speech", "tts", "voice", "tieng-viet"],
+  "icon": "./assets/icon.png",
+  "documentationUrl": "https://vivut.org/en/docs/ai/",
+  "supportUrl": "https://github.com/toantranct/vivut-tts/issues",
+  "network": {
+    "hosts": []
+  },
+  "mcpServers": {
+    "vivut": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/bin/vivut.js", "mcp"]
+    }
+  }
+}

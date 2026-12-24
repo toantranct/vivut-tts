@@ -56,7 +56,7 @@ Trang HTML dưới đây không cần công cụ build:
 
 {{example:page.html}}
 
-Trình duyệt chỉ phát âm thanh sau khi người dùng bấm chuột, chạm hoặc gõ phím. Vì vậy, gọi `play` trong hàm xử lý sự kiện của một nút.
+Trình duyệt chỉ phát âm thanh sau khi người dùng bấm chuột, chạm hoặc gõ phím. Vì vậy, gọi `play` trong hàm xử lý sự kiện của một nút. Trong ví dụ, model được tải ngay khi mở trang. Nếu người dùng bấm trước khi tải xong, âm thanh phát sau khi tải xong.
 
 Với Vite, webpack hoặc Next.js, cài gói từ npm:
 
@@ -70,7 +70,7 @@ Các công cụ này tự đóng gói tệp dữ liệu của ViVút. Với esbu
 
 ### Tuỳ chọn khi tải model {#load}
 
-Lần đầu mở trang, trình duyệt tải model ({{web_mb}} MB). `ViVut.load` nhận giọng mặc định, vị trí các tệp dữ liệu và hàm theo dõi tiến độ tải:
+Lần đầu mở trang, trình duyệt tải ViVút ({{web_mb}} MB). `ViVut.load` nhận giọng mặc định, vị trí các tệp dữ liệu và hàm theo dõi tiến độ tải:
 
 {{example:load.js}}
 

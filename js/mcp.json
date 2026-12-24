@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "vivut": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["bin/vivut.js", "mcp"],
+      "cwd": "./"
+    }
+  }
+}

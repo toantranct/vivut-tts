@@ -165,6 +165,8 @@ def subtitles(words: Iterable[Word], format: str = "srt") -> str:
 
     def lines(cue: list[Word]) -> str:
         text = " ".join(w.text for w in cue)
+        if format == "vtt":  # "<" begins a tag there
+            text = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         if len(text) <= 42:
             return text
         middle = min((i for i, c in enumerate(text) if c == " "), key=lambda i: abs(2 * i - len(text)), default=len(text))

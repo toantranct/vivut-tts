@@ -79,6 +79,7 @@ WORDS = [Word("Xin", 0.1, 0.3), Word("chào!", 0.3, 0.61), Word("Khi", 3661.0, 3
 
 def test_subtitles():
     assert subtitles(WORDS) == "1\n00:00:00,100 --> 00:00:00,610\nXin chào!\n\n2\n01:01:01,000 --> 01:01:01,500\nKhi trời\n"
+    assert subtitles([Word("5<6", 0, 1), Word("&", 1, 2)], "vtt").endswith("5&lt;6 &amp;\n") and subtitles([Word("5<6", 0, 1)]).endswith("5<6\n")
     assert subtitles(WORDS[:2], "vtt") == "WEBVTT\n\n1\n00:00:00.100 --> 00:00:00.610\nXin chào!\n" and subtitles([]) == ""
     long = [Word(w, i / 4, i / 4 + 0.2) for i, w in enumerate(("những người dân trong làng đã thức dậy, " * 6).split())]
     cues = subtitles(long).strip().split("\n\n")
