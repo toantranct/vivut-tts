@@ -74,18 +74,19 @@ Measured on 24 December 2026. Speed and first audio: one CPU thread of a GitHub 
 
 | System | Speed relative to real time | First audio | Model | Quiet | Noise |
 |---|---|---|---|---|---|
-| **ViVút 1.0** | ×196 | 5.1 ms | 3.8 MB | 1.7% | 7.6% |
-| sanoTTS vi-nano | ×224 | 1.9 ms | 0.2 MB | 4.8% | 32.8% |
-| tiny-voca-vi 0.2.1 | ×70 | 59 ms | 14 MB | 1.7% | 10.7% |
-| Piper vais1000 medium | ×13 | 270 ms | 63 MB | 3.9% | 22.1% |
-| VieNeu-TTS v3 Turbo int8 | ×2.7 | 222 ms | 211 MB | 2.5% | 12.4% |
+| **ViVút 1.0** | ×204 | 5.0 ms | 3.8 MB | 1.7% | 7.6% |
+| sanoTTS vi-nano | ×228 | 1.9 ms | 0.2 MB | 4.8% | 32.8% |
+| tiny-voca-vi 0.2.1 | ×71 | 58 ms | 14 MB | 1.7% | 10.7% |
+| Piper vais1000 medium | ×13 | 256 ms | 63 MB | 3.9% | 22.1% |
+| VieNeu-TTS v3 Turbo int8 | ×2.8 | 219 ms | 211 MB | 2.5% | 12.4% |
+| ZeroTTS 0.1.5 | ×1.0 | 167 ms | 900 MB | 2.9% | 11.3% |
 
-- First audio: ViVút, sanoTTS vi-nano and VieNeu-TTS were timed while they stream, so it is the first piece. tiny-voca-vi and Piper cannot stream inside a sentence, so it is the time for the whole sentence.
+- First audio: ViVút, sanoTTS vi-nano, VieNeu-TTS and ZeroTTS were timed while they stream, so it is the first piece. tiny-voca-vi and Piper cannot stream inside a sentence, so it is the time for the whole sentence.
 - In an earlier run of the same day on the Windows, macOS and ARM machines of GitHub, ViVút was first or second of the table in speed, depending on the machine.
 - The JavaScript package in a browser: ×195 with Chrome 159 and ×199 with Firefox 162 on GitHub's Linux machine, ×219 with Chrome on a vivo X200 Pro mini phone (the button on vivut.org that measures the speed, fastest of six runs).
-- Compared sentence by sentence, the difference in clarity to tiny-voca-vi 0.2.1 and VieNeu-TTS v3 Turbo int8 is within the margin of error of at least one of the two recognition models (Whisper large-v3 and PhoWhisper).
+- Compared sentence by sentence, the difference in clarity to tiny-voca-vi 0.2.1, VieNeu-TTS v3 Turbo int8 and ZeroTTS is within the margin of error of at least one of the two recognition models (Whisper large-v3 and PhoWhisper).
 - Both recognition models also helped to sort the training data of ViVút, so the results may favour ViVút.
-- The table does not tell whether a voice sounds natural. In the first listening test, a member of the project compared ViVút with VieNeu-TTS v3 Turbo, the model that created its training data: VieNeu-TTS was chosen 4 times, 2 pairs were equal, and ViVút was chosen 0 times.
+- The table does not tell whether a voice sounds natural. In the first listening test, a member of the project compared ViVút with VieNeu-TTS v3 Turbo, the model that created its training data: VieNeu-TTS was chosen 4 times, 2 pairs were equal, and ViVút was chosen 0 times. In two blind tests, the same listener chose ZeroTTS over ViVút in all 6 pairs.
 
 **Text normalization:** ViVút reads every word correctly in 332 of 351 test sentences (94.6%, 95% confidence interval 91.7 to 96.5), sea-g2p reaches 68.7%. Each library ran only once on this set. The project wrote the set itself and improved the rules of ViVút with 637 sentences of the same kind, so the results favour ViVút. No linguist has checked the answers yet. See [benchmarks/text](benchmarks/text/README.md).
 

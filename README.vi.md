@@ -74,18 +74,19 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 
 | Hệ thống | Tốc độ so với thời gian thực | Độ trễ | Model | Yên tĩnh | Có tiếng ồn |
 |---|---|---|---|---|---|
-| **ViVút 1.0** | ×196 | 5,1 ms | 3,8 MB | 1,7% | 7,6% |
-| sanoTTS vi-nano | ×224 | 1,9 ms | 0,2 MB | 4,8% | 32,8% |
-| tiny-voca-vi 0.2.1 | ×70 | 59 ms | 14 MB | 1,7% | 10,7% |
-| Piper vais1000 medium | ×13 | 270 ms | 63 MB | 3,9% | 22,1% |
-| VieNeu-TTS v3 Turbo int8 | ×2,7 | 222 ms | 211 MB | 2,5% | 12,4% |
+| **ViVút 1.0** | ×204 | 5,0 ms | 3,8 MB | 1,7% | 7,6% |
+| sanoTTS vi-nano | ×228 | 1,9 ms | 0,2 MB | 4,8% | 32,8% |
+| tiny-voca-vi 0.2.1 | ×71 | 58 ms | 14 MB | 1,7% | 10,7% |
+| Piper vais1000 medium | ×13 | 256 ms | 63 MB | 3,9% | 22,1% |
+| VieNeu-TTS v3 Turbo int8 | ×2,8 | 219 ms | 211 MB | 2,5% | 12,4% |
+| ZeroTTS 0.1.5 | ×1,0 | 167 ms | 900 MB | 2,9% | 11,3% |
 
-- Độ trễ: ViVút, sanoTTS vi-nano và VieNeu-TTS được đo khi phát trực tiếp, tức là đến đoạn âm thanh đầu tiên. tiny-voca-vi và Piper không phát được từng phần trong một câu, nên là thời gian tạo cả câu.
+- Độ trễ: ViVút, sanoTTS vi-nano, VieNeu-TTS và ZeroTTS được đo khi phát trực tiếp, tức là đến đoạn âm thanh đầu tiên. tiny-voca-vi và Piper không phát được từng phần trong một câu, nên là thời gian tạo cả câu.
 - Trong một lượt đo sớm hơn cùng ngày trên các máy Windows, macOS và ARM của GitHub, ViVút đứng thứ nhất hoặc thứ hai trong bảng về tốc độ, tuỳ máy.
 - Gói JavaScript trong trình duyệt: ×195 với Chrome 159 và ×199 với Firefox 162 trên máy Linux của GitHub, ×219 với Chrome trên điện thoại vivo X200 Pro mini (nút đo tốc độ trên vivut.org, lần nhanh nhất trong 6 lần).
-- Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1 và VieNeu-TTS v3 Turbo int8 nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
+- Khi so từng câu, chênh lệch về độ rõ với tiny-voca-vi 0.2.1, VieNeu-TTS v3 Turbo int8 và ZeroTTS nằm trong phạm vi sai số ở ít nhất một trong hai model nhận dạng (Whisper large-v3 và PhoWhisper).
 - Hai model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.
-- Bảng này không cho biết giọng đọc có tự nhiên hay không. Trong bài nghe thử đầu tiên, một thành viên của dự án so ViVút với VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện: VieNeu-TTS được chọn 4 lần, ngang nhau 2 lần, ViVút được chọn 0 lần.
+- Bảng này không cho biết giọng đọc có tự nhiên hay không. Trong bài nghe thử đầu tiên, một thành viên của dự án so ViVút với VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện: VieNeu-TTS được chọn 4 lần, ngang nhau 2 lần, ViVút được chọn 0 lần. Trong hai bài nghe giấu tên, người nghe này chọn ZeroTTS thay vì ViVút ở cả 6 cặp.
 
 **Chuẩn hoá văn bản:** ViVút đọc đúng mọi từ của 332/351 câu kiểm tra (94,6%, khoảng tin cậy 95% từ 91,7 đến 96,5), sea-g2p đạt 68,7%. Mỗi thư viện chỉ chạy một lần trên bộ câu này. Bộ câu do dự án tự soạn, quy tắc của ViVút đã được sửa theo 637 câu cùng loại, nên kết quả có lợi cho ViVút. Đáp án chưa được nhà ngôn ngữ học kiểm tra. Xem [benchmarks/text](benchmarks/text/README.vi.md).
 

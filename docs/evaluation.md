@@ -44,17 +44,18 @@ One machine for all systems: GitHub's `ubuntu-latest` (AMD EPYC 9V74), one proce
 
 | One thread | Times real time | Work per second of speech | First sound | Memory | Model files | Runs on |
 |---|---|---|---|---|---|---|
-| sanoTTS vi-nano | 224 | 0.004 s | 1.9 ms | 150 MB | 0.2 MB | NumPy |
-| **ViVut-1.0**, Python | 196 | 0.005 s | 5.1 ms | 159 MB | 3.8 MB | ONNX Runtime |
-| **ViVut-1.0-Nano**, JavaScript in Node | 188 | 0.005 s | 2.5 ms | 109 MB | 1.1 MB | JavaScript + WebAssembly |
-| tiny-voca-vi 0.2.1 | 70 | 0.014 s | 59 ms \* | 204 MB | 14.3 MB | ONNX Runtime |
-| tiny-voca-vi 0.2.4 | 70 | 0.014 s | 63 ms \* | 189 MB | 14.3 MB | ONNX Runtime |
-| ViFastTts 0.3.5 | 30 | 0.033 s | 133 ms \* | 289 MB | 86 MB | ONNX Runtime |
-| sanoTTS vi | 25 | 0.041 s | 16 ms | 169 MB | 3.1 MB | NumPy |
-| Piper vais1000 medium | 13 | 0.077 s | 270 ms \* | 368 MB | 63 MB | ONNX Runtime |
-| VieNeu-TTS v3 Turbo int8 | 2.7 | 0.369 s | 222 ms | 943 MB | 211 MB | ONNX Runtime |
-| Meta MMS-TTS | 2.3 | 0.433 s | 2,284 ms \* | 1,332 MB | 145 MB | PyTorch |
-| VieNeu-TTS v3 Nano | 2.1 | 0.481 s | 2,012 ms \* | 682 MB | 282 MB | ONNX Runtime |
+| sanoTTS vi-nano | 228 | 0.004 s | 1.9 ms | 150 MB | 0.2 MB | NumPy |
+| **ViVut-1.0**, Python | 204 | 0.005 s | 5.0 ms | 159 MB | 3.8 MB | ONNX Runtime |
+| **ViVut-1.0-Nano**, JavaScript in Node | 191 | 0.005 s | 2.4 ms | 102 MB | 1.1 MB | JavaScript + WebAssembly |
+| tiny-voca-vi 0.2.1 | 71 | 0.014 s | 58 ms \* | 202 MB | 14.3 MB | ONNX Runtime |
+| tiny-voca-vi 0.2.4 | 71 | 0.014 s | 62 ms \* | 188 MB | 14.3 MB | ONNX Runtime |
+| ViFastTts 0.3.5 | 30 | 0.033 s | 130 ms \* | 292 MB | 86 MB | ONNX Runtime |
+| sanoTTS vi | 26 | 0.039 s | 16 ms | 168 MB | 3.1 MB | NumPy |
+| Piper vais1000 medium | 13 | 0.075 s | 256 ms \* | 319 MB | 63 MB | ONNX Runtime |
+| VieNeu-TTS v3 Turbo int8 | 2.8 | 0.361 s | 219 ms | 946 MB | 211 MB | ONNX Runtime |
+| Meta MMS-TTS | 2.4 | 0.417 s | 2,277 ms \* | 1,315 MB | 145 MB | PyTorch |
+| VieNeu-TTS v3 Nano | 2.1 | 0.469 s | 1,965 ms \* | 683 MB | 282 MB | ONNX Runtime |
+| ZeroTTS 0.1.5 | 1.0 | 1.030 s | 167 ms | 1,820 MB | 900 MB | ONNX Runtime |
 
 \* Cannot stream inside a sentence: the time for all of it. The others were timed while they stream. VoxCPM2 (2 billion weights) was only used on a GPU and is not in the table.
 
@@ -72,17 +73,19 @@ called experimental, and a reminder of what machine scores are worth.
 
 ## A person's ear on naturalness
 
-The same listener, who belongs to the project, compared 13 pairs of the same sentence without knowing which was which:
+The same listener, who belongs to the project, compared 18 pairs of the same sentence without knowing which was which, 13 in a first test and 5, all with ZeroTTS, in a second one on 24 December 2026:
 
 | Which sounds more human? | ViVút | equal | the other |
 |---|---|---|---|
 | VieNeu-TTS v3 Turbo, the teacher | 0 | 2 | 4 |
 | VoxCPM2 | 1 | 3 | 0 |
-| ZeroTTS | 0 | 0 | 1 |
+| ZeroTTS | 0 | 0 | 6 |
 | tiny-voca-vi 0.2.1 | 0 | 1 | 0 |
 | Piper, vais1000 medium | 1 | 0 | 0 |
 
-One listener and few pairs: a hint and no proof. In a second part, pauses in long sentences that the text does not show were preferred 4 times out of 4; they are on by default since then.
+The second test also compared ZeroTTS with VieNeu-TTS v3 Turbo in 6 pairs: ZeroTTS was preferred 4 times, 2 were equal, VieNeu-TTS was never preferred. ZeroTTS needed 6 to 34 % less time for the sentences of this test, which may be part of it.
+
+One listener and few pairs: a hint and no proof. In another part of the first test, pauses in long sentences that the text does not show were preferred 4 times out of 4; they are on by default since then.
 
 ## Known weaknesses
 

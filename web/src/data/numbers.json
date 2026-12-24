@@ -4,14 +4,13 @@
   "version": "ViVut-1.0",
   "weights": 0.9,
   "clarity": { "sentences": 60, "confidence": 95, "recognizer": "Whisper large-v3" },
-  "listening": { "listeners": 1, "teacher": 4, "equal": 2, "ours": 0 },
+  "listening": { "listeners": 1, "teacher": 4, "equal": 2, "ours": 0, "zero": { "theirs": 6, "equal": 0, "ours": 0 } },
   "browser_runs": 6,
   "moods": { "heard": 5, "of": 22, "guess": 4 },
   "hard": { "failed": 7, "of": 307 },
   "text": { "of": 351, "categories": 27, "development": 637, "right": 332, "percent": 94.6, "low": 91.7, "high": 96.5, "base": 241, "base_percent": 68.7, "base_low": 63.6, "base_high": 73.3 },
   "systems": [
     { "id": "voxcpm", "name": "VoxCPM2", "about": { "vi": "đọc tiếp một câu mẫu, đo trên GPU", "en": "continuing a clip, measured on a GPU" }, "size": { "vi": "2 tỷ tham số", "en": "2 B weights" }, "whisper": { "quiet": [3.5, 2.1, 5.0], "noise": [9.8, 7.7, 12.0] }, "pho": { "quiet": [1.6, 0.8, 2.4], "noise": [6.0, 4.1, 8.0] }, "undecided": { "whisper": [], "pho": ["noise"] } },
-    { "id": "zero", "name": "ZeroTTS", "size": { "vi": "202 triệu tham số", "en": "202 M weights" }, "whisper": { "quiet": [2.9, 1.6, 4.3], "noise": [11.3, 8.1, 15.3] }, "pho": { "quiet": [1.7, 0.7, 2.8], "noise": [6.9, 5.0, 8.7] }, "undecided": { "whisper": ["quiet"], "pho": ["noise"] } },
     { "id": "turbo", "name": "VieNeu-TTS v3 Turbo", "about": { "vi": "model tạo dữ liệu huấn luyện, đo trên GPU", "en": "source of the training data, measured on a GPU" }, "size": "336 MB", "whisper": { "quiet": [2.7, 1.8, 3.6], "noise": [12.6, 9.9, 15.8] }, "pho": { "quiet": [1.0, 0.7, 1.4], "noise": [6.9, 5.6, 8.2] }, "undecided": { "whisper": [], "pho": [] } }
   ]
 }

@@ -64,7 +64,7 @@ Thời gian đến âm thanh đầu tiên, tính bằng mili giây:
 
 {{github:first}}
 
-Để đo trên máy của bạn, cài [uv](https://docs.astral.sh/uv/) rồi chạy các lệnh sau. Chương trình tải khoảng 1 GB model.
+Để đo trên máy của bạn, cài [uv](https://docs.astral.sh/uv/) rồi chạy các lệnh sau. Chương trình tải khoảng 2 GB model.
 
 ```sh
 git clone {{repository}}
@@ -91,15 +91,17 @@ Kết quả theo từng nhóm, chương trình chấm điểm và lý do chưa �
 
 Model nhận dạng đo được độ rõ, không đo được độ tự nhiên. Điểm tự nhiên do máy chấm chưa đáng tin cậy với tiếng Việt nên không được đưa vào trang này.
 
-Bài nghe thử đầu tiên có **một người nghe, là thành viên của dự án**. Người nghe so sánh 13 cặp câu mà không biết tên hệ thống, và chọn câu giống người thật hơn:
+Cả hai bài nghe thử có cùng **một người nghe, là thành viên của dự án**. Người nghe so sánh 18 cặp câu, gồm 13 cặp ở bài đầu và 5 cặp với ZeroTTS ở bài thứ hai, mà không biết tên hệ thống, và chọn câu giống người thật hơn:
 
 | Hệ thống so với ViVút | Chọn ViVút | Ngang nhau | Chọn hệ thống kia |
 |---|---|---|---|
 | VieNeu-TTS v3 Turbo, model đã tạo dữ liệu huấn luyện cho ViVút | {{n.listening.ours}} | {{n.listening.equal}} | {{n.listening.teacher}} |
 | VoxCPM2 | 1 | 3 | 0 |
-| ZeroTTS | 0 | 0 | 1 |
+| ZeroTTS | {{n.listening.zero.ours}} | {{n.listening.zero.equal}} | {{n.listening.zero.theirs}} |
 | tiny-voca-vi 0.2.1 | 0 | 1 | 0 |
 | Piper, vais1000 medium | 1 | 0 | 0 |
+
+Bài thứ hai còn so ZeroTTS với VieNeu-TTS v3 Turbo trong 6 cặp: người nghe chọn ZeroTTS 4 lần, thấy ngang nhau 2 lần và chọn VieNeu-TTS 0 lần. ZeroTTS đọc các câu trong bài này nhanh hơn từ 6 đến 34%, đây có thể là một phần lý do.
 
 Một người nghe và ít câu như vậy chưa đủ để kết luận.
 

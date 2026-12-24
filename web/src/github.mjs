@@ -9,8 +9,8 @@ const MACHINES = {
   'ubuntu-latest': 'Linux x64', 'ubuntu-24.04-arm': 'Linux ARM', 'windows-latest': 'Windows x64', 'macos-latest': 'macOS ARM', 'macos-15-intel': 'macOS Intel',
 };
 const WORDS = {
-  vi: { machine: 'Máy', processor: 'Bộ xử lý', cores: 'Số nhân', busy: 'CPU bận trước và sau khi đo', and: 'và', others: (names) => `${names} bận chạy tác vụ khác khi đo, nên số liệu ở đó kém chính xác hơn.`, state: (names) => `${names} được đo với bản ViVút trước đó trong ngày, chưa có các tối ưu mới nhất.`, day: 'Ngày đo và nhật ký', system: 'Hệ thống', missing: 'Dấu "–": hệ thống không cài hoặc không chạy được trên máy đó.', whole: 'Dấu \\*: hệ thống không hỗ trợ streaming trong câu.' },
-  en: { machine: 'Machine', processor: 'Processor', cores: 'Cores', busy: 'CPU load before and after', and: 'and', others: (names) => `Other tasks were running on ${names} during the measurement, so the values there are less accurate.`, state: (names) => `${names} were measured with an earlier build of ViVút, without the latest speed-ups.`, day: 'Date and log', system: 'System', missing: '"–": the system could not be installed or did not run on that machine.', whole: '\\*: the system cannot stream within a sentence.' },
+  vi: { machine: 'Máy', processor: 'Bộ xử lý', cores: 'Số nhân', busy: 'CPU bận trước và sau khi đo', and: 'và', others: (names) => `${names} bận chạy tác vụ khác khi đo, nên số liệu ở đó kém chính xác hơn.`, state: (names) => `${names} được đo với bản ViVút trước đó trong ngày, chưa có các tối ưu mới nhất.`, day: 'Ngày đo và nhật ký', system: 'Hệ thống', missing: 'Dấu "–": hệ thống không cài hoặc không chạy được trên máy đó.', later: (names) => `Dấu "–" ở ${names}: chưa đo trên máy đó.`, whole: 'Dấu \\*: hệ thống không hỗ trợ streaming trong câu.' },
+  en: { machine: 'Machine', processor: 'Processor', cores: 'Cores', busy: 'CPU load before and after', and: 'and', others: (names) => `Other tasks were running on ${names} during the measurement, so the values there are less accurate.`, state: (names) => `${names} were measured with an earlier build of ViVút, without the latest speed-ups.`, day: 'Date and log', system: 'System', missing: '"–": the system could not be installed or did not run on that machine.', later: (names) => `"–" at ${names}: not measured on that machine yet.`, whole: '\\*: the system cannot stream within a sentence.' },
 };
 
 export const machineOrder = (one) => Object.keys(MACHINES).indexOf(one.machine);
@@ -68,6 +68,9 @@ export function github(runs, what, lang) {
     const found = systems.find((o) => o.id === id);
     return found ? number(found[key]) : '–';
   })]);
-  const note = what === 'speed' ? rows.some((cells) => cells.includes('–')) && t.missing : list.some(([, [one]]) => !one.streams) && t.whole;
+  // "–" says that a system failed on a machine, or that nobody has tried it there: only the log knows, in `missing`.
+  const failed = runs.some(({ missing = [] }) => missing.length), later = list.filter(([id]) => runs.some(({ systems, missing = [] }) => !missing.includes(id) && !systems.some((o) => o.id === id))).map(([, [one]]) => one.name);
+  const gaps = [failed && t.missing, later.length && t.later(new Intl.ListFormat(lang === 'vi' ? 'vi' : 'en-GB').format(later))].filter(Boolean).join(' ');
+  const note = what === 'speed' ? gaps : list.some(([, [one]]) => !one.streams) && t.whole;
   return table([t.system, ...runs.map(name)], rows, true) + (note ? `\n\n${note}` : '');
 }

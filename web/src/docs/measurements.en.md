@@ -64,7 +64,7 @@ Time until the first audio, in milliseconds:
 
 {{github:first}}
 
-To measure on your own machine, install [uv](https://docs.astral.sh/uv/) and run these commands. The program downloads about 1 GB of models.
+To measure on your own machine, install [uv](https://docs.astral.sh/uv/) and run these commands. The program downloads about 2 GB of models.
 
 ```sh
 git clone {{repository}}
@@ -91,15 +91,17 @@ The results for each category, the scoring program and the reasons for the three
 
 Recognition models measure clarity, not naturalness. Automatic scores for naturalness are not reliable for Vietnamese yet, so this page does not include any.
 
-The first listening test had **one listener, who belongs to the project**. The listener compared 13 pairs of sentences without knowing the names of the systems, and chose the one that sounds more like a person:
+Both listening tests had the same **one listener, who belongs to the project**. The listener compared 18 pairs of sentences, 13 in the first test and 5 with ZeroTTS in the second, without knowing the names of the systems, and chose the one that sounds more like a person:
 
 | System compared with ViVút | ViVút chosen | No difference | Other system chosen |
 |---|---|---|---|
 | VieNeu-TTS v3 Turbo, the model that created the training data of ViVút | {{n.listening.ours}} | {{n.listening.equal}} | {{n.listening.teacher}} |
 | VoxCPM2 | 1 | 3 | 0 |
-| ZeroTTS | 0 | 0 | 1 |
+| ZeroTTS | {{n.listening.zero.ours}} | {{n.listening.zero.equal}} | {{n.listening.zero.theirs}} |
 | tiny-voca-vi 0.2.1 | 0 | 1 | 0 |
 | Piper, vais1000 medium | 1 | 0 | 0 |
+
+The second test also compared ZeroTTS with VieNeu-TTS v3 Turbo in 6 pairs: the listener chose ZeroTTS 4 times, heard no difference 2 times and chose VieNeu-TTS 0 times. ZeroTTS needed 6 to 34% less time for the sentences of this test, which may be part of the reason.
 
 One listener and so few sentences do not allow a conclusion.
 

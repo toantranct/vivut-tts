@@ -137,9 +137,9 @@ ${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[ke
  * `across` is from 0 to 1, `ticks` are the heights of the lines with their numbers at the right end.
  */
 function place(dots, across, down, label, ticks) {
-  const WIDTHS = [280, 330, 390, 460, 600, 730].map((width) => ({ width, phone: width < 400, ...(width < 400 ? { letter: 7, half: 7 } : { letter: 7.4, half: 8 }) }));
+  const WIDTHS = [280, 330, 390, 460, 600, 730].map((width) => ({ width, phone: width < 400, letter: width < 400 ? 7 : 7.4, half: 7 }));
   const taken = WIDTHS.map(({ width }) => [
-    ...dots.map((o) => ({ of: o, box: [across(o) * width - 7, across(o) * width + 7, down(o) - 7, down(o) + 7] })),
+    ...dots.map((o) => ({ of: o, box: [across(o) * width - 5.5, across(o) * width + 5.5, down(o) - 7, down(o) + 7] })),
     ...ticks.map((at) => ({ box: [width - 30, width, at - 16, at - 3] })),
     ...dots.filter(({ id }) => id === 'vivut').map((o) => ({ box: [across(o) * width - 52, across(o) * width + 8, down(o) - 36, down(o) - 12] })),
   ]);
@@ -152,7 +152,7 @@ function place(dots, across, down, label, ticks) {
     const free = ([dy, left]) => WIDTHS.every((size, i) => {
       const [a, b, top, bottom] = box(o, size, dy, left), others = taken[i].filter(({ of }) => of !== o).map(({ box }) => box);
       // The line to a name that stands higher or lower must not run through anything either.
-      const line = Math.abs(dy) > 9 ? [0.3, 0.5, 0.7, 0.9].map((far) => [across(o) * size.width + (left ? -14 : 14) * far, down(o) + dy * far]) : [];
+      const line = Math.abs(dy) > 9 ? [0.1, 0.2, 0.3, 0.5, 0.7, 0.9].map((far) => [across(o) * size.width + (left ? -14 : 14) * far, down(o) + dy * far]) : [];
       return a >= -2 && b <= size.width + 2 && others.every(([c, d, high, low]) => (b <= c || a >= d || bottom <= high || top >= low) && line.every(([p, q]) => p < c || p > d || q < high || q > low));
     });
     const [dy, left] = tries.find(free) ?? [0, across(o) > 0.7];
@@ -168,7 +168,7 @@ export function map(data, lang) {
   const TOP = 48, HIGH = 360;
   const x = (value) => `${((value / wide) * 100).toFixed(2)}%`, y = (wrong) => Math.round(TOP + (wrong / deep) * HIGH);
   // Shorten only the plotted labels on phones. Keep the complete name in the title and table.
-  const label = (o) => name(o).replace('-TTS', '').replace(/-vi(?= \d)| Turbo(?= int8)/, '<tspan class="detail">$&</tspan>');
+  const label = (o) => name(o).replace('-TTS', '').replace(/-vi(?= \d)| Turbo(?= int8)|(?<=ZeroTTS) [\d.]+/, '<tspan class="detail">$&</tspan>');
   place(all, (o) => o.times_real_time / wide, (o) => y(o.wrong), label, Array.from({ length: Math.floor(deep / 20) + 1 }, (_, i) => y(20 * i)));
   const point = (o) => {
     const { dy = 0, left } = o, side = left ? -1 : 1;

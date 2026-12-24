@@ -476,6 +476,53 @@
         "whisper": [],
         "pho": []
       }
+    },
+    {
+      "id": "zerotts",
+      "name": "ZeroTTS 0.1.5",
+      "ours": false,
+      "files_mb": 900,
+      "weights_m": 202,
+      "voices": 8,
+      "licence": "MIT",
+      "commercial": {
+        "vi": "được",
+        "en": "yes"
+      },
+      "misheard": {
+        "whisper": {
+          "quiet": [
+            2.9,
+            1.6,
+            4.3
+          ],
+          "noise": [
+            11.3,
+            8.1,
+            15.3
+          ]
+        },
+        "pho": {
+          "quiet": [
+            1.7,
+            0.7,
+            2.8
+          ],
+          "noise": [
+            6.9,
+            5.0,
+            8.7
+          ]
+        }
+      },
+      "undecided": {
+        "whisper": [
+          "quiet"
+        ],
+        "pho": [
+          "noise"
+        ]
+      }
     }
   ],
   "gpu_only": [
