@@ -493,47 +493,35 @@
     "version": "0.7.1",
     "runtime": "NumPy 2.5.5",
     "streams": true,
-    "ready_s": 2.13,
-    "times_real_time": 159.5,
-    "rtf": 0.0063,
-    "first_sound_ms": 5.1,
-    "memory_mb": 170
-   },
-   {
-    "id": "vivut",
-    "name": "ViVút, Python",
-    "version": "1.0.0rc1",
-    "runtime": "ONNX Runtime 1.32.0",
-    "streams": true,
-    "ready_s": 0.77,
-    "times_real_time": 129.9,
-    "rtf": 0.0077,
-    "first_sound_ms": 10.5,
-    "memory_mb": 130
+    "ready_s": 1.14,
+    "times_real_time": 182.5,
+    "rtf": 0.0055,
+    "first_sound_ms": 9.3,
+    "memory_mb": 174
    },
    {
     "id": "vivut-js",
     "name": "ViVút, JavaScript",
-    "version": "1.0.0-rc.1",
+    "version": "1.0.1",
     "runtime": "WebAssembly (relaxed-simd), Node 24.24.0",
     "streams": true,
-    "ready_s": 0.28,
-    "times_real_time": 93.4,
-    "rtf": 0.0107,
-    "first_sound_ms": 6.1,
-    "memory_mb": 111
+    "ready_s": 0.21,
+    "times_real_time": 164.9,
+    "rtf": 0.0061,
+    "first_sound_ms": 7.4,
+    "memory_mb": 101
    },
    {
-    "id": "tiny-voca-vi",
-    "name": "tiny-voca-vi",
-    "version": "0.2.4",
+    "id": "vivut",
+    "name": "ViVút, Python",
+    "version": "1.0.1",
     "runtime": "ONNX Runtime 1.32.0",
-    "streams": false,
-    "ready_s": 2.55,
-    "times_real_time": 46,
-    "rtf": 0.0218,
-    "first_sound_ms": 93.4,
-    "memory_mb": 187
+    "streams": true,
+    "ready_s": 0.64,
+    "times_real_time": 143.1,
+    "rtf": 0.007,
+    "first_sound_ms": 11.9,
+    "memory_mb": 122
    },
    {
     "id": "tiny-voca-vi-0.2.1",
@@ -541,11 +529,23 @@
     "version": "0.2.1",
     "runtime": "ONNX Runtime 1.32.0",
     "streams": false,
-    "ready_s": 1.65,
-    "times_real_time": 41.9,
-    "rtf": 0.0239,
-    "first_sound_ms": 98.5,
-    "memory_mb": 179
+    "ready_s": 1.79,
+    "times_real_time": 45.2,
+    "rtf": 0.0221,
+    "first_sound_ms": 91.3,
+    "memory_mb": 181
+   },
+   {
+    "id": "tiny-voca-vi",
+    "name": "tiny-voca-vi",
+    "version": "0.2.4",
+    "runtime": "ONNX Runtime 1.32.0",
+    "streams": false,
+    "ready_s": 2.57,
+    "times_real_time": 43.6,
+    "rtf": 0.0229,
+    "first_sound_ms": 93.3,
+    "memory_mb": 189
    },
    {
     "id": "sanotts",
@@ -553,11 +553,11 @@
     "version": "0.7.1",
     "runtime": "NumPy 2.5.5",
     "streams": true,
-    "ready_s": 1.05,
-    "times_real_time": 23.5,
-    "rtf": 0.0426,
-    "first_sound_ms": 16.9,
-    "memory_mb": 295
+    "ready_s": 0.81,
+    "times_real_time": 26.2,
+    "rtf": 0.0381,
+    "first_sound_ms": 17.3,
+    "memory_mb": 187
    },
    {
     "id": "vifasttts",
@@ -565,11 +565,11 @@
     "version": "0.3.5",
     "runtime": "ONNX Runtime 1.32.0",
     "streams": false,
-    "ready_s": 4.52,
-    "times_real_time": 17.4,
-    "rtf": 0.0574,
-    "first_sound_ms": 231.3,
-    "memory_mb": 318
+    "ready_s": 4.07,
+    "times_real_time": 18,
+    "rtf": 0.0555,
+    "first_sound_ms": 201.8,
+    "memory_mb": 330
    },
    {
     "id": "piper",
@@ -577,23 +577,11 @@
     "version": "1.9.2",
     "runtime": "ONNX Runtime 1.32.0",
     "streams": false,
-    "ready_s": 3.87,
-    "times_real_time": 9.2,
-    "rtf": 0.1087,
-    "first_sound_ms": 371,
-    "memory_mb": 316
-   },
-   {
-    "id": "mms",
-    "name": "Meta MMS-TTS",
-    "version": "4.57.6",
-    "runtime": "PyTorch 2.8.0",
-    "streams": false,
-    "ready_s": 20.12,
-    "times_real_time": 2.7,
-    "rtf": 0.3662,
-    "first_sound_ms": 2076.7,
-    "memory_mb": 1019
+    "ready_s": 3.5,
+    "times_real_time": 9.8,
+    "rtf": 0.1024,
+    "first_sound_ms": 350.5,
+    "memory_mb": 303
    },
    {
     "id": "vieneu-turbo",
@@ -601,11 +589,23 @@
     "version": "3.9.0",
     "runtime": "ONNX Runtime 1.32.0",
     "streams": true,
-    "ready_s": 18.32,
+    "ready_s": 18.17,
+    "times_real_time": 2.8,
+    "rtf": 0.3613,
+    "first_sound_ms": 459.6,
+    "memory_mb": 885
+   },
+   {
+    "id": "mms",
+    "name": "Meta MMS-TTS",
+    "version": "4.57.6",
+    "runtime": "PyTorch 2.8.0",
+    "streams": false,
+    "ready_s": 19.15,
     "times_real_time": 2.5,
-    "rtf": 0.3941,
-    "first_sound_ms": 367.9,
-    "memory_mb": 855
+    "rtf": 0.3929,
+    "first_sound_ms": 2128.2,
+    "memory_mb": 883
    },
    {
     "id": "vieneu-nano",
@@ -613,18 +613,30 @@
     "version": "3.9.0",
     "runtime": "ONNX Runtime 1.32.0",
     "streams": false,
-    "ready_s": 12.57,
-    "times_real_time": 1.4,
-    "rtf": 0.6919,
-    "first_sound_ms": 2818,
-    "memory_mb": 657
+    "ready_s": 12.47,
+    "times_real_time": 1.6,
+    "rtf": 0.6289,
+    "first_sound_ms": 2685.5,
+    "memory_mb": 549
+   },
+   {
+    "id": "zerotts",
+    "name": "ZeroTTS",
+    "version": "0.1.5",
+    "runtime": "ONNX Runtime 1.32.0",
+    "streams": true,
+    "ready_s": 21.67,
+    "times_real_time": 1.1,
+    "rtf": 0.9132,
+    "first_sound_ms": 441.3,
+    "memory_mb": 1423
    }
   ],
-  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51521538224",
+  "run": "https://github.com/toantranct/vivut-tts/actions/runs/51588191105",
   "machine": "macos-latest",
-  "commit": "1c7277445d",
-  "load_before": 0.555,
-  "load_after": 0.937,
+  "commit": "5f861c3567",
+  "load_before": 0.041,
+  "load_after": 0.033,
   "missing": []
  },
  {

@@ -59,7 +59,7 @@ One machine for all systems: GitHub's `ubuntu-latest` (Intel Xeon 6973P-C), one 
 
 \* Cannot stream inside a sentence: the time for all of it. The others were timed while they stream. VoxCPM2 (2 billion weights) was only used on a GPU and is not in the table.
 
-The same comparison also ran on GitHub's Windows, macOS (Apple silicon and Intel) and ARM Linux machines; the numbers are on [vivut.org](https://vivut.org/en/docs/measurements/). GitHub gives out different processors from run to run, so compare only within one run. ViVút (Python) was first or second of the table, depending on the machine. sanoTTS vi-nano, faster on the machine above, is also
+The same comparison also ran on GitHub's Windows, macOS (Apple silicon and Intel) and ARM Linux machines; the numbers are on [vivut.org](https://vivut.org/en/docs/measurements/). GitHub gives out different processors from run to run, so compare only within one run. The faster of the two ViVút packages was first or second on every machine. sanoTTS vi-nano, faster on the machine above, is also
 much smaller; in noise 32.8 % of its syllables are misheard, against 7.6 % for ViVút.
 
 ## Moods
