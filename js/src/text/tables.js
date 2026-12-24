@@ -27,6 +27,12 @@ export const TERMS = table(`
   B2B=<en>b</en> two <en>b</en>|MI5=<en>m i</en> five|MI6=<en>m i</en> six|2FA=two <en>f a</en>|TX-0=<en>t x</en> zero|
   IPv6=<en>i p v</en> sáu|IPv4=<en>i p v</en> bốn|Washington D.C=washington <en>d c</en>|
   Washington DC=washington <en>d c</en>|KI=ca i`);
+// In names such as VNDirect and HNReview. Where they stand alone, rules.js has read them.
+export const SHORT_FORMS = table(`
+  VN=việt nam|HN=hà nội|HCM=hồ chí minh|TP=thành phố|TW=trung ương|BS=bác sĩ|BV=bệnh viện|CP=cổ phần|GS=giáo sư|PGS=phó giáo sư|
+  TS=tiến sĩ|KS=kỹ sư|GV=giáo viên|SV=sinh viên|HLV=huấn luyện viên|TBT=tổng bí thư|BCH=ban chấp hành|BTC=ban tổ chức|
+  BQP=bộ quốc phòng|CLB=câu lạc bộ|CTY=công ty|HTX=hợp tác xã|KCN=khu công nghiệp|LHQ=liên hợp quốc|MST=mã số thuế|
+  NXB=nhà xuất bản|VKS=viện kiểm sát`);
 // Names in large or small letters.
 export const BRANDS = table(`
   momo=mô mô|zalo=da lô|zalopay=da lô pay|zalo pay=da lô pay|vinmomo=vyn mô mô|bvbank=bê vê bank|tpbank=tê phê bank|
@@ -48,7 +54,7 @@ export const LETTERS = table(`
   a=a|b=bê|c=xê|d=đê|đ=đê|e=e|ê=ê|f=ép|g=gờ|h=hát|i=i|j=giây|k=ca|l=lờ|m=mờ|n=nờ|o=ô|ô=ô|ơ=ơ|p=phê|q=qui|r=rờ|s=ét|t=tê|
   u=u|ư=ư|v=vê|w=vê kép|x=ích|y=y|z=dét`);
 export const DOMAINS = table(`
-  com=com|vn=vê nờ|net=nét|org=o rờ gờ|edu=ê đu|gov=gờ ô vê|io=i ô|biz=biz|info=info`);
+  com=com|vn=vê nờ|net=nét|org=o rờ gờ|edu=ê đu|gov=gờ o vê|io=i ô|biz=biz|info=info`);
 export const SIGNS = table(`
   &=và|+=cộng|==bằng|#=thăng|>=lớn hơn|<=nhỏ hơn|≥=lớn hơn hoặc bằng|≤=nhỏ hơn hoặc bằng|±=cộng trừ|≈=xấp xỉ|/=trên|
   √=căn bậc hai|∛=căn bậc ba|∜=căn bậc bốn|→=đến|÷=chia|*=sao|×=nhân|^=mũ|~=khoảng|%=phần trăm|$=đô la|€=ê rô|£=bảng|

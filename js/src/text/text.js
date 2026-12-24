@@ -49,7 +49,7 @@ export class TextFrontend {
     this.dotted = new Set(data.dotted); // "môt" is "một", "nươc" is "nước"
     this.pauses = new Pauses({ ...data.pauses, vectors: data.pauseVectors, numbers: data.pauseNumbers, pairs: data.pausePairs }, data.vocab);
     // What the normalizer wants to know about a word.
-    this.tells = { vietnamese: (w) => Boolean(this.words.lookup(w).vi) && this.words.isVietnamese(w), known: (w) => syllable(w) !== null || this.words.exceptions.has(w) };
+    this.tells = { vietnamese: (w) => Boolean(this.words.lookup(w).vi) && this.words.isVietnamese(w), known: (w) => this.words.exceptions.has(w) };
   }
 
   /**

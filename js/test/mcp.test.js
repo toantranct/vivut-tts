@@ -255,6 +255,15 @@ test('two clients at once do not know of each other', async () => {
   await Promise.all(clients.map((client) => client.close()));
 });
 
+test('what the MCP Registry is told about it', async () => { // https://modelcontextprotocol.io/registry/quickstart
+  const [about, own] = ['server.json', 'package.json'].map((name) => JSON.parse(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'))), [npm] = about.packages;
+  assert.deepEqual([about.name, about.version, npm.identifier, npm.version], [own.mcpName, own.version, own.name, own.version]);
+  assert.ok(about.description.length <= 100);
+  const client = new Client({ args: [command, ...npm.packageArguments.map(({ value }) => value)] }); // npx runs the command with these
+  assert.equal((await client.request('tools/list')).result.tools.length, 5);
+  await client.close();
+});
+
 test('the server connects to nothing, whatever it is asked for', async () => {
   // The first lines of the program: whoever opens a connection or asks for an address is written down, and gets none.
   const watch = `import net from 'node:net'; import dns from 'node:dns'; import dgram from 'node:dgram';

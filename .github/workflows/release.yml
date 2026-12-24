@@ -21,7 +21,7 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           test "$v" = "$(node -p 'require("./js/package.json").version')"
           test "$(sed -E 's/-(a|b|rc)\.?/\1/' <<< "$v")" = "$(uv run --no-project python -c 'import re; print(re.search(r"__version__ = \"(.+)\"", open("src/vivut/_version.py").read())[1])')"
-      - run: uv build && (cd js && npm test && npm pack --pack-destination ../dist)
+      - run: uv build && (cd js && npm test && npm pack --pack-destination ../dist && npm run bundle)
       - uses: actions/upload-artifact@v7
         with: { name: dist, path: dist/ }
 
@@ -33,7 +33,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with: { name: dist, path: dist }
-      - run: rm dist/*.tgz
+      - run: rm dist/*.tgz dist/*.mcpb # PyPI refuses what it does not know
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   npm:

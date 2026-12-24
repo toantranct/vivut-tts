@@ -27,13 +27,13 @@ Dùng cho `speak`, `stream`, `astream` (Python) và `play` (JavaScript).
 
 ### Khởi tạo ViVut {#python-init}
 
-`ViVut(voice, model, threads)` tạo đối tượng dùng chung cho cả chương trình. Mọi tham số đều không bắt buộc.
+`ViVut(voice, *, model, threads)` tạo đối tượng dùng chung cho cả chương trình. Mọi tham số đều không bắt buộc. `model` và `threads` phải được truyền theo tên, ví dụ `ViVut("adam", threads=4)`.
 
 | Tham số | Mô tả |
 |---|---|
 | `voice` | Giọng mặc định |
 | `model` | Thư mục chứa model khác |
-| `threads` | Số luồng CPU cho mỗi văn bản. Mặc định 1 |
+| `threads` | Số luồng CPU cho mỗi văn bản. Mặc định 1, tối đa bằng số nhân mà chương trình được dùng |
 
 ### Phương thức và thuộc tính {#python-methods}
 
@@ -127,7 +127,8 @@ và trả về một đối tượng:
 |---|---|---|
 | `ValueError` | `RangeError` | Giọng không tồn tại hoặc giá trị nằm ngoài khoảng cho phép. Nội dung lỗi ghi rõ các giá trị hợp lệ |
 | `TypeError` | `TypeError` | Sai tên tham số, hoặc `text` không phải văn bản |
-| `RuntimeError` | `Error` | LLM báo lỗi trong stream, ví dụ khi quá tải |
+| `RuntimeError` | `Error` | LLM báo lỗi trong stream, ví dụ khi quá tải. Trong Python, cũng xuất hiện khi máy không phát được âm thanh |
+| `PermissionError` | không có | Tệp cần ghi đang được chương trình khác mở |
 | lỗi gốc | lỗi gốc | Nguồn văn bản bị lỗi, ví dụ mất kết nối. ViVút đọc hết phần văn bản đã nhận rồi mới báo lỗi |
 
 Lỗi tham số được báo trước khi tạo âm thanh. Với `play`, mọi lỗi được chuyển tới `finished`.

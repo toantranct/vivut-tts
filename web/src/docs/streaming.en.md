@@ -38,7 +38,7 @@ Ollama, llama.cpp, vLLM and LM Studio have an OpenAI-compatible API:
 
 {{example:llm_local.py}}
 
-The Python package also accepts the streams of LangChain, LlamaIndex, Mistral, Cohere and Amazon Bedrock. The JavaScript package also accepts the stream of LangChain.
+The Python package also accepts the streams of LangChain, LangGraph (`stream_mode="messages"`), LlamaIndex, Mistral, Cohere and Amazon Bedrock. The JavaScript package also accepts the stream of LangChain.
 
 `stream` also accepts any iterable of strings, for example a generator:
 
@@ -76,7 +76,9 @@ Begin with a very short one. No tables, lists or emoji.
 Where it really fits, you may write [cười] (a laugh) or [thở dài] (a sigh).
 ```
 
-In a stream, ViVút skips Markdown marks, code blocks, URLs and emoji.
+When the LLM pauses, for example to call a tool, the last word of a sentence without final punctuation is read only when more text arrives. It is best to ask the LLM to end the sentence with a full stop before it calls a tool.
+
+In a stream, ViVút skips Markdown marks, code blocks, URLs and emoji. When `text` is a string, URLs are read out.
 
 ## Playing audio in Python {#speaker}
 

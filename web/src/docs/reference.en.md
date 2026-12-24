@@ -27,13 +27,13 @@ For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
 
 ### Create a ViVut object {#python-init}
 
-`ViVut(voice, model, threads)` creates an object to share across the whole program. All parameters are optional.
+`ViVut(voice, *, model, threads)` creates an object to share across the whole program. All parameters are optional. `model` and `threads` have to be passed by name, for example `ViVut("adam", threads=4)`.
 
 | Parameter | Description |
 |---|---|
 | `voice` | Default voice |
 | `model` | Folder of another model |
-| `threads` | CPU threads for each text. Default 1 |
+| `threads` | CPU threads for each text. Default 1, at most the number of cores that the program may use |
 
 ### Methods and properties {#python-methods}
 
@@ -127,7 +127,8 @@ and returns an object:
 |---|---|---|
 | `ValueError` | `RangeError` | Unknown voice, or a value outside the allowed range. The message lists the valid values |
 | `TypeError` | `TypeError` | Wrong parameter name, or `text` is not text |
-| `RuntimeError` | `Error` | The LLM reports an error in its stream, for example when it is overloaded |
+| `RuntimeError` | `Error` | The LLM reports an error in its stream, for example when it is overloaded. In Python also when the computer cannot play audio |
+| `PermissionError` | none | The file to be written is open in another program |
 | original error | original error | The text source fails, for example when the connection is lost. ViVút reads everything it has received before it raises the error |
 
 Parameter errors are raised before any audio is created. With `play`, all errors arrive at `finished`.

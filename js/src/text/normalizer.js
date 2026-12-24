@@ -10,8 +10,9 @@
  * tried if the text has one of the characters in `need`, or always if that is empty.
  */
 import { apply, r, sub, WORD as W } from './python.js';
+import { plainSyllable } from './syllables.js';
 import { ABOVE, BELOW, BRANDS, DOMAINS, ELEMENTS, ENGLISH_LETTERS, ENGLISH_PAIRS, FILES, LETTERS, PLAIN, READ_AS_WORDS, ROMAN_LEADS,
-  SIGNS, TERMS, UNITS } from './tables.js';
+  SHORT_FORMS, SIGNS, TERMS, UNITS } from './tables.js';
 
 const R = String.raw, DIGIT = '0123456789', CAPITAL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZĐĂÂÊÔƠƯ';
 const escaped = (s) => s.replace(/[\\^$.*+?()[\]{}|/-]/g, '\\$&');
@@ -88,18 +89,17 @@ const VOWELS = 'aáàảãạăắằẳẵặâấầẩẫậeéèẻẽẹê�
 const SYLLABLE = new RegExp(`^(?:(?:ngh|ng|nh|ch|gh|gi|kh|ph|th|tr|qu|[bcđdghklmnpqrstvx])(?=[${VOWELS}]))?[${VOWELS}]+(?:ch|ng|nh|[cmnpt])?$`);
 const looksVietnamese = (w) => SYLLABLE.test(w.toLowerCase());
 
-/** "tuoitre" -> "tuoi tre", in addresses. */
-function syllables(w) {
-  const best = [[]];
-  for (let end = 1; end <= w.length; end++) {
-    for (let at = Math.max(0, end - 6); at < end; at++) {
-      const last = w.slice(at, end);
-      if (best[at] && (end - at > 1 || (end === w.length && /[aeiouy]/.test(last))) && looksVietnamese(last)
-        && !(best[end]?.length <= best[at].length + 1)) best[end] = [...best[at], last];
+/** "tuoitre" -> "tuoi tre", "nguyenvana" -> "nguyen van a", in addresses: few syllables, and the longer one first. Null for other words. */
+export function syllables(w) {
+  const best = Array(w.length).fill(null).concat([[]]); // from each letter to the end
+  for (let at = w.length - 1; at >= 0; at--) {
+    for (let end = Math.min(w.length, at + 6); end > at; end--) {
+      const first = w.slice(at, end);
+      if (!best[end] || best[at]?.length <= best[end].length + 1 || (end - at === 1 && (end < w.length || first !== 'a'))) continue;
+      if (plainSyllable(first)) best[at] = [first, ...best[end]];
     }
   }
-  const found = best[w.length];
-  return found?.length > 1 && found.length < 5 ? found.join(' ') : null;
+  return best[0]?.length > 1 && w.length >= 3 * best[0].length ? best[0].join(' ') : null; // shorter ones: "ac ti on"
 }
 
 // -- addresses, paths, names of files and versions -------------------------------------------------
@@ -107,46 +107,56 @@ function syllables(w) {
 const ADDRESS = R`[\p{L}0-9.\-_~:/?#[\]@!$&'()*+,;=]`;
 const TECHNICAL = [
   R`\b(?:https?|ftp)://${ADDRESS}+\b`, R`\bwww\.${ADDRESS}+\b`,
-  R`\b[A-Za-z0-9.\-]+\.(?:com|vn|net|org|gov|edu|io|biz|info|dev|shop|app|tech|studio|online|store|ai|ly|me|gle|cc|co|tv|xyz|site|link|page|blog|news|pro)(?:[/?#]${ADDRESS}*)?\b`,
+  R`\b[A-Za-z0-9][A-Za-z0-9.\-]*\.(?:com|vn|net|org|gov|edu|io|biz|info|dev|shop|app|tech|studio|online|store|ai|ly|me|gle|cc|co|tv|xyz|site|link|page|blog|news|pro)(?:[/?#]${ADDRESS}*)?\b`,
   R`(?<![${W}\\])\\\\[a-zA-Z0-9._\-]+(?:\\[\p{L}0-9._\-]+)*\\?`, R`(?<![${W}\\])\\[a-zA-Z0-9._\-]+(?:\\[\p{L}0-9._\-]+)+\\?`,
   R`(?<![${W}])/[a-zA-Z0-9._\-/]{2,}\b`, R`\b[a-zA-Z]:\\[a-zA-Z0-9._\\\-]+\b`,
-  R`\b[a-zA-Z0-9._\-]+\.(?:txt|log|tar|gz|zip|sh|py|js|cpp|h|json|xml|yaml|yml|md|csv|pdf|docx|xlsx|exe|dll|so|config)\b`,
+  R`\b\w[a-zA-Z0-9._\-]*\.(?:txt|log|tar|gz|zip|sh|py|js|cpp|h|json|xml|yaml|yml|md|csv|pdf|docx|xlsx|exe|dll|so|config)\b`,
   R`\b[a-zA-Z][a-zA-Z0-9]*(?:[._\-][a-zA-Z0-9]+){2,}\b`, R`\b[a-fA-F0-9]{1,4}(?::[a-fA-F0-9]{1,4}){3,7}\b`,
 ].join('|').replaceAll('\\b', `(?:(?<=[${W}])(?![${W}])|(?<![${W}])(?=[${W}]))`);
 const SAY = { '.': 'chấm', '/': 'gạch chéo', '\\': 'gạch chéo', '-': 'gạch nối', _: 'gạch dưới', ':': 'hai chấm', '?': 'hỏi chấm', '&': 'và', '=': 'bằng', '#': 'thăng', '@': 'a còng', '+': 'cộng' };
 const SAY_IN_ENGLISH = { '.': 'dot', '/': 'slash', '\\': 'slash', '-': 'dash', _: 'underscore', ':': 'colon', '?': 'question mark', '&': 'and', '=': 'equals', '#': 'hash', '@': 'at', '+': 'plus' };
 
-function technicalWord(w, before) {
-  const low = w.toLowerCase();
-  if (/^\d+$/.test(w)) return spell(w);
+/** A word of an address in a Vietnamese sentence; `mail`: of one with "@", where numbers are read as numbers. */
+function technicalWord(w, before, mail) {
+  const low = w.toLowerCase(), parts = w.split(/(?<=[a-z])(?=[A-Z])/);
+  if (/^\d+$/.test(w)) return mail ? integer(w) : spell(w);
   if (/[^\x00-\x7f]/.test(w)) return low;
   if (DOMAINS[low] && (before === '.' || /[a-z]/.test(w))) return DOMAINS[low];
   if (w === w.toUpperCase() && w.length <= 4) return letterNames(w);
   if (!/[aeiouy]/.test(low) || (before === '.' && FILES.has(low) && !/[aeiou]/.test(low))) return letterNames(low);
-  return low.length > 4 && !words.known(low) ? syllables(low) ?? low : low;
+  if (parts.length > 1 && parts.every((x) => plainSyllable(x.toLowerCase()))) return parts.join(' ').toLowerCase(); // "LanAnh"
+  return words.known(low) ? low : syllables(low) ?? low;
 }
-function technical(text, english) {
-  const say = english ? SAY_IN_ENGLISH : SAY, parts = text.split(/([./:?&=_\-\\#@+ ])/);
+/** The same in an English sentence: short words and capitals are spelled. */
+function englishWord(w, _, mail) {
+  if (/^\d+$/.test(w)) return mail ? englishNumber(w) : spellInEnglish(w);
+  const spelled = w.length === 1 || (!mail && (w.length === 2 || (w.length <= 4 && w === w.toUpperCase())));
+  return spelled ? `<en>${[...w.toLowerCase()].join(' ')}</en>` : w.toLowerCase();
+}
+function technical(text, english, mail) {
+  const say = english ? SAY_IN_ENGLISH : SAY, word = english ? englishWord : technicalWord, parts = text.split(/([./:?&=_\-\\#@+ ])/);
   return parts.map((part, i) => {
-    if (say[part]) return say[part];
-    return (part.match(/[\p{L}\p{M}]+|\d+|[^\s\p{L}\p{M}\d]+/gu) ?? []).map((w) => (english ? w.toLowerCase() : technicalWord(w, parts[i - 1]))).join(' ');
+    if (part.length === 1 && say[part]) return say[part]; // one sign, not "constructor"
+    return (part.match(/[\p{L}\p{M}]+|\d+|[^\s\p{L}\p{M}\d]+/gu) ?? []).map((w) => word(w, parts[i - 1], mail)).join(' ');
   }).filter(Boolean).join(' ');
 }
 
 const TECHNICAL_NAMES = (english) => [
-  ['@', R`\<[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z|]{2,}\>`, 'g', (m) => keep(technical(m[0], english))],
+  ['@', R`\<[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z|]{2,}\>`, 'g', (m) => keep(technical(m[0], english, true))],
   ['./\\_-:', TECHNICAL, 'giu', (m) => {
     if (/^[A-Za-z-]+$/.test(m[0]) && /[a-z]/.test(m[0]) && m[0].includes('-')) return m[0].replaceAll('-', ' ');
     const next = m.input[m.index + m[0].length] ?? '';
     return keep((!english && TERMS[m[0]]) || technical(m[0], english)) + (/\p{L}/u.test(next) ? ' ' : '');
   }],
+  ['.', R`(?<!\.)\.(${oneOf(Object.keys(DOMAINS))})\>`, 'gi', (m) => ` chấm ${DOMAINS[m[1].toLowerCase()]}`], // "tên miền .vn"
+  [CAPITAL, R`\<(?:${oneOf(english ? ['arXiv', 'SaaS'] : longestFirst(TERMS))})\>`, 'g', (m) => keep(TERMS[m[0]])],
 ];
 const BRAND = ['', R`\<(?:${longestFirst(BRANDS).map((k) => escaped(k).replace(/ /g, "\\s+")).join("|")})\>`, 'gi',
   (m) => keep(BRANDS[m[0].toLowerCase().replace(/\s+/g, ' ')])];
 const NAMES = [
-  [CAPITAL, R`\<(?:${oneOf(longestFirst(TERMS))})\>`, 'g', (m) => keep(TERMS[m[0]])],
-  BRAND,
   [DIGIT, R`\<([a-z]+)([24])([a-z]+)\>`, 'g', (m) => `${m[1]} ${m[2] === "2" ? "two" : "four"} ${m[3]}`],
+  ['/', R`\<(?:he/she|she/he|his/her|him/her|and/or|or/and|yes/no)\>`, 'gi', ([both]) => both.replace('/', ' ')],
+  ['dD', R`(?<![A-Za-z])vnd\>`, 'gi', ' việt nam đồng '],
 ];
 
 // -- numbers in English sentences ------------------------------------------------------------------
@@ -186,21 +196,22 @@ const ENGLISH = [
 
 // -- long names ------------------------------------------------------------------------------------
 
-function isMolecule(w) { // NaCl, CaCO3
-  let n = 0;
+function isMolecule(w) { // NaCl, CaCO3, but not CoCo
+  const found = new Set();
   for (let i = 0; i < w.length; i++) {
     if (/\d/.test(w[i])) continue;
-    if (/[a-z]/.test(w[i + 1] ?? '') && ELEMENTS.has(w.slice(i, i + 2))) i++;
-    else if (!ELEMENTS.has(w[i])) return false;
-    n++;
+    const two = /[a-z]/.test(w[i + 1] ?? '') && ELEMENTS.has(w.slice(i, i + 2));
+    if (!two && !ELEMENTS.has(w[i])) return false;
+    found.add(two ? w[i] + w[++i] : w[i]);
   }
-  return n > 1;
+  return found.size > 1;
 }
 const UP = 'A-ZĐĂÂÊÔƠƯ', LOW = 'a-zđăâêôơư';
 const ACRONYM = R`\<(?=[${LOW}0-9]*[${UP}])(?:[${UP}][${LOW}]?\d*){2,}(?:(?<=\d)[${LOW}]+)?\>`;
-const CAMEL = [CAPITAL, R`\<[a-zA-Z]{3,}\>`, 'g', ([w]) => { // "HelloWorld" -> "Hello World"
+const camel = (english) => [CAPITAL, R`\<[a-zA-Z]{3,}\>`, 'g', ([w]) => { // "HelloWorld" -> "Hello World"
   if ((/[a-z]/.test(w) ? isMolecule(w) : r(ACRONYM).test(w)) || UNITS[w.toLowerCase()]) return w;
-  return w.replace(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/g, ' ');
+  const parts = w.split(/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/);
+  return parts.length === 1 ? w : parts.map((part) => (!english && SHORT_FORMS[part]) || part).join(' ');
 }];
 
 // -- signs, Roman numerals, what is left of numbers and units ---------------------------------------
@@ -221,8 +232,10 @@ const REST = [
   ['', R`\<(km|cm|mm|kg|mg|ph|mmhg|cmh2o)\>`, 'gi', (m) => ` ${unit(m[1])} `],
   ['|', R`\|(\S(?:[^|]*\S)?)\|`, 'g', ' giá trị tuyệt đối của $1 '],
   ['IVXLCDM', R`\<(?:[IVX]|(?=[IVXLCDM]{2,})(?:M{0,4}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))(?<=[IVXLCDM]))\>(?!['’])`, 'g', afterLead],
-  [DIGIT, R`\<(\d+)([a-zA-Z])\>`, 'g', (m) => `${m[1]} ${LETTERS[m[2].toLowerCase()]}`],
-  [DIGIT, R`\<([a-zA-Z])(\d+)\>`, 'g', (m) => `${LETTERS[m[1].toLowerCase()]} ${m[2]}`],
+  ['.', R`(?<![\d.])\d+(?:\.\d{3})+(?![\d.])`, 'g', (m) => m[0].replaceAll('.', '')],
+  [DIGIT, R`(?<!\d)\d{7,}(?!\d)`, 'g', (m) => ` ${spell(m[0])} `],
+  [DIGIT, R`\<(\d+)([a-zA-Z])\>`, 'g', (m) => `${number(m[1])} ${LETTERS[m[2].toLowerCase()]}`],
+  [DIGIT, R`\<([a-zA-Z])(\d+)\>`, 'g', (m) => `${LETTERS[m[1].toLowerCase()]} ${integer(m[2])}`],
   ['“”„', '[“”„]', 'g', ''],
   ["‘’'", R`(^|[\s.,!?;:])[‘’']+|[‘’']+($|[\s.,!?;:])`, 'g', '$1 $2'],
   ['‘’', '[‘’]', 'g', "'"],
@@ -246,11 +259,11 @@ function acronym(s, english) {
   if (/^\d+$/.test(s)) return s;
   if (READ_AS_WORDS.has(s)) return low;
   if (ENGLISH_LETTERS.has(s)) return keep(foreign);
-  if (/^(?:VTV|VTC|HTV|EU|QĐ|VAT|ROI)$/.test(s)) return letterNames(s);
+  if (/^(?:VTV|VTC|HTV|EU|QĐ|VAT|ROI)$/.test(s)) return english ? keep(foreign) : letterNames(s);
   if (/[^\x00-\x7f₀-₉]/.test(s)) return looksVietnamese(s) ? low : letterNames(s);
   if (/[a-z\d₀-₉]/.test(s)) return letterNames(s);
   if (looksVietnamese(s) && words.vietnamese(low)) return low;
-  return !english ? letterNames(s) : words.known(low) ? low : keep(foreign);
+  return !english ? letterNames(s) : s.length < 4 || /[AEIOUY]/.test(s) || words.known(low) ? low : keep(foreign); // "WARNING"
 }
 /** Acronyms, but not in a sentence that is all capitals. */
 const acronyms = (text, english) => text.split(/([.!?]+(?:\s+|$)|\n+)/).map((part, i) => {
@@ -294,7 +307,7 @@ function clean(text) {
   return sub(r(R`\<ln\>`), 'log', text);
 }
 
-/** `word` tells about a word in small letters: is it `vietnamese`, is it `known` in any language. */
+/** `word` tells about a word in small letters: is it `vietnamese`, is it `known`, which means that it stands in text.bin. */
 export function normalizeNumbers(text, word) {
   [words, kept] = [word, []];
   let t = clean(text).trim();
@@ -302,7 +315,7 @@ export function normalizeNumbers(text, word) {
   t = t.replace(/<en>.*?<\/en>/gis, keep);
   t = apply(NAMED[+english], t);
   if (english) t = apply(ENGLISH, t);
-  t = apply(MAIN, t);
+  t = apply(MAIN[+english], t);
   t = apply(LAST, acronyms(t, english));
   if (!english) { // single letters
     t = sub(r(R`(?<!['])\<([a-zA-Z])(?!['’][${W}])\>(\.?)`), (m) => {
@@ -315,12 +328,13 @@ export function normalizeNumbers(text, word) {
     .replace(/,\s*,/g, ',').replace(/,\s*([.!?;])/g, '$1').replace(/\s+([,.!?;:])/g, '$1')
     .replace(/[.,!?;:](?:[ \t]*[.,!?;:])+/g, (m) => (/[.!?]/.exec(m) ?? m)[0]).replace(/([.,!?;:])([^\s\d<])/g, '$1 $2');
   for (let i = kept.length; i--; ) t = t.replaceAll(maskOf(i), () => kept[i]);
-  t = joinShort(t).replace(/[ \t\xa0]+/g, ' ').replace(/^[,;:\s]+|[,;:\s]+$/g, '');
+  t = joinShort(t.replace(/^[,;:\s]+/, '')).replace(/[ \t\xa0]+/g, ' ').replace(/[,;:\s]+$/, '');
   if (!t) return '';
   if (wordsOf(t).length < 5) return `${t.replace(/[.,!?;:\s]+$/, "")}.`;
   return /[.!?]$/.test(t) ? t : `${t}.`;
 }
 const maskOf = (i) => `mask${String(i).padStart(4, "0").replace(/\d/g, (d) => "abcdefghij"[d])}mask`;
 
-const NAMED = [false, true].map((english) => [...TECHNICAL_NAMES(english), ...NAMES]);
-const MAIN = [CAMEL, BRAND, ...REST];
+// In sentences of any other language, and in English ones.
+const NAMED = [false, true].map((english) => [...TECHNICAL_NAMES(english), ...(english ? [] : [BRAND]), ...NAMES]);
+const MAIN = [false, true].map((english) => [camel(english), ...(english ? [] : [BRAND]), ...REST]);

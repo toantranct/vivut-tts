@@ -48,6 +48,8 @@ $OutputEncoding = [Text.UTF8Encoding]::new()
 Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
 ```
 
+To play while the audio is still being created, macOS needs `pip install "vivut[play]"`. Linux needs it only without `aplay`, `paplay` or `ffplay`. Windows needs nothing more.
+
 `vivut --help` lists all options.
 
 The npm package has a `vivut` command, too, for computers without Python. It only writes WAV files:

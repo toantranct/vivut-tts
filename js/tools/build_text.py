@@ -25,6 +25,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -46,7 +47,7 @@ PORTED = {
     "text.js": (split, """MAX_TOKENS CONTEXT_TOKENS LOOKAHEAD_TOKENS MAX_CHARS SENTENCE_PAUSE PARAGRAPH_PAUSE
         _SENTENCE_END _ENDLESS _pieces _normalize _vi_sentences _cut_long split_vi_text"""),
     "text.js and words.js": (textnorm_vi, """_VIETNAMESE _final_mark normalize_vi read_text _repair_tone_mark _vietnamese_reading _is_english _by_word
-        _prefer_vietnamese phonemize_vi _word_tokens _syllable_tokens _foreign_tokens tokenize_ipa"""),
+        _PLAIN_WORD _plain _prefer_vietnamese phonemize_vi _word_tokens _syllable_tokens _foreign_tokens tokenize_ipa"""),
     "pauses.js": (phrasing, """BEFORE AFTER FAR SHORTEST STRENGTHS HASHES SURELY_NOT _MARKS _TONES _DIGITS
         LIGHT_COMMA READ_ON SHORT BREATH spelling pair_bits belong_together find_pauses add_pauses _numerals light_commas"""),
     "python.js": (textnorm_vi_rules, "_compiled _apply"),
@@ -183,8 +184,22 @@ def pack(header: dict, sections: dict[str, bytes]) -> bytes:
     return struct.pack("<I", len(head)) + head + b"".join(sections.values())
 
 
+def gzipped(data: bytes, sections: dict[str, bytes]) -> bytes:
+    """One gzip file, in which every section has codes of its own: letters repeat, weights do not. It saves 2 %."""
+    start = len(data) - sum(map(len, sections.values()))
+    parts, out = [data[:start], *sections.values()], [b"\x1f\x8b\x08\0\0\0\0\0\x02\xff"]
+    for i, part in enumerate(parts, 1):
+        tries = []
+        for strategy in (zlib.Z_DEFAULT_STRATEGY, zlib.Z_HUFFMAN_ONLY):
+            packer = zlib.compressobj(9, zlib.DEFLATED, -15, 8, strategy)
+            tries.append(packer.compress(part) + packer.flush(zlib.Z_FINISH if i == len(parts) else zlib.Z_SYNC_FLUSH))
+        out.append(min(tries, key=len))
+    return b"".join(out) + struct.pack("<II", zlib.crc32(data), len(data))
+
+
 def exceptions(words: list[str], read: Reader, data: bytes) -> dict[str, Entry]:
-    """The words that JavaScript reads otherwise than Python. It is asked itself, so there is only one version of its rules."""
+    """The words that JavaScript reads otherwise than Python, and those that it would take for a joined name ("button.me").
+    It is asked itself, so there is only one version of its rules."""
     with tempfile.TemporaryDirectory() as folder:
         text, asked, answer = (Path(folder, name) for name in ("text.bin", "words.json", "readings.json"))
         text.write_bytes(data)
@@ -192,11 +207,13 @@ def exceptions(words: list[str], read: Reader, data: bytes) -> dict[str, Entry]:
         subprocess.run(["node", str(TOOLS / "read_words.mjs"), str(text), str(asked), str(answer)], check=True)
         own = json.loads(answer.read_text(encoding="utf-8"))
     out: dict[str, Entry] = {}
-    for word, (vi, en, spelled) in zip(words, own):
+    normalize = textnorm_vi._pipeline().normalizer.normalize
+    for word, (vi, en, spelled, joined) in zip(words, own):
         want_vi, want_en = read(word)
         only = not (want_vi and want_en) and not spelled
-        if (want_vi, want_en) == (vi, en) or only and (want_vi or want_en) == (vi or en):
-            continue  # the same, or only the name of the language is another one
+        same = (want_vi, want_en) == (vi, en) or only and (want_vi or want_en) == (vi or en)  # but for the name of the language
+        if same and not (joined and normalize(f"a.{word}.me nhé", punc_norm=True) == f"a chấm {word} chấm me nhé."):
+            continue
         out[word] = (None if want_vi is None else [] if want_vi == vi else want_vi, None if want_en is None else [] if want_en == en else want_en)
     return out
 
@@ -244,7 +261,8 @@ def main() -> None:
     sections = {"sounds": weights, **arrays}
     words = [*"abcdefghijklmnopqrstuvwxyzăâđêôơư", *gzip.decompress((TOOLS / "words.txt.gz").read_bytes()).decode().split()]
     found = exceptions(words, read, pack(header, {**table({}), **sections}))
-    data = gzip.compress(pack(header, {**table(found), **sections}), 9, mtime=0)
+    sections = {**table(found), **sections}
+    data = gzipped(pack(header, sections), sections)
     DATA.write_bytes(data)
     subprocess.run(["node", str(TOOLS / "sizes.mjs")], check=True)  # for the progress of loading
     sentences()

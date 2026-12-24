@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.toantranct/vivut",
+  "title": "ViVút",
+  "description": "Reads Vietnamese text aloud and writes WAV files on your own computer. No API key, no network.",
+  "version": "1.0.0-rc.1",
+  "websiteUrl": "https://vivut.org/en/docs/ai/",
+  "repository": {
+    "url": "https://github.com/toantranct/vivut-tts",
+    "source": "github",
+    "subfolder": "js"
+  },
+  "icons": [
+    { "src": "https://vivut.org/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "vivut",
+      "version": "1.0.0-rc.1",
+      "runtimeHint": "npx",
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

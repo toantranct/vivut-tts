@@ -1,0 +1,63 @@
+# The voice in real browsers, each with its own driver: Chrome and Firefox on Linux, Safari on a Mac and on a simulated iPhone.
+# Started by hand ("Actions" -> "browsers" -> "Run workflow") and for every version, not for every push: a Mac costs ten times as much.
+# What every browser saw is in the log of its step, how fast it was in the summary of the run. A loudspeaker and a real telephone are not here.
+name: browsers
+
+on:
+  workflow_dispatch:
+  push: { tags: ["v*"] }
+
+permissions: { contents: read }
+
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix: { browser: [chrome, firefox] }
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: npm ci && npm run build
+        working-directory: web
+      - run: node --test test/real.test.js
+        working-directory: js
+        env: { BROWSER: "${{ matrix.browser }}" }
+
+  apple:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "24" }
+      - run: npm ci && npm run build
+        working-directory: web
+      - name: What this Mac could play sound with
+        run: system_profiler SPAudioDataType || true
+      - run: sudo safaridriver --enable
+      - name: Safari on a Mac
+        run: node --test test/real.test.js
+        working-directory: js
+        env: { BROWSER: safari }
+      - name: Start an iPhone
+        if: ${{ !cancelled() }}
+        run: |
+          device=$(xcrun simctl list devices available --json | node -e '
+            const { devices } = JSON.parse(require("fs").readFileSync(0));
+            const [system, all] = Object.entries(devices).filter(([name, all]) => /iOS/.test(name) && all.length).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+            const iphone = all.find(({ name }) => /^iPhone \d+$/.test(name)) ?? all.find(({ name }) => /^iPhone/.test(name));
+            console.error(iphone.name, system);
+            console.log(iphone.udid);')
+          echo "DEVICE=$device" >> "$GITHUB_ENV"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl launch "$device" com.apple.mobilesafari
+          sleep 10
+      - name: Safari on an iPhone
+        if: ${{ !cancelled() }}
+        run: node --test test/real.test.js
+        working-directory: js
+        env: { BROWSER: iphone }

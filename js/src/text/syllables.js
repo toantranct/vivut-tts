@@ -76,3 +76,11 @@ export function wellPlaced(word) {
   if (start + vowels.length < bare.length) return k === vowels.length - 1;
   return /^(?:oa|oe|uy)$/.test(vowels) ? k >= 0 : k === (vowels.length === 3 ? 1 : 0);
 }
+
+const PLAIN_RIMES = new Set([...RIMES.keys()].map((rime) => rime.normalize('NFD').replace(/[\u0300-\u036f]/g, '')));
+/** Whether a word without any marks can be a Vietnamese syllable: "tuoi", "viet", but not "tuoit" or "ge". */
+export function plainSyllable(word) {
+  const [onset] = ONSET.exec(word), rime = word.slice(onset.length), front = /^[eiy]/.test(rime);
+  if (/^(?:c|g|ng)$/.test(onset) ? front && !(onset === 'g' && rime[0] === 'i') : /^(?:k|gh|ngh)$/.test(onset) && !front) return false;
+  return PLAIN_RIMES.has(onset === 'gi' && !rime ? 'i' : rime);
+}

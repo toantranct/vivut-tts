@@ -48,6 +48,8 @@ $OutputEncoding = [Text.UTF8Encoding]::new()
 Get-Content -Encoding utf8 truyen.txt | vivut - -o truyen.wav
 ```
 
+Để phát trong khi âm thanh đang được tạo, macOS cần cài thêm `pip install "vivut[play]"`. Trên Linux, chỉ cần gói này khi không có `aplay`, `paplay` hoặc `ffplay`. Windows không cần cài thêm.
+
 `vivut --help` liệt kê mọi tuỳ chọn.
 
 Gói npm cũng có lệnh `vivut`, chạy được khi máy không có Python. Lệnh này chỉ ghi tệp WAV:

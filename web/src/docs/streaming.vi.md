@@ -38,7 +38,7 @@ Ollama, llama.cpp, vLLM và LM Studio có API tương thích với OpenAI:
 
 {{example:llm_local.py}}
 
-Gói Python nhận thêm stream của LangChain, LlamaIndex, Mistral, Cohere và Amazon Bedrock. Gói JavaScript nhận thêm stream của LangChain.
+Gói Python nhận thêm stream của LangChain, LangGraph (`stream_mode="messages"`), LlamaIndex, Mistral, Cohere và Amazon Bedrock. Gói JavaScript nhận thêm stream của LangChain.
 
 `stream` cũng nhận mọi iterable trả về chuỗi, ví dụ một generator:
 
@@ -76,7 +76,9 @@ Mở đầu bằng một câu rất ngắn. Không dùng bảng, danh sách hay 
 Khi thật sự hợp, có thể chèn [cười] hoặc [thở dài].
 ```
 
-Trong stream, ViVút bỏ qua ký hiệu Markdown, khối mã, URL và emoji.
+Khi LLM tạm dừng, ví dụ để gọi công cụ, từ cuối của câu chưa có dấu kết thúc chỉ được đọc khi có văn bản tiếp theo. Vì vậy, nên yêu cầu LLM kết thúc câu bằng dấu chấm trước khi gọi công cụ.
+
+Trong stream, ViVút bỏ qua ký hiệu Markdown, khối mã, URL và emoji. Khi `text` là một chuỗi, URL được đọc thành lời.
 
 ## Phát âm thanh trong Python {#speaker}
 

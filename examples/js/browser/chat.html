@@ -26,9 +26,9 @@
     event.preventDefault();
     playing?.stop(); // that ends its request, too
     try {
-      const tts = await loading, response = await fetch('/chat', { method: 'POST', body: question.value });
+      const tts = await loading;
       answer.textContent = '';
-      playing = tts.play(response, { onChunk: ({ words }) => answer.append(words.map(({ text }) => `${text} `).join('')) });
+      playing = tts.play(fetch('/chat', { method: 'POST', body: question.value }), { onChunk: ({ words }) => answer.append(words.map(({ text }) => `${text} `).join('')) });
       await playing.finished;
     } catch (error) {
       answer.textContent = error.message;
