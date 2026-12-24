@@ -84,6 +84,7 @@ export class Resampler {
 
 /** One text that is being heard. */
 export class Playing {
+  static patience = 10000; // milliseconds after a touch in which sound has to begin: a headset may take some seconds to wake up
   /** The words so far, `{ text, start, end }`, in seconds of `currentTime`. */
   words = [];
   #context = null;
@@ -138,8 +139,23 @@ export class Playing {
    */
   #wakeUp() {
     const context = this.#context;
-    let ran = false;
-    const resume = () => context.resume().catch(() => {});
+    let ran = false, timer = 0;
+    // Nothing can keep a context from running after a touch but that there is nothing to play sound with: in Firefox its
+    // clock stands still then, and nobody would ever hear why. During a call it waits, and in a hidden page.
+    const giveUp = () => {
+      timer = 0;
+      if (ran || this.#over) return;
+      if (context.state !== 'suspended' || document.hidden) timer = setTimeout(giveUp, Playing.patience);
+      else {
+        this.#stream.stop();
+        const error = new Error('The browser cannot play any sound. Is a loudspeaker or a headset connected?');
+        this.#end({ error: Object.assign(error, { code: 'NO_SOUND' }) });
+      }
+    };
+    const resume = () => {
+      context.resume().catch(() => {});
+      if (!ran && globalThis.navigator?.userActivation?.isActive) timer ||= setTimeout(giveUp, Playing.patience);
+    };
     this.#look = (event) => {
       if (context.state === 'closed' && !this.#over) { // nothing more will be heard, as after stop()
         this.#stream.stop();
@@ -147,7 +163,8 @@ export class Playing {
         return;
       }
       ran ||= context.state === 'running';
-      if (ran && this.#begin) this.#started();
+      if (ran || this.#over) clearTimeout(timer);
+      if (ran && this.#begin) this.#started(true);
       // A page may suspend a context of its own to make a pause: then it is not for us to go on.
       const asleep = !this.#over && context.state !== 'running' && (!ran || context === shared || context.state === 'interrupted');
       for (const name of TOUCHES) globalThis.document?.[asleep ? 'addEventListener' : 'removeEventListener'](name, resume, true);
@@ -242,7 +259,7 @@ export class Playing {
     this.#signal?.removeEventListener?.('abort', this.#abort);
     this.#look();
     this.#goOn();
-    this.#started();
+    this.#started(false); // if nothing was heard of it before
     if (this.#inPage) use(-1);
     // An error that nobody waits for is shown by the browser, unless it is only what the caller asked for.
     if (this.#signal?.aborted) this.finished.catch(() => {});

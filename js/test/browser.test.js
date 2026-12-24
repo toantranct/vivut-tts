@@ -121,7 +121,7 @@ test('what is heard is the sound without a gap or a click, at the rates of all s
       return { worst, exact: hash(join(chunks)) === hash(whole), words: playing.words.length, time: playing.currentTime - whole.length / 24000 };
     }, TEXT, rate);
     assert.ok(worst < 1e-6, `${rate} Hz: ${worst}`);
-    assert.deepEqual([exact, words, Math.abs(time) < 0.002], [true, 19, true], `${rate} Hz: ${time}`);
+    assert.deepEqual([exact, words, Math.abs(time) < 256 / rate], [true, 19, true], `${rate} Hz: ${time}`); // the clock goes in blocks of 128 samples
   }
   await page.close();
 });
@@ -590,13 +590,39 @@ test('sound that may not begin yet waits for the first touch', options, async ()
       const tts = await get();
       window.playing = tts.play('Xin chào các bạn.');
       window.started = false;
-      playing.started.then(() => (started = true));
+      playing.started.then((value) => (started = value));
       await new Promise((r) => setTimeout(r, 500));
       return [playing.currentTime, started];
     });
     await page.click();
     const after = await page.evaluate(async () => { await playing.finished; return [playing.currentTime > 0.8, started]; });
     assert.deepEqual([before, after], [[0, false], [true, true]]);
+    await page.close();
+  } finally { await careful.close(); }
+});
+
+test('a computer that cannot play sound says so, but only after a touch', options, async () => {
+  const careful = await launch('--autoplay-policy=document-user-activation-required');
+  try {
+    const page = await careful.open(server.url);
+    const before = await page.evaluate(async () => {
+      AudioContext.prototype.resume = () => new Promise(() => {}); // as in Firefox without a loudspeaker: it never runs
+      (await import('/src/player.js')).Playing.patience = 300;
+      const tts = await get();
+      window.playing = tts.play('Xin chào các bạn.');
+      window.told = null;
+      playing.finished.catch((error) => (told = [error.code, error.message]));
+      await new Promise((r) => setTimeout(r, 900));
+      return told;
+    });
+    assert.equal(before, null); // it may still be waiting for a touch
+    await page.click();
+    const after = await page.evaluate(async () => {
+      await new Promise((r) => setTimeout(r, 900));
+      return { told, started: await playing.started, time: playing.currentTime };
+    });
+    assert.deepEqual([after.told[0], after.started, after.time], ['NO_SOUND', false, 0]);
+    assert.match(after.told[1], /loudspeaker or a headset/);
     await page.close();
   } finally { await careful.close(); }
 });

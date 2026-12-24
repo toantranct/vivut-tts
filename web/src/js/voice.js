@@ -84,14 +84,14 @@ const nothing = () => {};
 /**
  * Speak a text, or a stream of text pieces, in the handler of a click. What is being said elsewhere on
  * the page stops. `first(numbers)`: it can be heard; `chunk(samples)`: more sound, before it is heard;
- * `frame(seconds)`: for every picture, how far the voice is; `end(numbers)`: over, or stopped. `silent(why)`: nothing
+ * `frame(seconds)`: for every picture, how far the voice is; `end(numbers)`: over, or stopped, or given up (`blocked`). `silent(why)`: nothing
  * can be heard after some seconds, because the engine does not answer ("stuck") or the browser plays nothing ("blocked").
  */
 export function say(source, options, { first = nothing, chunk = nothing, frame = nothing, end = nothing, silent = nothing } = {}) {
   current?.stop();
   const pressed = performance.now(), { destination } = speaker(), waited = !state.ready;
   // Milliseconds, and seconds of speech. `compute` is the work of the model alone.
-  const numbers = { waited, load: 0, first: 0, compute: 0, seconds: 0, stopped: false, failed: null };
+  const numbers = { waited, load: 0, first: 0, compute: 0, seconds: 0, stopped: false, blocked: false, failed: null };
   let playing = null, over = false, asked = pressed, told = false;
 
   const finish = () => {
@@ -143,7 +143,11 @@ export function say(source, options, { first = nothing, chunk = nothing, frame =
     await playing.finished;
     finish();
   })().catch((error) => {
-    numbers.failed = error;
+    // Without a loudspeaker the speech is given up after a while. The voice is there, so it has not failed.
+    if (error.code === 'NO_SOUND') {
+      numbers.blocked = true;
+      silent('blocked');
+    } else numbers.failed = error;
     finish();
   });
   current = speech;

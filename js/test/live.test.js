@@ -280,6 +280,16 @@ test('what is there is said while a language model is silent', async () => {
   assert.deepEqual([said.at(-1)[0] < 0.2, said.flatMap(([, list]) => list.flat())], [true, read('Mình dùng ChatGPT')]);
 });
 
+test('the last words of a text that falls silent follow without a hole', async () => {
+  for (const text of ['Để mình tìm thử nhé', 'Mình đang tra cứu đơn hàng', 'Để mình xem lịch', 'Vâng, mình xem lại đơn hàng của bạn', 'Chờ chút nhé, để mình mở Google']) {
+    for (const gap of [0, 0.015, 0.06, 0.15]) {
+      const live = speech(), { waited } = await listen(live, [...text.split(/(?= )/).map((word, i) => [gap * i, word]), [30, null]]);
+      assert.equal(live.heard(live.made), text);
+      assert.ok(waited < 1.1, `${text}, a word every ${gap} s: ${waited} s of silence`); // 1.4 s after the last text all is said, so it depends on how much was
+    }
+  }
+});
+
 test('a slow language model never makes another number', async () => {
   for (const tokens of [
     ['Giá', ' 1', '.', '250', '.', '000', ' đồng', '.'], ['Hẹn', ' lúc', ' 7', ':', '30', ' nhé', '.'], ['Số', ' là', ' 3', '.', '14', ' đấy', '.'],

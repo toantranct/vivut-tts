@@ -24,9 +24,9 @@ const ENOUGH_TOKENS = 42;
 // When the text stops, in seconds: the first words are spoken after START_WAIT even if they are few, a pause
 // is made RESERVE before all has been heard, and it lasts for PAUSE_WAIT if there is something to say then.
 const START_WAIT = 0.4, RESERVE = 0.15, PAUSE_WAIT = 1;
-// After STALLED more seconds of silence also what could still turn out to be another word is said, but a number
-// only NUMBER_WAIT after the last text: silence costs less than a wrong sum.
-const STALLED = 1, NUMBER_WAIT = 5;
+// So long after the last text also that is said which could still turn out to be another word, but a number only much
+// later: silence costs less than a wrong sum.
+const STALLED = 1.4, NUMBER_WAIT = 5;
 const PLENTY = 1; // with so many seconds left to hear, there is no hurry
 const SETTLE = 600; // after so many new characters, what has been spoken is put aside
 // Seconds of silence before and after a sound, and how much of that a sentence has at its own start and end.
@@ -345,11 +345,11 @@ export class LiveSpeech {
   async *follow(get, heard, clock) {
     const left = () => (this.made - heard()) / RATE;
     let made = 0, due = 0, idle = true; // idle: nothing can be said before more text comes
-    let stalled = false, came = 0; // it has not come in time, and what is left is not certain; when the last text came
+    let came = 0, usual = 0; // when the last text came; `due` if more of it comes
     let looked = 0, cost = 0, unseen = 0; // when the text was last looked at, how long that took, how much has come since
     for (;;) {
       const text = await get(idle ? Infinity : Math.max(due - clock(), 0));
-      if (text !== undefined) [came, stalled] = [clock(), false];
+      if (text !== undefined) came = clock();
       // To look at a long text takes a while. If there is no hurry, that is not done for every letter.
       if (text && left() > PLENTY && clock() < looked + 20 * cost && unseen < 10000) {
         this.text += text;
@@ -357,9 +357,11 @@ export class LiveSpeech {
         continue;
       }
       if (text === undefined && !unseen) {
+        const silent = came + (NUMBER.test(this.text.slice(-20)) ? NUMBER_WAIT : STALLED), stalled = clock() >= silent;
+        const patience = stalled ? -RESERVE : this.patience;
         // It may be played later than it was made. `heard` may be a little behind.
-        if (left() + Math.min(this.patience, 0) > 0.05) {
-          due = clock() + left() + this.patience;
+        if (left() + Math.min(patience, 0) > 0.05) {
+          due = clock() + left() + patience;
           continue;
         }
         Object.assign(this, { late: left() <= 0, plenty: false });
@@ -371,10 +373,12 @@ export class LiveSpeech {
           yield* this.speak(sentences);
           this.hurry = false;
         }
-        if (this.made === made) yield* this.pause(stalled);
-        if (this.made === made) {
-          due = NUMBER.test(this.text.slice(-20)) ? Math.max(came + NUMBER_WAIT, clock()) : clock() + STALLED;
-          [idle, stalled] = [stalled, true];
+        const paused = this.made === made;
+        if (paused) yield* this.pause(stalled);
+        if (this.made === made) [idle, due] = [stalled, silent];
+        else if (paused && !stalled) { // what is left follows without a hole
+          [made, usual] = [this.made, clock() + left() + this.patience];
+          due = Math.max(silent, clock() + left() - RESERVE);
         }
       } else {
         Object.assign(this, { late: left() <= 0, plenty: left() > PLENTY });
@@ -385,11 +389,11 @@ export class LiveSpeech {
         looked = clock();
         yield* text === '' ? this.pause(true) : this.feed(text ?? '');
         [cost, idle, unseen] = [this.looking, false, 0];
-        if (!made) due = clock() + START_WAIT;
+        due = made ? usual : clock() + START_WAIT;
       }
       if (this.made > made) {
         made = this.made;
-        due = clock() + left() + this.patience;
+        due = usual = clock() + left() + this.patience;
       }
     }
   }

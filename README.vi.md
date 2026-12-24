@@ -23,7 +23,7 @@
   <a href="https://github.com/toantranct/vivut-tts/tree/main/docker"><img src="https://img.shields.io/badge/Docker-m%C3%A1y%20ch%E1%BB%A7-141F40?logo=docker&amp;logoColor=white" alt="Docker"></a>
 </p>
 
-<p align="center"><a href="https://vivut.org/">Nghe thử trong trình duyệt</a> · <a href="https://vivut.org/docs/">Tài liệu</a> · <a href="https://vivut.org/docs/ai/">Dùng với trợ lý AI</a> · <a href="CHANGELOG.md">Thay đổi</a></p>
+<p align="center"><a href="https://vivut.org/">Nghe thử trong trình duyệt</a> · <a href="https://vivut.org/docs/">Tài liệu</a> · <a href="https://vivut.org/docs/ai/">Dùng với trợ lý AI</a> · <a href="#lộ-trình">Lộ trình</a> · <a href="CHANGELOG.md">Thay đổi</a></p>
 
 ViVút chuyển văn bản tiếng Việt thành giọng nói trên CPU, dùng được qua Python, JavaScript, dòng lệnh và REST API. Mã nguồn mở theo giấy phép Apache 2.0.
 
@@ -90,6 +90,40 @@ Cách đo, khoảng tin cậy và các hệ thống khác: [Kết quả đo](htt
 - Gói Python không chạy trên Alpine Linux và hệ điều hành 32 bit, chưa được thử trên Windows dùng chip ARM.
 
 Không dùng ViVút để mạo danh hoặc lừa đảo. Cho người nghe biết đây là giọng tổng hợp khi thông tin đó quan trọng với họ.
+
+## Lộ trình
+
+Cập nhật ngày 24/12/2026. Đề xuất tính năng: [mở issue](../../issues/new/choose).
+
+**Đã xong**
+
+- [x] Model 0,9 triệu tham số, học từ 59 giờ giọng đọc của VieNeu-TTS v3 Turbo
+- [x] Bốn giọng: nam và nữ, miền Bắc và miền Nam
+- [x] Đọc số, ngày giờ, đơn vị, địa chỉ, chữ viết tắt và văn bản gõ không dấu
+- [x] Gói Python và dòng lệnh
+- [x] Gói JavaScript cho trình duyệt, Node.js, Deno, Bun và Cloudflare Workers
+- [x] Streaming từ LLM
+- [x] Máy chủ REST và WebSocket, tương thích với API của OpenAI, Google Cloud và Gemini
+- [x] Tiếng cười, tiếng thở dài, khoảng nghỉ, thời điểm của từng từ và phụ đề
+- [x] MCP server, skill và plugin cho trợ lý AI
+- [x] Kiểm tra tự động trên Windows, Linux, macOS và trên Chrome, Firefox, Safari
+- [x] So sánh tốc độ với chín model khác, chạy lại được bằng GitHub Actions
+
+**Đang làm**
+
+- [ ] Phát hành 1.0 trên PyPI và npm, mở trang vivut.org
+- [ ] Giọng đọc tự nhiên hơn, với nhịp điệu và ngữ điệu gần giọng người hơn
+- [ ] Gói JavaScript nhanh hơn, mục tiêu là gấp đôi hiện nay
+- [ ] Model 8 bit, 1,6 MB thay vì 3,8 MB
+- [ ] Cảm xúc mà người nghe nhận ra được
+- [ ] Tạo giọng mới từ một đoạn ghi âm, khi chủ giọng đồng ý
+- [ ] Thử trên iPhone và điện thoại Android
+
+**Dự kiến**
+
+- [ ] Đọc công thức LaTeX trong stream
+- [ ] Đọc từ kéo dài trong tin nhắn, ví dụ "đẹpppp"
+- [ ] Giảm dung lượng tải về của gói Python
 
 ## Kho mã nguồn
 

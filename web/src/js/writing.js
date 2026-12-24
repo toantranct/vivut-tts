@@ -51,12 +51,13 @@ function play() {
       bar(textBar, first, last, scale);
       bar(soundBar, sound, elapsed, scale);
     },
-    end({ stopped, failed }) {
+    silent: (why) => (result.textContent = document.querySelector('#readout').dataset[why]),
+    end({ stopped, blocked, failed }) {
       over = true;
       speech = null;
       button.textContent = button.dataset.idle;
       delete answer.dataset.state;
-      if (stopped || failed) return;
+      if (stopped || blocked || failed) return;
       result.textContent = result.dataset.text.replace('{sound}', number(sound)).replace('{text}', number(last));
     },
   });

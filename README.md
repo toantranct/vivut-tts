@@ -23,7 +23,7 @@
   <a href="https://github.com/toantranct/vivut-tts/tree/main/docker"><img src="https://img.shields.io/badge/Docker-server-141F40?logo=docker&amp;logoColor=white" alt="Docker"></a>
 </p>
 
-<p align="center"><a href="https://vivut.org/en/">Try it in the browser</a> · <a href="https://vivut.org/en/docs/">Documentation</a> · <a href="https://vivut.org/en/docs/ai/">Use with AI assistants</a> · <a href="CHANGELOG.md">Changes</a></p>
+<p align="center"><a href="https://vivut.org/en/">Try it in the browser</a> · <a href="https://vivut.org/en/docs/">Documentation</a> · <a href="https://vivut.org/en/docs/ai/">Use with AI assistants</a> · <a href="#roadmap">Roadmap</a> · <a href="CHANGELOG.md">Changes</a></p>
 
 ViVút turns Vietnamese text into speech on the CPU, from Python, JavaScript, the command line or a REST API. It is open source under the Apache License 2.0.
 
@@ -90,6 +90,40 @@ Methods, confidence intervals and more systems: [Measurements](https://vivut.org
 - The Python package does not run on Alpine Linux and 32-bit systems, and has not been tried on Windows on ARM.
 
 Do not use ViVút to impersonate people or to deceive. Tell listeners that the voice is synthetic where this matters to them.
+
+## Roadmap
+
+Updated on 24 December 2026. Suggest a feature: [open an issue](../../issues/new/choose).
+
+**Done**
+
+- [x] A model with 0.9 million weights, trained on 59 hours of speech by VieNeu-TTS v3 Turbo
+- [x] Four voices: a man and a woman each from the North and the South of Vietnam
+- [x] Numbers, dates, times, units, addresses, abbreviations, and text typed without diacritics
+- [x] Python package and command line
+- [x] JavaScript package for browsers, Node.js, Deno, Bun and Cloudflare Workers
+- [x] Streaming from LLMs
+- [x] REST and WebSocket server, compatible with the APIs of OpenAI, Google Cloud and Gemini
+- [x] Laughs, sighs, pauses, word timestamps and subtitles
+- [x] MCP server, skill and plugin for AI assistants
+- [x] Automatic tests on Windows, Linux and macOS, and in Chrome, Firefox and Safari
+- [x] Speed comparison with nine other models that anybody can repeat with GitHub Actions
+
+**In progress**
+
+- [ ] Release 1.0 on PyPI and npm, open vivut.org
+- [ ] A more natural voice, with rhythm and intonation closer to a person's
+- [ ] A faster JavaScript package; the goal is twice the present speed
+- [ ] An 8-bit model of 1.6 MB instead of 3.8 MB
+- [ ] Moods that listeners recognize
+- [ ] New voices from a recording, with the consent of the speaker
+- [ ] Tests on iPhones and Android phones
+
+**Planned**
+
+- [ ] LaTeX formulas in streams
+- [ ] Stretched words in chat messages, such as "đẹpppp"
+- [ ] A smaller download for the Python package
 
 ## Repository
 

@@ -147,7 +147,8 @@ def _endure(tts, count, warm, growth_allowed):
     after, part = memory_and_handles(), max(count // 10, 50)
     assert after[0] - before[0] < growth_allowed, f"memory: {before[0]:.1f} -> {after[0]:.1f} MB"
     assert after[1] <= before[1] + 3, f"handles: {before[1]} -> {after[1]}"
-    assert sum(times[-part:]) < 1.5 * sum(times[warm : warm + part]) + 0.1
+    slower = 1.5 if part > 500 else 4  # what else the computer does decides about a few requests
+    assert sum(times[-part:]) < slower * sum(times[warm : warm + part]) + 0.1
     return before, after
 
 

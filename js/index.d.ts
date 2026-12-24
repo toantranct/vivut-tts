@@ -84,12 +84,16 @@ export interface SoundStream extends AsyncIterableIterator<Chunk> {
 
 /** A text that is being heard. */
 export interface Playing {
-  /** When the first sound begins. Browsers may want a touch or a key first: then the voice waits for the next one. */
-  readonly started: Promise<void>;
+  /**
+   * `true` when the first sound begins, `false` if it was ended before. Browsers may want a touch or a key first: then
+   * the voice waits for the next one.
+   */
+  readonly started: Promise<boolean>;
   /**
    * `true` when all has been heard, `false` when it was ended before that, by `stop()` or by another `play`. All
    * errors arrive here: of the text, the language model, the engine, also a wrong voice or an answer of `fetch`
-   * that failed. What could still be said is heard before. An error that nobody waits for is in the console.
+   * that failed. What could still be said is heard before. An error that nobody waits for is in the console. If the
+   * browser has nothing to play sound with, the `code` of the error is `'NO_SOUND'`, 10 seconds after the touch.
    */
   readonly finished: Promise<boolean>;
   /** Seconds that have been heard, in the end also after `stop()`. */

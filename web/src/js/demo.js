@@ -67,6 +67,7 @@ function speak() {
         $('#too-old').hidden = !old;
         return;
       }
+      if (numbers.blocked) return; // `silent` has said it
       if (!numbers.stopped) score.show(score.seconds);
       if (!numbers.seconds && !numbers.stopped) readout.textContent = readout.dataset.empty;
       if (!numbers.compute) return;

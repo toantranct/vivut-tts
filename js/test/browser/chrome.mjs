@@ -87,11 +87,18 @@ export async function launch(...flags) {
       return page;
     },
     async close() {
-      const ended = new Promise((resolve) => process_.once('exit', resolve)), late = setTimeout(() => process_.kill(), 5000); // after sound it can take half a minute
+      let late;
+      const ended = new Promise((resolve) => {
+        process_.once('exit', resolve);
+        // After sound it can take half a minute. Windows may even keep a dead one for minutes, when its sound driver does not let go.
+        late = setTimeout(() => (process_.kill(), late = setTimeout(resolve, 2000)), 5000);
+      });
       send('Browser.close').catch(() => process_.kill());
       await ended;
       clearTimeout(late);
       socket.close();
+      process_.stderr.destroy();
+      process_.unref();
       for (let i = 0; i < 10; i++) {
         try {
           rmSync(profile, { recursive: true, force: true });
