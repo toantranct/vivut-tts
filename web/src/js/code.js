@@ -38,6 +38,11 @@ for (const tabs of sets) {
   });
 }
 
+// A small explanation goes away when something else is pressed.
+const tips = document.querySelectorAll('.tip');
+document.addEventListener('click', ({ target }) => tips.forEach((tip) => tip.contains(target) || (tip.open = false)));
+document.addEventListener('keydown', ({ key }) => key === 'Escape' && tips.forEach((tip) => (tip.open = false)));
+
 const words = document.documentElement.lang === 'vi'
   ? { copy: 'Sao chép', done: 'Đã chép', install: 'lệnh cài', code: 'mã', selected: 'Đã chọn nội dung. Dùng lệnh Sao chép trên thiết bị của bạn.', copied: 'Đã sao chép', failed: 'Không tải được trang. Hãy kiểm tra kết nối.' }
   : { copy: 'Copy', done: 'Copied', install: 'install command for', code: 'code', selected: 'Text selected. Use your device’s Copy command.', copied: 'Copied', failed: 'Couldn’t load the page. Check your connection.' };

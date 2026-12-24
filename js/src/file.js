@@ -7,7 +7,8 @@ export async function unzip(bytes) {
   bytes = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes; // the server or the browser has done it
   if (typeof DecompressionStream !== 'function') return (await onServer('node:zlib')).gunzipSync(bytes);
-  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  // By way of a Response and not of a Blob: that of jsdom, in which pages are tested, cannot be read as a stream.
+  return new Uint8Array(await new Response(new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
 
 const POWERS = Float64Array.from({ length: 32 }, (_, e) => 2 ** ((e || 1) - 25));

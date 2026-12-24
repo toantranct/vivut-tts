@@ -28,11 +28,20 @@ function show({ rtf, first }) {
   row.parentNode.insertBefore(row, next ?? null);
   row.querySelector('.fast').textContent = `×${times(fast)}`;
   row.querySelector('rect').dataset.x = fast;
-  row.querySelector('.rtf').lastChild.data = ` ${number(rtf, 3)}`;
   row.querySelector('.first').lastChild.data = ` ${number(first)} ms`;
   row.hidden = false;
   scale(Math.max(Number(table.dataset.max), Math.ceil(fast / 10) * 10));
   result.textContent = result.dataset.done.replace('{times}', times(fast)).replace('{first}', number(first));
+}
+
+// The picture of speed and clarity: the values of the dot under the pointer or finger
+const told = document.querySelector('#told');
+for (const dot of document.querySelectorAll('.map .touch')) {
+  dot.addEventListener('pointerenter', () => {
+    document.querySelector('.map [data-on]')?.removeAttribute('data-on');
+    dot.parentNode.setAttribute('data-on', '');
+    told.textContent = dot.dataset.says;
+  });
 }
 
 let abort = null, done = false;

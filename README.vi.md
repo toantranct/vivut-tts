@@ -14,12 +14,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/Python-3.10%E2%80%933.14-141F40?logo=python&amp;logoColor=white" alt="Python 3.10–3.14"></a>
-  <a href="https://github.com/toantranct/vivut-tts/blob/main/js/README.vi.md"><img src="https://img.shields.io/badge/Node.js-20%2B-141F40?logo=nodedotjs&amp;logoColor=white" alt="Node.js 20+"></a>
+  <a href="https://vivut.org/docs/#python"><img src="https://img.shields.io/badge/Python-3.10%E2%80%933.14-141F40?logo=python&amp;logoColor=white" alt="Python 3.10–3.14"></a>
+  <a href="https://vivut.org/docs/#node"><img src="https://img.shields.io/badge/Node.js-20%2B-141F40?logo=nodedotjs&amp;logoColor=white" alt="Node.js 20+"></a>
   <a href="https://vivut.org/"><img src="https://img.shields.io/badge/Tr%C3%ACnh%20duy%E1%BB%87t-WebAssembly-141F40?logo=webassembly&amp;logoColor=white" alt="Trình duyệt"></a>
-  <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/Windows-x64-141F40?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTEgMWgxMC40djEwLjRIMXpNMTIuNiAxSDIzdjEwLjRIMTIuNnpNMSAxMi42aDEwLjRWMjNIMXpNMTIuNiAxMi42SDIzVjIzSDEyLjZ6Ii8%2BPC9zdmc%2B&amp;logoColor=white" alt="Windows"></a>
-  <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-141F40?logo=linux&amp;logoColor=white" alt="Linux"></a>
-  <a href="https://github.com/toantranct/vivut-tts/blob/main/docs/python.md"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-141F40?logo=apple&amp;logoColor=white" alt="macOS"></a>
+  <a href="https://vivut.org/docs/devices/#python"><img src="https://img.shields.io/badge/Windows-x64-141F40?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZiI%2BPHBhdGggZD0iTTEgMWgxMC40djEwLjRIMXpNMTIuNiAxSDIzdjEwLjRIMTIuNnpNMSAxMi42aDEwLjRWMjNIMXpNMTIuNiAxMi42SDIzVjIzSDEyLjZ6Ii8%2BPC9zdmc%2B&amp;logoColor=white" alt="Windows"></a>
+  <a href="https://vivut.org/docs/devices/#python"><img src="https://img.shields.io/badge/Linux-x64%20%7C%20ARM64-141F40?logo=linux&amp;logoColor=white" alt="Linux"></a>
+  <a href="https://vivut.org/docs/devices/#python"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-141F40?logo=apple&amp;logoColor=white" alt="macOS"></a>
   <a href="https://github.com/toantranct/vivut-tts/tree/main/docker"><img src="https://img.shields.io/badge/Docker-m%C3%A1y%20ch%E1%BB%A7-141F40?logo=docker&amp;logoColor=white" alt="Docker"></a>
 </p>
 
@@ -43,7 +43,7 @@ tts.speak("Xin chào! Hôm nay bạn thế nào?").save("chao.wav")
 | Môi trường | Cài đặt | Hướng dẫn |
 |---|---|---|
 | Python 3.10 trở lên | `pip install vivut` | [Python](https://vivut.org/docs/#python) |
-| Trình duyệt, Node.js, Deno, Bun | `npm install vivut` | [JavaScript](js/README.vi.md) |
+| Trình duyệt, Node.js, Deno, Bun | `npm install vivut` | [JavaScript](https://vivut.org/docs/#javascript) |
 | REST API và WebSocket | `pip install "vivut[server]"`, sau đó `vivut serve` | [REST API](https://vivut.org/docs/rest/) |
 | Trợ lý AI: Claude Code, Codex, Cursor, VS Code | MCP server `npx -y vivut mcp`, plugin hoặc skill | [Trợ lý AI](https://vivut.org/docs/ai/) |
 

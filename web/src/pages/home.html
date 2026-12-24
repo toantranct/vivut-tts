@@ -179,16 +179,20 @@ Càng lên cao, tiếng sáo càng trong. Người đi làm đồng về dừng 
 
 <section class="helpers wrap" id="assistants" aria-labelledby="assistants-title">
   <div class="lead">
-    <h2 id="assistants-title">[[Dùng với trợ lý AI||Use with AI assistants]]</h2>
-    <p>[[Qua MCP server của ViVút, trợ lý AI đọc văn bản tiếng Việt ra loa và ghi tệp WAV ngay trên máy của bạn, không cần khoá API. Skill đi kèm hướng dẫn trợ lý tích hợp ViVút vào chương trình.||With the MCP server of ViVút, an AI assistant reads Vietnamese text aloud and writes WAV files on your own computer, without an API key. The skill that comes with it tells the assistant how to build ViVút into a program.]]</p>
-    <h3>[[Ví dụ yêu cầu||What you can ask]]</h3>
-    <ul>
-      <li>[[“Đọc to phần tóm tắt này.”||“Read this summary aloud in Vietnamese.”]]</li>
-      <li>[[“Tạo tệp thong-bao.wav, giọng nam miền Nam.”||“Create thong-bao.wav with a male southern voice.”]]</li>
-    </ul>
-    <p class="aside">[[Trợ lý có năm công cụ: đọc văn bản, dừng đọc, ghi tệp WAV, chuẩn hoá văn bản và liệt kê giọng.||The assistant gets five tools: read text, stop reading, write a WAV file, normalize text and list the voices.]] <a href="[[/docs/ai/#tools||/en/docs/ai/#tools]]">[[Mô tả công cụ||Description of the tools]]</a></p>
+    <h2 id="assistants-title">[[Trợ lý AI đọc to cho bạn nghe||Your AI assistant reads aloud]]</h2>
+    <p>[[ViVút có MCP server cho Claude Code, Codex, Cursor, VS Code, Claude Desktop và Gemini CLI. Trợ lý đọc ra loa, ghi tệp WAV ngay trên máy của bạn, không cần khoá API. Skill đi kèm hướng dẫn trợ lý tích hợp ViVút vào chương trình.||ViVút brings an MCP server for Claude Code, Codex, Cursor, VS Code, Claude Desktop and Gemini CLI. The assistant reads aloud and writes WAV files on your own computer, without an API key. The skill that comes with it tells the assistant how to build ViVút into a program.]]</p>
+    <p><a href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
   </div>
-  <div>
+  <div class="chat">
+    <p class="you">[[Đọc to phần tóm tắt này, giọng nữ miền Nam.||Read this summary aloud in Vietnamese, with a female southern voice.]]</p>
+    <div class="tool">
+      <p><code>speak</code> voice: kim-thanh</p>
+      <button type="button" class="say" data-voice="kim-thanh" lang="vi">Bản cập nhật sửa ba lỗi và rút thời gian tải trang xuống còn 1,2 giây.</button>
+    </div>
+    <p class="you">[[Tạo tệp thong-bao.wav, giọng nam miền Nam.||Create thong-bao.wav with a male southern voice.]]</p>
+    <div class="tool"><p><code>save_speech</code> voice: adam, path: ~/thong-bao.wav</p></div>
+  </div>
+  <div class="installs">
     <h3 class="unseen">[[Cài đặt cho từng trợ lý||Installation for each assistant]]</h3>
     <dl class="ways">
       <div><dt>Claude Code</dt><dd>{{code:sh:claude plugin install vivut --marketplace toantranct/vivut-tts}}</dd></div>
@@ -199,14 +203,15 @@ codex plugin add vivut@vivut}}</dd></div>
       <div><dt>VS Code</dt><dd><a href="https://vscode.dev/redirect?url=vscode%3A%2F%2Fchat-plugin%2Finstall%3Fsource%3Dtoantranct%252Fvivut-tts%26plugin%3Dvivut">[[Cài plugin vào VS Code||Install the plugin in VS Code]]</a></dd></div>
       <div><dt>Claude Desktop</dt><dd><a href="[[/docs/ai/#install||/en/docs/ai/#install]]">[[Cài tệp vivut.mcpb||Install the file vivut.mcpb]]</a></dd></div>
     </dl>
-    <p class="aside">[[Cần Node.js 20 trở lên, trừ Claude Desktop.||Node.js 20 or later is required, except for Claude Desktop.]] <a href="[[/docs/ai/||/en/docs/ai/]]">[[Hướng dẫn cho trợ lý AI||Guide for AI assistants]]</a></p>
+    <p class="aside">[[Cần Node.js 20 trở lên, trừ Claude Desktop.||Node.js 20 or later is required, except for Claude Desktop.]]</p>
   </div>
 </section>
 
 <section class="measured wrap" id="measured" aria-labelledby="measured-title">
-  <div class="lead">
-    <h2 id="measured-title">[[Tốc độ và độ rõ||Speed and clarity]]</h2>
-  </div>
+  <h2 class="unseen" id="measured-title">[[So sánh tốc độ và độ rõ||Speed and clarity compared]]</h2>
+  {{map}}
+  <h3 class="over" id="speed-title">[[Tốc độ||Speed]]</h3>
+  {{speed}}
   <div class="yours" id="yours" data-runs="{{n.browser_runs}}" hidden>
     <div>
       <p role="status"
@@ -218,14 +223,17 @@ codex plugin add vivut@vivut}}</dd></div>
     <button type="button" class="second" data-idle="[[Đo máy này||Measure this device]]" data-busy="[[Đang đo||Measuring]]" data-again="[[Đo lại||Measure again]]">[[Đo máy này||Measure this device]]</button>
   </div>
   {{browsers}}
-  <h3 class="over" id="speed-title">[[Tốc độ||Speed]]</h3>
-  {{speed}}
-  {{map}}
-  <h3 class="over" id="clear-title">[[Độ rõ: tỷ lệ âm tiết bị nhận sai||Clarity: share of misrecognized syllables]]</h3>
-  <p class="about">[[Mỗi hệ thống đọc cùng {{n.clarity.sentences}} câu không có trong dữ liệu huấn luyện của ViVút, sau đó {{n.clarity.recognizer}} chép lại thành văn bản. Tỷ lệ càng thấp, giọng đọc càng rõ. Vạch mảnh và khoảng số bên cạnh là khoảng tin cậy {{n.clarity.confidence}}%. Đo ngày {{date}}.||Every system read the same {{n.clarity.sentences}} sentences, which are not in the training data of ViVút, and {{n.clarity.recognizer}} transcribed the audio. A lower share means a clearer voice. The thin lines and the ranges beside them are {{n.clarity.confidence}}% confidence intervals. Measured on {{date}}.]]</p>
+  <h3 class="over" id="clear-title">[[Độ rõ||Clarity]]</h3>
+  <p class="about">[[Tỷ lệ âm tiết bị {{n.clarity.recognizer}} nghe sai. Càng thấp, giọng đọc càng rõ.||Share of syllables that {{n.clarity.recognizer}} misheard. A lower share means a clearer voice.]]</p>
   {{clarity}}
+  <details class="method"><summary>[[Cách đo||Method]]</summary><ul>
+    <li>[[Mỗi hệ thống đọc cùng {{n.clarity.sentences}} câu không có trong dữ liệu huấn luyện của ViVút, rồi {{n.clarity.recognizer}} chép lại thành văn bản. Đo ngày {{date}}.||Every system reads the same {{n.clarity.sentences}} sentences, which are not in the training data of ViVút, and {{n.clarity.recognizer}} transcribes the audio. Measured on {{date}}.]]</li>
+    <li>[[Tiếng ồn to bằng giọng đọc. Vạch mảnh và khoảng số bên cạnh là khoảng tin cậy {{n.clarity.confidence}}%.||The noise is as loud as the voice. The thin lines and the ranges beside them are {{n.clarity.confidence}}% confidence intervals.]]</li>
+    <li>[[Model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.||This recognition model also helped to sort the training data of ViVút, so the results may favour ViVút.]]</li>
+    <li><a href="[[/docs/measurements/||/en/docs/measurements/]]">[[Kết quả với PhoWhisper và toàn bộ cách đo||Results with PhoWhisper, and the whole method]]</a></li>
+  </ul></details>
   <div class="notes">
-    <p>[[Khi so từng câu, chênh lệch giữa ViVút với các hệ thống sau nằm trong phạm vi sai số: {{equal:whisper:quiet}} khi yên tĩnh; {{equal:whisper:noise}} khi có tiếng ồn. Model nhận dạng này cũng được dùng để lọc dữ liệu huấn luyện của ViVút, nên kết quả có thể thiên về phía ViVút.||Compared sentence by sentence, the difference to these systems is within the margin of error: {{equal:whisper:quiet}} in quiet; {{equal:whisper:noise}} in noise. This model also helped to sort the training data of ViVút, so the results may favour ViVút.]] <a href="[[/docs/measurements/||/en/docs/measurements/]]">[[Cách đo và kết quả với PhoWhisper||Method, and results with PhoWhisper]]</a></p>
+    <p>[[Khi so từng câu, chênh lệch giữa ViVút với các hệ thống sau nằm trong phạm vi sai số: {{equal:whisper:quiet}} khi yên tĩnh; {{equal:whisper:noise}} khi có tiếng ồn.||Compared sentence by sentence, the difference to these systems is within the margin of error: {{equal:whisper:quiet}} in quiet; {{equal:whisper:noise}} in noise.]]</p>
     <p>[[<strong>Phép đo này không cho biết giọng đọc có tự nhiên hay không.</strong> Bài nghe thử đầu tiên chỉ có {{n.listening.listeners}} người nghe, là thành viên của dự án, so sánh từng cặp câu mà không biết tên hệ thống. Khi so với VieNeu-TTS v3 Turbo, model lớn hơn đã tạo dữ liệu huấn luyện cho ViVút, người nghe chọn VieNeu-TTS {{n.listening.teacher}} lần, thấy ngang nhau {{n.listening.equal}} lần và chọn ViVút {{n.listening.ours}} lần.||<strong>This measurement does not tell whether a voice sounds natural.</strong> The first listening test had only {{n.listening.listeners}} listener, who belongs to the project and compared pairs of sentences without knowing the names of the systems. Compared with VieNeu-TTS v3 Turbo, the larger model that created the training data of ViVút, the listener chose VieNeu-TTS {{n.listening.teacher}} times, heard no difference {{n.listening.equal}} times and chose ViVút {{n.listening.ours}} times.]]</p>
   </div>
 </section>

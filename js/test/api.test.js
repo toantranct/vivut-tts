@@ -6,7 +6,9 @@ import { createServer } from 'node:http';
 import { relative } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import * as vivut from '../src/index.js';
+import { unzip } from '../src/file.js';
 import { SIZES } from '../src/sizes.js';
 import { data, join, same } from './helpers.js';
 
@@ -380,4 +382,15 @@ test('the Worker names all modules that it needs, so that they come together', (
   visit('worker.js');
   assert.deepEqual([...needed].sort(), [...new Set(named)].sort());
   assert.ok(needed.size > 20 && needed.has('text/python.js'));
+});
+
+test('packed files are read where a Blob is no stream, as in the jsdom of many tests', async () => {
+  const { Blob } = globalThis, plain = new TextEncoder().encode('Xin chào! '.repeat(1000)), packed = gzipSync(plain);
+  globalThis.Blob = class {};
+  try {
+    assert.deepEqual(Buffer.from(await unzip(new Uint8Array(packed))), Buffer.from(plain));
+    assert.equal((await ViVut.load()).voices.length, 4);
+  } finally {
+    globalThis.Blob = Blob;
+  }
 });

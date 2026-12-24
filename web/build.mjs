@@ -152,7 +152,7 @@ for (const lang of LANGUAGES) {
       // An option such as --marketplace is not broken behind its hyphens.
       .replace(/\{\{code:(\w+):([^}]*)\}\}/g, (_, language, code) => block(code, language).replace(/--[\w-]+/g, '<span class="whole">$&</span>'))
       .replace(/\{\{example:([\w.]+)\}\}/g, (_, name) => example(name, lang).replace(/<code>([^]*)<\/code>/, (_, code) => `<code>${lines(code)}</code>`)),
-    scripts: ['js/demo.js', 'js/tones.js', 'js/writing.js', 'js/code.js'],
+    scripts: ['js/demo.js', 'js/tones.js', 'js/writing.js', 'js/say.js', 'js/code.js'],
   });
 }
 const chart = (machine, lang) => clarity(everybody, lang, { machine });

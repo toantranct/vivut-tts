@@ -85,7 +85,7 @@ test('the programs for Node.js', async () => {
 });
 
 test('the web page and its programs', { skip: chrome ? false : 'no Chrome here' }, async () => {
-  const [{ code: page }] = of('html'), cdn = 'https://cdn.jsdelivr.net/npm/vivut@1/src/index.js', parts = of('js').filter(({ code }) => !/^import /m.test(code)).map(({ code }) => code);
+  const [{ code: page }] = of('html'), cdn = `https://cdn.jsdelivr.net/npm/vivut@${JSON.parse(readFileSync(join(package_, 'package.json'))).version}/src/index.js`, parts = of('js').filter(({ code }) => !/^import /m.test(code)).map(({ code }) => code);
   assert.ok(page.includes(cdn) && parts.length === 2);
   const server = await serve(package_, {
     answer(request, response, path) {

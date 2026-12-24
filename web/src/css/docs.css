@@ -63,14 +63,6 @@
 /* What is written and how it is read */
 @media (min-width: 34.01rem) { .reads td { width: 50%; } }
 
-/* A sentence that can be heard */
-.say { display: inline; padding: .1em 0; border: 0; background: none; color: var(--voice); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
-.say::before { content: ""; display: inline-block; width: 0; height: 0; margin-right: .45em; border: solid transparent; border-width: .32em 0 .32em .52em; border-left-color: currentColor; }
-.trouble:not(:empty) { display: block; color: var(--ink-soft); font-size: var(--size-s); }
-.say[data-state=loading] { text-decoration-color: transparent; background: linear-gradient(currentColor, currentColor) left bottom / calc(var(--loaded, 0) * 100%) 2px no-repeat; }
-.say[data-state=speaking]::before { width: .52em; height: .56em; border: 0; background: currentColor; }
-@media (hover: hover) { .say:hover { color: var(--voice-strong); text-decoration-thickness: 2px; } }
-
 .around { display: flex; justify-content: space-between; gap: var(--space-5); margin-top: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--line); }
 .around a { color: var(--ink); font-weight: var(--weight-strong); text-decoration: none; }
 .around a:last-child { text-align: right; }

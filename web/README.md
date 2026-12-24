@@ -19,7 +19,7 @@ stays fast and everybody can change it. One build script puts the frame around t
 | `src/data/benchmark.json` | what the systems of the comparison are, and how clear they are |
 | `src/data/browsers.json` | how fast the voice is in real browsers, from the logs of the workflow "browsers", by the same tool. The first page leaves the place out as long as the list is empty |
 | `src/data/github.json` | how fast they are, on the machines of GitHub. Never written by hand: start the workflow "speed", then `gh run view RUN --log > speed.log` and `node tools/github.mjs speed.log`. The big tables show `ubuntu-latest`, so all systems have to be in it |
-| `src/js/`, `src/css/` | what the browser gets, as it is. Colours, type and spaces come from `../brand/tokens.css` |
+| `src/js/`, `src/css/` | what the browser gets, as it is. Colours, type and spaces come from `src/css/tokens.css`: the site has a dark theme of its own, the logo and the pictures use `../brand/tokens.css` |
 | `src/_headers`, `src/sw.js` | security policy and caching; the service worker that lets the page speak without a network |
 
 If the package in this worktree is incomplete, set `VIVUT_JS` to the local JavaScript package directory for both the build and the checks.
@@ -66,7 +66,7 @@ be on PyPI and npm and the repository has to be public, or else the commands and
   All home panels are in the HTML and readable with scripting disabled. The copy buttons appear when the script runs and select the text if the browser denies clipboard access.
 - **The voice is the picture.** The strokes follow the measured pitch and get thicker where the voice gets louder. At rest they are inked. During playback the ones still to come are pale.
   The canvas uses the width of its own column and the duration of the opening phrase. On phones it follows the voice. With reduced motion it turns pages instead of gliding.
-- **One strong colour** (`--voice`) for the voice, the main button, links and our results. Everything else is ink on paper. Separate sections with space and an occasional hairline.
+- **One strong colour** (`--voice`, a soft coral) for the main button, for what is chosen or being read, and for ViVút among other systems. Everything else is neutral, links too. Separate sections with space and an occasional hairline, not with boxes.
   No gradients, shadows, card grids, stock illustrations or decoration on scroll. Moods are off in `site.config.mjs`.
 - **Two weights.** Be Vietnam Pro for the page, JetBrains Mono for code and aligned figures in the tables. Vietnamese letters can carry two marks, so keep at least
   `--leading-tight` even in headings. Keep the name intact. A word or a stroke of the melody fades before it reaches an edge. The name goes last in page titles.
@@ -81,5 +81,5 @@ be on PyPI and npm and the repository has to be public, or else the commands and
   cannot run the voice from a network that is gone. Both lead to the page about browsers and devices.
 - **Keep the first view below 100 KB compressed.** The build prints the size. The policy in `src/_headers` forbids inline styles and executable inline scripts.
   Use SVG attributes for positions and DOM APIs for live updates. Load everything from this origin.
-- **Before shipping**, check both languages and themes at 360, 390, 768, 1024, 1440 and 1920 pixels. Try the tabs with arrow keys, Home and End, copy each command,
+- **Before shipping**, check both languages at 360, 390, 768, 1024, 1440 and 1920 pixels. Try the tabs with arrow keys, Home and End, copy each command,
   edit a long passage, listen, save the WAV, compare device speed in both views and reload offline after the voice has loaded.

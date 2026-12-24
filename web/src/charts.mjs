@@ -10,11 +10,11 @@ import { processor } from './github.mjs';
 const WORDS = {
   vi: {
     system: 'Hệ thống', fast: 'Tốc độ', rtf: 'RTF', first: 'Độ trễ', memory: 'Bộ nhớ', files: 'Model', runtime: 'Môi trường chạy', commercial: 'Dùng thương mại',
-    calm: 'Yên tĩnh', noise: 'Tiếng ồn to bằng giọng đọc', here: 'Máy của bạn', browser: 'ViVút trong trình duyệt', seconds: 'giây', none: 'chưa đo', misheard: 'nhận sai',
+    calm: 'Yên tĩnh', noise: 'Tiếng ồn to bằng giọng đọc', loud: 'Có tiếng ồn', here: 'Máy của bạn', browser: 'ViVút trong trình duyệt', seconds: 'giây', none: 'chưa đo', misheard: 'nhận sai',
   },
   en: {
     system: 'System', fast: 'Speed', rtf: 'RTF', first: 'First audio', memory: 'Memory', files: 'Model', runtime: 'Runtime', commercial: 'Commercial use',
-    calm: 'Quiet', noise: 'Noise as loud as the voice', here: 'Your device', browser: 'ViVút in this browser', seconds: 's', none: 'not measured', misheard: 'misheard',
+    calm: 'Quiet', noise: 'Noise as loud as the voice', loud: 'In noise', here: 'Your device', browser: 'ViVút in this browser', seconds: 's', none: 'not measured', misheard: 'misheard',
   },
 };
 const say = (x, lang, digits = 0) => x.toLocaleString(lang, { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -76,6 +76,11 @@ export function browsers(all, lang) {
 <p class="aside">${about} ${days.map(log).join(', ')}</p></div>`;
 }
 
+/** What a word means, behind a small button: works with a finger, the mouse and the keys. src/js/code.js closes it again. */
+const tip = (word, text) => `<details class="tip"><summary aria-label="${word}">?</summary><span>${text}</span></details>`;
+/** How something was measured, closed at first. */
+const method = (lang, points) => `<details class="method"><summary>${{ vi: 'Cách đo', en: 'Method' }[lang]}</summary><ul>${points.map((point) => `<li>${point}</li>`).join('')}</ul></details>`;
+
 /** How fast every system is. The hidden row is the device of the visitor (src/js/speed.js); `device: false` leaves it out. `open`: all rows from the start. */
 export function speed(data, lang, { labelledby = 'speed-title', device = true, open = false } = {}) {
   const t = WORDS[lang], web = data.systems.find(({ id }) => id === 'vivut-js');
@@ -84,7 +89,7 @@ export function speed(data, lang, { labelledby = 'speed-title', device = true, o
   const ticks = [1]; for (let at = step; at <= max; at += step) ticks.push(at);
   const line = (at) => `<line class="${at === 1 ? 'one' : 'grid'}" data-x="${at}" x1="${x(at)}" x2="${x(at)}" y2="100%"/>`;
   const bar = (value) => `<svg aria-hidden="true">${ticks.slice(1).map(line).join('')}<rect data-x="${value}" width="${x(value)}" height="12" y="50%" rx="2"/>${line(1)}</svg>`;
-  const KEYS = ['rtf', 'first', 'memory', 'files', 'runtime', 'commercial'];
+  const KEYS = [...(open ? ['rtf'] : []), 'first', 'memory', 'files', 'runtime', 'commercial']; // the RTF is the speed once more: only for the documentation
   const row = (o, extra) => `<tr role="row"${extra}><th role="rowheader" scope="row">${o.name}${o.about ? ` <small>${o.about}</small>` : ''}</th>
 <td role="cell" class="fast">${o.times}</td><td role="presentation" class="bar">${bar(o.value)}</td>
 ${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[key]}</i> ${o[key]}</td>`).join('')}</tr>`;
@@ -93,30 +98,37 @@ ${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[ke
     runtime: o.runtime, commercial: `${o.commercial[lang].split(',')[0]} <small>${local(o.licence, lang)}</small>`,
   }, ` data-times="${o.times_real_time}"${featured.has(o.id) ? '' : ' data-extra'}${o.ours ? ' class="ours"' : ''}`));
   if (device) rows.push(row({ name: t.here, about: t.browser, value: 0, times: '', rtf: '', first: '', memory: t.none, files: megabytes(web.files_mb, lang), runtime: 'JavaScript + WebAssembly', commercial: `${web.commercial[lang]} <small>${web.licence}</small>` }, ' class="ours here" id="here" hidden'));
-  // What the table does not say of itself: who is missing.
-  const only = data.gpu_only.map((g) => ({
-    vi: `${g.name} được đo trên GPU nên không có trong bảng này.`,
-    en: `${g.name} was measured on a GPU, so it is not in this table.`,
-  }[lang])).join(' ');
+  const log = `<a href="${data.run}">${{ vi: `nhật ký ngày ${date(data.date, lang)}`, en: `log of ${date(data.date, lang)}` }[lang]}</a>`, gpu = data.gpu_only.map((g) => g.name).join(', ');
   const conditions = {
-    vi: `Trung vị của ${data.sentences} câu trên ${data.threads} luồng CPU ${data.cpu}, máy ảo Linux của GitHub. <a href="${data.run}">Nhật ký đo ngày ${date(data.date, lang)}</a>.`,
-    en: `Median across ${data.sentences} sentences on ${threads(data.threads)} of an ${data.cpu}, a Linux virtual machine of GitHub. <a href="${data.run}">Log of ${date(data.date, lang)}</a>.`,
+    vi: `Số giây âm thanh tạo được trong một giây, trên ${data.threads === 1 ? 'một' : data.threads} luồng CPU ${data.cpu}.`,
+    en: `Seconds of audio created in one second, on ${threads(data.threads)} of an ${data.cpu}.`,
   }[lang];
-  const note = {
-    vi: 'Vạch ×1 là thời gian thực. <strong>RTF</strong> là thời gian xử lý chia cho thời lượng âm thanh. <strong>Độ trễ</strong> là thời gian đến phần âm thanh đầu tiên.',
-    en: 'The ×1 line marks real time. <strong>RTF</strong> is processing time divided by audio duration. <strong>First audio</strong> is the time until the first chunk of audio is ready.',
+  const how = method(lang, {
+    vi: [`Mọi hệ thống chạy trên cùng một máy ảo Linux của GitHub, đọc cùng ${data.sentences} câu và luân phiên từng câu. Mỗi câu đọc ba lần, lấy lần nhanh nhất. Số trong bảng là trung vị của các câu.`,
+      'Mọi hệ thống chỉ được dùng một luồng CPU. Nhiều hệ thống nhanh hơn khi có nhiều luồng.',
+      'Vạch ×1 là thời gian thực. Độ trễ là thời gian đến phần âm thanh đầu tiên; hệ thống không hỗ trợ streaming phải tạo xong cả câu.',
+      `${gpu} được đo trên GPU nên không có trong bảng.`,
+      `Ai cũng đo lại được: ${log}, <a href="/docs/measurements/#github">chương trình đo và kết quả trên năm loại máy</a>.`],
+    en: [`All systems run on the same Linux virtual machine of GitHub, read the same ${data.sentences} sentences and take turns after each one. Every sentence is read three times and the fastest run counts. The table shows the median of the sentences.`,
+      'Every system gets one CPU thread. Many are faster with more.',
+      'The ×1 line is real time. First audio is the time until the first chunk of audio; systems without streaming have to finish the sentence.',
+      `${gpu} was measured on a GPU, so it is not in the table.`,
+      `Anybody can repeat it: ${log}, <a href="/en/docs/measurements/#github">the program and the results on five kinds of machines</a>.`],
+  }[lang]);
+  const TIPS = {
+    vi: { first: 'Thời gian từ khi nhận văn bản đến khi có phần âm thanh đầu tiên.', memory: 'Bộ nhớ nhiều nhất mà cả tiến trình đã dùng, gồm Python hoặc Node.js.', files: 'Dung lượng các tệp model phải tải về.' },
+    en: { first: 'Time from the text to the first chunk of audio.', memory: 'The most memory that the whole process has used, with Python or Node.js.', files: 'Size of the model files that have to be downloaded.' },
   }[lang];
   const extra = {
     vi: 'Bảng đầy đủ gồm cả môi trường chạy và giấy phép của từng hệ thống.',
     en: 'The full table includes the runtime and licence for each system.',
   }[lang];
-  const head = (key) => `<th role="columnheader" scope="col" class="${key}">${t[key]}</th>`;
-  return `<p class="about">${conditions}</p>
+  const head = (key) => `<th role="columnheader" scope="col" class="${key}">${t[key]}${!open && TIPS[key] ? ` ${tip(t[key], TIPS[key])}` : ''}</th>`;
+  return `<p class="about">${conditions}${open ? ` ${{ vi: 'Xem', en: 'See the' }[lang]} ${log}.` : ''}</p>
 <div class="measure">${more(data.systems, 'speed-table', lang, extra, open)}<table id="speed-table" class="speeds" role="table" aria-labelledby="${labelledby}" data-max="${max}">
 <thead role="rowgroup"><tr role="row">${head('system')}${head('fast')}<td role="presentation" class="bar"><svg aria-hidden="true">${ticks.map((at) => `<text data-x="${at}" x="${x(at)}" y="1em"${at === 1 ? '' : ' text-anchor="middle"'}>×${at}</text>`).join('')}</svg></td>${KEYS.map(head).join('')}</tr></thead>
 <tbody role="rowgroup">${rows.join('\n')}</tbody>
-</table></div>
-<div class="notes"><p>${note}</p><p>${only}</p></div>`;
+</table></div>${open ? '' : `\n${how}`}`;
 }
 
 /**
@@ -125,7 +137,7 @@ ${KEYS.map((key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[ke
  * `across` is from 0 to 1, `ticks` are the heights of the lines with their numbers at the right end.
  */
 function place(dots, across, down, label, ticks) {
-  const WIDTHS = [280, 330, 390, 460, 600, 730].map((width) => ({ width, phone: width < 400, ...(width < 700 ? { letter: 7.1, half: 7 } : { letter: 7.7, half: 8 }) }));
+  const WIDTHS = [280, 330, 390, 460, 600, 730].map((width) => ({ width, phone: width < 400, ...(width < 400 ? { letter: 7, half: 7 } : { letter: 7.4, half: 8 }) }));
   const taken = WIDTHS.map(({ width }) => [
     ...dots.map((o) => ({ of: o, box: [across(o) * width - 7, across(o) * width + 7, down(o) - 7, down(o) + 7] })),
     ...ticks.map((at) => ({ box: [width - 30, width, at - 16, at - 3] })),
@@ -163,7 +175,7 @@ export function map(data, lang) {
     const words = o.id === 'vivut' ? '<text class="name" x="8" y="-18" text-anchor="end">ViVút</text>'
       : `${Math.abs(dy) > 9 ? `<line x2="${side * 14}" y2="${dy}"/>` : ''}<text x="${side * (Math.abs(dy) > 9 ? 17 : 11)}" y="${dy + 4}"${left ? ' text-anchor="end"' : ''}>${label(o)}</text>`;
     // An SVG of its own at the place of the dot: inside of it everything is in pixels.
-    return `<svg x="${x(o.times_real_time)}" y="${y(o.wrong)}"${o.ours ? ' class="ours"' : ''}><g>${words}<circle r="${o.ours ? 7 : 5}"><title>${name(o)}: ${times(o.times_real_time, lang)}, ${t.misheard} ${say(o.wrong, lang, 1)}%</title></circle></g></svg>`;
+    return `<svg x="${x(o.times_real_time)}" y="${y(o.wrong)}"${o.ours ? ' class="ours"' : ''}><g>${words}<circle r="${o.ours ? 7 : 5}"/><circle class="touch" r="15" data-says="${name(o)}: ${times(o.times_real_time, lang)}, ${t.misheard} ${say(o.wrong, lang, 1)}%"/></g></svg>`;
   };
   const lines = []; for (let at = 0; at <= deep; at += 20) lines.push(`<line class="grid" x2="100%" y1="${y(at)}" y2="${y(at)}"/><text class="tick" x="100%" y="${y(at) - 5}" text-anchor="end">${at}%</text>`);
   const steps = [1]; for (let at = 50; at <= wide; at += wide > 250 ? 100 : 50) steps.push(at);
@@ -181,19 +193,21 @@ export function map(data, lang) {
     en: `${whole(near)} runs at ${v(near).times} with a ${v(near).wrong} error rate. Its confidence interval overlaps with ViVút’s.`,
   }[lang]);
   const title = { vi: 'Tốc độ và độ rõ khi có tiếng ồn', en: 'Speed and clarity in noise' }[lang];
-  const read = { vi: 'Mỗi chấm là một hệ thống. Càng sang phải, tốc độ càng cao. Càng lên trên, tỷ lệ nhận sai càng thấp.', en: 'Each dot is one system. Further right means faster. Higher means a lower error rate.' }[lang];
+  const read = { vi: 'Càng sang phải càng nhanh, càng lên cao càng ít bị nghe sai.', en: 'Further right is faster, higher is misheard less often.' }[lang];
+  const touch = { vi: 'Trỏ hoặc chạm vào một chấm để xem số liệu.', en: 'Point at a dot or tap it to see its values.' }[lang];
   const axis = { vi: ['Tỷ lệ nhận sai khi có tiếng ồn', 'Tốc độ so với thời gian thực'], en: ['Error rate in noise', 'Speed relative to real time'] }[lang];
   return `<div class="both"><div>
 <h3>${title}</h3>
 <p>${read}</p>
 ${sentences.map((p) => `<p>${p}</p>`).join('\n')}
 </div>
-<svg class="map" height="${TOP + HIGH + 48}" role="img" aria-label="${title}. ${read}">
+<div><svg class="map" height="${TOP + HIGH + 48}" role="img" aria-label="${title}. ${read}">
 ${lines.join('')}
 <text class="tick" x="100%" y="14" text-anchor="end">${axis[0]}</text>
 ${steps.map((at) => `<text class="tick" x="${x(at)}" y="${TOP + HIGH + 20}"${at === 1 ? '' : ' text-anchor="middle"'}>×${at}</text>`).join('')}<text class="tick" y="${TOP + HIGH + 42}">${axis[1]}</text>
 ${[...others, all.find((o) => o.id === 'vivut')].map(point).join('\n')}
-</svg></div>`;
+</svg>
+<p class="aside told" id="told" role="status">${touch}</p></div></div>`;
 }
 
 /** The two files of data say it differently: { misheard: { whisper } } and { whisper }. */
@@ -203,7 +217,7 @@ const heard = (o, machine) => (o.misheard ?? o)[machine];
 export function clarity({ systems }, lang, { machine = 'whisper', labelledby } = {}) {
   const t = WORDS[lang], all = systems.filter((o) => heard(o, machine)).sort((a, b) => heard(a, machine).noise[0] - heard(b, machine).noise[0]);
   const max = Math.max(...all.map((o) => heard(o, machine).noise[2])) * 1.02, x = (value) => `${((value / max) * 100).toFixed(2)}%`;
-  const cell = ([value, low, high], key) => `<td role="cell" class="${key}"><i aria-hidden="true">${t[key]}</i><b>${say(value, lang, 1)}%</b><svg aria-hidden="true"><rect width="${x(value)}" height="8" y="50%" rx="2"/><line x1="${x(low)}" x2="${x(high)}" y1="50%" y2="50%"/></svg><small>${say(low, lang, 1)}–${say(high, lang, 1)}</small></td>`;
+  const cell = ([value, low, high], key) => `<td role="cell" class="${key}"><i aria-hidden="true">${key === 'noise' ? t.loud : t[key]}</i><b>${say(value, lang, 1)}%</b><svg aria-hidden="true"><rect width="${x(value)}" height="8" y="50%" rx="2"/><line x1="${x(low)}" x2="${x(high)}" y1="50%" y2="50%"/></svg><small>${say(low, lang, 1)}–${say(high, lang, 1)}</small></td>`;
   const extra = lang === 'vi' ? 'Các hàng được xếp theo tỷ lệ nhận sai khi có tiếng ồn, từ thấp đến cao.' : 'Rows are sorted by error rate in noise, lowest first.';
   const toggle = labelledby ? more(all, 'clarity-table', lang, extra) : '';
   return `<div class="measure">${toggle}<table class="clarity"${labelledby ? ' id="clarity-table"' : ''} role="table"${labelledby ? ` aria-labelledby="${labelledby}"` : ''}>
