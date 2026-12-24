@@ -87,7 +87,7 @@ Bộ kiểm tra gồm {{n.text.of}} câu thuộc {{n.text.categories}} nhóm: s�
 - Đáp án được viết trước khi chạy và chưa được nhà ngôn ngữ học kiểm tra.
 - vinorm, NeMo và soe-vinorm chưa được đo.
 
-Kết quả theo từng nhóm, chương trình chấm điểm và lý do chưa đo ba chương trình trên nằm trong [benchmarks/text]({{repository}}/tree/main/benchmarks/text). Ví dụ về cách đọc nằm ở trang [Chuẩn hoá văn bản](/docs/text/).
+Kết quả theo từng nhóm, chương trình chấm điểm và lý do chưa đo ba chương trình trên nằm trong [benchmarks/text]({{repository}}/blob/main/benchmarks/text/README.vi.md). Ví dụ về cách đọc nằm ở trang [Chuẩn hoá văn bản](/docs/text/).
 
 ## Bài nghe thử {#listening}
 

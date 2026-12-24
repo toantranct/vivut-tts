@@ -62,7 +62,7 @@ ViVút đọc đúng mọi từ của {{n.text.right}}/{{n.text.of}} câu kiểm
 
 Điều kiện đo và kết quả của các chương trình khác nằm ở trang [Kết quả đo](/docs/measurements/#text).
 
-Bộ câu kiểm tra và chương trình chấm điểm nằm trong thư mục [benchmarks/text]({{repository}}/tree/main/benchmarks/text).
+Bộ câu kiểm tra và chương trình chấm điểm nằm trong thư mục [benchmarks/text]({{repository}}/blob/main/benchmarks/text/README.vi.md).
 
 ## Báo lỗi đọc sai {#report}
 

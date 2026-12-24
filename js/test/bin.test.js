@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { pauseIn, play, Program } from '../node/loudspeaker.js';
 import { headOf, save } from '../node/wavfile.js';
 import { ViVut } from '../src/index.js';
-import { alive, command, loudspeaker, newFolder, run, sleep } from './programs.js';
+import { alive, command, loudspeaker, mac, newFolder, run, sleep } from './programs.js';
 
 const folder = newFolder(), tts = await ViVut.load(), TEXT = 'Xin chào! Hôm nay trời đẹp quá, mình đi chơi nhé.';
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
@@ -149,6 +149,37 @@ test('the loudspeaker of this computer, with silence', { skip: process.env.CI &&
   await playing.finished;
   const took = (performance.now() - start) / 1000;
   assert.ok(took > 0.9 && took < 8, `${took} s for one second`);
+});
+
+test('macOS: one file after the other, and none stays', { skip: process.platform === 'win32' && 'needs /bin/sh' }, async () => {
+  const start = (player, text, ...how) => {
+    const child = spawn(process.execPath, [...player.args, text, ...how], { env: player.env, stdio: ['ignore', 'ignore', 'pipe'] });
+    let said = '';
+    child.stderr.setEncoding('utf8').on('data', (data) => (said += data));
+    return Object.assign(child, { gone: new Promise((resolve) => child.on('close', (code) => resolve([code, said]))) });
+  };
+  const within = async (ms, ready) => {
+    for (const end = performance.now() + ms; !ready() && performance.now() < end;) await sleep(20);
+    assert.ok(ready(), String(ready));
+  };
+  const long = `${TEXT} `.repeat(60), player = mac(folder, 400), audio = await tts.speak(long);
+  assert.deepEqual(await start(player, long).gone, [0, '']);
+  assert.deepEqual(player.samples, new Int16Array(audio.toWav('bytes').buffer, 44));
+  assert.ok(player.log.length >= 4, 'in several files');
+  assert.ok(player.log.every(({ what }, i) => what === ['begin', 'end'][i % 2]), 'never two at once');
+  assert.deepEqual(readdirSync(player.temporary), []);
+
+  for (const signal of ['SIGINT', 'SIGKILL']) { // silence, whoever ends it, and the shell tidies up
+    const slow = mac(folder, 0.1), child = start(slow, TEXT);
+    await within(8000, () => slow.log.length);
+    child.kill(signal);
+    assert.equal((await child.gone)[0], signal === 'SIGINT' ? 130 : null);
+    await within(3000, () => !alive(slow.log[0].pid) && !readdirSync(slow.temporary).length);
+    assert.equal(slow.log.length, 1);
+  }
+  const [code, said] = await start(mac(folder, 1, 'echo "AudioQueueStart failed" >&2; exit 1'), TEXT).gone;
+  assert.equal(code, 1);
+  assert.match(said, /^vivut: macOS could not play the sound \(AudioQueueStart failed\). Is a loudspeaker connected\? To write a file instead: /);
 });
 
 test('files for macOS are cut where the speech pauses', async () => {

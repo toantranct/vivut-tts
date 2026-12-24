@@ -248,7 +248,7 @@ def work(name: str, threads: int) -> None:
 
 
 def run(command: list[str], what: str) -> None:
-    done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800)
+    done = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     if done.returncode:
         raise RuntimeError(f"{what}: {(done.stderr or done.stdout).strip()[-400:]}")
 
@@ -264,6 +264,8 @@ def install(system: System, folder: Path, onnxruntime: str) -> str:
         raise SystemExit("This needs uv, which makes the environments: https://docs.astral.sh/uv/")
     run([uv, "venv", "--quiet", "--clear", "--python", "3.12", str(place)], "no environment")
     add, packages = [uv, "pip", "install", "--quiet", "--python", str(python)], list(system.packages)
+    if not any("@" in one or one == str(ROOT) for one in packages):
+        packages += ["--only-binary", ":all:"]  # nobody compiles for half an hour where a part of it is not to be had
     same = [f"onnxruntime=={onnxruntime}"] if system.onnx and onnxruntime else []
     try:
         run([*add, *packages, *same], "not installed")  # the same ONNX Runtime for all, if that is possible

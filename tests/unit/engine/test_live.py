@@ -633,7 +633,7 @@ def test_everything_is_said_when_somebody_says_that_no_more_comes(backend):
 SCRAPS = [
     "Chào bạn", "Hôm nay trời đẹp quá", "giá là 25.000 đồng", "TS. Lan", "v.v.", "ở TP. HCM", "ChatGPT do OpenAI làm ra", "Vâng ạ",
     "**rất vui**", "_nhé_", "[xem](https://a.vn/b)", "`mã`", "[vui]", "[cười]", "[ho]", "[nghỉ 1s]", "[lạ]", "😊", "(nghe nói vậy)", "12",
-    "<b>rất đậm</b>", "<br/>", "3 < 5", '<a href="b.vn" title="Ở đây. Kia">đó</a>', "x<y và y>z", "a <b rồi",
+    "<b>rất đậm</b>", "<br/>", "3 < 5", "48 : 6", "vui :D", "gồm :", '<a href="b.vn" title="Ở đây. Kia">đó</a>', "x<y và y>z", "a <b rồi",
 ]
 # A line of more than 500 characters is cut at the end of a sentence. Only between such as these the reading does not depend on it.
 PLAIN = ["Chào bạn", "Hôm nay trời đẹp quá", "giá là 25.000 đồng", "ChatGPT do OpenAI làm ra", "Vâng ạ", "**rất vui**", "_nhé_", "<b>rất đậm</b>"]

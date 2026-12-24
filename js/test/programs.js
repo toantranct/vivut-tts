@@ -1,8 +1,8 @@
 /** For the tests of the command and of its MCP server: a loudspeaker that writes down what it hears, and a client. */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -34,8 +34,31 @@ let players = 0;
 export function loudspeaker(folder, speed = 20) {
   const program = join(folder, 'player.mjs'), file = join(folder, `heard ${++players}`);
   writeFileSync(program, PLAYER);
+  return Object.assign(heardIn(file), { env: { VIVUT_PLAYER: `"${process.execPath}" "${program}" "${file}" ${speed}` } });
+}
+
+const AFPLAY = `import { appendFileSync, readFileSync } from 'node:fs';
+const [heard, speed, file] = process.argv.slice(2), bytes = readFileSync(file).subarray(44);
+const note = (what) => appendFileSync(heard + '.log', JSON.stringify({ what, pid: process.pid, time: Date.now() }) + '\\n');
+note('begin');
+appendFileSync(heard, bytes);
+setTimeout(note, bytes.length / 48 / speed, 'end');`;
+
+/** The command as on a Mac, wherever there is a shell: `args` for Node, and an `afplay` that writes down what it hears. */
+export function mac(folder, speed = 20, afplay) {
+  const home = join(folder, `mac ${++players}`), file = join(home, 'heard'), temporary = join(home, 'tmp');
+  mkdirSync(temporary, { recursive: true });
+  writeFileSync(join(home, 'afplay.mjs'), AFPLAY);
+  writeFileSync(join(home, 'afplay'), `#!/bin/sh\n${afplay ?? `exec "${process.execPath}" "${join(home, 'afplay.mjs')}" "${file}" ${speed} "$1"`}\n`, { mode: 0o755 });
+  return Object.assign(heardIn(file), {
+    args: ['--import', "data:text/javascript,Object.defineProperty(process,'platform',{value:'darwin'})", command],
+    env: { ...process.env, PATH: `${home}${delimiter}${process.env.PATH}`, TMPDIR: temporary, TEMP: temporary, TMP: temporary },
+    temporary,
+  });
+}
+
+function heardIn(file) {
   return {
-    env: { VIVUT_PLAYER: `"${process.execPath}" "${program}" "${file}" ${speed}` },
     /** The samples that arrived, 16 bits each. */
     get samples() {
       const bytes = existsSync(file) ? readFileSync(file) : Buffer.alloc(0);

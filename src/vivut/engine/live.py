@@ -115,7 +115,8 @@ def _plain(text: str, markdown: bool = True) -> str:
         lambda m: "" if "\ufe00" <= m[0] <= "\ufe0f"
         or unicodedata.category(m[0]) in ("So", "Sk", "Me", "Cf", "Cs") else m[0], text)
     text = re.sub(r"[^\S\n]+", " ", text)
-    text = re.sub(r" (?=[,.!?;…\n]|:(?!(?<=\d :) ?\d))|(?<=\n) ", "", text)  # but "48 : 6" is a division
+    # But "48 : 6" is a division, and ":D" a face.
+    text = re.sub(r" (?=[,.!?;…\n]|:(?!\S)(?!(?<=\d :) \d))|(?<=\n) ", "", text)
     # A line break inside a sentence, as in split_vi_text.
     text = re.sub(r"(?<=[^\n]{40})\n(?=(\w))", lambda m: " " if m[1].islower() else "\n", text)
     text = _ONLY_TAGS.sub(r"\1 ", text)  # they are for what follows
