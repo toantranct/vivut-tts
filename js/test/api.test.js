@@ -370,7 +370,7 @@ test('the words are those of the text: none is added, and a sign belongs to the 
 
 test('HTML, Markdown and formulas are not read, in a string neither', async () => {
   for (const [marked, plain] of [['Lưu ý: xem <b>trang</b> này.', 'Lưu ý: xem trang này.'], ['Đây là **chữ đậm** nhé.', 'Đây là chữ đậm nhé.'], ['Công thức $x^2$ đây.', 'công thức ích bình phương đây.']]) {
-    assert.deepEqual((await tts.speak(marked)).samples, (await tts.speak(plain)).samples, marked);
+    assert.ok(same((await tts.speak(marked)).samples, (await tts.speak(plain)).samples), marked);
   }
   assert.equal((await tts.speak('Nếu x<y và y>z thì x khác z.')).words.at(-2).text, 'khác');
   assert.ok((await tts.speak('Nếu x<y và y>z thì x khác z.')).duration > (await tts.speak('Nếu xz thì x khác z.')).duration + 1); // this was no tag
@@ -390,7 +390,7 @@ test('packed files are read where a Blob is no stream, as in the jsdom of many t
   const { Blob } = globalThis, plain = new TextEncoder().encode('Xin chào! '.repeat(1000)), packed = gzipSync(plain);
   globalThis.Blob = class {};
   try {
-    assert.deepEqual(Buffer.from(await unzip(new Uint8Array(packed))), Buffer.from(plain));
+    assert.ok(same(await unzip(new Uint8Array(packed)), plain));
     assert.equal((await ViVut.load()).voices.length, 4);
   } finally {
     globalThis.Blob = Blob;

@@ -5,8 +5,10 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { Speech } from '../node/line.js';
 import { check, placeOf, TOOLS } from '../node/tools.js';
 import { normalize, ViVut } from '../src/index.js';
+import { same } from './helpers.js';
 import { alive, Client, command, loudspeaker, newFolder, sleep } from './programs.js';
 
 const folder = newFolder(), tts = await ViVut.load(), TEXT = 'Xin chào! Hôm nay trời đẹp quá, mình đi chơi nhé.';
@@ -116,17 +118,34 @@ test('paths as assistants write them', () => {
   for (const path of ['~/a.mp3', '~/a', '~']) assert.throws(() => at(path), /does not end in .wav/);
 });
 
+/** What an answer tells of the length: the true one, or, if the computer was too busy to make the sound in time, one that is called an estimate and is near. */
+function tells({ said, given }, seconds, sentence) {
+  if (given.estimated) assert.ok(Math.abs(given.seconds / seconds - 1) < 0.4, `estimated ${given.seconds} s, and it has ${seconds}`);
+  else assert.equal(given.seconds, seconds);
+  assert.ok(said.endsWith(sentence(`${given.estimated ? 'about ' : ''}${given.seconds.toFixed(1)} seconds`)), said);
+}
+
+test('the length of a text is exact as soon as its sound is there, and an estimate before that', async () => {
+  const chunk = Object.assign(new Float32Array(36000), { words: [{ text: 'Xin' }, { text: 'chào' }] }), sound = async function* (ms) { yield chunk; await sleep(ms); yield chunk; };
+  const soon = new Speech('Xin chào', async () => sound(50)), late = new Speech('Xin chào '.repeat(3), async () => sound(1e6));
+  await Promise.all([soon.measured(60), late.measured(0.1)]);
+  assert.deepEqual([soon.complete, soon.length, late.complete, late.length], [true, 3, false, 1.5 + 14 / ((7 + 12) / (1.5 + 1))]); // 7 of 21 letters
+});
+
 test('reading aloud: one text after the other, each as it is', async () => {
-  const player = loudspeaker(folder, 2), client = new Client(player), start = performance.now(); // slow enough that the first text is not over before its answer
-  const [one, two, three] = await Promise.all([client.call('speak', { text: TEXT }), client.call('speak', { text: 'Câu thứ hai.', voice: 'adam', speed: 1.5 }), client.call('speak', { text: '**Câu** thứ ba. https://vivut.org 😀', wait: true })]);
-  const sounds = [await tts.speak(TEXT), await tts.speak('Câu thứ hai.', { voice: 'adam', speed: 1.5 }), await tts.speak(['**Câu** thứ ba. https://vivut.org 😀'])], lengths = sounds.map(({ duration }) => Number(duration.toFixed(1)));
-  assert.deepEqual([one.said, one.given], [`The voice is speaking: ${lengths[0].toFixed(1)} seconds.`, { status: 'speaking', seconds: lengths[0] }]);
-  assert.deepEqual([two.given.status, two.given.seconds], ['waiting', lengths[1]]);
-  assert.ok(two.given.starts_in >= 1 && two.given.starts_in <= lengths[0] + 0.5, `${two.given.starts_in} s, and the first text has ${lengths[0]}`);
+  const player = loudspeaker(folder, 20, true), client = new Client(player), long = Array(5).fill(TEXT).join(' '), third = '**Câu** thứ ba. https://vivut.org 😀';
+  const answers = [client.call('speak', { text: long }), client.call('speak', { text: 'Câu thứ hai.', voice: 'adam', speed: 1.5 }), client.call('speak', { text: third, wait: true }).then((answer) => ({ ...answer, time: Date.now() }))];
+  const [one, two] = await Promise.all(answers.slice(0, 2));
+  player.go(); // so the first text cannot be over before these answers
+  const three = await answers[2], sounds = [await tts.speak(long), await tts.speak('Câu thứ hai.', { voice: 'adam', speed: 1.5 }), await tts.speak([third])], lengths = sounds.map(({ duration }) => Number(duration.toFixed(1)));
+  assert.deepEqual([one.given.status, two.given.status], ['speaking', 'waiting']);
+  tells(one, lengths[0], (length) => `The voice is speaking: ${length}.`);
+  tells(two, lengths[1], (length) => `it begins in about ${two.given.starts_in.toFixed(1)} seconds and takes ${length}.`);
+  assert.ok(two.given.starts_in >= 1 && two.given.starts_in <= 1.4 * lengths[0], `${two.given.starts_in} s, and the first text has ${lengths[0]}`);
   assert.deepEqual(three.given, { status: 'heard', seconds: lengths[2] });
-  assert.ok(performance.now() - start > (1000 * sounds.reduce((sum, { duration }) => sum + duration, 0)) / 2);
-  assert.deepEqual(player.samples, join16(...sounds.map(pcm)));
+  assert.ok(same(player.samples, join16(...sounds.map(pcm)))); // deepEqual would need gigabytes to tell a difference
   assert.deepEqual(player.log.map(({ what }) => what), ['begin', 'end', 'begin', 'end', 'begin', 'end']);
+  assert.ok(three.time >= player.log[5].time); // "heard" is only said afterwards
   await client.close();
 });
 
@@ -142,7 +161,7 @@ test('stop: silence, also for what waits and what is just coming', async () => {
   assert.equal(player.samples.length, length);
   const next = await client.call('speak', { text: 'Câu mới.', wait: true }); // and it goes on afterwards
   assert.equal(next.given.status, 'heard');
-  assert.deepEqual(player.samples.slice(length), pcm(await tts.speak('Câu mới.')));
+  assert.ok(same(player.samples.slice(length), pcm(await tts.speak('Câu mới.'))));
   await client.close();
 });
 
@@ -268,7 +287,7 @@ test('two clients at once do not know of each other', async () => {
   const players = [loudspeaker(folder), loudspeaker(folder)], clients = players.map((player) => new Client(player)), path = join(folder, 'beide.wav');
   const results = await Promise.all(clients.map((client, i) => client.call('speak', { text: `Câu số ${i + 1} của mình.`, wait: true })));
   assert.deepEqual(results.map(({ given }) => given.status), ['heard', 'heard']);
-  for (const i of [0, 1]) assert.deepEqual(players[i].samples, pcm(await tts.speak(`Câu số ${i + 1} của mình.`)));
+  for (const i of [0, 1]) assert.ok(same(players[i].samples, pcm(await tts.speak(`Câu số ${i + 1} của mình.`))));
   const both = await Promise.all(clients.map((client) => client.call('save_speech', { text: TEXT, path })));
   assert.deepEqual(both.map(({ isError = false }) => isError).sort(), [false, true]); // one file, one owner
   assert.ok(readFileSync(path).equals((await tts.speak(TEXT)).toWav('bytes')));

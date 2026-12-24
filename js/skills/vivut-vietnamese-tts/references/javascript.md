@@ -24,6 +24,7 @@ With Vite, webpack or Next.js: `npm install vivut`, then `import { ViVut } from 
 
 - esbuild: copy `node_modules/vivut/src` to a public folder and name it: `ViVut.load({ baseUrl: '/vivut/' })`.
 - Next.js built with `--webpack`, when ViVút runs on the server: `serverExternalPackages: ['vivut']` and `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }` in `next.config.mjs`.
+- Nuxt, when ViVút runs in a server route: ``nitro: { externals: { traceInclude: ['model', 'voices', 'text', 'sounds-mai-anh', 'sounds-duc-tri', 'sounds-kim-thanh', 'sounds-adam'].map((name) => `node_modules/vivut/src/${name}.bin`) } }`` in `nuxt.config.ts`.
 - A content security policy needs `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`.
 
 ```js

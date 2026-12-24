@@ -16,6 +16,7 @@ export function join(chunks) {
   return all;
 }
 
+/** For sounds and files: when long ones differ, assert.deepEqual writes a report that needs memory with the square of their length. */
 export function same(a, b) {
   return a.length === b.length && a.every((x, i) => Object.is(x, b[i]) || x === b[i]);
 }

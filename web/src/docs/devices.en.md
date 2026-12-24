@@ -26,7 +26,7 @@ On the first visit, the browser downloads {{web_mb}} MB, including the scripts, 
 
 ViVút computes with WebAssembly SIMD. WebAssembly may be turned off by the Lockdown Mode of iPhones, the enhanced security mode of Edge or on managed company computers. ViVút then switches to plain JavaScript automatically.
 
-The audio is the same and the processing time is about nine times longer. On one fast CPU core of a computer, the speed is still more than 10 times real time. A low-end phone may not reach real time. In that case, `play` waits until a few seconds of audio are ready, to avoid interruptions.
+The audio is the same and the processing time is ten times longer or more. On one x64 computer, the speed in Chrome was about 6 times real time while other programs were running. A low-end phone may not reach real time. In that case, `play` waits until a few seconds of audio are ready, to avoid interruptions.
 
 ## Node.js, Deno, Bun, Cloudflare Workers {#runtimes}
 

@@ -16,7 +16,7 @@ Nghe thử: [Chào bạn, mình đang nói ngay trong trình duyệt của bạn
 pip install vivut
 ```
 
-Yêu cầu Python 3.10 trở lên, trên [Windows, macOS hoặc Linux](/docs/devices/#python).
+Yêu cầu Python 3.10 trở lên, trên [Windows, macOS hoặc Linux](/docs/devices/#python). Model nằm sẵn trong gói; tệp model riêng có trên [Hugging Face]({{model}}).
 
 {{example:start.py}}
 

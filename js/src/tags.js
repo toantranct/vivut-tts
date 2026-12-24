@@ -5,10 +5,12 @@
  * [nghỉ] are silence at just this place, and so is [pause 2s].
  */
 import { HTML_NAMES, withoutHtml } from './text/html.js';
+import { Pattern } from './text/letters.js';
 
 export const NEUTRAL = 'binh_thuong';
 const SPELLED = ['vui', 'ân cần', 'buồn', 'ngạc nhiên', 'gấp', 'bực', 'bình thường', 'cười', 'cười nhẹ', 'cười to',
   'thở dài', 'hắng giọng', 'hít thở', 'ừm', 'à', 'ờ'];
+const TONES = new Pattern('[\\p{M}]', 'gu'), READABLE = new Pattern('[\\p{L}\\p{N}]', 'u'), ONE_LETTER = new Pattern('^\\.[\\p{L}\\p{N}_]$', 'u');
 const LABELS = Object.fromEntries(SPELLED.map((tag) => [slug(tag), tag]));
 
 const TAG = /\[([^[\]\n]{1,30})\](?!\()/g; // "[...](" is the text of a link
@@ -28,9 +30,12 @@ export const secondsOf = (name) => (name.startsWith('pause ') ? Number(name.slic
 
 /** The name that a tag has in files: "ngạc nhiên" -> "ngac_nhien". */
 export function slug(tag) {
-  const bare = String(tag).toLowerCase().replaceAll('đ', 'd').normalize('NFD').replace(/\p{M}/gu, '');
+  const all = String(tag).toLowerCase().replaceAll('đ', 'd').normalize('NFD'), bare = all.replace(TONES.for(all), '');
   return (bare.match(/[a-z0-9]+/g) ?? []).join('_');
 }
+
+/** Whether there is a letter or a digit in a text. */
+export const isReadable = (text) => READABLE.for(text).test(text);
 
 /** Where sentences end in a text, but not at the full stop of an abbreviation ("TS. Lan", "v.v. và"). */
 function stops(text, from = 0) {
@@ -40,7 +45,7 @@ function stops(text, from = 0) {
     behind.lastIndex = m.index + m[0].length;
     if (!behind.test(text)) continue;
     const before = text.slice(Math.max(m.index - 2, 0), m.index);
-    const isShort = m[0][0] === '.' && (!/[a-zà-ỹđ]$/.test(before) || /^\.[\p{L}\p{N}_]$/u.test(before));
+    const isShort = m[0][0] === '.' && (!/[a-zà-ỹđ]$/.test(before) || ONE_LETTER.for(before).test(before));
     if (!isShort || /[!?…]/.test(m[0])) ends.push(behind.lastIndex);
   }
   return ends;
@@ -59,6 +64,8 @@ export function dropMarks(text) {
   return text.split('\n\n').map((paragraph) => paragraph.split(MARK).filter((_, i) => i % 2 === 0).reduce(join, '')).join('\n\n');
 }
 
+const UNFINISHED = new Pattern(`\\[(?:[^[\\]\\n.,;:!?\\ue000-\\uf8ff]{0,30}|[\\p{L}\\p{N}_]{4,5} +\\d+[.,][\\p{L}\\p{N}_ ]{0,8})$`, 'u'); // also "[nghỉ 1.5"
+
 /** The tags that have an effect. All others are taken out of the text and forgotten. */
 export class Tags {
   constructor(moods, sounds) {
@@ -75,13 +82,13 @@ export class Tags {
 
   /** The text with a private character for every tag. One that is not finished is left out. */
   mark(text) {
-    return text.replace(/[\ue000-\uf8ff\u{f0000}-\u{10ffff}]/gu, '')
+    const marked = text.replace(/[\ue000-\uf8ff\u{f0000}-\u{10ffff}]/gu, '')
       .replace(TAG, (_, tag) => {
         const seconds = pauseOf(tag), name = this.known(tag);
         if (seconds !== undefined) return String.fromCharCode(FIRST_PAUSE + Math.round(100 * seconds));
         return name ? String.fromCharCode(FIRST + this.names.indexOf(name)) : ' ';
-      })
-      .replace(/\[(?:[^[\]\n.,;:!?\ue000-\uf8ff]{0,30}|[\p{L}\p{N}_]{4,5} +\d+[.,][\p{L}\p{N}_ ]{0,8})$/u, ''); // also "[nghỉ 1.5"
+      });
+    return marked.replace(UNFINISHED.for(marked), '');
   }
 
   name(mark) {
@@ -180,15 +187,18 @@ const MARKDOWN = [
   ['\\|', 'gu', ','],
 ].map((rule) => {
   if (typeof rule === 'function') return rule;
-  const pattern = new RegExp(rule[0], rule[1]);
-  return (text) => text.replace(pattern, rule[2]);
+  const pattern = new Pattern(rule[0], rule[1]);
+  return (text) => text.replace(pattern.for(text), rule[2]);
 });
 const ONLY_TAGS = new RegExp(`^(${TAGS})\\n+`, 'gm');
+// Most texts have no character outside of these, and then the next pattern, which takes long to build, has nothing to find.
+const PLAIN = /^[\x00-\u024f\u0300-\u036f\u1e00-\u1eff\u2010-\u2027\u2030-\u205e\u20a0-\u20bf\ue000-\uf8ff]*$/;
 const EMOJI = /(?:(?![\x00-\u024f\u1e00-\u1eff])[\p{So}\p{Sk}\p{Me}\p{Cf}\p{Cs}\ufe00-\ufe0f])+/gu;
 const LINE_END = /\r\n?|[\v\f\x1c-\x1e\x85\u2028\u2029]/g;
 
 /** A line break inside a sentence, as in text from an e-mail, is a space. */
-const joinLines = (text) => text.replace(/([^\n]{40})\n(?=([\p{L}\p{N}_]))/gu, (_, line, next) => line + (next !== next.toUpperCase() ? ' ' : '\n'));
+const BROKEN = new Pattern('([^\\n]{40})\\n(?=([\\p{L}\\p{N}_]))', 'gu');
+const joinLines = (text) => text.replace(BROKEN.for(text), (_, line, next) => line + (next !== next.toUpperCase() ? ' ' : '\n'));
 
 /** A text that is read as it stands, with an empty line between its paragraphs. */
 export const asItIs = (text) => joinLines(text.replace(/[\ue000-\uf8ff]/g, '').replace(LINE_END, '\n')).replace(/\n\s*/g, '\n\n').trimStart();
@@ -200,9 +210,8 @@ export const asItIs = (text) => joinLines(text.replace(/[\ue000-\uf8ff]/g, '').r
 export function plain(text, markdown) {
   text = text.normalize('NFC').replace(/\n[^\S\n]*(?:\n[^\S\n]*)+/g, '\n\n'); // many empty lines would be slow
   if (markdown) for (const rule of MARKDOWN) text = rule(text);
-  const isWord = (at) => /[\p{L}\p{N}]/u.test(text[at] ?? '');
-  const tidy = text
-    .replace(EMOJI, (all, at) => (/\p{So}/u.test(all) && isWord(at - 1) && isWord(at + all.length) ? ' ' : ''))
+  const isWord = (at) => isReadable(text[at] ?? '');
+  const tidy = (PLAIN.test(text) ? text : text.replace(EMOJI, (all, at) => (/\p{So}/u.test(all) && isWord(at - 1) && isWord(at + all.length) ? ' ' : '')))
     .replace(/[^\S\n]+/g, ' ')
     .replace(/ (?=[,.!?;…\n]|:(?!\S)(?!(?<=\d :) \d))|(?<=\n) /g, ''); // but "48 : 6" is a division, and ":D" a face
   return joinLines(tidy)

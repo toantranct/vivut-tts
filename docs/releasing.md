@@ -11,7 +11,7 @@ Once, by a person with the accounts:
    The tag of that first version is pushed afterwards; the workflow sees that npm has it already and publishes the rest.
    No token is stored anywhere. npm shows where a package was built only if `repository` in `js/package.json` is the address of the repository.
 5. Cloudflare Pages: connect the repository, settings in `web/README.md`, domain vivut.org.
-6. Hugging Face: a model repository each for ViVut-1.0 and ViVut-1.0-Nano, with `MODEL_CARD.md` as README.
+6. Hugging Face: [qtoan23/ViVut-1.0](https://huggingface.co/qtoan23/ViVut-1.0), with `MODEL_CARD.md` as README, the files of `src/vivut/assets`, those of `js/src/*.bin` in `web/`, and one sample of each voice. For every new model: a new repository.
 
 For every version:
 

@@ -14,6 +14,7 @@ import { serve } from './browser/chrome.mjs';
 import { start } from './browser/webdriver.mjs';
 
 const { BROWSER, DEVICE, TAP, GITHUB_STEP_SUMMARY } = process.env, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const LIFTS_LATE = BROWSER === 'iphone' || Boolean(process.env.LIFTS_LATE);
 const TEXT = 'Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé!', LOUD = 0.003;
 const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src data:; style-src 'self'";
 const SITE = fileURLToPath(new URL('../../web/dist/site/', import.meta.url));
@@ -135,7 +136,7 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
   t.diagnostic(`${browser.version}, ${browser.platform}`);
   let arrives = true; // whether clicks do
   /** One step. What is new in the page is told, whether it was right or not, and the next one is taken in any case. */
-  const step = (name, f, { touch = false } = {}) => t.test(name, { skip: touch && !arrives && 'no click arrives here' }, async (t) => {
+  const step = (name, f, { touch = false, skip = false } = {}) => t.test(name, { skip: skip || (touch && !arrives && 'no click arrives here') }, async (t) => {
     try {
       await f();
     } finally {
@@ -148,9 +149,14 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
     await browser.open(page + more);
     assert.ok(await browser.until(() => window.state?.ready, 60), 'the voice was not loaded within a minute');
   };
+  /** The driver of the iPhone presses the finger and lifts it only with its next command, so there it takes two for one touch. */
+  const touch = async (selector) => {
+    await browser.click(selector);
+    if (LIFTS_LATE) await browser.click(selector);
+  };
   const press = async (id) => {
     await browser.ask((id) => window.enlarge(id), id);
-    await browser.click(`#${id}`);
+    await touch(`#${id}`);
   };
 
   await step('the sound is that of Node, and how fast it is', async () => { // without any touch
@@ -164,10 +170,10 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
   await t.test('a click arrives', async (t) => {
     const touches = () => browser.ask(() => window.state.touches.splice(0));
     await open();
-    await browser.click('#nothing');
+    await touch('#nothing');
     await wait(1000);
     const small = await touches(), size = await browser.ask((id) => window.enlarge(id), 'nothing');
-    await browser.click('#nothing');
+    await touch('#nothing');
     await browser.until(() => window.state.touches.some((touch) => /^click/.test(touch)), 10);
     const large = await touches();
     arrives = large.some((touch) => /^click .* on nothing$/.test(touch));
@@ -233,7 +239,7 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
       // The driver of the iPhone does not always hit small things, see above. The other browsers have to find the button as it is.
       if (BROWSER === 'iphone') await browser.ask(() => void (document.querySelector('#speak').style.cssText = 'position: fixed; inset: 0; width: 100%; height: 100%; z-index: 99999'));
       const pressed = Date.now();
-      await browser.click('#speak');
+      await touch('#speak');
       const loud = await browser.until((least) => (window.level() > least ? window.level() : 0), 30, LOUD);
       seen.site = Date.now() - pressed;
       await browser.until(() => document.querySelector('#speak').dataset.state === 'idle', 30);
@@ -245,19 +251,14 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
       await site.close();
     }
   });
-  await step('the voice goes on while the page is hidden', async () => { // an iPhone may lose its driver here
+  await step('the voice goes on while the page is hidden', async () => {
     await open();
     await press('long');
     await wait(500);
-    if (BROWSER === 'iphone') { // somebody looks into the settings of the telephone
-      execFileSync('xcrun', ['simctl', 'launch', DEVICE, 'com.apple.Preferences']);
-      await wait(2000);
-      execFileSync('xcrun', ['simctl', 'launch', DEVICE, 'com.apple.mobilesafari']);
-    } else await browser.hide(2000);
-    if (!(await browser.until(() => window.state.long.finished !== null, 15))) await press('nothing'); // an iPhone may want a touch now
+    await browser.hide(2000);
     const long = await browser.until(() => window.state.long.finished !== null && window.state.long);
     assert.equal(long.finished, true);
     heard(long, 6);
-  }, { touch: true });
+  }, { touch: true, skip: BROWSER === 'iphone' && 'leaving Safari ends the session of its driver; the test above does it' });
   row(`${browser.version}, ${browser.platform}`, seen);
 });

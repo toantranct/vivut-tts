@@ -143,7 +143,7 @@ Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#ja
 - **Tải model:** `load()` tải 1,3 MB, gồm `model.bin`, `voices.bin` và `text.bin`. `onProgress({ loaded, total })` cho biết tiến độ. Âm thanh cho các thẻ như
   `[cười]` nặng 0,14 MB mỗi giọng, chỉ tải khi văn bản có thẻ.
 - **Tốc độ:** tạo một giây âm thanh mất khoảng 0,005 giây trên một luồng CPU (máy `ubuntu-latest` của GitHub, AMD EPYC 9V74, Node.js 24, tháng 12/2026). Trong trình duyệt thật trên máy Linux của GitHub, Chrome 159 tạo âm thanh nhanh gấp 195 lần thời gian thực, Firefox 162 gấp 199 lần; từ lúc bấm đến lúc có tiếng mất 0,12 đến 0,14 giây.
-- **Không có WebAssembly SIMD:** ViVút chuyển sang JavaScript thuần, chậm hơn khoảng chín lần. `tts.engine` cho biết cách tính toán đang dùng.
+- **Không có WebAssembly SIMD:** ViVút chuyển sang JavaScript thuần, chậm hơn từ mười lần trở lên. `tts.engine` cho biết cách tính toán đang dùng.
 - **Content-Security-Policy:** cần `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. Nếu lấy gói từ CDN thì `worker-src` cần thêm `blob:`, nếu không giọng nói sẽ chạy trong luồng của trang.
 - **Next.js trên máy chủ, khi build bằng `--webpack`:** trong `next.config.mjs`, đặt `serverExternalPackages: ['vivut']` và
   `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }`. Turbopack không cần cấu hình.

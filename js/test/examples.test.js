@@ -99,7 +99,7 @@ test('the pages', { skip: !here || !chrome }, async () => {
     await read.evaluate(async () => { while (document.getElementById('play').disabled) await new Promise((r) => setTimeout(r, 20)); });
     await click(read, '#play');
     const marked = await read.evaluate(async () => {
-      await new Promise((r) => setTimeout(r, 900));
+      for (let i = 0; i < 500 && !document.querySelector('mark'); i++) await new Promise((r) => setTimeout(r, 20));
       return [document.querySelectorAll('mark').length, document.getElementById('words').textContent.slice(0, 9), document.getElementById('voice').length];
     });
     assert.deepEqual(marked, [1, 'Chào bạn!', 4]);

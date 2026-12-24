@@ -7,7 +7,7 @@ import { findKernels } from './kernels.js';
 import { Language, LiveSpeech } from './live.js';
 import { readSounds } from './sounds.js';
 import { voiceId } from './options.js';
-import { hasTags } from './tags.js';
+import { hasTags, isReadable } from './tags.js';
 import { cleaned, loadText } from './text/text.js';
 
 const PRACTICE = ['Xin chào các bạn, hôm nay trời đẹp quá!', 'Ngày 5/3 mình mua iPhone giá 5 triệu.', 'Hẹn 8h30, gọi 0912 345 678.'];
@@ -161,7 +161,7 @@ export class Speech {
       for (let more; (more = await this.#next(Infinity)) !== null;) { // signs wait for what follows them: "nữa – học"
         text += more ?? '';
         let end = text.length;
-        while (end && !/[\p{L}\p{N}]/u.test(text[end - 1])) end--;
+        while (end && !isReadable(text[end - 1])) end--;
         yield* live.feed(text.slice(0, end));
         text = text.slice(end);
       }

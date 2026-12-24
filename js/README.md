@@ -145,7 +145,7 @@ The complete list is in the [API reference](https://vivut.org/en/docs/reference/
   for tags such as `[cười]` takes 0.14 MB per voice and is only downloaded when the text contains a tag.
 - **Speed:** creating one second of audio takes about 0.005 seconds on one CPU thread (GitHub's `ubuntu-latest`, AMD EPYC 9V74, Node.js 24, December 2026). In real browsers on GitHub's Linux machines, Chrome 159 creates audio 195 times faster than real time and Firefox 162 199 times; from the click to the sound it took 0.12 to 0.14 seconds. `npm run bench` in
   the [repository](https://github.com/toantranct/vivut-tts/tree/main/js) measures your computer.
-- **Without WebAssembly SIMD:** ViVút switches to plain JavaScript, which is about nine times slower. `tts.engine` tells which one is in use.
+- **Without WebAssembly SIMD:** ViVút switches to plain JavaScript, which is ten times slower or more. `tts.engine` tells which one is in use.
 - **Content-Security-Policy:** allow `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. If the package comes from a CDN, `worker-src` needs `blob:` too, otherwise the voice runs in the thread of the page.
 - **Next.js on the server, when built with `--webpack`:** in `next.config.mjs`, set `serverExternalPackages: ['vivut']` and
   `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }`. Turbopack needs no configuration.

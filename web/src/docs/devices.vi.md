@@ -26,7 +26,7 @@ Lần đầu, trình duyệt tải {{web_mb}} MB, gồm cả mã, và lưu trong
 
 ViVút dùng WebAssembly SIMD để tính toán. WebAssembly có thể bị tắt trong Lockdown Mode của iPhone, trong chế độ bảo mật nâng cao của Edge hoặc trên máy do công ty quản lý. Khi đó, ViVút tự chuyển sang JavaScript thuần.
 
-Âm thanh không đổi, thời gian xử lý tăng khoảng chín lần. Trên một nhân CPU nhanh của máy tính, tốc độ vẫn hơn 10 lần thời gian thực. Điện thoại cấu hình thấp có thể không đạt thời gian thực, khi đó `play` đợi có sẵn vài giây âm thanh rồi mới phát để tránh ngắt quãng.
+Âm thanh không đổi, thời gian xử lý dài gấp mười lần trở lên. Trên một máy tính x64, tốc độ trong Chrome đạt khoảng 6 lần thời gian thực khi máy đang chạy các chương trình khác. Điện thoại cấu hình thấp có thể không đạt thời gian thực, khi đó `play` đợi có sẵn vài giây âm thanh rồi mới phát để tránh ngắt quãng.
 
 ## Node.js, Deno, Bun, Cloudflare Workers {#runtimes}
 

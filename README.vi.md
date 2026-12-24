@@ -10,6 +10,7 @@
   <a href="https://github.com/toantranct/vivut-tts/releases"><img src="https://img.shields.io/github/v/release/toantranct/vivut-tts?include_prereleases&amp;label=Release&amp;color=D02F14&amp;logo=github&amp;logoColor=white" alt="Release"></a>
   <a href="https://pypi.org/project/vivut/"><img src="https://img.shields.io/pypi/v/vivut?style=flat&amp;label=PyPI&amp;color=D02F14&amp;logo=pypi&amp;logoColor=white" alt="PyPI"></a>
   <a href="https://www.npmjs.com/package/vivut"><img src="https://img.shields.io/npm/v/vivut?label=npm&amp;color=D02F14&amp;logo=npm&amp;logoColor=white" alt="npm"></a>
+  <a href="https://huggingface.co/qtoan23/ViVut-1.0"><img src="https://img.shields.io/badge/Hugging%20Face-ViVut--1.0-D02F14?logo=huggingface&amp;logoColor=white" alt="Model trên Hugging Face"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-D02F14?logo=apache&amp;logoColor=white" alt="Giấy phép Apache 2.0"></a>
 </p>
 
@@ -23,7 +24,7 @@
   <a href="https://github.com/toantranct/vivut-tts/tree/main/docker"><img src="https://img.shields.io/badge/Docker-m%C3%A1y%20ch%E1%BB%A7-141F40?logo=docker&amp;logoColor=white" alt="Docker"></a>
 </p>
 
-<p align="center"><a href="https://vivut.org/">Nghe thử trong trình duyệt</a> · <a href="https://vivut.org/docs/">Tài liệu</a> · <a href="https://vivut.org/docs/ai/">Dùng với trợ lý AI</a> · <a href="#lộ-trình">Lộ trình</a> · <a href="CHANGELOG.md">Thay đổi</a></p>
+<p align="center"><a href="https://vivut.org/">Nghe thử trong trình duyệt</a> · <a href="https://vivut.org/docs/">Tài liệu</a> · <a href="https://huggingface.co/qtoan23/ViVut-1.0">Model trên Hugging Face</a> · <a href="https://vivut.org/docs/ai/">Dùng với trợ lý AI</a> · <a href="#lộ-trình">Lộ trình</a> · <a href="CHANGELOG.md">Thay đổi</a></p>
 
 ViVút chuyển văn bản tiếng Việt thành giọng nói trên CPU, dùng được qua Python, JavaScript, dòng lệnh và REST API. Mã nguồn mở theo giấy phép Apache 2.0.
 
@@ -119,7 +120,7 @@ Cập nhật ngày 24/12/2026. Đề xuất tính năng: [mở issue](../../issu
 - [x] Kiểm tra tự động trên Windows, Linux, macOS và trên Chrome, Firefox, Safari
 - [x] Thử trên điện thoại Android và iPhone
 - [x] So sánh tốc độ với chín model khác, chạy lại được bằng GitHub Actions
-- [x] Phát hành 1.0 trên PyPI và npm, mở trang vivut.org
+- [x] Phát hành 1.0 trên PyPI, npm và Hugging Face, mở trang vivut.org
 - [x] Gói JavaScript nhanh gấp 1,7 lần bản đầu
 
 **Đang làm**

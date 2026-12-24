@@ -5,7 +5,8 @@
  */
 import { HOP, RATE } from './engine.js';
 import { Recorder } from './sounds.js';
-import { asItIs, dropMarks, NEUTRAL, plain, secondsOf, Tags, withoutEnd } from './tags.js';
+import { asItIs, dropMarks, isReadable, NEUTRAL, plain, secondsOf, Tags, withoutEnd } from './tags.js';
+import { Pattern } from './text/letters.js';
 import { syllable } from './text/text.js';
 
 const SENTENCE_PAUSE = 0.35, PARAGRAPH_PAUSE = 0.55, MAX_CHARS = 500, MAX_TOKENS = 150, LOOKAHEAD_TOKENS = 25; // as in textnorm.py
@@ -38,12 +39,17 @@ const bare = (word) => word.replace(MARKS, '');
 // Where a text may be cut in two that are read on their own: after a line or after a sentence. How the second half
 // has to begin: with a word that is known, or inside a line with what can never be Markdown or belong to a line break.
 const CUT = /(?:\n|[.!?…]["'”’)»*_]*[^\S\n])\s*(?=\S)/g;
-const BEGINS = /^[ \ue000-\uf8ff]*[\p{L}\p{N}_]{2}/u, GOES_ON = /^[^\s\d#<>*+•–|:_=~`-][^\n]{40}/, TAGGED = /[\ue000-\uf8ff]/;
+const BEGINS = new Pattern('^[ \\ue000-\\uf8ff]*[\\p{L}\\p{N}_]{2}', 'u'), GOES_ON = /^[^\s\d#<>*+•–|:_=~`-][^\n]{40}/, TAGGED = /[\ue000-\uf8ff]/;
 const SENTENCE_END = /^["'”’)»\]]*(?:[.!?…]+["'”’)»\]]*(?:\s|$)|\n)/;
 // For a text that comes no further: whether it ends with a sentence or a line. "1." is no end, because "250.000" may
 // follow it, nor "vivut." before "org": only with a space, or after "đồng".
 const ENDED = /(?:(?:[!?…]|\.\.)["'”’)»\]]*\s*|[.:](?:["'”’)»\]]+\s*|\s+)|[^\x00-\x7f][a-zA-Z]{0,3}[.:]|\n)$/;
 const NUMBER = /\d[a-zA-ZđĐ]{0,3}[.,:/%–-]?[*_`]*$/; // "1", "1.", "1tr", "7h": the rest of it may still come
+
+// Only letters; a text whose last word is complete; a word that ends a sentence; one that has to be read; a mark before the next word; a word.
+const LETTERS = new Pattern('^[\\p{L}]+$', 'u'), SETTLED = new Pattern('[\\s,;:!?.…)”»][^\\p{L}\\p{N}_]*$', 'u'), LAST = new Pattern('[.!?…][^\\p{L}\\p{N}_]*$', 'u');
+const SAID = new Pattern('^(?:[\\p{N}]|[\\p{L}]+$)', 'u'), COMMA = new Pattern('^[^\\p{L}\\p{N}_]*[,;:–—-]', 'u'), WORD = new Pattern('[\\p{L}\\p{N}_]+', 'u');
+const matches = (pattern, text) => pattern.for(text).test(text);
 
 /** Remembers the last results of a function with a string. */
 function remember(f, most = 1000) {
@@ -58,7 +64,7 @@ function remember(f, most = 1000) {
 }
 
 /** A Vietnamese syllable in small letters: nothing that follows changes how it is read. */
-const isOrdinary = remember((word) => /^\p{L}+$/u.test(word) && word.slice(1) === word.slice(1).toLowerCase() &&
+const isOrdinary = remember((word) => matches(LETTERS, word) && word.slice(1) === word.slice(1).toLowerCase() &&
   (word.length > 1 || !/^[\x00-\x7f]*$/.test(word)) && syllable(word.toLowerCase().normalize('NFC')) !== null, 20000);
 
 /**
@@ -70,7 +76,7 @@ const isOrdinary = remember((word) => /^\p{L}+$/u.test(word) && word.slice(1) ==
  */
 export function certain(text) {
   const found = [...text.matchAll(/\S+/g)], ascii = (word) => /^[\x00-\x7f]*$/.test(word);
-  if (found.length && !/[\s,;:!?.…)”»][^\p{L}\p{N}_]*$/u.test(text)) found.pop(); // there may be more letters
+  if (found.length && !matches(SETTLED, text)) found.pop(); // there may be more letters
   let end = 0, wait = 0, foreign = false, vietnamese = false;
   for (const { 0: all, index } of found) {
     const word = bare(all);
@@ -80,9 +86,9 @@ export function certain(text) {
       if (wait <= 0 && vietnamese) end = index + all.replace(/["'“”‘’()[\]{}«».,;:!?…]+$/, '').length;
     } else {
       wait = 2;
-      foreign = word.length > 1 && /^\p{L}+$/u.test(word) && word !== word.toUpperCase();
+      foreign = word.length > 1 && matches(LETTERS, word) && word !== word.toUpperCase();
     }
-    vietnamese &&= !/[.!?…][^\p{L}\p{N}_]*$/u.test(all);
+    vietnamese &&= !matches(LAST, all);
   }
   return end;
 }
@@ -117,7 +123,7 @@ const key = (word) => word.split(/\s/)[0].replace(/<\/?en>/g, '').replace(/^["'�
  * "học 5 năm", read as "học năm năm", the second "năm" is that of the text.
  */
 function runs(a, b, from = 0, to = a.length, first = 0, last = b.length) {
-  const need = (i, j) => a.slice(i, j).filter((word) => /^(?:\p{N}|\p{L}+$)/u.test(word)).length; // a smiley may not be read
+  const need = (i, j) => a.slice(i, j).filter((word) => matches(SAID, word)).length; // a smiley may not be read
   let best = [from, first, 0], fits = false, before = new Map(); // place in b -> how long the run that ends there is
   for (let i = from; i < to; i++) {
     const lengths = new Map();
@@ -144,7 +150,7 @@ function runs(a, b, from = 0, to = a.length, first = 0, last = b.length) {
 function written(text, spoken) {
   const own = [], out = [];
   for (const word of text.match(/\S+/g) ?? []) {
-    if (own.length && !/[\p{L}\p{N}]/u.test(word)) own[own.length - 1] += ` ${word}`; // a sign belongs to the word before it
+    if (own.length && !isReadable(word)) own[own.length - 1] += ` ${word}`; // a sign belongs to the word before it
     else own.push(word);
   }
   let i = 0, j = 0, early = 0;
@@ -187,7 +193,7 @@ export class Language {
     this.groups = remember((word) => this.count(word), 5000);
     /** What stands in a sentence for each of the words that the voice says: "qwen" is two of them. */
     this.said = remember((sentence) => {
-      const all = words(sentence).filter((word) => /[\p{L}\p{N}]/u.test(key(word))), keys = all.map(key), total = this.tokens(sentence).ends.length;
+      const all = words(sentence).filter((word) => isReadable(key(word))), keys = all.map(key), total = this.tokens(sentence).ends.length;
       if (keys.length === total) return keys;
       let groups = keys.map(this.groups);
       if (groups.reduce((sum, n) => sum + n, 0) !== total) { // among others, a foreign word may be read in another way than alone
@@ -303,7 +309,7 @@ export class LiveSpeech {
    */
   *pause(everything = false) {
     const { made } = this, before = [...this.sentences()], last = before.pop(), [text, rest] = this.open;
-    if (ENDED.test(rest) || (everything && /[\p{L}\p{N}]/u.test(rest))) yield* this.sayAll();
+    if (ENDED.test(rest) || (everything && isReadable(rest))) yield* this.sayAll();
     else if (last && !last.complete) yield* this.sayPhrase(before, last, text, rest);
     if (everything && this.made === made) yield* this.sayAll();
   }
@@ -456,7 +462,7 @@ export class LiveSpeech {
       if (!same(before, parts.slice(0, n))) continue;
       let goesOn = null;
       if (head.slice(head.trimEnd().length).includes('\n')) {
-        if (!BEGINS.test(after)) continue; // it may still turn out to go on with the line before
+        if (!matches(BEGINS, after)) continue; // it may still turn out to go on with the line before
       } else {
         if (!GOES_ON.test(rest) || TAGGED.test(marked.split('\n\n').at(-1))) continue;
         goesOn = parts[n].mood;
@@ -575,9 +581,9 @@ export class LiveSpeech {
     const { language } = this, { comma, space } = language;
     const { ids: all, ends: allEnds } = language.tokens(s.text); // also what is not settled
     s = { ...s, ids: this.lightCommas(all.slice(0, -2), false)[0], ends: allEnds.slice(0, -1) };
-    const ids = [...s.ids, /^[^\p{L}\p{N}_]*[,;:–—-]/u.test(rest) ? comma : space], ends = [...s.ends, ids.length];
+    const ids = [...s.ids, matches(COMMA, rest) ? comma : space], ends = [...s.ends, ids.length];
     const sounds = new Set(s.sounds.map(([k]) => k));
-    const text = [...words(s.text).map(bare), ...(rest.match(/[\p{L}\p{N}_]+/u) ?? [])]; // a foreign word can be read as several
+    const text = [...words(s.text).map(bare), ...(rest.match(WORD.for(rest)) ?? [])]; // a foreign word can be read as several
     const worth = (i) => {
       const [word = '', following = ''] = text.slice(i, i + 2);
       if (sounds.has(i + 1)) return 5;

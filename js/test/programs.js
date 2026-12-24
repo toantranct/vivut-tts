@@ -16,8 +16,8 @@ export function newFolder() {
   return folder;
 }
 
-const PLAYER = `import { appendFileSync } from 'node:fs';
-const [file, speed] = process.argv.slice(2), note = (what) => appendFileSync(file + '.log', JSON.stringify({ what, pid: process.pid, time: Date.now() }) + '\\n');
+const PLAYER = `import { appendFileSync, existsSync } from 'node:fs';
+const [file, speed, hold] = process.argv.slice(2), note = (what) => appendFileSync(file + '.log', JSON.stringify({ what, pid: process.pid, time: Date.now() }) + '\\n');
 note('begin');
 let due = performance.now();
 for await (const data of process.stdin) {
@@ -27,14 +27,18 @@ for await (const data of process.stdin) {
   if (early > 0) await new Promise((r) => setTimeout(r, early));
 }
 await new Promise((r) => setTimeout(r, Math.max(due - performance.now(), 0)));
+for (let i = 0; hold && i < 3000 && !existsSync(file + '.go'); i++) await new Promise((r) => setTimeout(r, 20)); // a minute at most
 note('end');`;
 let players = 0;
 
-/** Stands for a loudspeaker that hears `speed` times as fast as people. `env` makes the command use it. */
-export function loudspeaker(folder, speed = 20) {
+/**
+ * Stands for a loudspeaker that hears `speed` times as fast as people. `env` makes the command use it. One that has to
+ * `hold` does not come to the end of a sound before `go()`: then a test need not be faster than it.
+ */
+export function loudspeaker(folder, speed = 20, hold = false) {
   const program = join(folder, 'player.mjs'), file = join(folder, `heard ${++players}`);
   writeFileSync(program, PLAYER);
-  return Object.assign(heardIn(file), { env: { VIVUT_PLAYER: `"${process.execPath}" "${program}" "${file}" ${speed}` } });
+  return Object.assign(heardIn(file), { env: { VIVUT_PLAYER: `"${process.execPath}" "${program}" "${file}" ${speed}${hold ? ' hold' : ''}` }, go: () => writeFileSync(`${file}.go`, '') });
 }
 
 const AFPLAY = `import { appendFileSync, readFileSync } from 'node:fs';
@@ -59,6 +63,7 @@ export function mac(folder, speed = 20, afplay) {
 
 function heardIn(file) {
   return {
+    file,
     /** The samples that arrived, 16 bits each. */
     get samples() {
       const bytes = existsSync(file) ? readFileSync(file) : Buffer.alloc(0);

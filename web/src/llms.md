@@ -23,4 +23,5 @@ What assistants often get wrong:
 ## Source
 
 - [Repository, README]({{repository}}/blob/main/README.md)
+- [Model files on Hugging Face]({{model}})
 - [Examples in JavaScript]({{repository}}/tree/main/examples/js)

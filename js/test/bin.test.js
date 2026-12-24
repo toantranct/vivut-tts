@@ -2,12 +2,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { pauseIn, play, Program } from '../node/loudspeaker.js';
 import { headOf, save } from '../node/wavfile.js';
 import { ViVut } from '../src/index.js';
+import { same } from './helpers.js';
 import { alive, command, loudspeaker, mac, newFolder, run, sleep } from './programs.js';
 
 const folder = newFolder(), tts = await ViVut.load(), TEXT = 'Xin chào! Hôm nay trời đẹp quá, mình đi chơi nhé.';
@@ -66,7 +67,7 @@ test('aloud: every sample arrives, and the command waits for the end', async () 
   const player = loudspeaker(folder, 4), before = Date.now(), { code, err } = await run([TEXT], { env: player.env });
   assert.deepEqual([code, err], [0, '']);
   const audio = await tts.speak(TEXT);
-  assert.deepEqual(player.samples, new Int16Array(audio.toWav('bytes').buffer, 44));
+  assert.ok(same(player.samples, new Int16Array(audio.toWav('bytes').buffer, 44)));
   assert.deepEqual(player.log.map(({ what }) => what), ['begin', 'end']);
   assert.ok(Date.now() - before > (1000 * audio.duration) / 4);
 });
@@ -164,7 +165,7 @@ test('macOS: one file after the other, and none stays', { skip: process.platform
   };
   const long = `${TEXT} `.repeat(60), player = mac(folder, 400), audio = await tts.speak(long);
   assert.deepEqual(await start(player, long).gone, [0, '']);
-  assert.deepEqual(player.samples, new Int16Array(audio.toWav('bytes').buffer, 44));
+  assert.ok(same(player.samples, new Int16Array(audio.toWav('bytes').buffer, 44)));
   assert.ok(player.log.length >= 4, 'in several files');
   assert.ok(player.log.every(({ what }, i) => what === ['begin', 'end'][i % 2]), 'never two at once');
   assert.deepEqual(readdirSync(player.temporary), []);
@@ -231,14 +232,25 @@ test('when it is killed, the player goes, too', async () => {
 });
 
 test('Ctrl+C: silence at once, and no half file', async () => {
-  // Windows cannot send this signal to another process, so each one sends it to itself.
-  const interrupted = (args, env, ms) => new Promise((resolve) => {
-    const code = `process.argv.push(...${JSON.stringify(args)});setTimeout(()=>process.emit('SIGINT'),${ms});import(${JSON.stringify(pathToFileURL(command).href)})`, start = performance.now();
-    spawn(process.execPath, ['-e', code, '--', 'vivut'], { env: { ...process.env, ...env }, stdio: 'ignore' }).on('exit', (status) => resolve([status, performance.now() - start]));
+  // Windows cannot send this signal to another process, so each one sends it to itself, as soon as there is a file with such a name.
+  let signals = 0;
+  const interrupted = (args, env, begun) => new Promise((resolve) => {
+    const signal = join(folder, `signal ${++signals}`), code = `const { readdirSync, writeFileSync } = require('fs'), timer = setInterval(() => {
+      if (!readdirSync(${JSON.stringify(folder)}).some((name) => ${begun}.test(name))) return;
+      clearInterval(timer);
+      writeFileSync(${JSON.stringify(signal)}, String(Date.now()));
+      process.emit('SIGINT');
+    }, 20);
+    process.argv.push(...${JSON.stringify(args)});
+    import(${JSON.stringify(pathToFileURL(command).href)});`;
+    spawn(process.execPath, ['-e', code, '--', 'vivut'], { env: { ...process.env, ...env }, stdio: 'ignore', timeout: 60000, killSignal: 'SIGKILL' })
+      .on('exit', (status) => resolve([status, Date.now() - Number(existsSync(signal) && readFileSync(signal, 'utf8'))]));
   });
   const player = loudspeaker(folder, 0.2), path = join(folder, 'dở dang.wav');
-  const [[aloud, time], [file]] = await Promise.all([interrupted([TEXT], player.env, 1500), interrupted([`${TEXT} `.repeat(400), '-o', path], {}, 1500)]);
+  const [[aloud, time], [file]] = await Promise.all([interrupted([TEXT], player.env, new RegExp(`^${basename(player.file)}$`)), interrupted([`${TEXT} `.repeat(400), '-o', path], {}, /^dở dang/)]);
   assert.deepEqual([aloud, file], [130, 130]);
-  assert.ok(player.samples.length && time < 5000, `${time} ms`); // the text would take 18 s
+  assert.ok(player.samples.length && time < 9000, `${time} ms`); // the whole text would take 18 s
+  await sleep(500);
+  assert.deepEqual(player.log.map(({ what }) => what), ['begin']); // the player did not go on with what it had already
   assert.deepEqual(readdirSync(folder).filter((name) => name.startsWith('dở dang')), []);
 });

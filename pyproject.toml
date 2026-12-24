@@ -69,6 +69,7 @@ hook-dirs = "vivut._pyinstaller:hook_dirs"
 Homepage = "https://vivut.org"
 Documentation = "https://vivut.org/docs/"
 Repository = "https://github.com/toantranct/vivut-tts"
+"Hugging Face" = "https://huggingface.co/qtoan23/ViVut-1.0"
 Issues = "https://github.com/toantranct/vivut-tts/issues"
 Changelog = "https://github.com/toantranct/vivut-tts/blob/main/CHANGELOG.md"
 

@@ -1,6 +1,7 @@
 /** A static server and a Chrome without a window, for tests: no packages, only the DevTools protocol. */
 import { spawn } from 'node:child_process';
-import { createReadStream, existsSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdtempSync, statSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -99,14 +100,8 @@ export async function launch(...flags) {
       socket.close();
       process_.stderr.destroy();
       process_.unref();
-      for (let i = 0; i < 10; i++) {
-        try {
-          rmSync(profile, { recursive: true, force: true });
-          return;
-        } catch { // Windows lets go of the files a little later
-          await new Promise((resolve) => setTimeout(resolve, 200));
-        }
-      }
+      // Windows lets go of the files a little later. Each try waits longer than the one before, 52 seconds in all at most.
+      await rm(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 }).catch(({ code }) => console.error(`Windows still holds the profile of a Chrome that has ended (${code}). It stays there: ${profile}`));
     },
   };
 }

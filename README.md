@@ -10,6 +10,7 @@
   <a href="https://github.com/toantranct/vivut-tts/releases"><img src="https://img.shields.io/github/v/release/toantranct/vivut-tts?include_prereleases&amp;label=Release&amp;color=D02F14&amp;logo=github&amp;logoColor=white" alt="Release"></a>
   <a href="https://pypi.org/project/vivut/"><img src="https://img.shields.io/pypi/v/vivut?style=flat&amp;label=PyPI&amp;color=D02F14&amp;logo=pypi&amp;logoColor=white" alt="PyPI"></a>
   <a href="https://www.npmjs.com/package/vivut"><img src="https://img.shields.io/npm/v/vivut?label=npm&amp;color=D02F14&amp;logo=npm&amp;logoColor=white" alt="npm"></a>
+  <a href="https://huggingface.co/qtoan23/ViVut-1.0"><img src="https://img.shields.io/badge/Hugging%20Face-ViVut--1.0-D02F14?logo=huggingface&amp;logoColor=white" alt="Model on Hugging Face"></a>
   <a href="https://github.com/toantranct/vivut-tts/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-D02F14?logo=apache&amp;logoColor=white" alt="Apache License 2.0"></a>
 </p>
 
@@ -23,7 +24,7 @@
   <a href="https://github.com/toantranct/vivut-tts/tree/main/docker"><img src="https://img.shields.io/badge/Docker-server-141F40?logo=docker&amp;logoColor=white" alt="Docker"></a>
 </p>
 
-<p align="center"><a href="https://vivut.org/en/">Try it in the browser</a> · <a href="https://vivut.org/en/docs/">Documentation</a> · <a href="https://vivut.org/en/docs/ai/">Use with AI assistants</a> · <a href="#roadmap">Roadmap</a> · <a href="CHANGELOG.md">Changes</a></p>
+<p align="center"><a href="https://vivut.org/en/">Try it in the browser</a> · <a href="https://vivut.org/en/docs/">Documentation</a> · <a href="https://huggingface.co/qtoan23/ViVut-1.0">Model on Hugging Face</a> · <a href="https://vivut.org/en/docs/ai/">Use with AI assistants</a> · <a href="#roadmap">Roadmap</a> · <a href="CHANGELOG.md">Changes</a></p>
 
 ViVút turns Vietnamese text into speech on the CPU, from Python, JavaScript, the command line or a REST API. It is open source under the Apache License 2.0.
 
@@ -119,7 +120,7 @@ Updated on 24 December 2026. Suggest a feature: [open an issue](../../issues/new
 - [x] Automatic tests on Windows, Linux and macOS, and in Chrome, Firefox and Safari
 - [x] Tried on an Android phone and an iPhone
 - [x] Speed comparison with nine other models that anybody can repeat with GitHub Actions
-- [x] Release 1.0 on PyPI and npm, open vivut.org
+- [x] Release 1.0 on PyPI, npm and Hugging Face, open vivut.org
 - [x] JavaScript package 1.7 times as fast as the first version
 
 **In progress**

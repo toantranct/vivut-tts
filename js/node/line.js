@@ -5,7 +5,7 @@ const RATE = 24000;
 const AHEAD = 60; // seconds of sound that are made before somebody hears them
 const PACE = 12; // letters that a voice says in a second, before we know better
 const now = () => performance.now() / 1000;
-const letters = (text) => text.replace(/\s+/g, '').length;
+const letters = (text) => text.replace(/\s+/g, '').replace(/\d/g, '0000').length; // a digit is said with about four
 
 /** One text. Its sound is made at once, so that its length is known, but never much more of it than is needed. */
 export class Speech {
@@ -84,7 +84,8 @@ export class Speech {
   /** How long the whole will be, as far as one can know now. */
   get length() {
     if (this.complete) return this.seconds;
-    return this.#read ? (this.seconds * Math.max(this.#letters, this.#read)) / this.#read : this.#letters / PACE;
+    const pace = (this.#read + PACE) / (this.seconds + 1); // the first sound tells little: a word counts from its beginning
+    return this.seconds + Math.max(this.#letters - this.#read, 0) / pace;
   }
 
   /** Seconds that are still to be heard. */

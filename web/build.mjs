@@ -98,7 +98,7 @@ const equal = (ear, condition, lang) => new Intl.ListFormat(lang === 'vi' ? 'vi'
 const spoken = (text, lang) => text
   .replace(/\{\{n\.([\w.]+)\}\}/g, (_, path) => path.split('.').reduce((o, key) => o[key], numbers).toLocaleString(lang))
   .replaceAll('{{date}}', new Date(`${numbers.date}T12:00`).toLocaleDateString(lang === 'vi' ? 'vi' : 'en-GB', lang === 'vi' ? {} : { day: 'numeric', month: 'long', year: 'numeric' }))
-  .replace(/\{\{(repository|email|security)\}\}/g, (_, name) => config[name])
+  .replace(/\{\{(repository|model|email|security)\}\}/g, (_, name) => config[name])
   .replace(/\{\{equal:(whisper|pho|any):(quiet|noise)\}\}/g, (_, ear, condition) => equal(ear, condition, lang))
   .replaceAll('{{web_mb}}', (download / 1e6).toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }));
 const pages = [];

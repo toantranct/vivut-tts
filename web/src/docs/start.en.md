@@ -16,7 +16,7 @@ Listen: [Chào bạn, mình đang nói ngay trong trình duyệt của bạn.](s
 pip install vivut
 ```
 
-Requires Python 3.10 or later on [Windows, macOS or Linux](/docs/devices/#python).
+Requires Python 3.10 or later on [Windows, macOS or Linux](/docs/devices/#python). The model is part of the package; its files alone are on [Hugging Face]({{model}}).
 
 {{example:start.py}}
 
