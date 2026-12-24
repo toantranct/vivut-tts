@@ -1,0 +1,38 @@
+# The tests of ci.yml on macOS. They have a workflow of their own because GitHub has few Macs: these jobs can wait for an hour, and nobody should wait with them.
+name: macos
+
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+
+permissions: { contents: read }
+
+concurrency: # a run that has got its Mac goes on; of the runs that still wait, only the newest stays
+  group: macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix: { python: ["3.10", "3.13"] }
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with: { python-version: "${{ matrix.python }}", enable-cache: true }
+      - run: uv venv && uv pip install -e ".[dev]"
+      - run: uv run --no-sync pytest -q tests/unit/text tests/unit/engine tests/sdk tests/server
+        env: { PYTHONUTF8: "1" }
+
+  javascript:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: js } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: "22" }
+      - run: npm install --no-save --no-package-lock @modelcontextprotocol/client@2.6.0 @modelcontextprotocol/sdk@1.32.3 # they ask our server
+      - run: npm test
+      - run: npm pack --dry-run

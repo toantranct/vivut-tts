@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest] # macOS: macos.yml
         python: ["3.10", "3.13"]
         include:
           - { os: ubuntu-latest, python: "3.11" }
@@ -58,7 +58,7 @@ jobs:
       matrix: # the loudspeaker has a way of its own on each system
         node: [20, 22, 24]
         os: [ubuntu-latest]
-        include: [{ os: windows-latest, node: 22 }, { os: macos-latest, node: 22 }]
+        include: [{ os: windows-latest, node: 22 }] # macOS: macos.yml
     runs-on: ${{ matrix.os }}
     defaults: { run: { working-directory: js } }
     steps:
