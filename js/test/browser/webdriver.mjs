@@ -1,39 +1,20 @@
-/**
- * Real browsers, each by its own driver: W3C WebDriver over HTTP, without packages. Only elements are clicked, no
- * "actions" are performed: after those Safari on an iPhone does not answer any more (https://bugs.webkit.org/show_bug.cgi?id=322937).
- */
+/** Real browsers, each by its own driver: W3C WebDriver over HTTP, without packages. */
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 
 const { env } = process, ELEMENT = 'element-6066-11e4-a52e-4f735466cecf'; // the key of an element in the protocol
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** What GitHub's machines have: the program that drives a browser, and what is asked of it, one after the other until it does it. */
-const PHONE = { browserName: 'safari', platformName: 'iOS', 'safari:useSimulator': true };
+/** What GitHub's machines have: the program that drives a browser, and what is asked of it. */
 const BROWSERS = {
-  chrome: { driver: [join(env.CHROMEWEBDRIVER ?? '', 'chromedriver'), '--port=PORT'], wants: [{ browserName: 'chrome', 'goog:chromeOptions': { args: ['--headless=new'] } }] },
-  firefox: { driver: [join(env.GECKOWEBDRIVER ?? '', 'geckodriver'), '--port', 'PORT'], wants: [{ browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'] } }] },
-  safari: { driver: ['safaridriver', '-p', 'PORT'], wants: [{ browserName: 'safari' }] },
-  // `DEVICE` is the UDID of a simulated iPhone that is running. A session fails now and then: https://bugs.webkit.org/show_bug.cgi?id=205532
-  iphone: { driver: ['safaridriver', '-p', 'PORT', '--diagnose'], wants: [{ ...PHONE, 'safari:deviceUDID': env.DEVICE }, { ...PHONE, 'safari:deviceType': 'iPhone' }, PHONE] },
+  chrome: { driver: [join(env.CHROMEWEBDRIVER ?? '', 'chromedriver'), '--port=PORT'], want: { browserName: 'chrome', 'goog:chromeOptions': { args: ['--headless=new'] } } },
+  firefox: { driver: [join(env.GECKOWEBDRIVER ?? '', 'geckodriver'), '--port', 'PORT'], want: { browserName: 'firefox', 'moz:firefoxOptions': { args: ['-headless'] } } },
+  safari: { driver: ['safaridriver', '-p', 'PORT'], want: { browserName: 'safari' } },
 };
 
 /** Starts a browser. With `WEBDRIVER` in the environment, the address of a driver, none is started for it. */
 export async function start(name) {
-  const { wants } = BROWSERS[name], problems = [];
-  for (const want of wants) {
-    try {
-      return await open(name, want);
-    } catch (error) {
-      console.error(`${name}, asked for ${JSON.stringify(want)}: ${error.message}`); // at once, whatever happens then
-      problems.push(error.message);
-    }
-  }
-  throw new Error(problems.join('\n'));
-}
-
-async function open(name, want) {
-  const { driver } = BROWSERS[name], port = 4444 + Math.floor(Math.random() * 1000), base = env.WEBDRIVER ?? `http://127.0.0.1:${port}`;
+  const { driver, want } = BROWSERS[name], port = 4444 + Math.floor(Math.random() * 1000), base = env.WEBDRIVER ?? `http://127.0.0.1:${port}`;
   let said = '', ended = false, lost = null;
   const process_ = env.WEBDRIVER ? null : spawn(driver[0], driver.slice(1).map((word) => word.replace('PORT', port)), { stdio: ['ignore', 'pipe', 'pipe'] });
   for (const stream of [process_?.stdout, process_?.stderr]) stream?.on('data', (data) => (said = (said + data).slice(-4000)));

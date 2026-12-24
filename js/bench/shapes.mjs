@@ -3,8 +3,9 @@
  *
  * Billions of products per second, as 32-bit floats (with and without an instruction that multiplies and adds) and as
  * 16-bit whole numbers, for several shapes: rows x outputs at a time. x64 has 16 registers for vectors, ARM has 32.
- * "lanes" loads four inputs together and takes them one by one, which ARM can do while it multiplies. The layers are the
- * largest ones of the model.
+ * "lanes" loads four inputs together and takes them one by one, which ARM can do while it multiplies. "spread" writes every
+ * input four times beforehand, for so many rows at a time: then no instruction does that between the products, and the sums
+ * are the same. The layers are the largest ones of the model.
  */
 import { cpus } from 'node:os';
 import { assemble } from '../tools/build_kernels.mjs';
@@ -40,6 +41,36 @@ function dense(name, rows, vecs, { relaxed = false, short = false, lanes = false
       ${plus('y', wide)} ${plus('w', `(i32.mul ${get('inputs')} ${int(wide)})`)} ${plus('panels', -1)}`)})`;
 }
 
+const ROOM = 1 << 19; // bytes, for the inputs that are spread
+
+/** The same with inputs that are spread beforehand, for `group` rows at a time. */
+function spread(name, rows, vecs, group, { relaxed = false, short = false } = {}) {
+  const wide = 16 * vecs, sums = Array.from({ length: rows }, (_, r) => Array.from({ length: vecs }, (_, v) => `a${r}_${v}`)).flat();
+  const madd = (a, t, w) => (short ? `(i32x4.add ${a} (i32x4.dot_i16x8_s ${t} ${w}))`
+    : relaxed ? `(f32x4.relaxed_madd ${t} ${w} ${a})` : `(f32x4.add ${a} (f32x4.mul ${t} ${w}))`);
+  const step = (n) => times(n, (u) => `${times(vecs, (v) => set(`w${v}`, `(v128.load offset=${wide * u + 16 * v} ${get('v')})`))}
+    ${times(rows, (r) => `${set('t', `(v128.load offset=${16 * u} ${get(`p${r}`)})`)} ${times(vecs, (v) => set(`a${r}_${v}`, madd(get(`a${r}_${v}`), get('t'), get(`w${v}`))))}`)}`)
+    + `${plus('v', wide * n)} ${times(rows, (r) => plus(`p${r}`, 16 * n))} ${plus('i', -n)}`;
+  const out = (x) => (short ? `(f32x4.mul (f32x4.convert_i32x4_s ${x}) (f32x4.const 0.001 0.001 0.001 0.001))` : x);
+  const names = [...sums, ...Array.from({ length: vecs }, (_, v) => `w${v}`), 't'];
+  const spreading = repeat('r', `${set('xAt', get('x'))} ${set('i', get('inputs'))}
+    ${repeat('i', `(v128.store ${get('s')} (v128.load32_splat ${get('xAt')})) ${plus('s', 16)} ${plus('xAt', 4)} ${plus('i', -1)}`)}
+    ${plus('x', get('xStep'))} ${plus('r', -1)}`);
+  const block = `${times(rows, (r) => set(`p${r}`, `(i32.add ${get('s')} (i32.mul ${get('inputs')} ${int(16 * r)}))`))}
+    ${sums.map((n) => set(n, zero)).join(' ')} ${set('v', get('wAt'))} ${set('i', get('inputs'))}
+    ${repeat('i', step(4), 4)} ${repeat('i', step(1))}
+    ${times(rows, (r) => `${times(vecs, (v) => `(v128.store offset=${16 * v} ${get('yAt')} ${out(get(`a${r}_${v}`))})`)} ${plus('yAt', get('yStep'))}`)}
+    ${plus('s', `(i32.mul ${get('inputs')} ${int(16 * rows)})`)} ${plus('r', -1)}`;
+  const panel = `${set('s', int(ROOM))} ${set('yAt', get('o'))} ${set('r', int(group / rows))} ${repeat('r', block)}
+    ${plus('o', wide)} ${plus('wAt', `(i32.mul ${get('inputs')} ${int(wide)})`)} ${plus('q', -1)}`;
+  return `(func (export "${name}") (param $y i32) (param $yStep i32) (param $x i32) (param $xStep i32) (param $w i32) (param $inputs i32) (param $blocks i32) (param $panels i32)
+    (local $i $v $r $g $q $s $xAt $yAt $wAt $o ${times(rows, (r) => `$p${r}`)} i32) (local ${names.map((n) => `$${n}`).join(' ')} v128)
+    ${set('g', `(i32.mul ${get('blocks')} ${int(rows)})`)}
+    ${repeat('g', `${set('s', int(ROOM))} ${set('r', int(group))} ${spreading}
+      ${set('wAt', get('w'))} ${set('o', get('y'))} ${set('q', get('panels'))} ${repeat('q', panel)}
+      ${plus('y', `(i32.mul ${get('yStep')} ${int(group)})`)} ${plus('g', -group)}`, group)})`;
+}
+
 const shapes = [];
 for (const relaxed of [true, false]) {
   for (const [r, v] of [[4, 2], [5, 2], [6, 2], [8, 2], [3, 3], [4, 3], [4, 4], [6, 3], [2, 4], [3, 4]]) shapes.push([`f32${relaxed ? ' fused' : ''} ${r}x${4 * v}`, r, v, { relaxed }]);
@@ -48,13 +79,16 @@ for (const relaxed of [true, false]) {
   for (const [r, v] of [[4, 2], [4, 4], [6, 3], [3, 4], [2, 6]]) shapes.push([`f32${relaxed ? ' fused' : ''} lanes ${r}x${4 * v}`, r, v, { relaxed, lanes: true }]);
 }
 for (const [r, v] of [[4, 2], [3, 2], [5, 2], [6, 2], [8, 2], [3, 3], [4, 3], [2, 4], [4, 4]]) shapes.push([`i16 ${r}x${4 * v}`, r, v, { short: true }]);
+for (const [kind, o] of [['f32 fused', { relaxed: true }], ['f32', {}], ['i16', { short: true }]]) {
+  for (const [r, v, group] of [[4, 4, 4], [4, 4, 8], [4, 4, 24], [6, 4, 12], [4, 6, 8], [8, 3, 8]]) shapes.push([`${kind} spread ${r}x${4 * v}, ${group} rows`, r, v, { ...o, group }]);
+}
 
 const ms = Number(process.argv[2] ?? 60), memory = new WebAssembly.Memory({ initial: 64 });
 const F = new Float32Array(memory.buffer), S = new Int16Array(memory.buffer);
 const runs = [];
 for (const [name, r, v, o] of shapes) {
   try {
-    const { exports } = new WebAssembly.Instance(new WebAssembly.Module(assemble(dense('f', r, v, o))), { m: { m: memory } });
+    const { exports } = new WebAssembly.Instance(new WebAssembly.Module(assemble(o.group ? spread('f', r, v, o.group, o) : dense('f', r, v, o))), { m: { m: memory } });
     runs.push({ name, r, v, o, f: exports.f, best: [] });
   } catch (error) {
     console.log(name, 'cannot be compiled here:', error.message.slice(0, 80));
@@ -82,4 +116,4 @@ for (const [inputs, outputs] of layers) {
   runs.forEach((one, k) => one.best.push(all[k].sort((a, b) => b - a)));
 }
 console.log(`${cpus()[0].model.trim()}, ${process.arch}, ${process.version}: billion products per second, best (middle) of 7, layers ${layers.map((l) => l.join('x')).join(', ')}`);
-for (const { name, best } of runs) console.log(name.padEnd(22), best.map((b) => `${b[0].toFixed(1).padStart(6)} (${b[3].toFixed(1).padStart(5)})`).join('  '));
+for (const { name, best } of runs) console.log(name.padEnd(30),best.map((b) => `${b[0].toFixed(1).padStart(6)} (${b[3].toFixed(1).padStart(5)})`).join('  '));

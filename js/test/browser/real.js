@@ -10,19 +10,13 @@ async function run() {
   addEventListener('securitypolicyviolation', ({ violatedDirective, blockedURI }) => state.problems.push(`policy: ${violatedDirective} ${blockedURI}`));
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  // What arrives of a touch, and where: a driver may say that it has clicked, and nothing was pressed.
-  state.touches = [];
+  state.touches = []; // what arrives of them, and where
   for (const type of ['pointerdown', 'touchstart', 'touchend', 'click']) {
     addEventListener(type, (event) => {
       const { clientX: x, clientY: y } = event.changedTouches?.[0] ?? event;
       if (state.touches.length < 60) state.touches.push(`${type} at ${Math.round(x)}, ${Math.round(y)} on ${event.target.id || event.target.nodeName}`);
     }, true);
   }
-  /** One button as large as the page, so that a touch that lands a little beside the place is one, too. */
-  window.enlarge = (id) => {
-    for (const { id: own, style } of document.querySelectorAll('button')) style.cssText = own === id ? 'position: fixed; inset: 0; width: 100%; height: 100%; font-size: 3em' : 'visibility: hidden';
-    return `${innerWidth} x ${innerHeight}, page ${Math.round(visualViewport.offsetLeft)}, ${Math.round(visualViewport.offsetTop)}, scale ${visualViewport.scale}`;
-  };
 
   /** What is heard of a text, in milliseconds since `pressed`. */
   function follow(playing, pressed) {
@@ -66,23 +60,30 @@ async function run() {
     await wait(200);
     state.after = window.level(); // the loudspeaker is still on, and nothing comes out of it
   });
-  window.measure = async () => { // nobody has to touch anything for this
-    const work = [], first = [];
+  /**
+   * How fast it is, and whether the sound is that of Node. Also how fast it would be with the large layers in floats
+   * and in 16-bit numbers, all in turns: kernels.js has to choose. Nobody has to touch anything for this.
+   */
+  window.measure = async () => {
+    const voices = { own: tts, float: await ViVut.load({ kernels: ':float' }), short: await ViVut.load({ kernels: ':short' }) };
+    const work = { own: [], float: [], short: [] }, first = [], middle = (list) => list.sort((a, b) => a - b)[list.length >> 1];
     for (let round = 0; round < 6; round++) {
       for (const text of [TEXT, 'Đơn hàng 1234 sẽ được giao ngày 25/12.', 'Vì sao bầu trời màu xanh? Mình không biết.']) {
-        const start = performance.now();
-        let ms = 0, seconds = 0;
-        for await (const chunk of tts.stream(text)) {
-          if (!seconds) first.push(performance.now() - start);
-          ms += chunk.work;
-          seconds += chunk.length / tts.sampleRate;
+        for (const [name, voice] of Object.entries(voices)) {
+          const start = performance.now();
+          let ms = 0, seconds = 0;
+          for await (const chunk of voice.stream(text)) {
+            if (!seconds && name === 'own') first.push(performance.now() - start);
+            ms += chunk.work;
+            seconds += chunk.length / tts.sampleRate;
+          }
+          if (round) work[name].push(ms / seconds);
         }
-        if (round) work.push(ms / seconds);
       }
     }
-    const middle = (list) => list.sort((a, b) => a - b)[list.length >> 1];
     const wanted = new Float32Array(await (await fetch('/real/sound')).arrayBuffer()), { samples } = await tts.speak(TEXT);
-    state.speed = { work: middle(work), best: work[0], first: middle(first) };
+    state.speed = { work: middle(work.own), best: work.own[0], first: middle(first) };
+    state.ways = Object.fromEntries(['float', 'short'].map((name) => [name, { work: middle(work[name]), best: work[name][0] }]));
     state.same = samples.length === wanted.length ? samples.reduce((most, x, i) => Math.max(most, Math.abs(x - wanted[i])), 0) : `${samples.length} samples and not ${wanted.length}`;
   };
   /**
@@ -99,7 +100,7 @@ async function run() {
     const end = async (seen) => { while (seen.finished === null) await wait(50); };
     const heard = (name, speech, now) => end((state[name] = follow(tts.play(speech), now)));
     setInterval(() => fetch('/real/report', { method: 'POST', body: JSON.stringify(state) }), 500);
-    window.enlarge('nothing');
+    for (const { id, style } of document.querySelectorAll('button')) style.cssText = id === 'nothing' ? 'position: fixed; inset: 0; width: 100%; height: 100%' : 'display: none';
     await window.measure();
     const early = heard('early', 'Vâng, xin chào các bạn.', performance.now()); // nobody has touched the page yet
     await wait(1000);

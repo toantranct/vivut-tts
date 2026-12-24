@@ -1,4 +1,4 @@
-# The voice in real browsers, each with its own driver: Chrome and Firefox on Linux, Safari on a Mac and on a simulated iPhone.
+# The voice in real browsers: Chrome and Firefox on Linux, Safari on a Mac, each with its own driver, and Safari on a simulated iPhone, by touches.
 # Started by hand ("Actions" -> "browsers" -> "Run workflow") and for every version, not for every push: a Mac costs ten times as much.
 # What every browser saw is in the log of its step, how fast it was in the summary of the run. A loudspeaker and a real telephone are not here.
 name: browsers
@@ -62,7 +62,7 @@ jobs:
   iphone:
     if: ${{ !inputs.machines || inputs.machines == 'all' || inputs.machines == 'iphone' }}
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -70,7 +70,6 @@ jobs:
       - name: Switch an iPhone on
         run: |
           sudo mdutil -a -i off # else the Mac reads thousands of new files for its search
-          sudo safaridriver --enable
           device=$(xcrun simctl list devices available --json | node -e '
             const { devices } = JSON.parse(require("fs").readFileSync(0));
             const [system, all] = Object.entries(devices).filter(([name, all]) => /iOS/.test(name) && all.length).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })).at(-1);
@@ -80,7 +79,8 @@ jobs:
           echo "DEVICE=$device" >> "$GITHUB_ENV"
           xcrun simctl boot "$device"
           # A click on the window of the Simulator is the touch of a finger. GitHub's image allows that to programs of a step.
-          if swiftc js/test/browser/tap.swift -o "$RUNNER_TEMP/tap"; then echo "TAP=$RUNNER_TEMP/tap" >> "$GITHUB_ENV"; fi
+          swiftc js/test/browser/tap.swift -o "$RUNNER_TEMP/tap"
+          echo "TAP=$RUNNER_TEMP/tap" >> "$GITHUB_ENV"
       - run: npm ci && npm run build
         working-directory: web
       - name: Wait until it has started, which takes minutes
@@ -88,18 +88,12 @@ jobs:
           xcrun simctl bootstatus "$DEVICE" -b | tail -n 3
           open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
           xcrun simctl launch "$DEVICE" com.apple.mobilesafari
-          for i in $(seq 48); do # at most 8 minutes, until the Mac is calm: a session times out while hundreds of programs start
+          for i in $(seq 48); do # at most 8 minutes, while hundreds of programs start
             load=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
             echo "load $load"
-            [ "$load" -lt 20 ] && break
+            [ "$load" -lt 100 ] && break
             sleep 10
           done
       - run: node --test --test-force-exit test/real.test.js
-        timeout-minutes: 17
+        timeout-minutes: 12
         working-directory: js
-        env: { BROWSER: iphone }
-      - name: What the driver has noted
-        if: failure()
-        run: |
-          xcrun simctl list devices booted
-          for log in ~/Library/Logs/com.apple.WebDriver/*; do echo "== $log"; tail -n 40 "$log" | cut -c 1-400; done
