@@ -93,7 +93,11 @@ test('wrong wishes fail before any sound and say what there is', async () => {
 test('the progress of loading', async () => {
   for (const [name, size] of Object.entries(SIZES)) assert.equal(data(name).length, size, `${name}: run tools/sizes.mjs`);
   const seen = [];
-  await ViVut.load({ onProgress: (p) => seen.push(p) });
+  const loud = await ViVut.load({ onProgress: (p) => seen.push(p) }), before = seen.length;
+  // The recordings come later. They are nobody's progress, and are heard all the same.
+  assert.equal((await loud.speak('Xin chào [cười] bạn.')).samples.length, (await tts.speak('Xin chào [cười] bạn.')).samples.length);
+  assert.ok((await loud.speak('Xin chào [cười] bạn.')).duration > (await loud.speak('Xin chào bạn.')).duration + 0.3);
+  assert.equal(seen.length, before);
   assert.ok(seen.length >= 3 && seen.every(({ loaded, total }, i) => loaded <= total && loaded >= (seen[i - 1]?.loaded ?? 0)));
   assert.equal(seen.at(-1).loaded, seen.at(-1).total);
   const folder = fileURLToPath(new URL('../src', import.meta.url)); // of the disk, whole or from here on

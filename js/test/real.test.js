@@ -122,7 +122,8 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
   });
   await step('the sound is that of Node, and how fast it is', async () => {
     await browser.click('#speed');
-    const { same, speed } = await browser.until(() => window.state.same !== undefined && window.state, 120);
+    const { same, speed, engine } = await browser.until(() => window.state.same !== undefined && window.state, 120);
+    assert.notEqual(engine, 'javascript', 'this browser has refused the kernels in WebAssembly'); // it would still speak, but 20 times slower
     assert.ok(speed.work > 0);
     assert.ok(same < 1e-3, String(same));
   });

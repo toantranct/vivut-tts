@@ -95,8 +95,9 @@ async function bytesOf(url, onBytes) {
 export function loader(urls, onProgress) {
   const total = NEEDED.reduce((n, name) => n + SIZES[name], 0);
   let loaded = 0;
-  return (name) => (!urls[name] && own.has(name) ? own.get(name) : bytesOf(urls[name], onProgress && NEEDED.includes(name) && ((n) => {
+  const count = (n) => {
     loaded = Math.min(loaded + n, total); // or more, if the browser has unpacked them
     onProgress({ loaded, total });
-  })));
+  };
+  return (name) => (!urls[name] && own.has(name) ? own.get(name) : bytesOf(urls[name], onProgress && NEEDED.includes(name) ? count : undefined));
 }
