@@ -6,12 +6,13 @@
  * choice between two languages ("bay", "do", "sang") is the one of textnorm_vi.py and of sea-g2p.
  */
 import { Pattern } from './letters.js';
+import { is_english_text } from './rules.js';
 import { Sounds } from './sounds.js';
 import { syllable } from './syllables.js';
 
 const LETTER = '\\p{L}\\p{N}\\p{M}_';
 const TOKEN = new Pattern(`[${LETTER}]+(?:['’][${LETTER}]+)*|[^${LETTER}\\s]`, 'gu'), IS_WORD = new Pattern(`^[${LETTER}]`, 'u');
-const LETTERS = new Pattern('[\\p{L}\\p{M}]+', 'gu');
+const LETTERS = new Pattern('[\\p{L}\\p{M}]+', 'gu'), EDGES = /^[;:,.!?—…]+|[;:,.!?—…]+$/g;
 const MARKS = { '.': '.', '…': '.', '!': '!', '?': '?', ',': ',', ':': ',', ';': ',' };
 const VIETNAMESE = 1, ENGLISH = 2;
 const REMEMBERED = 4000, BLOCK = 128; // words, the second as in tools/build_text.py
@@ -30,8 +31,12 @@ export class Words {
     const id = (c) => this.vocab[c];
     this.marks = new Set([...'.!?,'].map(id));
     // English words that sound like one Vietnamese syllable, such as "check" and "men".
-    this.onsets = new Set([...'bzhklmnpfɹstvʧ'].map(id));
+    this.onsets = new Set([...'bzhklmnpfɹstvʧ', 't̪'].map(id));
     this.codas = new Set([...'kmnpŋ'].map(id));
+    this.vowels = new Set([...'iɪɛæɑɔʌəɜuʊOAIWɐao'].map(id));
+    // What Vietnamese people make of everyday English words and of the English names of letters.
+    this.loans = new Map(Object.entries(data.loans));
+    this.letterSounds = new Map(Object.entries(data.letterSounds));
   }
 
   /**
@@ -119,9 +124,15 @@ export class Words {
   }
 
   english(word) {
-    if (/^[bcdfghjklmnpqrstvwxz]{2,}$/.test(word)) return this.letters(word);
+    if (/^[bcdfghjklmnpqrstvwxz]{2,}$/.test(word)) return this.clear(this.letters(word));
     this.sounds ??= new Sounds(this.data);
-    return this.sounds.read(word);
+    return this.clear(this.sounds.read(word));
+  }
+
+  /** The voices know the "t" of foreign words as "th". So before a vowel it becomes the Vietnamese one, but not after an "s". */
+  clear(ids) {
+    const { vocab } = this, isStress = (id) => id === vocab['ˈ'] || id === vocab['ˌ'];
+    return ids.map((id, i) => (id === vocab.t && ids[i - 1] !== vocab.s && this.vowels.has(ids[isStress(ids[i + 1]) ? i + 2 : i + 1]) ? vocab['t̪'] : id));
   }
 
   /** A word without a vowel, "xlsx", is spelled. The last letter is stressed, and every third one that has two after it. */
@@ -165,6 +176,7 @@ export class Words {
       word.syllable = spoken.length === 1 && (only.language === 'en' && only.known.en ? only.known.enSyllable : only.known.viSyllable);
     }
     this.preferVietnamese(words);
+    this.borrow(words, sentence);
     words.forEach((word, i) => {
       if (word.bare === 'pa' && words[i - 1]?.bare === 'sa' && word.syllable) word.ids = syllable('pa').map((t) => vocab[t]); // the town Sa Pa
       if (out.length && word.ids.length && !this.marks.has(out.at(-1))) out.push(space);
@@ -186,7 +198,7 @@ export class Words {
   split(sentence) {
     let tagged = false;
     return sentence.split(/\s+/).filter(Boolean).map((text) => {
-      const word = { bare: text.replace(/^[;:,.!?—…]+|[;:,.!?—…]+$/g, '').toLowerCase(), tagged: tagged || text.includes('<en>'), tag: text.includes('en>'), tokens: [] };
+      const word = { text, bare: text.replace(EDGES, '').toLowerCase(), tagged: tagged || text.includes('<en>'), tag: text.includes('en>'), tokens: [] };
       for (const part of text.split(/(<\/?en>)/i)) {
         if (/^<\/?en>$/i.test(part)) tagged = part[1] !== '/';
         else {
@@ -222,6 +234,22 @@ export class Words {
       if (!reading[i] || (english[i - 1] && english[i + 1] && !this.links.has(w.bare)) || (w.bare === 'i' && english[i + 1])) return;
       w.ids = reading[i];
     });
+  }
+
+  /** Loans ("deadline") and spelled letters ("<en>a p i</en>") sound as Vietnamese people say them, unless the sentence is English. */
+  borrow(words, sentence) {
+    const names = words.map(({ text }) => text.replace(/<\/?en>/g, '').replace(EDGES, '').toLowerCase()), found = [];
+    let end = 0, letters = false; // of the words between <en> and </en>, and whether all of them are letters
+    names.forEach((name, i) => {
+      if (words[i].text.includes('<en>')) {
+        end = words.findIndex(({ text }, k) => k >= i && text.includes('</en>')) + 1 || words.length;
+        letters = names.slice(i, end).every((letter) => this.letterSounds.has(letter));
+      }
+      const loan = () => this.loans.get(name) ?? (name.endsWith('s') ? this.loans.get(name.slice(0, -1)) : undefined);
+      const ids = name === 'code' && words[i - 1]?.text === 'r</en>' ? this.loans.get('qr code') : i >= end ? loan() : letters ? this.letterSounds.get(name) : undefined;
+      if (ids) found.push([words[i], ids]);
+    });
+    if (found.length && !is_english_text(sentence)) for (const [word, ids] of found) word.ids = ids;
   }
 
   /** No diacritics, and most words cannot be Vietnamese: an English sentence or title. */

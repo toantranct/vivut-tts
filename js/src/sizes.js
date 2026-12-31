@@ -5,6 +5,6 @@ export const SIZES = {
   "sounds-duc-tri.bin": 145998,
   "sounds-kim-thanh.bin": 139721,
   "sounds-mai-anh.bin": 131783,
-  "text.bin": 238104,
+  "text.bin": 238472,
   "voices.bin": 16220
 };

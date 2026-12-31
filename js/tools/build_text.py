@@ -52,13 +52,14 @@ PORTED = {
         _SENTENCE_END _ENDLESS _MARKUP BLOCK _PROGRAM without_markup _blocks _pieces _normalize _vi_sentences _cut_long split_vi_text"""),
     "html.js": (split, "HTML_NAMES HTML LINK"),
     "text.js and words.js": (textnorm_vi, """_VIETNAMESE _final_mark normalize_vi read_text _repair_tone_mark _vietnamese_reading _is_english _by_word
-        _PLAIN_WORD _plain _prefer_vietnamese phonemize_vi _word_tokens _syllable_tokens _foreign_tokens tokenize_ipa"""),
+        _PLAIN_WORD _plain _prefer_vietnamese _loan _with_loans phonemize_vi _word_tokens _syllable_tokens _T_BEFORE_VOWEL _foreign_tokens tokenize_ipa"""),
     "pauses.js": (phrasing, """BEFORE AFTER FAR SHORTEST STRENGTHS HASHES SURELY_NOT _MARKS _TONES _DIGITS
         LIGHT_COMMA READ_ON SHORT BREATH spelling pair_bits belong_together find_pauses add_pauses _numerals light_commas"""),
     "python.js": (textnorm_vi_rules, "_compiled _apply"),
 }
 
 BLOCK = 128  # words, the same as in js/src/text/words.js
+QR_CODE = "kˈoɜt̪"  # how "code" sounds there, see _with_loans
 
 Ids = list[int]
 Entry = tuple[Ids | None, Ids | None]  # the Vietnamese and the English reading; an empty one follows the rules
@@ -109,9 +110,10 @@ class Reader:
         return [self.vocab[t] for t in tokens if t in self.vocab]
 
     def letter_names(self) -> dict[str, Ids]:
-        """The names of the consonants in English."""
+        """The names of the consonants in English. Which "t" become Vietnamese ones is seen when a word is put together."""
         names = {c: self.both[c][1] if c in self.both else self.words[c] for c in "bcdfghjklmnpqrstvwxz"}
-        return {c: [self.vocab[t] for t in textnorm_vi._foreign_tokens(p.replace("<en>", "").strip())] for c, p in names.items()}
+        tokens = {c: textnorm_vi._foreign_tokens(p.replace("<en>", "").strip()) for c, p in names.items()}
+        return {c: [self.vocab["t" if t == "t̪" else t] for t in name] for c, name in tokens.items()}
 
     def __call__(self, word: str) -> Entry:
         if word in textnorm_vi._READINGS:
@@ -148,7 +150,8 @@ def network(path: Path, vocab: dict[str, int]) -> tuple[dict, bytes]:
             out += rows(w[f"g.weight_ih_l{layer}{side}"]) + rows(w[f"g.weight_hh_l{layer}{side}"])
             out += rows(np.concatenate([a[: 2 * hidden] + b[: 2 * hidden], a[2 * hidden :], b[2 * hidden :]]), 127)
     out += rows(w["o.weight"]) + rows(w["o.bias"], 127)
-    ids = [[], *([vocab[c] for c in ([s[0], s[1:]] if s[0] in "ˈˌ" else [s]) if c in vocab] for s in sounds)]
+    split = [[s[0], s[1:]] if s[0] in "ˈˌ" else [s] for s in sounds]
+    ids = [[], *([vocab[t] for c in parts for t in textnorm_vi._SAID_AS.get(c, [c]) if t in vocab] for parts in split)]
     return {"letters": letters, "sounds": ids, "sizes": {"width": w["e.weight"].shape[1], "hidden": hidden, "layers": layers}}, out
 
 
@@ -289,6 +292,8 @@ def main() -> None:
         "dotted": sorted(textnorm_vi._DOTTED),
         "unmarked": " ".join(w for w in unmarked if read(bare(w)) == read(w)),
         "letterNames": read.letter_names(), "network": net, "pauses": breaths,
+        "loans": {w: read.ids(p) for w, p in {**textnorm_vi._LOANS, "qr code": QR_CODE}.items()},
+        "letterSounds": {c: read.ids(p) for c, p in textnorm_vi._LETTERS_IN_ENGLISH.items()},
     }
     sections = {"sounds": weights, **arrays}
     words = [*"abcdefghijklmnopqrstuvwxyzăâđêôơư", *gzip.decompress((TOOLS / "words.txt.gz").read_bytes()).decode().split(), *map(bare, unmarked)]

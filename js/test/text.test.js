@@ -31,6 +31,9 @@ test('texts as they are spoken', () => {
     ['ViVút-1.0 đọc tiếng Việt.', 'vi vút một chấm không đọc tiếng việt.'],
     ['[cười] Thôi, chờ [nghỉ 1s][vui] nhé.', 'thôi, chờ nhé.'], ['[GẤP] Cần bán nhà', 'gấp, cần bán nhà.'],
     ['<b>Xin</b> chào<br/>bạn', 'xin chào bạn.'], ['x<y và y>z', 'ích nhỏ hơn y và y lớn hơn dét.'],
+    ['Chuyến VN215 và VJ-123.', 'chuyến vê en hai trăm mười lăm và vê giây một trăm hai mươi ba.'], ['Tại VN 215 người được cứu.', 'tại việt nam hai trăm mười lăm người được cứu.'],
+    ['Máy bay VN-A899, ghế 27H.', 'máy bay vê en a tám trăm chín mươi chín, ghế hai mươi bảy hát.'], ['Phòng HR gọi em lên.', 'phòng hát a gọi em lên.'],
+    ['Đóng BHXH-BHYT, hệ VN-2000.', 'đóng bảo hiểm xã hội bảo hiểm y tế, hệ việt nam hai nghìn.'], // what the rules leave to the normalizer
     ['# Đầu đề\n\n- **một**\n- [hai](https://vivut.org)', 'đầu đề.\nmột.\nhai.'],
     ['- Cam', 'cam.'], ['… Lan', 'lan.'], [', house', 'house.'], ['Is it 5?', 'is it five?'], // no word more than there is
     ['', ''], ['😊', ''], ['...', ''],
@@ -88,6 +91,24 @@ test('a Vietnamese word keeps its sound next to a foreign one', () => {
   const sound = (sentence, word) => spell(text.ids(sentence)).split(' ').slice(...word).join(' ');
   assert.equal(sound('Do Google làm.', [1, 4]), 'z <ngang> ɔ');
   assert.equal(sound('Do Lan làm.', [1, 4]), 'z <ngang> ɔ');
+});
+
+test('loans and spelled letters sound as Vietnamese people say them, but not in an English sentence', () => {
+  const sound = (sentence) => spell(text.ids(sentence));
+  for (const [word, like] of Object.entries({ deadline: 'đét lai', backup: 'béc ấp', font: 'phông', tour: 'tua', app: 'áp', apps: 'áp', mic: 'mích', API: 'ây pi ai', OT: 'ô ti', CEO: 'xi i ô' })) {
+    assert.equal(sound(text.spell(`Còn ${word} này nữa.`)), sound(`còn ${like} này nữa.`), word);
+  }
+  assert.equal(sound(text.spell('Quét QR code nhé.')), sound('quét kiu a cốt nhé.'));
+  for (const sentence of ['The team has a deadline and a backup.', 'Nó nói <en>I have a cat</en>.']) assert.doesNotMatch(sound(sentence).replace('n <sac> ɔ   n <sac> ɔ -j', ''), /</);
+  for (const word of ['constructor', '<en>', '</en> code', '<en></en> code', 'r</en> code', '<en>app']) assert.ok(text.ids(`Còn ${word} này nữa.`).length > 8);
+});
+
+test('the English t before a vowel is the Vietnamese one, and not th', () => {
+  const sound = (sentence) => spell(text.ids(sentence)), count = (sentence, id) => sound(sentence).split(' ').filter((t) => t === id).length;
+  assert.match(sound('cả team đi ăn.'), /t̪ ˈ i m/);
+  assert.match(sound('bay tới boston rồi.'), /s t/);
+  assert.equal(count('cả team thêm người.', 't'), 1); // only that of "thêm"
+  assert.equal(count('mình tên là tavixo.', 't'), 0); // a name that nobody has written into a list
 });
 
 test('pauses that the text does not show', () => {

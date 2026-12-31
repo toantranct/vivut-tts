@@ -142,6 +142,8 @@ _ABBREVIATIONS = {
     "TT": "trung tâm", "TH": "trường hợp",
     # Also with several meanings; the rules before the table catch the rarer ones.
     "BH": "bảo hành", "KS": "khách sạn", "LH": "liên hệ", "KQ": "kết quả", "KN": "kinh nghiệm", "PH": "phụ huynh",
+    # Said as letters, but not by the names that the letters have in a word: the decision of the project owner.
+    "HR": "hát a", "VJ": "vê giây",
 }
 # Written in small letters they are clear as well, except where a word or a unit looks the same.
 _SMALL = "|".join([k.lower() for k in _ABBREVIATIONS if len(k) > 2 and not re.search("[AEIOUYĂÂÊÔƠƯ]", k) and k not in ("NTM", "TTg", "DTT", "VCK", "TNTHPT", "CMT")])
@@ -679,6 +681,55 @@ def _formula(text: str) -> str:
     return " ".join(names) + (" cộng" if text.endswith("+") else " trừ" if text.endswith("-") else "")
 
 
+# Airlines: those of Vietnam (their letters with a number of three digits are a flight even without another sign), and others that fly there.
+_AIRLINES = "VN|VJ|QH|BL|VU"
+_AIRLINES_ABROAD = "SQ|TR|TG|FD|AK|MH|OD|CX|HX|UO|CI|BR|JX|KE|OZ|LJ|TW|BX|JL|NH|CA|CZ|MU|HO|EK|EY|QR|TK|AF|LH|SU|QF|JQ|AI|GA|PG|SL|VZ|QV|PR"
+_FLIGHT_CODE = rf"(?:{_AIRLINES}|{_AIRLINES_ABROAD})[ -]?\d{{1,4}}"
+# "chuyến VN", "chuyến bay mang số hiệu VN", "chuyến bay VN215 và VN"
+_FLIGHT_NAMED = re.compile(rf"(?<!\w)(?:chuyến|chuyến bay|flight|số hiệu)(?:\s+(?:mang|có|số hiệu|số|là))*\s*:?\s+(?:{_FLIGHT_CODE}(?:\s?[,/]\s?|\s+(?:và|hoặc|hay)\s+))*$", re.I)
+_FLIGHT_ANY = re.compile(r"(?<!\w)(?:chuyến bay|flight)\s+$", re.I)
+_FLIGHT_SIGN = re.compile(
+    r"(?<!\w)(?:chuyến|bay|cất cánh|hạ cánh|khởi hành|số hiệu|vé|hãng|airlines|airways|vietjet|vietjetair|bamboo|vietravel|pacific|boarding|flight|(?:VN|VJ|QH)-?\d{3,4})(?!\w)", re.I
+)
+_FLIGHT_VERB = re.compile(r"\s+(?:cất cánh|hạ cánh|khởi hành|bay|đáp)(?!\w)", re.I)
+# What may follow "VN 215" with a space; before anything else it can be a sum: "tại VN 215 người".
+_FLIGHT_AFTER = re.compile(
+    r"\s*(?:$|[.,;:!?)/\"”]|(?:từ|đi|đến|tới|về|bay|cất|hạ|khởi|bị|đã|đang|sẽ|vừa|lúc|của|và|hoặc|hay|hoãn|huỷ|hủy|trễ|chậm|delay|mỗi|này|hôm|sáng|trưa|chiều|tối|thì|là|có|nhé|nha|ạ|nhưng|còn|để|cho|trên|ở|tại|đổi|mở|ngày|to|from)(?!\w))",
+    re.I,
+)
+
+# But directly after "chuyến VN 215" only these: people and money, and for one or two digits a time ("chuyến VN 3 ngày 2 đêm").
+_FLIGHT_COUNTED = re.compile(r"\s*(?:người|khách|hành khách|chỗ|ghế|suất|lượt|lần|nghìn|ngàn|triệu|tỷ|tỉ|đồng|k|km|kg)(?!\w)", re.I)
+_FLIGHT_TIME = re.compile(r"\s*(?:giờ|h|g|tiếng|phút|ngày|đêm|tuần|tháng|năm)(?!\w)", re.I)
+
+
+def _flight_number(number: str) -> str:
+    return _spell(number) if len(number) > 3 or number[0] == "0" else _integer(number)
+
+
+def _flight(m: re.Match) -> str:
+    """ "VN-215", "VN215", "chuyến bay VN 215": the letters by their names, the number as after the hyphen. Not "VN30", "VN 2025", "VN-2000"."""
+    code, sep, number = m[1].upper(), m[2], m[3]
+    before = re.split(r"[.!?…]\s", m.string[max(0, m.start() - 90) : m.start()])[-1]
+    after = m.string[m.end() : m.end() + 90]
+    home, abroad = code in _AIRLINES.split("|"), code in _AIRLINES_ABROAD.split("|")
+    if (home or abroad) and _FLIGHT_NAMED.search(before) or _FLIGHT_ANY.search(before):
+        flight = sep != " " or not _FLIGHT_COUNTED.match(after) and not (len(number) < 3 and _FLIGHT_TIME.match(after))
+    elif m[1].islower() or len(number) < 3 or number == "100" or re.search(r"\d\s$", before) or re.fullmatch(r"(?:19|20)\d\d", number) or before.endswith("/"):
+        flight = False
+    elif abroad:  # "TK 1234" is an account as well
+        flight = bool(_FLIGHT_VERB.match(after))
+    elif home and sep == " ":
+        rest = re.split(r"[.!?…]\s", after)[0]
+        flight = not before.strip() and not after.strip(" .") or bool(_FLIGHT_AFTER.match(after)) and bool(_FLIGHT_SIGN.search(f"{before} {rest}"))
+    else:
+        flight = home and (sep == "-" or code in ("VN", "VJ", "QH") or bool(_FLIGHT_SIGN.search(f"{before} {after}")))
+    if not flight:
+        return m[0]
+    letters = " ".join(["en" if c == "N" else _LETTERS[c] for c in code])
+    return f"{letters} {_flight_number(number)}" + (f", {_flight_number(m[4])}" if m[4] else "")
+
+
 def _plain(amount: str) -> str:
     """ "1,299" after a dollar sign is English: the comma separates thousands."""
     return amount.replace(",", "") if re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?", amount) else amount
@@ -1030,7 +1081,14 @@ _RULES: list[tuple[str, str, int, object]] = [
     ("(L " + _C, r"\b((?i:còn|có|giá|được)\s+)TL\b(?!\s?\d)|((?:tỷ|tỉ|triệu|tr|\dk|đồng|rưỡi)\s+)TL\b|\(TL\)|\bTL(?=\s+(?:mạnh|cho|trực tiếp|thêm|nhẹ|chính chủ)\b)", 0, lambda m: (m[1] or m[2] or "") + "thương lượng"),
     ("0 M T", r"(\d)\s?MT\b", 0, r"\1 mặt tiền"),
     ("0 T", r"\b((?i:nhà|cao|xây|gồm)\s+)(\d{1,2})T\b", 0, r"\1\2 tầng"),
-    ("0", r"\b((?i:chuyến|chuyến bay|số hiệu|flight)\s+)([A-Z]{2})\s?(\d{2,4})\b", 0, lambda m: m[1] + _formula(m[2]) + " " + _spell(m[3])),
+    # Seats in a plane or a cinema: "ghế 27H" is no hour and "27K" no price, "ghế 50K" is one.
+    ("Gg 0 ABCDEFGHJK", r"\b((?i:ghế)(?:\s+số)?(?:\s+(?:của\s+\w+\s+)?là)?\s*:?\s+)(?!\d?[05]K)(\d{1,2}[A-HJK](?:(?:\s?,\s?|\s+(?:và|hoặc|hay)\s+)\d{1,2}[A-HJK])*)(?!\w)", 0,
+     lambda m: m[1] + re.sub(r"(\d+)([A-HJK])", lambda d: f"{_integer(d[1])} {_LETTERS[d[2]]}", m[2])),
+    # The registration of an aircraft, on its tail: "VN-A899".
+    ("0 V N", r"(?<![\w.-])VN-([A-Z])(\d{2,4})(?![\w%]|[.,/-]\d)", 0, lambda m: f"vê en {_LETTERS[m[1]]} {_flight_number(m[2])}"),
+    ("0", r"(?<![\w.-])([A-Z]{2}|vn|vj|qh)([ -]?)(\d{1,4})(?:\s?/\s?(?!19\d\d|20\d\d)(\d{3,4}))?(?![\w%]|[.,/-]\d)", 0, _flight),
+    ("0 V", r"(?<![\w.,/-])0V[ -]?(?=\d{4}(?!\w|[.,/-]\d))", 0, "không vê "),  # flights of VASCO, no volts
+    ("0", r"\b((?i:chuyến|chuyến bay|số hiệu|flight)\s+)(?!VN|VJ|QH|BL|VU)([A-Z]{2})\s?(\d{2,4})\b(?![.,]\d)", 0, lambda m: m[1] + _formula(m[2]) + " " + _spell(m[3])),
     (_T, r"\bhh(?=\s+\d|\s*:)|\b((?:có|hưởng|trả|chia|nhận|lương|\+)\s+)hh\b", 0, lambda m: (m[1] or "") + "hoa hồng"),
     ("% H", r"\bHH(?=\s+\d+\s?%)", 0, "hoa hồng"),
     ("B H", r"\b((?i:phí|mua|đóng|gói|tiền|công ty|cty|đại lý|hợp đồng|hđ)\s+)BH\b", 0, r"\1bảo hiểm"),

@@ -273,6 +273,7 @@ function acronym(s, english) {
   if (READ_AS_WORDS.has(s)) return low;
   if (ENGLISH_LETTERS.has(s)) return keep(foreign);
   if (/^(?:VTV|VTC|HTV|EU|QĐ|VAT|ROI)$/.test(s)) return english ? keep(foreign) : letterNames(s);
+  if (!english && SHORT_FORMS[s]) return SHORT_FORMS[s];
   if (/[^\x00-\x7f₀-₉]/.test(s)) return looksVietnamese(s) ? low : letterNames(s);
   if (/[a-z\d₀-₉]/.test(s)) return letterNames(s);
   if (looksVietnamese(s) && words.vietnamese(low)) return low;

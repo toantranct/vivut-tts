@@ -313,6 +313,99 @@ def test_amounts_and_days_as_people_type_them(text, spoken):
     assert normalize_vi(text) == spoken
 
 
+@pytest.mark.parametrize("code", ["VN215", "VN 215", "VN-215"])
+@pytest.mark.parametrize("sentence", ["Chuyến bay {} đã hạ cánh.", "Vé về Huế là chuyến {}.", "Hãng báo {} bị hoãn.", "{} cất cánh lúc chín giờ."])
+def test_one_flight_is_read_in_one_way(code, sentence):
+    """ "vê en" and the number as a whole: the decision of the project owner."""
+    assert normalize_vi(sentence.format(code)) == normalize_vi(sentence.format("vê en hai trăm mười lăm"))
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("Chuyến VJ-123, VJ123 và VJ 123.", "chuyến vê giây một trăm hai mươi ba, vê giây một trăm hai mươi ba và vê giây một trăm hai mươi ba."),
+    ("QH202 bay lúc 6h.", "qui hát hai trăm lẻ hai bay lúc sáu giờ."),
+    ("Chuyến bay BL-6015 trễ.", "chuyến bay bê lờ sáu không một năm trễ."),
+    ("VU-750 đi Phú Quốc.", "vê u bảy trăm năm mươi đi phú quốc."),
+    ("Lịch bay VN215/216.", "lịch bay vê en hai trăm mười lăm, hai trăm mười sáu."),
+    ("Chuyến bay SQ186 và TG-564.", "chuyến bay ét qui một trăm tám mươi sáu và tê gờ năm trăm sáu mươi bốn."),
+    ("chuyến bay vn215 bị hoãn", "chuyến bay vê en hai trăm mười lăm bị hoãn."),
+    ("Chuyến bay VN 050.", "chuyến bay vê en không năm không."),
+    ("Chuyến VN 1105 lùi giờ.", "chuyến vê en một một không năm lùi giờ."),
+    ("Chuyến VN 3 ngày 2 đêm.", "chuyến việt nam ba ngày hai đêm."),
+    ("Chuyến VN 500.000 đồng.", "chuyến việt nam năm trăm nghìn đồng."),
+    ("Ghế của anh là 12K.", "ghế của anh là mười hai ca."),
+    ("Số ghế 27H và 27K.", "số ghế hai mươi bảy hát và hai mươi bảy ca."),
+    ("Máy bay VN-A899 hạ cánh.", "máy bay vê en a tám trăm chín mươi chín hạ cánh."),
+    ("Tàu bay mang số hiệu VN-A636.", "tàu bay mang số hiệu vê en a sáu trăm ba mươi sáu."),
+    ("Vé VJ giá rẻ, vé VJ 123 giá rẻ.", "vé vê giây giá rẻ, vé vê giây một trăm hai mươi ba giá rẻ."),
+    ("Thuê ghế 50K.", "thuê ghế năm mươi nghìn."),
+])
+def test_flights_and_seats(text, spoken):
+    assert normalize_vi(text) == spoken
+
+
+@pytest.mark.parametrize("text", [
+    "Chỉ số VN30 tăng.", "VN-30 và VN-100 giảm.", "Đội U23 VN 2024 thắng.", "Giải VN 2025 bắt đầu.", "SEA Games VN-2021.", "Hệ toạ độ VN-2000.", "Tại VN 215 người được cứu.",
+    "Bay về VN 215 khách.", "Chuyến bay VN 215 người ngồi kín.", "Sân bay ở VN 300 tỷ đồng.", "Từ VN 3 giờ bay.", "Nghị quyết 41/2017/QH14.", "Khoá QH 15 họp.", "Trả vé vào TK 1234 của hãng.", "Tiểu hành tinh 1999 VN106.",
+])
+def test_what_is_no_flight(text):
+    assert "vê en" not in normalize_vi(text) and "tê ca" not in normalize_vi(text)
+
+
+@pytest.mark.parametrize(("text", "spoken"), [
+    ("Phòng HR gọi em lên.", "phòng hát a gọi em lên."),
+    ("Chị làm HR Manager.", "chị làm hát a manager."),
+    ("Bộ phận HR cần 2 người.", "bộ phận hát a cần hai người."),
+])
+def test_letters_with_a_name_of_their_own(text, spoken):
+    assert normalize_vi(text) == spoken
+
+
+def sounds(text: str) -> str:
+    return " ".join(tokenize_ipa(phonemize_vi(text)))
+
+
+@pytest.mark.parametrize(("word", "like"), [
+    ("deadline", "đét lai"), ("backup", "béc ấp"), ("setup", "sét ấp"), ("font", "phông"), ("tour", "tua"), ("app", "áp"), ("bug", "bấc"), ("delay", "đi lây"), ("mic", "mích"),
+    ("API", "ây pi ai"), ("KPI", "cây pi ai"), ("OT", "ô ti"), ("VPN", "vi pi en"), ("CEO", "xi i ô"), ("B2B", "bi tu bi"),
+])
+def test_loans_are_said_with_vietnamese_sounds(word, like):
+    """Listeners did not understand these words from the English sounds, which the voices have hardly ever heard."""
+    assert sounds(f"Còn {word} này nữa.") == sounds(f"Còn {like} này nữa.")
+    assert word.lower() in normalize_vi(f"Còn {word} này nữa.").replace("<en>", "").replace("</en>", "").replace(" two ", "2").replace(" ", "")
+
+
+def test_loans_with_a_plural_and_marks():
+    assert sounds("Hai bugs, ba apps!") == sounds("Hai bấc, ba áp!")
+    assert sounds("Quét QR code nhé.") == sounds("Quét kiu a cốt nhé.")
+    assert " <ngang> ɔ -k" not in sounds("Căn hộ ở block A.") and "b l <sac_nhap> ɔ" in sounds("Căn hộ ở block A.")
+
+
+def test_english_stays_english():
+    sentence = "The team has a deadline and a backup."
+    assert "<" not in sounds(sentence)
+    assert sounds("Nó nói <en>I have a cat</en> đấy.").count("<") == sounds("Nó nói đấy.").count("<")
+    for name in ("Facebook", "Google", "Boston", "Netflix"):
+        assert "<" not in sounds(name)
+
+
+def test_the_english_t_is_not_the_vietnamese_th():
+    assert "t̪ ˈ i m" in sounds("Cả team đi ăn.") and "t̪ Y" not in sounds("Xe Toyota mới.")
+    assert sounds("Cả team thêm người.").split().count("t") == 1  # only "thêm"
+    assert "s t" in sounds("Bay tới Boston rồi.")
+
+
+def test_tags_around_anything():
+    for text in ("<en>a T5\ncode\nAI/ML. b</en>", "<en>QR</en> code", "<en></en> code", "r</en> code", "<en>team", "QR-code, QR CODE"):
+        assert isinstance(sounds(text), str)
+
+
+def test_every_sound_of_the_loans_is_known():
+    known = set(textnorm_vi.VI_TOKEN_IDS) | set(";:,.!?—… ˈˌabdfhijklmnpstvwzæðŋɑɔəɛɡɣɪɲɹʃʊʌʒʤʧθᵊᵻxuoeycAIOWYT")
+    for phones in [*textnorm_vi._LOANS.values(), *textnorm_vi._LETTERS_IN_ENGLISH.values()]:
+        assert set(tokenize_ipa(phones)) <= known
+        assert any(t in textnorm_vi.TONE_TOKENS for t in tokenize_ipa(phones))
+
+
 def test_repair_does_not_depend_on_the_order_of_the_words():
     spoken = "mờ pê e gờ, mờ pê e gờ pê ét"
     assert textnorm_vi_rules.repair("MPEG, MPEGPS", spoken.replace("pê", "phê")) == spoken

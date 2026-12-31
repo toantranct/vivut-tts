@@ -85,6 +85,8 @@ _SYLLABLE = re.compile(
     r"(?P<tone>[ɜ12456])?"
     r"(?P<coda>t̪|[pckmnŋɲwj])?"
 )
+# In the readings of _LOANS: "bɹˈe1n", an onset that Vietnamese does not have before a Vietnamese rime. The tone is always written, 3 is sắc.
+_LOAN_SYLLABLE = re.compile(r"(dʒ|st̪|[bdfkpstvzɡɣɹlmnhʃʒ]{1,3}[ɹlwj]?)([ˈˌ][^ˈˌ]*[123456][^ˈˌ]*)")
 _TONE_MARKS = "\u0300\u0301\u0303\u0309\u0323"  # huyền sắc ngã hỏi nặng
 _VIETNAMESE = re.compile("[À-ỹ]")
 _MARKED_WORD = re.compile(r"[^\W\d_]*[^\x00-\x7f\W\d_][^\W\d_]*")  # a word with a non-ASCII letter
@@ -225,6 +227,29 @@ _READINGS = {
 }
 
 
+# LOANS BEGIN
+# English words of the office that listeners did not understand, or took for another word, in the sounds that Vietnamese people give them: "áp", "béc en", "béc ấp".
+# Each is here because it was understood better in new sentences, by all four voices together; "feedback", "Jira", "team building" and
+# "part-time" were tried in vain. An onset such as "bl" stands before the rime.
+_LOANS = {
+    "app": "ˈaːɜp", "backend": "bˈɛɜc ˈɛn", "backup": "bˈɛɜc ˈəɜp", "block": "blˈɔ3k", "bug": "bˈəɜc",
+    "deadline": "ɗˈɛɜt̪ lˈaːj", "delay": "ɗˈi lˈəɪ", "deploy": "ɗˈi plˈɔ1j", "domain": "ɗˈo mˈɛn", "font": "fˈoŋ",
+    "hoodie": "hˈuɜt̪ ɗˈi", "mic": "mˈiɜc", "setup": "sˈɛɜt̪ ˈəɜp", "tour": "t̪ˈuə",
+}
+# The letters of "API", "KPI", "FBI" by their English names, but in Vietnamese sounds: "ây pi ai".
+_LETTERS_IN_ENGLISH = {
+    "a": "ˈəɪ", "b": "bˈi", "c": "sˈi", "d": "ɗˈi", "e": "ˈi", "f": "ˈɛɜp", "g": "dʒˈi1", "h": "hˈaːɜt̪", "i": "ˈaːj",
+    "j": "zˈəɪ", "k": "kˈəɪ", "l": "ˈɛw", "m": "ˈɛm", "n": "ˈɛn", "o": "ˈo", "p": "pˈi", "q": "kˈiw", "r": "ˈaː",
+    "s": "ˈɛɜt̪", "t": "t̪ˈi", "u": "ˈiw", "v": "vˈi", "w": "ɗˈaːɜp lˈiw", "x": "ˈiɜc", "y": "kwˈaːj", "z": "zˈi", "two": "t̪ˈu",
+}
+# LOANS END
+
+
+def _loan(word: str) -> str:
+    """The sounds of an English word that Vietnamese people use every day, also with the "s" of the plural; else ""."""
+    return _LOANS.get(word) or word[-1:] == "s" and _LOANS.get(word[:-1]) or ""
+
+
 @lru_cache(maxsize=4096)
 def _vietnamese_reading(word: str) -> str:
     """Phonemes of a word without diacritics if it can be a Vietnamese syllable, else ""."""
@@ -254,6 +279,28 @@ def _by_word(words: list[str], phones: list[str]) -> list[str] | None:
         return None
     ends = list(accumulate(counts))
     return [" ".join(phones[end - n : end]) for n, end in zip(counts, ends)]
+
+
+def _with_loans(norm: str, ipa: str) -> str:
+    """Everyday English words ("team", "deadline") and spelled letters ("<en>a p i</en>") in Vietnamese sounds, unless the sentence is English."""
+    words = norm.split()
+    phones = _by_word(words, ipa.split())
+    if phones is None or is_english_text(norm):
+        return ipa
+    tagged = 0  # words that are left in "<en>...</en>"
+    letters = False
+    for i, word in enumerate(words):
+        bare = _bare(re.sub("</?en>", "", word)).lower()
+        if "<en>" in word:
+            end = next((k for k, w in enumerate(words[i:], 1) if "</en>" in w), len(words) - i)
+            tagged, letters = end, all([_bare(re.sub("</?en>", "", w)).lower() in _LETTERS_IN_ENGLISH for w in words[i : i + end]])
+        reading = _loan(bare) if not tagged else _LETTERS_IN_ENGLISH[bare] if letters else ""
+        if bare == "code" and i and words[i - 1] == "r</en>":  # "QR code"
+            reading = "kˈoɜt̪"
+        tagged = max(0, tagged - 1)
+        if reading:
+            phones[i] = phones[i].replace(_bare(phones[i]), reading)
+    return " ".join(phones)
 
 
 def _prefer_vietnamese(norm: str, ipa: str) -> str:
@@ -298,7 +345,7 @@ def phonemize_vi(text: str, normalized: bool = False) -> str:
     if not norm:
         return ""
     # prefer_vi: one-word replies such as "An!" or "Bay." are Vietnamese here, not English.
-    ipa = _prefer_vietnamese(norm, _pipeline().g2p.convert(norm, prefer_vi=True))
+    ipa = _with_loans(norm, _prefer_vietnamese(norm, _pipeline().g2p.convert(norm, prefer_vi=True)))
     return ipa.replace("sˈaː pˈaː2", "sˈaː pˈaː") if "sa pa" in norm else ipa
 
 
@@ -318,10 +365,19 @@ def _syllable_tokens(m: re.Match) -> list[str]:
     return out
 
 
+# Sounds of foreign words that the voices cannot say, and what they say instead. "th" and the English "t" share a token, and nearly all
+# that the voices have heard of it is "th" (33,144 times, and 412 times in foreign words): "team" was understood as "thêm", "tour" as "thua".
+# So before a vowel it is the Vietnamese "t". The first vowel of "report" they had heard 52 times, the one of "invoice" 4 times.
+# Other changes (d, tr, t after s, the vowels of "bug", "work", "book", "cloud") made nothing clearer.
+_T_BEFORE_VOWEL = re.compile("(?<!s)t(?=[ˈˌ]?[iɪɛæɑɔʌəɜuʊOAIWYᵻɐao])")
+_SAID_AS = {"ţ": ["t̪"], "ᵻ": ["i"], "Y": ["ɔ", "-j"]}
+
+
 def _foreign_tokens(word: str) -> list[str]:
     for src, dst in _FOREIGN_MAP:
         word = word.replace(src, dst)
-    return [_TONE_OF_MARK[c] if c in "12456" else c for c in word if c != "-"]
+    word = _T_BEFORE_VOWEL.sub("ţ", word)
+    return [t for c in word if c != "-" for t in ([_TONE_OF_MARK[c]] if c in "12456" else _SAID_AS.get(c, [c]))]
 
 
 def _word_tokens(body: str) -> list[str]:
@@ -332,6 +388,10 @@ def _word_tokens(body: str) -> list[str]:
     m = _SYLLABLE.fullmatch(body)
     if m:
         return _syllable_tokens(m)
+    m = _LOAN_SYLLABLE.fullmatch(body)
+    rime = _SYLLABLE.fullmatch(m[2].replace("3", "ɜ")) if m else None
+    if rime:  # an English onset and a Vietnamese rime
+        return _foreign_tokens(m[1]) + _syllable_tokens(rime)
     if any(c in body for c in "2456"):  # several glued syllables, at least one Vietnamese
         parts = re.findall(r"[^ˈˌ]*[ˈˌ][^ˈˌ]*", body)
         if len(parts) > 1 and "".join(parts) == body:

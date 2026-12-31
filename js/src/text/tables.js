@@ -27,12 +27,25 @@ export const TERMS = table(`
   B2B=<en>b</en> two <en>b</en>|MI5=<en>m i</en> five|MI6=<en>m i</en> six|2FA=two <en>f a</en>|TX-0=<en>t x</en> zero|
   IPv6=<en>i p v</en> sáu|IPv4=<en>i p v</en> bốn|Washington D.C=washington <en>d c</en>|
   Washington DC=washington <en>d c</en>|KI=ca i`);
-// In names such as VNDirect and HNReview. Where they stand alone, rules.js has read them.
+// What is left of these when rules.js has read those that stand alone: in "BHXH-BHYT" and "VN-2000", in names such as VNDirect and HNReview.
 export const SHORT_FORMS = table(`
-  VN=việt nam|HN=hà nội|HCM=hồ chí minh|TP=thành phố|TW=trung ương|BS=bác sĩ|BV=bệnh viện|CP=cổ phần|GS=giáo sư|PGS=phó giáo sư|
-  TS=tiến sĩ|KS=kỹ sư|GV=giáo viên|SV=sinh viên|HLV=huấn luyện viên|TBT=tổng bí thư|BCH=ban chấp hành|BTC=ban tổ chức|
-  BQP=bộ quốc phòng|CLB=câu lạc bộ|CTY=công ty|HTX=hợp tác xã|KCN=khu công nghiệp|LHQ=liên hợp quốc|MST=mã số thuế|
-  NXB=nhà xuất bản|VKS=viện kiểm sát`);
+  VN=việt nam|HN=hà nội|HCM=hồ chí minh|TP=thành phố|TW=trung ương|BS=bác sĩ|BV=bệnh viện|CP=cổ phần|GS=giáo sư|
+  PGS=phó giáo sư|TS=tiến sĩ|KS=kỹ sư|GV=giáo viên|SV=sinh viên|HLV=huấn luyện viên|TBT=tổng bí thư|BCH=ban chấp hành|
+  BTC=ban tổ chức|BQP=bộ quốc phòng|CLB=câu lạc bộ|CTY=công ty|HTX=hợp tác xã|KCN=khu công nghiệp|LHQ=liên hợp quốc|
+  MST=mã số thuế|NXB=nhà xuất bản|VKS=viện kiểm sát|ATGT=an toàn giao thông|ATTP=an toàn thực phẩm|BCTC=báo cáo tài chính|
+  BHTN=bảo hiểm thất nghiệp|BHXH=bảo hiểm xã hội|BHYT=bảo hiểm y tế|BĐBP=bộ đội biên phòng|CAND=công an nhân dân|
+  CBCNV=cán bộ công nhân viên|CCCD=căn cước công dân|CMND=chứng minh nhân dân|CNTT=công nghệ thông tin|
+  CSGT=cảnh sát giao thông|CĐV=cổ động viên|GDĐT=giáo dục đào tạo|GPLX=giấy phép lái xe|GPMB=giải phóng mặt bằng|
+  GTGT=giá trị gia tăng|GTVT=giao thông vận tải|HSSV=học sinh sinh viên|HĐLĐ=hợp đồng lao động|HĐND=hội đồng nhân dân|
+  HĐQT=hội đồng quản trị|KHCN=khoa học công nghệ|KHĐT=kế hoạch đầu tư|LĐTBXH=lao động thương binh xã hội|
+  MTTQ=mặt trận tổ quốc|NNPTNT=nông nghiệp phát triển nông thôn|NSNN=ngân sách nhà nước|PCCC=phòng cháy chữa cháy|
+  PTGĐ=phó tổng giám đốc|PTTH=phát thanh truyền hình|QĐND=quân đội nhân dân|TAND=tòa án nhân dân|TDTT=thể dục thể thao|
+  TGĐ=tổng giám đốc|THCS=trung học cơ sở|THPT=trung học phổ thông|TMĐT=thương mại điện tử|TNCN=thu nhập cá nhân|
+  TNDN=thu nhập doanh nghiệp|TNGT=tai nạn giao thông|TNHH=trách nhiệm hữu hạn|TNMT=tài nguyên môi trường|
+  TPHCM=thành phố hồ chí minh|TTTT=thông tin truyền thông|UBMTTQ=uỷ ban mặt trận tổ quốc|UBND=uỷ ban nhân dân|
+  VHTTDL=văn hóa thể thao du lịch|VKSND=viện kiểm sát nhân dân|VĐV=vận động viên|XKLĐ=xuất khẩu lao động|
+  ĐBQH=đại biểu quốc hội|ĐBSCL=đồng bằng sông cửu long|ĐH=đại học|ĐHQG=đại học quốc gia|ĐHĐCĐ=đại hội đồng cổ đông|
+  ĐKKD=đăng ký kinh doanh`);
 // Names in large or small letters.
 export const BRANDS = table(`
   momo=mô mô|zalo=da lô|zalopay=da lô pay|zalo pay=da lô pay|vinmomo=vyn mô mô|bvbank=bê vê bank|tpbank=tê phê bank|
