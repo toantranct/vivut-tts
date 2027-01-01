@@ -56,6 +56,8 @@ Một số cách viết có nhiều cách đọc. Ví dụ, `15/3` có thể là
 
 Khi kết quả không đúng ý, viết phần đó thành lời trong văn bản đầu vào, ví dụ `ngày mười lăm tháng ba`. Phần đã viết thành lời được giữ nguyên.
 
+Với [ViVút Pro](/docs/pro/), số trong câu tiếng Anh được đọc bằng tiếng Anh. Để xem trước, dùng `normalize(text, edition="pro")` trong Python hoặc `normalize(text, { edition: "pro" })` trong JavaScript.
+
 ## Độ chính xác {#score}
 
 ViVút đọc đúng mọi từ của {{n.text.right}}/{{n.text.of}} câu kiểm tra ({{n.text.percent}}%). Dự án tự soạn bộ câu này. Quy tắc của ViVút đã được sửa theo {{n.text.development}} câu cùng loại, còn các chương trình khác chưa từng thấy chúng, nên kết quả có lợi cho ViVút.

@@ -75,10 +75,10 @@ function heardIn(file) {
   };
 }
 
-/** Run the command to its end. */
-export function run(args, { input = '', env = {}, cwd } = {}) {
+/** Run the command to its end. `program` is another copy of it. */
+export function run(args, { input = '', env = {}, cwd, program = command } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [command, ...args], { env: { ...process.env, ...env }, cwd, windowsHide: true }), out = [];
+    const child = spawn(process.execPath, [program, ...args], { env: { ...process.env, ...env }, cwd, windowsHide: true }), out = [];
     let err = '';
     child.stdout.on('data', (data) => out.push(data));
     child.stderr.setEncoding('utf8').on('data', (data) => (err += data));

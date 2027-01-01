@@ -56,11 +56,11 @@ def invalid(message: str, field: str | None = None) -> Refused:
     return Refused("invalid", message, field=field)
 
 
-def check_language(code: str, field: str) -> None:
-    if code and code.lower().split("-")[0] not in ("vi", "vie"):
-        raise invalid(
-            f"Requested language code '{code[:32]}' is not supported. ViVút speaks Vietnamese only: vi-VN.", field
-        )
+def check_language(code: str, field: str, pro: bool = False) -> None:
+    """ViVút Pro also reads English, with the same voices."""
+    if code and code.lower().split("-")[0] not in ("vi", "vie", *(("en", "eng") if pro else ())):
+        speaks = "ViVút Pro speaks Vietnamese and English: vi-VN, en-US." if pro else "ViVút speaks Vietnamese only: vi-VN."
+        raise invalid(f"Requested language code '{code[:32]}' is not supported. {speaks}", field)
 
 
 _LARGE = 3 << 18  # bytes; base64 needs a multiple of three

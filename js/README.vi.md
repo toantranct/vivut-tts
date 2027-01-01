@@ -132,6 +132,32 @@ await normalize('Giá 1,5tr/tháng');   // văn bản sau khi chuẩn hoá
 
 Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#javascript).
 
+## ViVút Pro
+
+Model lớn hơn, giọng sinh động hơn, đọc được tiếng Việt lẫn tiếng Anh trong cùng một văn bản:
+
+```js
+const tts = await ViVut.load({ edition: 'pro' });
+tts.play('[vui] Chiều nay team mình có meeting, see you at 5 pm!', { voice: 'gia-huy' });
+```
+
+Cách dùng còn lại giống hệt: `speak`, `stream`, `play`, luồng chữ từ LLM, các thẻ và các tham số ở trên. Điểm khác:
+
+| Tham số | Mô tả |
+|---|---|
+| `voice` | `bao-trang` (nữ, miền Bắc, mặc định), `tien-dat` (nam, miền Bắc), `kim-oanh` (nữ, miền Nam), `gia-huy` (nam, miền Nam) |
+| `seed` | Số nguyên. Trên cùng một thiết bị, cùng văn bản, tham số và seed thì luôn đọc y như nhau, nếu đưa cả văn bản một lần chứ không từng phần. Không có thì mỗi lần đọc một khác |
+| `pace` | Giọng tự đọc nhanh hay chậm, từ -3 đến 3. Mặc định 0. Còn `speed` kéo giãn những gì đã đọc |
+| `liveliness` | Giọng lên xuống nhiều hay ít, từ -3 đến 3. Mặc định 0 |
+| `strength` | Độ đậm của `mood`, từ 0 (không có) đến 1,5. Mặc định 1 |
+| `phrasing` | Tỉ lệ khoảng nghỉ không có dấu phẩy được giữ lại, từ 0 đến 1 (mặc định) |
+
+- **Xem cách đọc:** `await normalize(text, { edition: 'pro' })` viết các con số trong câu tiếng Anh thành chữ tiếng Anh.
+- **Dòng lệnh và trợ lý AI:** `npx vivut "Họp lúc 3h, see you there!" --edition pro` và `npx -y vivut mcp --edition pro`. Với lệnh thứ hai, trợ lý đọc được cả tiếng Anh.
+- **Tệp:** gói chỉ chứa mã. Model nặng 5,9 MB, được tải từ Hugging Face ở lần dùng đầu tiên, kiểm tra rồi giữ lại trong bộ nhớ đệm của trình duyệt hoặc, trên máy chủ, trong
+  thư mục đệm của người dùng (chọn nơi khác bằng `VIVUT_CACHE`). Âm thanh cho các thẻ nặng 0,19 MB mỗi giọng. Muốn tự phục vụ các tệp thì dùng `baseUrl` và đặt chúng vào thư mục `pro` ở đó; tệp nào không có sẽ được lấy từ Hugging Face.
+- **Không có WebAssembly SIMD:** ViVút Pro không chạy bằng JavaScript thuần. Khi đó `load` báo lỗi trước khi tải, với `code` là `'NO_SIMD'`; hãy dùng bản nhẹ.
+
 ## Môi trường và cấu hình
 
 | Môi trường | Phiên bản |
@@ -144,7 +170,7 @@ Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#ja
   `[cười]` nặng 0,14 MB mỗi giọng, chỉ tải khi văn bản có thẻ.
 - **Tốc độ:** tạo một giây âm thanh mất khoảng 0,006 giây trên một luồng CPU (máy `ubuntu-latest` của GitHub, Intel Xeon 6973P-C, Node.js 24, tháng 12/2026). Trong trình duyệt thật trên máy Linux của GitHub, Chrome 159 tạo âm thanh nhanh gấp 180 lần thời gian thực, Firefox 162 gấp 173 lần, Safari 27 trên máy Mac ảo (M1) gấp 64 lần; từ lúc bấm đến lúc có tiếng mất 0,12 đến 0,13 giây.
 - **Không có WebAssembly SIMD:** ViVút chuyển sang JavaScript thuần, chậm hơn từ mười lần trở lên. `tts.engine` cho biết cách tính toán đang dùng.
-- **Content-Security-Policy:** cần `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. Nếu lấy gói từ CDN thì `worker-src` cần thêm `blob:`, nếu không giọng nói sẽ chạy trong luồng của trang.
+- **Content-Security-Policy:** cần `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. Nếu lấy gói từ CDN thì `worker-src` cần thêm `blob:`, nếu không giọng nói sẽ chạy trong luồng của trang. ViVút Pro cần thêm `https://huggingface.co https://*.hf.co` trong `connect-src`, trừ khi bạn tự phục vụ các tệp của nó.
 - **Next.js trên máy chủ, khi build bằng `--webpack`:** trong `next.config.mjs`, đặt `serverExternalPackages: ['vivut']` và
   `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }`. Turbopack không cần cấu hình.
 - **Nuxt, trong server route:** bản build không kèm các tệp dữ liệu. Trong `nuxt.config.ts`, đặt
@@ -155,7 +181,7 @@ Danh sách đầy đủ: [Tham chiếu API](https://vivut.org/docs/reference/#ja
 
 ## Giới hạn và giấy phép
 
-ViVút chỉ đọc tiếng Việt, không có phiên bản tiếng Anh. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng.
+Bản nhẹ chỉ đọc tiếng Việt. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng. ViVút Pro đọc được cả câu tiếng Anh.
 
 Đây là giọng tổng hợp. Không dùng để mạo danh hoặc lừa đảo.
 

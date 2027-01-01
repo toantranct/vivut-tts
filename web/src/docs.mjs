@@ -4,6 +4,7 @@
  * Markdown, and besides:
  *     ## Heading {#anchor}                         the same anchor in both languages
  *     [Xin chào!](say:kim-thanh,vui)               a sentence that can be heard, with voice and mood if wanted
+ *     [See you!](say:gia-huy,,pro)                 the same with ViVút Pro: say beside it that the first press fetches the model
  *     {{example:stream.py}}                        a file of src/examples
  *     {{tabs:Python=stream.py|JavaScript=stream.js}}
  *     {{tabs}} ... {{/tabs}}                       the same with Markdown in them: every line "#### Codex" begins a tab
@@ -11,7 +12,9 @@
  *     {{chart:whisper}} {{speed}} {{texts}}        the tables of measurements
  *     {{github:speed}}                             those of the machines of GitHub: "machines", "speed", "first" or "rank", see github.mjs
  *     {{device}}                                   measures the device of the reader, see src/js/device.js
- *     {{n.python.work}} {{date}} {{web_mb}} {{repository}}
+ *     {{n.python.work}} {{n.pro.work.light:1}}     a number of src/data/numbers.json, the second one always with one digit behind the point
+ *     {{date}} {{pro_date}}                        days of the measurements in it
+ *     {{web_mb}} {{pro_mb}} {{repository}}         what a browser downloads, and what ViVút Pro adds to that
  *     {{prompt:python}}                            a prompt of src/prompts, to be copied
  *     {{equal:any:quiet}}                          the systems whose clarity cannot be told apart from ours: by "whisper", "pho" or "any" of the two, in "quiet" or "noise"
  *     {{if docker}} ... {{end}}                    only when site.config.mjs says so
@@ -26,7 +29,7 @@ import { counted, textsTable } from './texts.mjs';
 /** The menu. A name is part of the address; the first one is /docs/ itself. */
 export const GROUPS = [
   { vi: 'Bắt đầu', en: 'Get started', names: ['start', 'ai'] },
-  { vi: 'Hướng dẫn', en: 'Guides', names: ['voices', 'text', 'streaming'] },
+  { vi: 'Hướng dẫn', en: 'Guides', names: ['voices', 'pro', 'text', 'streaming'] },
   { vi: 'Máy chủ', en: 'Server', names: ['rest', 'openai', 'server'] },
   { vi: 'Tra cứu', en: 'Reference', names: ['reference', 'devices', 'measurements', 'faq', 'licence'] },
 ];
@@ -35,11 +38,12 @@ export const addressOf = (name) => (name === 'start' ? '/docs/' : `/docs/${name}
 
 /**
  * A table whose rows become blocks on a phone. That takes their meaning from the elements, so it is said with roles.
- * With three columns or more, a cell like "có" needs the heading of its column there; a last column of whole sentences does not.
+ * With three columns or more, a cell like "có" needs the heading of its column there; a last column of whole sentences does not, unless
+ * the table compares its columns, which has no heading for the first one.
  * Columns that Markdown aligns to the right are numbers.
  */
 function stacked(head, rows, { name = '', attribute = '', align = [] } = {}) {
-  const last = head.length - 1, sentences = rows.some((cells) => plain(cells[last]).length > 24);
+  const last = head.length - 1, sentences = head[0] && rows.some((cells) => plain(cells[last]).length > 24);
   const label = (i) => (last > 1 && i > 0 && !(i === last && sentences) ? ` data-head="${escape(plain(head[i])).replaceAll('"', '&quot;')}"` : '');
   const number = (i) => (align[i] === 'right' ? ' class="number"' : '');
   return `<table class="stacked ${name}" role="table"><thead role="rowgroup"><tr role="row">${head.map((cell, i) => `<th role="columnheader" scope="col"${number(i)}>${cell}</th>`).join('')}</tr></thead>
@@ -71,10 +75,10 @@ function reader({ lang, block, sections, chapter }) {
       link({ href, tokens }) {
         const inner = this.parser.parseInline(tokens);
         if (href.startsWith('say:')) {
-          const [voice, mood] = href.slice(4).split(',');
-          return `<button type="button" class="say" lang="vi"${voice ? ` data-voice="${voice}"` : ''}${mood ? ` data-mood="${mood}"` : ''}>${inner}</button>`;
+          const [voice, mood, edition] = href.slice(4).split(',');
+          return `<button type="button" class="say" lang="vi"${voice ? ` data-voice="${voice}"` : ''}${mood ? ` data-mood="${mood}"` : ''}${edition ? ` data-edition="${edition}"` : ''}>${inner}</button>`;
         }
-        const to = href.startsWith('/docs/') && lang === 'en' ? `/en${href}` : href;
+        const to = /^\/(docs\/|#)/.test(href) && lang === 'en' ? `/en${href}` : href;
         return `<a href="${escape(to)}">${inner}</a>`;
       },
     },

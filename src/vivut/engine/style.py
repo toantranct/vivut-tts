@@ -36,6 +36,7 @@ from .breath import breathe
 FRAME_RATE = 80
 QUIET, LOUD = 1e-5, 1e-4  # the power of a frame is below the first in a pause, mostly above the second in speech
 PAUSE = 16  # frames; a shorter silence can be part of a word, and nobody breathes in it
+ENOUGH = 1.0  # seconds of a pause that is long enough for every breath
 # Seconds of silence before and after a sound, as the voices of the training data leave them, and
 # how much of that a sentence has at its own start and end.
 AROUND = {"cuoi": (0.25, 0.20), "tho_dai": (0.35, 0.12), "": (0.30, 0.28)}
@@ -401,6 +402,17 @@ class Manner:
         takes = self._takes[name]
         self._used, self._since, self._pause = self._used + 1, 0, 0
         return takes[(self.style.seed + self._used) % len(takes)] * np.float32(self._gain())
+
+    def breath(self) -> np.ndarray | None:
+        """The breath before a sentence of a voice that waits until it has breathed in; None if it does not do that now."""
+        if not self._breaths:
+            return None
+        b = breathe(self._name, ENOUGH, self._since / FRAME_RATE, [0.0] * len(self._breaths), self._random)
+        self._pause = None
+        if b is None:
+            return None
+        self._since = 0
+        return self._breaths[b.take] * np.float32(b.gain * self._gain())
 
     def add_breaths(self, audio: np.ndarray) -> np.ndarray:
         """The next piece of speech, with a breath in some of its pauses. They stay as long as they are."""

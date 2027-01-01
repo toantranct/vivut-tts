@@ -21,12 +21,12 @@ const PLAIN = {
 const VECTOR = {
   'i32x4.splat': 0x11, 'f32x4.splat': 0x13, 'i32x4.lt_s': 0x39, 'i32x4.ge_s': 0x3f, 'f32x4.gt': 0x44,
   'v128.and': 0x4e, 'v128.xor': 0x51, 'v128.bitselect': 0x52, 'f32x4.nearest': 0x6a, 'i32x4.shl': 0xab, 'i32x4.add': 0xae,
-  'i32x4.eq': 0x37, 'i32x4.dot_i16x8_s': 0xba, 'i16x8.narrow_i32x4_s': 0x85, 'f32x4.convert_i32x4_s': 0xfa, 'f32x4.demote_f64x2_zero': 0x5e, 'f64x2.add': 0xf0, 'f64x2.sub': 0xf1, 'f64x2.mul': 0xf2, 'f64x2.div': 0xf3,
+  'i32x4.eq': 0x37, 'i32x4.dot_i16x8_s': 0xba, 'i32x4.relaxed_dot_i8x16_i7x16_add_s': 0x113, 'i32x4.sub': 0xb1, 'i16x8.narrow_i32x4_s': 0x85, 'i16x8.add': 0x8e, 'i16x8.shr_u': 0x8d, 'i8x16.narrow_i16x8_u': 0x66, 'f32x4.convert_i32x4_s': 0xfa, 'f32x4.demote_f64x2_zero': 0x5e, 'f64x2.add': 0xf0, 'f64x2.sub': 0xf1, 'f64x2.mul': 0xf2, 'f64x2.div': 0xf3,
   'f64x2.relaxed_madd': 0x107, 'f64x2.relaxed_nmadd': 0x108, 'f32x4.abs': 0xe0,
   'f32x4.neg': 0xe1, 'f32x4.add': 0xe4, 'f32x4.sub': 0xe5, 'f32x4.mul': 0xe6, 'f32x4.div': 0xe7, 'f32x4.pmin': 0xea,
   'f32x4.pmax': 0xeb, 'i32x4.trunc_sat_f32x4_s': 0xf8, 'f32x4.relaxed_madd': 0x105, 'f32x4.relaxed_nmadd': 0x106,
 };
-const MEMORY = { 'v128.load': 0x00, 'v128.load32_splat': 0x09, 'v128.load64_splat': 0x0a, 'v128.store': 0x0b, 'v128.store32_lane': 0x5a };
+const MEMORY = { 'v128.load': 0x00, 'v128.load8x8_s': 0x01, 'v128.load32_splat': 0x09, 'v128.load64_splat': 0x0a, 'v128.store': 0x0b, 'v128.store32_lane': 0x5a };
 
 function parse(text) {
   const tokens = text.replace(/;;.*/g, '').match(/[()]|"[^"]*"|[^\s()"]+/g), stack = [[]];
@@ -103,7 +103,7 @@ function assembleFunction([, name, ...parts], _, functions) {
     } else if (op in MEMORY) {
       const offset = args[0].startsWith?.('offset') ? Number(args.shift().split('=')[1]) : 0, lane = op.endsWith('lane') ? [Number(args.shift())] : [];
       args.forEach(emit);
-      code.push(0xfd, ...unsigned(MEMORY[op]), op.includes('32') ? 2 : op.includes('64') ? 3 : 4, ...unsigned(offset), ...lane);
+      code.push(0xfd, ...unsigned(MEMORY[op]), op.includes('32') ? 2 : /64|8x8/.test(op) ? 3 : 4, ...unsigned(offset), ...lane);
     } else {
       args.forEach(emit);
       if (op in PLAIN) code.push(PLAIN[op]);
@@ -139,20 +139,20 @@ export function assemble(text) {
 
 // The kernels. Places and steps come in floats and are counted in bytes inside.
 
-const get = (name) => `(local.get $${name})`;
-const set = (name, value) => `(local.set $${name} ${value})`;
-const int = (n) => `(i32.const ${n})`;
-const plus = (name, by) => set(name, `(i32.add ${get(name)} ${typeof by === 'number' ? int(by) : by})`);
-const all = (x) => `(f32x4.const ${x} ${x} ${x} ${x})`;
-const op = (name, ...args) => `(f32x4.${name} ${args.join(' ')})`;
-const bytes = (...names) => names.map((n) => set(n, `(i32.shl ${get(n)} (i32.const 2))`)).join('\n');
-const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('\n');
-const params = (names) => names.split(' ').map((n) => `(param $${n} i32)`).join(' ');
-const locals = (type, names) => `(local ${names.split(' ').map((n) => `$${n}`).join(' ')} ${type})`;
+export const get = (name) => `(local.get $${name})`;
+export const set = (name, value) => `(local.set $${name} ${value})`;
+export const int = (n) => `(i32.const ${n})`;
+export const plus = (name, by) => set(name, `(i32.add ${get(name)} ${typeof by === 'number' ? int(by) : by})`);
+export const all = (x) => `(f32x4.const ${x} ${x} ${x} ${x})`;
+export const op = (name, ...args) => `(f32x4.${name} ${args.join(' ')})`;
+export const bytes = (...names) => names.map((n) => set(n, `(i32.shl ${get(n)} (i32.const 2))`)).join('\n');
+export const times = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('\n');
+export const params = (names) => names.split(' ').map((n) => `(param $${n} i32)`).join(' ');
+export const locals = (type, names) => `(local ${names.split(' ').map((n) => `$${n}`).join(' ')} ${type})`;
 let label = 0;
 
 /** Repeats the body while `name` is above 0; the body has to count it down. */
-function repeat(name, body, least = 1) {
+export function repeat(name, body, least = 1) {
   const id = label++;
   return `(block $end${id} (loop $again${id} (br_if $end${id} (i32.lt_s ${get(name)} ${int(least)})) ${body} (br $again${id})))`;
 }

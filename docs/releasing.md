@@ -12,6 +12,10 @@ Once, by a person with the accounts:
    No token is stored anywhere. npm shows where a package was built only if `repository` in `js/package.json` is the address of the repository.
 5. Cloudflare Pages: connect the repository, settings in `web/README.md`, domain vivut.org.
 6. Hugging Face: [qtoan23/ViVut-1.0](https://huggingface.co/qtoan23/ViVut-1.0), with `MODEL_CARD.md` as README, the files of `src/vivut/assets`, those of `js/src/*.bin` in `web/`, and one sample of each voice. For every new model: a new repository.
+7. ViVút Pro: a repository of its own, `qtoan23/ViVut-Pro-1.0`, with `MODEL_CARD_PRO.md` as README, `LICENSE`, `NOTICE`, the files that `python scripts/pack_pro.py EXPORT_DIR OUT_DIR --sounds FILE --address URL` writes, and one sample of each voice in `samples/`.
+   The package only takes files with the SHA-256 in `src/vivut/pro.json`, which the script writes, too. So a file that a released version fetches must never change: publish it first, and let `--address` name the commit (`.../resolve/<commit>/`), not `main`.
+   `node js/tools/sizes.mjs` then takes the same address into the JavaScript package, whose files are in the folder `js` of that repository.
+   Before that, load the packed files with ONNX Runtime 1.20.0 and 1.23.2 as well: the newest version can write what older ones refuse.
 
 For every version:
 

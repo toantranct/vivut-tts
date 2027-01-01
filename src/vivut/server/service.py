@@ -53,7 +53,9 @@ class Service:
 
     def _load(self) -> Speaker:
         s = self.settings
-        speaker = Speaker(self._tts or ViVut(s.voice or None, model=s.model or None, threads=s.threads))
+        speaker = Speaker(
+            self._tts or ViVut(s.voice or None, edition=s.edition or None, model=s.model or None, threads=s.threads)
+        )
         # The first request of every kind would pay for what is loaded only then.
         from .encode import new_encoder
         from .speaker import encoded

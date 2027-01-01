@@ -33,7 +33,13 @@ export interface Chunk extends Float32Array {
 export interface LoadOptions {
   /** Who speaks when nobody is named. The default is the first of `voices`. */
   voice?: string | Voice;
-  /** The folder of the data files (model.bin, ...), if they are not next to the module. */
+  /**
+   * "light", the usual one, is in the package. "pro" is ViVút Pro: larger, livelier, for Vietnamese and English in one text,
+   * with voices of its own. Its model, 6 MB, is fetched when somebody first asks for it, and kept. It needs WebAssembly with
+   * SIMD; the `code` of the error is `'NO_SIMD'` where there is none, before anything is fetched.
+   */
+  edition?: 'light' | 'pro';
+  /** The folder of the data files (model.bin, ..., those of ViVút Pro in pro/), if they are not next to the module. */
   baseUrl?: string | URL;
   /** Whether the work is done in a Worker. In web pages it is, elsewhere not. */
   worker?: boolean;
@@ -55,6 +61,14 @@ export interface SpeakOptions {
    * Without it every voice does what suits it best.
    */
   phrasing?: number;
+  /** Only ViVút Pro. How much of the `mood` there is, from 0 (nothing) to 1.5 (exaggerated); 1 is what actors did. */
+  strength?: number;
+  /** Only ViVút Pro. How fast it reads by its own choice, from -3 to 3, where 0 is what is usual for the voice. `speed` only stretches what was read. */
+  pace?: number;
+  /** Only ViVút Pro. How much its voice goes up and down, from -3 to 3. */
+  liveliness?: number;
+  /** Only ViVút Pro. A whole number, 0 or more: on the same device the same one always gives the same reading of a text that is given whole, as a string. Without it a text is read in another way every time. */
+  seed?: number;
   /** Ends the speech at once. What waits for it gets the reason of the signal as an error. */
   signal?: AbortSignal;
 }
@@ -130,6 +144,8 @@ export class ViVut {
   readonly voices: Voice[];
   /** Samples per second of all sound: 24000. */
   readonly sampleRate: number;
+  /** Which edition it is. */
+  readonly edition: 'light' | 'pro';
   /** What does the work here, the fastest first. Good to know in a report. */
   readonly engine: 'relaxed-simd' | 'simd' | 'javascript';
   /** The whole text as one sound. */
@@ -152,4 +168,4 @@ export class ViVut {
 }
 
 /** The text as it is read, line by line: numbers, dates, units and abbreviations in words, without Markdown and empty lines. */
-export function normalize(text: string): Promise<string>;
+export function normalize(text: string, options?: { edition?: 'light' | 'pro' }): Promise<string>;

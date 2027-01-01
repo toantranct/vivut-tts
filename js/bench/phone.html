@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ViVút trên điện thoại</title>
+<link rel="icon" href="data:,">
+<!-- For our own phones: node bench/phone.mjs. It is not part of the package or of the website. -->
+<style>
+  :root { color-scheme: light dark; font: 17px/1.5 system-ui, sans-serif; }
+  body { max-width: 34rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  p { margin: .25rem 0 1rem; }
+  fieldset { border: 0; padding: 0; margin: 0 0 .75rem; }
+  label { display: block; margin: .5rem 0 .15rem; font-weight: 600; }
+  select, button, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: .65rem .75rem; border-radius: .6rem; border: 1px solid #8888; background: Field; color: FieldText; }
+  button { font-weight: 600; background: #1f6f5c; color: #fff; border-color: transparent; margin-top: .75rem; }
+  button.second { background: transparent; color: inherit; border-color: #8888; }
+  button:disabled { opacity: .5; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+  td { padding: .45rem 0; border-top: 1px solid #8884; vertical-align: top; }
+  td:last-child { text-align: right; padding-left: 1rem; white-space: nowrap; }
+  small { display: block; opacity: .7; }
+  #state { min-height: 1.5rem; }
+  #error { color: #c0392b; }
+</style>
+<h1>ViVút trên điện thoại</h1>
+<p>Trang này tải giọng đọc, đo trên chính máy bạn rồi hiện kết quả. Mất khoảng một phút, không phát tiếng khi đo.</p>
+<fieldset id="setup">
+  <label for="edition">Phiên bản</label>
+  <select id="edition"><option value="pro">ViVút Pro</option><option value="light">Bản nhẹ</option></select>
+  <label for="network">Mạng</label>
+  <select id="network"><option value="">Như mạng đang dùng</option><option value="5000">Chậm: 5 Mb/giây</option><option value="1600">Rất chậm: 1,6 Mb/giây</option></select>
+  <button id="go">Tải và đo</button>
+</fieldset>
+<p id="state" role="status"></p>
+<p id="error" role="alert"></p>
+<table id="results"></table>
+<section id="hear" hidden>
+  <label for="text">Nghe thử</label>
+  <textarea id="text" rows="4">[vui] Chào bạn! Mình đang chạy ngay trên điện thoại này. [cười] See you tomorrow nhé!</textarea>
+  <label for="voice">Giọng</label>
+  <select id="voice"></select>
+  <button id="play">Đọc</button>
+  <button id="stop" class="second">Dừng</button>
+  <button id="copy" class="second">Chép kết quả</button>
+  <button id="again" class="second">Đo lại</button>
+</section>
+<script type="module">
+  const $ = (id) => document.getElementById(id), median = (x) => [...x].sort((a, b) => a - b)[x.length >> 1];
+  const number = (x, digits = 0) => x.toLocaleString('vi', { minimumFractionDigits: digits, maximumFractionDigits: digits }), pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const TEXTS = { // by how many words
+    5: 'Xin chào các bạn nhé!',
+    15: 'Chiều nay team mình có meeting về deadline, mọi người nhớ mang laptop và đến sớm nhé.',
+    40: 'Khi trời vừa hửng sáng, những người dân trong làng đã thức dậy, chuẩn bị đồ ăn cho gia đình rồi cùng nhau ra đồng gặt lúa, vì năm nay thời tiết thuận lợi nên ai cũng mong có một vụ mùa bội thu.',
+  };
+  const LONG = 'Ngày xửa ngày xưa, ở một ngôi làng nhỏ bên sông có hai anh em mồ côi sống nương tựa vào nhau. Người anh chăm chỉ làm lụng từ sáng đến tối, còn người em thì thích ngồi bên bờ sông mà hát. Một hôm, có một ông lão chèo thuyền ngang qua, nghe tiếng hát liền dừng lại hỏi chuyện. ';
+  const rows = [];
+  let tts, playing, memory = 0, longest = 0;
+
+  // The engine tells the page how large its memory is, but not the program: that is no one's business but ours.
+  const Usual = globalThis.Worker;
+  globalThis.Worker = class extends Usual {
+    constructor(...args) {
+      super(...args);
+      this.addEventListener('message', ({ data }) => data?.memory && (memory = data.memory));
+    }
+  };
+  // How long the page stands still: a clock that should tick every 5 ms.
+  let last = performance.now();
+  setInterval(() => {
+    const now = performance.now();
+    longest = Math.max(longest, now - last);
+    last = now;
+  }, 5);
+
+  function tell(name, value, hint = '') {
+    rows.push([name, value, hint]);
+    const row = $('results').insertRow(), first = row.insertCell(), small = document.createElement('small');
+    first.append(name, small);
+    small.textContent = hint;
+    row.insertCell().textContent = value;
+  }
+  const report = () => rows.map(([name, value, hint]) => `${name}: ${value}${hint ? ` (${hint})` : ''}`).join('\n');
+
+  /** How many seconds of speech one second of work makes. */
+  async function speedOf(voice, round) {
+    let work = 0, samples = 0;
+    for await (const chunk of voice.stream(LONG, { voice: voice.voices[round - 1].id })) {
+      work += chunk.work;
+      samples += chunk.length;
+    }
+    return (1000 * samples) / voice.sampleRate / work;
+  }
+
+  async function measure() {
+    const edition = $('edition').value, speed = $('network').value, folder = `${speed ? `/slow/${speed}` : ''}/src/`;
+    const { hardwareConcurrency: cores, deviceMemory: ram, userAgent } = navigator;
+    tell('Máy', `${cores ?? '?'} nhân`, `${ram ? `bộ nhớ từ ${ram} GB; ` : ''}${userAgent}`);
+    tell('Phiên bản', edition === 'pro' ? 'ViVút Pro' : 'Bản nhẹ', speed ? `mạng ${number(speed / 1000, 1)} Mb/giây` : 'mạng đang dùng');
+
+    let arrived = 0;
+    const start = performance.now();
+    longest = 0;
+    $('state').textContent = 'Đang tải…';
+    const { ViVut } = await import(`${folder}index.js`);
+    tts = window.tts = await ViVut.load({ edition, baseUrl: folder, onProgress: ({ loaded, total }) => {
+      arrived = performance.now() - start;
+      $('state').textContent = `Đang tải ${Math.round((100 * loaded) / total)}%`;
+    } });
+    const ready = performance.now() - start;
+    await pause(300); // the browser writes its list of files a little later
+    const files = performance.getEntriesByType('resource').filter(({ name }) => name.includes('/src/')), bytes = files.reduce((n, f) => n + (f.encodedBodySize || 0), 0);
+    tell('Tải về', `${number(bytes / 1e6, 1)} MB`, `${files.length} tệp của trang, xong sau ${number(arrived / 1000, 1)} giây`);
+    tell('Sẵn sàng sau', `${number(ready / 1000, 1)} giây`, `${number(ready - arrived)} ms sau khi tải xong; bộ máy ${tts.engine}`);
+    tell('Trang đứng lâu nhất khi tải', `${number(longest)} ms`);
+    const heap = performance.memory?.usedJSHeapSize;
+    tell('Bộ nhớ của bộ máy', `${number(memory / 1e6, 1)} MB`, heap ? `riêng trang này dùng thêm ${number(heap / 1e6, 1)} MB` : 'trình duyệt này không cho biết thêm');
+
+    longest = 0;
+    await pause(1500); // the engine practises for a moment
+    for (const [words, text] of Object.entries(TEXTS)) {
+      $('state').textContent = `Đang đo tiếng đầu tiên, câu ${words} từ…`;
+      const times = [];
+      for (let i = 0; i < 7; i++) {
+        const asked = performance.now();
+        for await (const _ of tts.stream(text, { voice: tts.voices[i % 4].id })) {
+          times.push(performance.now() - asked);
+          break;
+        }
+        await pause(30);
+      }
+      tell(`Tiếng đầu tiên, câu ${words} từ`, `${number(median(times))} ms`, `nhanh nhất ${number(Math.min(...times))}, chậm nhất ${number(Math.max(...times))}`);
+    }
+    const speeds = [];
+    for (let round = 1; round <= 4; round++) { // a phone that gets warm becomes slower
+      $('state').textContent = `Đang đọc thử một phút, ${round}/4…`;
+      speeds.push(await speedOf(tts, round));
+    }
+    tell('Nhanh hơn lúc nghe', `${number(median(speeds))} lần`, `một luồng; lần lượt ${speeds.map((x) => number(x)).join(', ')}`);
+    tell('Trang đứng lâu nhất khi đọc', `${number(longest)} ms`);
+    if (edition === 'pro' && tts.engine === 'relaxed-simd') { // which way to multiply is faster on this processor; pro/kernels.js guesses it
+      const found = [];
+      for (const kernels of ['relaxed:pairs', 'relaxed:quads', 'relaxed:pairs', 'relaxed:quads']) {
+        $('state').textContent = 'Đang so hai cách tính…';
+        const other = await ViVut.load({ edition, baseUrl: '/src/', kernels });
+        await speedOf(other, 1);
+        found.push(await speedOf(other, 2));
+        other.close();
+      }
+      const [pairs, quads] = [0, 1].map((k) => Math.max(found[k], found[k + 2]));
+      tell('Hai cách tính', `${number(pairs)} và ${number(quads)} lần`, `pairs và quads; máy này nên dùng ${pairs > quads ? 'pairs' : 'quads'}`);
+    }
+    $('state').textContent = 'Đo xong. Kết quả đã gửi về máy tính của bạn.';
+    fetch('/report', { method: 'POST', body: `${new Date().toLocaleString('vi')}\n${report()}\n` }).catch(() => {});
+  }
+
+  $('again').onclick = () => location.reload();
+  $('go').onclick = async () => {
+    $('setup').disabled = true;
+    try {
+      await measure();
+      $('voice').append(...tts.voices.map((v) => new Option(`${v.name} (${v.region === 'north' ? 'Bắc' : 'Nam'}, ${v.gender === 'male' ? 'nam' : 'nữ'})`, v.id)));
+      $('hear').hidden = false;
+    } catch (error) {
+      $('state').textContent = 'Không đo được.';
+      $('error').textContent = `${error.code ?? error.name}: ${error.message}`;
+      fetch('/report', { method: 'POST', body: `${navigator.userAgent}\n${report()}\n${error.stack ?? error}\n` }).catch(() => {});
+    }
+  };
+  $('play').onclick = async () => {
+    playing?.stop();
+    const asked = performance.now();
+    playing = tts.play($('text').value, { voice: $('voice').value });
+    playing.finished.catch((error) => ($('error').textContent = error.message));
+    if (await playing.started) $('state').textContent = `Có tiếng sau ${number(performance.now() - asked)} ms.`;
+  };
+  $('stop').onclick = () => playing?.stop();
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(report()); // only pages with https may do that
+    } catch {
+      $('text').value = report();
+      $('text').select();
+      document.execCommand('copy');
+    }
+    $('copy').textContent = 'Đã chép';
+  };
+</script>
+</html>

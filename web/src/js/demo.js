@@ -1,17 +1,19 @@
 /** The player: a text, a voice, one button, and the melody of the voice while it speaks. */
 import { Score } from './score.js';
 import * as speeds from './speed.js';
-import { file, load, loadWhenIdle, onState, say, state, tooOld, wav } from './voice.js';
+import { file, load, loadWhenIdle, onState, say, states, tooOld, wav } from './voice.js';
 
 const $ = (selector) => document.querySelector(selector);
 const form = $('#demo'), text = $('#text'), button = $('#speak'), readout = $('#readout'), save = $('#save'), count = $('#count'), clear = $('#clear');
 const score = new Score($('#score'));
 const examples = form.querySelectorAll('.examples button');
+const edition = form.elements.edition, choice = $('#edition'), note = $('#edition-note'), voices = $('#voices');
 const number = (x, digits = 0) => x.toLocaleString(document.documentElement.lang, { maximumFractionDigits: digits, minimumFractionDigits: digits });
 const long = (ms) => (ms < 995 ? `${number(ms)} ms` : `${number(ms / 1000, 1)} ${readout.dataset.seconds}`);
 const fill = (name, values) => readout.dataset[name].replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
-let speech = null, sound = [], spoken = '', heard = '', saving = false; // `heard`: what `sound` is, once it is complete
+let speech = null, sound = [], spoken = '', heard = '', saving = ''; // `heard`: what `sound` is, once it is complete; `saving`: in which edition
+let used = 'light', seed = 0; // the edition of `speech`, and how ViVút Pro reads: another number whenever the button is pressed
 
 const preview = JSON.parse($('#first-melody').textContent);
 score.load(preview);
@@ -38,19 +40,52 @@ function fit() {
   clear.hidden = !length;
 }
 
-function options() {
+// The voices of an edition as they stand on the page, always a woman and a man of the North, then of the South. Those of ViVút Pro come with it.
+const tiles = { light: [...voices.children] }, checked = ({ control }) => control.checked;
+function options(wanted) {
   const data = new FormData(form);
-  return { voice: data.get('voice'), mood: data.get('mood') || undefined, speed: Number(data.get('speed')) };
+  return { voice: tiles[wanted].find(checked)?.control.value, mood: data.get('mood') || undefined, speed: Number(data.get('speed')), ...(wanted === 'pro' && { seed }) };
 }
 const key = (value, chosen) => JSON.stringify([value, chosen]);
+const megabytes = ({ loaded, total }) => ({ loaded: number(loaded / 1e6, 1), total: number(total / 1e6, 1) });
+
+const offer = note.textContent, { placeholder } = text;
+/** What belongs to the edition: its voices, its sample, and the line that says what there is to know. */
+function showEdition() {
+  const { pro } = states, { ready, failed } = pro;
+  if (failed) edition.value = 'light';
+  if (ready) tiles.pro ??= pro.voices.map(({ id, name, gender, region }) => {
+    const tile = tiles.light[0].cloneNode(true), [words, about] = tile.lastElementChild.childNodes;
+    Object.assign(tile.control, { value: id, checked: false });
+    words.data = `${name} `;
+    about.textContent = `${voices.dataset[gender]}, ${voices.dataset[region]}`;
+    return tile;
+  });
+  const { value } = edition, isPro = value === 'pro', own = tiles[value], late = !own; // it is on its way
+  if (own && !own[0].isConnected) {
+    const at = [...voices.children].findIndex(checked);
+    voices.replaceChildren(...own);
+    (own[at] ?? own[0]).control.checked = true;
+  }
+  voices.disabled = late;
+  for (const part of form.querySelectorAll('[data-edition]')) part.hidden = part.dataset.edition !== value;
+  text.placeholder = isPro ? text.dataset.pro : placeholder;
+  const words = note.dataset[late ? 'loading' : isPro ? 'pro' : failed ? (failed.code === 'NO_SIMD' ? 'simd' : 'failed') : ready && 'light'] ?? offer;
+  if (note.textContent !== words) note.textContent = words; // it is read aloud when it changes, unlike the numbers behind it
+  const { loaded, total } = megabytes(pro);
+  $('#edition-loaded').textContent = late && pro.total ? `${loaded} / ${total} MB` : '';
+  choice.dataset.state = late ? 'loading' : '';
+  choice.style.setProperty('--loaded', pro.loaded / pro.total || 0);
+}
 
 function show() {
-  const busy = Boolean(speech), waiting = (busy || saving) && !state.ready;
+  showEdition();
+  const busy = Boolean(speech), state = states[busy ? used : saving || used], waiting = (busy || saving) && !state.ready;
   for (const example of examples) example.setAttribute('aria-pressed', busy && spoken === example.dataset.text);
   button.dataset.state = busy && waiting ? 'loading' : busy ? 'speaking' : 'idle';
   button.querySelector('span').textContent = button.dataset[button.dataset.state];
   button.style.setProperty('--loaded', state.total ? state.loaded / state.total : 0);
-  if (waiting) readout.textContent = fill('load', { loaded: number(state.loaded / 1e6, 1), total: number(state.total / 1e6, 1) });
+  if (waiting) readout.textContent = state === states.light ? fill('load', megabytes(state)) : ''; // that of ViVút Pro is beside the choice
 }
 
 function speak() {
@@ -62,8 +97,10 @@ function speak() {
   sound = [];
   spoken = value;
   heard = '';
-  let begin = '';
-  const chosen = options(), mine = (speech = say(value, chosen, {
+  used = edition.value;
+  seed = Math.floor(Math.random() * 2 ** 32);
+  let begin = '', chosen;
+  const mine = (speech = say(value, () => (chosen = options(used)), {
     first(numbers) {
       begin = numbers.waited ? fill('loaded', { load: long(numbers.load), first: long(numbers.first) }) : fill('first', { first: long(numbers.first) });
       readout.textContent = begin;
@@ -80,8 +117,10 @@ function speak() {
       if (speech === mine) speech = null;
       show();
       syncScore();
+      if (numbers.waited && !numbers.load) readout.textContent = ''; // nothing is being loaded for it any more
       if (numbers.failed) {
         console.error(numbers.failed);
+        if (numbers.failed === states.pro.failed) return; // this is said beside the choice
         const old = tooOld(numbers.failed);
         readout.textContent = old ? '' : readout.dataset.failed;
         $('#too-old').hidden = !old;
@@ -94,9 +133,9 @@ function speak() {
       const times = number((numbers.seconds * 1000) / numbers.compute);
       readout.textContent = `${begin} ${fill('done', { seconds: number(numbers.seconds, 1), compute: long(numbers.compute), times })}`;
       if (!numbers.stopped) heard = key(value, chosen);
-      if (!speech && !saving) speeds.measure(text.defaultValue);
+      if (!speech && !saving && used === 'light') speeds.measure(text.defaultValue);
     },
-  }));
+  }, used));
   score.now = -1;
   show();
 }
@@ -133,8 +172,13 @@ form.addEventListener('keydown', (event) => {
 let pointer = false;
 form.addEventListener('pointerdown', () => (pointer = true));
 form.addEventListener('keydown', () => (pointer = false));
-form.addEventListener('change', ({ target }) => {
-  if ((target.name === 'voice' || target.name === 'mood' || target.name === 'speed') && pointer && spoken) speak();
+form.addEventListener('change', ({ target: { name } }) => {
+  if (name === 'edition') {
+    if (edition.value === 'pro') load('pro').catch(() => {}); // `show` tells what went wrong
+    if (!states[used].ready) speech?.stop(); // it waits for the other one
+    show();
+  }
+  if (['edition', 'voice', 'mood', 'speed'].includes(name) && pointer && spoken) speak();
 });
 const speed = form.elements.speed, shown = $('#speed-value');
 speed.addEventListener('input', () => (shown.textContent = `${number(Number(speed.value), 1)}×`));
@@ -166,7 +210,7 @@ clear.addEventListener('click', () => {
 const nameOf = (value) => `${value.replace(/\[[^\]]*\]/g, ' ').normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/gi, 'd').toLowerCase().match(/[a-z0-9]+/g)?.slice(0, 6).join('-').slice(0, 48) ?? 'vivut'}.wav`;
 
 save.addEventListener('click', async () => {
-  const value = text.value.trim(), chosen = options();
+  const value = text.value.trim(), wanted = edition.value;
   if (saving) return;
   if (!value) return text.focus();
   const busy = (now) => {
@@ -176,24 +220,24 @@ save.addEventListener('click', async () => {
     show();
   };
   speeds.cancel();
-  busy(true);
+  busy(wanted);
   try {
     // What has just been heard is the file already.
-    const href = URL.createObjectURL(heard === key(value, chosen) ? wav(sound) : await file(value, chosen));
+    const href = URL.createObjectURL(tiles[wanted] && heard === key(value, options(wanted)) ? wav(sound) : await file(value, () => options(wanted), wanted));
     Object.assign(document.createElement('a'), { href, download: nameOf(value) }).click();
     setTimeout(() => URL.revokeObjectURL(href), 60000);
     if (!speech) readout.textContent = fill('saved', { name: nameOf(value) });
   } catch (error) {
     console.error(error);
-    readout.textContent = readout.dataset.failed;
+    readout.textContent = error === states.pro.failed ? '' : readout.dataset.failed;
   }
-  busy(false);
+  busy('');
 });
 
 fit();
 onState(show);
 // The voice is fetched at the first sign of interest, or when the page has nothing else to do.
-for (const event of ['pointerenter', 'focus', 'touchstart']) button.addEventListener(event, () => load().catch(() => {}), { once: true, passive: true });
+for (const event of ['pointerenter', 'focus', 'touchstart']) button.addEventListener(event, () => load(edition.value).catch(() => {}), { once: true, passive: true });
 text.addEventListener('focus', () => load().catch(() => {}), { once: true });
 loadWhenIdle();
 document.documentElement.dataset.alive = ''; // see old.js

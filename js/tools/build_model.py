@@ -40,7 +40,7 @@ def pack(header: dict, tensors: Iterable[Tensor]) -> bytes:
     """One file: every tensor begins at a multiple of 4 bytes."""
     entries, parts = [], []
     for name, x, kind in tensors:
-        entries.append([name, kind, list(x.shape)])
+        entries.append([name, kind.partition(":")[0], list(x.shape)])
         data = _encode(np.asarray(x), kind)
         parts.append(data + bytes(-len(data) % 4))
     head = json.dumps({**header, "tensors": entries}, ensure_ascii=False, separators=(",", ":")).encode()
@@ -53,8 +53,12 @@ def _encode(x: np.ndarray, kind: str) -> bytes:
         return x.astype({"f16": "<f2", "f32": "<f4"}[kind]).tobytes()
     if kind == "adpcm":
         return adpcm(x)
+    kind, _, parts = kind.partition(":")  # "i8:8": steps of an eighth of what is usual in a row, which can be compressed better
     most, rows = {"i8": 127, "i12": 2047}[kind], x.reshape(len(x), -1)
-    scale = (np.abs(rows).max(axis=1) / most).astype("<f2")
+    scale = np.abs(rows).max(axis=1) / most
+    if parts:
+        scale = np.maximum(scale, np.sqrt(np.square(rows).mean(axis=1)) / float(parts))
+    scale = scale.astype("<f2")
     scale[scale == 0] = 1
     steps = np.clip(np.round(rows / scale.astype(np.float64)[:, None]), -most, most).astype(np.int32)
     if kind == "i8":

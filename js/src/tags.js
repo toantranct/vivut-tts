@@ -17,6 +17,8 @@ const TAG = /\[([^[\]\n]{1,30})\](?!\()/g; // "[...](" is the text of a link
 // While a text is prepared, a private character stands for each tag. That of a pause tells how long it is.
 const FIRST = 0xe000, FIRST_PAUSE = 0xe100, MARK = /([\ue000-\uf8ff])/;
 const USUAL_PAUSE = 0.8, LONGEST_PAUSE = 10; // seconds; what is longer is cut
+/** Seconds of silence before and after a sound, by how its name begins. */
+export const AROUND = [['cuoi', 0.25, 0.2], ['tho_dai', 0.35, 0.12], ['', 0.3, 0.28]];
 
 /** The seconds of a tag such as "nghỉ 2s", "nghỉ 1,5 giây" or "pause 300ms", undefined for all others. */
 function pauseOf(tag) {

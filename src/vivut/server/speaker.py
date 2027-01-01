@@ -6,7 +6,7 @@ import re
 import threading
 import unicodedata
 from collections.abc import Callable, Generator, Iterable, Iterator, Sequence
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 import numpy as np
 
@@ -14,11 +14,12 @@ from vivut import ViVut, Word
 
 from .encode import Encoder, Resampler, louder, stretch
 from .errors import Refused
-from .names import Names
+from .names import MODELS, Names
 from .ssml import LONGEST_TAG, Line, pause_tag
 
-BETWEEN = 0.35  # seconds of silence between two lines, as between two sentences of a text
-OWN = 0.2  # so long the voice is silent by itself where a line ends and the next begins
+# Seconds of silence between two lines, as between two sentences of a text, and for how long the voice is silent by itself
+# where a line ends and the next begins.
+SILENCE = {"light": (0.35, 0.2), "pro": (0.1, 0.17)}
 SLOWEST, FASTEST = 0.5, 2.0  # what the model can do; beyond that its sound is stretched
 SPEEDS = 0.25, 4.0  # what can be asked for, also by elements of SSML inside of each other
 SOFTEST, LOUDEST = -96.0, 16.0  # dB
@@ -81,7 +82,9 @@ def check_script(text: str, field: str | None = None) -> None:
 
 class Speaker:
     def __init__(self, tts: ViVut):
-        self.tts, self.rate = tts, tts.sample_rate
+        self.tts, self.rate, edition = tts, tts.sample_rate, getattr(tts, "edition", "light")
+        self.pro, self.model = edition == "pro", MODELS[edition]
+        self.between, self.own = SILENCE[edition]
         self.names = Names(tts.voices)
         self.voice = self.names.find(str(getattr(tts, "voice", ""))) or tts.voices[0]
 
@@ -117,9 +120,11 @@ class Speaker:
                     moments.extend(moments_of(line, (), before))
                 continue
             if asked is not None:
-                gap = silence(asked - (OWN if made else 0.0))
+                gap = silence(asked - (self.own if made else 0.0))
             else:
-                gap = silence(0.0 if line.joined or not made else BETWEEN / min(max(line.speed, SLOWEST), FASTEST))
+                gap = silence(
+                    0.0 if line.joined or not made else self.between / min(max(line.speed, SLOWEST), FASTEST)
+                )
             if len(gap):
                 yield gap
             asked, begin = after, made / self.rate
@@ -131,7 +136,7 @@ class Speaker:
                 yield louder(chunk, line.db)
             if words is not None and moments is not None:
                 moments.extend(moments_of(line, words, before))
-        if asked is not None and len(gap := silence(asked - OWN / 2)):
+        if asked is not None and len(gap := silence(asked - self.own / 2)):
             yield gap
         if not made:
             yield silence(0.1)  # nothing in the text can be read: "...", "👍"
@@ -140,7 +145,10 @@ class Speaker:
         """``words`` gets every word and its time, if the line begins at ``begin``."""
         speed = min(max(line.speed, SLOWEST), FASTEST)
         mood = line.mood if line.mood in line.voice.moods else None  # a style of SSML that this model does not have
-        live = self.tts.live(voice=line.voice, mood=mood, speed=speed, pitch=min(max(line.pitch, LOWEST), HIGHEST))
+        wishes: dict[str, Any] = dict(line.wishes)
+        live = self.tts.live(
+            voice=line.voice, mood=mood, speed=speed, pitch=min(max(line.pitch, LOWEST), HIGHEST), **wishes
+        )
         factor = line.speed / speed
         if abs(factor - 1) < 0.001:
             yield from live.finish(line.text)

@@ -29,8 +29,9 @@ def test_the_page_on_pypi_has_no_address_of_this_folder():
 
 @pytest.mark.skipif(not FILES, reason="only the package is here")
 @pytest.mark.parametrize("file", FILES, ids=lambda f: f.name)
-def test_the_examples_run(file, tmp_path, monkeypatch):
+def test_the_examples_run(file, tmp_path, monkeypatch, tiny_pro):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("vivut.editions.fetch", lambda: tiny_pro)  # nothing is fetched for a test
     examples = blocks(file, "python")
     for code in examples:
         exec(compile(code, file.name, "exec"), {})

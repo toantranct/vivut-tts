@@ -11,10 +11,10 @@ import re
 import stat
 import sys
 from collections.abc import Iterable, Iterator
-from pathlib import Path
 
 from . import ViVut, __version__, normalize
 from .audio import check_target, write_file, write_stream
+from .editions import NAMES, fetch, find_model
 
 EXAMPLES = """\
 examples:
@@ -22,12 +22,14 @@ examples:
   vivut "Xin chào!" -o chao.wav                   write a file: .wav .mp3 .flac .ogg .opus
   vivut "Chào bạn! [cười] Lâu quá rồi." --voice kim-thanh --speed 1.1
   some-language-model | vivut -                   read text while it is still arriving
+  vivut "Họp lúc 3h, see you there!" --edition pro
   vivut - -o truyen.mp3 < truyen.txt              read the text in a file
 
 commands:
   vivut voices                                    list the voices
   vivut normalize "Giá 1,5tr/tháng"               show a text after normalization
   vivut serve                                     start the REST and WebSocket server
+  vivut download pro                              fetch the model of ViVút Pro now, not at its first use
 Every command has its own --help.
 """
 
@@ -40,12 +42,13 @@ _pauses.__name__ = "number"  # argparse says "invalid number value"
 
 
 def _add_model(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("--model", metavar="FOLDER", help="folder of another model")
+    parser.add_argument("-e", "--edition", choices=NAMES, help='"light" is in the package, "pro" is fetched once, 15 MB (default: light)')
+    parser.add_argument("--model", metavar="FOLDER", help="folder of another model, or of ViVút Pro without a network")
 
 
 def _speak_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        prog="vivut", usage="vivut TEXT [-o FILE] [options]\n       vivut voices | normalize | serve",
+        prog="vivut", usage="vivut TEXT [-o FILE] [options]\n       vivut voices | normalize | serve | download",
         description="Turn Vietnamese text into speech on this computer, without a network.", epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("text", nargs="*", help='text to read; "-" reads it from standard input. Tags: [cười] laughs, '
@@ -59,6 +62,9 @@ def _speak_parser() -> argparse.ArgumentParser:
     p.add_argument("--breaths", action="store_true", help="add breaths to some of the pauses")
     p.add_argument("--mood", help="mood, experimental, see: vivut voices")
     p.add_argument("--strength", type=float, default=1.0, help="strength of the mood, 0 to 1.5 (default: 1)")
+    p.add_argument("--pace", type=float, default=0.0, help="ViVút Pro: how fast it reads by itself, -3 to 3 (default: 0, as usual for the voice)")
+    p.add_argument("--liveliness", type=float, default=0.0, help="ViVút Pro: how much its voice goes up and down, -3 to 3 (default: 0)")
+    p.add_argument("--seed", type=int, help="ViVút Pro: a whole number; the same one gives the same reading (default: another one every time)")
     _add_model(p)
     p.add_argument("--threads", type=int, help="CPU threads (default: 1)")
     p.add_argument("--version", action="version", version=f"vivut {__version__}")
@@ -103,9 +109,10 @@ def _speak(argv: list[str]) -> int:
         args.text = ["-"]
     if args.out and args.out != "-":
         check_target(args.out)
-    tts = ViVut(args.voice, model=args.model, threads=args.threads)
+    tts = ViVut(args.voice, edition=args.edition, model=args.model, threads=args.threads)
     text: str | Iterable[str] = _standard_input() if args.text == ["-"] else " ".join(args.text)
-    how = {name: getattr(args, name) for name in ("speed", "pitch", "phrasing", "breaths", "mood", "strength")}
+    options = ("speed", "pitch", "phrasing", "breaths", "mood", "strength", "pace", "liveliness", "seed")
+    how = {name: getattr(args, name) for name in options}
     if not args.out:
         from .player import can_stream, play
 
@@ -134,21 +141,39 @@ def _voices(argv: list[str]) -> int:
     _add_model(p)
     args = p.parse_args(argv)
     from .engine.files import MODEL
-    from .voices import read_voices
+    from .voices import pro_voices, read_voices
 
-    voices = read_voices(Path(args.model) if args.model else MODEL)
+    if args.model:
+        edition, folder = find_model(args.edition, args.model)
+        voices = pro_voices(folder) if edition == "pro" else read_voices(folder)
+    else:  # nothing has to be fetched to know them
+        voices = pro_voices() if args.edition == "pro" else read_voices(MODEL)
     for v in voices:
         print(f"{v.id:<12}{v.name:<12}{v.gender:<8}{v.region}")
     if moods := list(dict.fromkeys(m for v in voices for m in v.moods)):
         print(f"moods (experimental): {', '.join(moods)}")
+    if not args.model and args.edition is None:
+        print(f"{NAMES['pro']} has others: vivut voices --edition pro")
     return 0
 
 
 def _normalize(argv: list[str]) -> int:
     p = argparse.ArgumentParser(prog="vivut normalize", description="Show a text after normalization: numbers, dates, units and abbreviations in words.")
     p.add_argument("text", nargs="+", help='"-" reads standard input')
+    p.add_argument("-e", "--edition", choices=NAMES, default="light", help="ViVút Pro says numbers in English sentences in English (default: light)")
     args = p.parse_args(argv)
-    print(normalize("".join(_standard_input()) if args.text == ["-"] else " ".join(args.text)))
+    print(normalize("".join(_standard_input()) if args.text == ["-"] else " ".join(args.text), args.edition))
+    return 0
+
+
+def _download(argv: list[str]) -> int:
+    p = argparse.ArgumentParser(prog="vivut download", description="Fetch the model of ViVút Pro now, for example while a container is "
+                                "built, or for a computer without a network. Prints the folder.")
+    p.add_argument("edition", nargs="?", default="pro", choices=["pro"])
+    p.add_argument("--to", metavar="FOLDER", help="a folder of your own, for --model or ViVut(model=...) later (default: the cache, where every program "
+                   "of this user finds it; VIVUT_CACHE names another one)")
+    args = p.parse_args(argv)
+    print(fetch(args.to, lambda line: print(line, file=sys.stderr)))
     return 0
 
 
@@ -164,7 +189,7 @@ def _mcp(argv: list[str]) -> int:
     return 2
 
 
-COMMANDS = {"voices": _voices, "normalize": _normalize, "serve": _serve, "mcp": _mcp}
+COMMANDS = {"voices": _voices, "normalize": _normalize, "serve": _serve, "download": _download, "mcp": _mcp}
 
 
 def main(argv: list[str] | None = None) -> int:

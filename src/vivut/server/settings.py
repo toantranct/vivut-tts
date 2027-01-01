@@ -7,6 +7,7 @@ import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, fields
 
+from vivut.editions import NAMES
 from vivut.engine.cores import usable_cores
 
 
@@ -55,13 +56,16 @@ class Settings:
     slow: float = 10.0  # seconds in which a request has to be here
     stall: float = 60.0  # seconds after which a client that takes nothing is given up
     voice: str = ""  # for those who do not ask for one
-    model: str = ""  # the folder of another model
+    edition: str = ""  # "light" or "pro"; "" is what is in the folder of ``model``, or light
+    model: str = ""  # the folder of another model, or of ViVút Pro on a computer without a network
     threads: int = 1  # of the model for one answer
 
     def __post_init__(self) -> None:
         for name, least in _LEAST.items():
             if not getattr(self, name) >= least:
                 raise ValueError(f"{name} (VIVUT_{name.upper()}) must be at least {least}, not {getattr(self, name)}")
+        if self.edition not in ("", *NAMES):
+            raise ValueError(f"edition (VIVUT_EDITION) must be one of {', '.join(NAMES)}, not {self.edition!r}")
         if self.port > 65535:
             raise ValueError(f"port (VIVUT_PORT) must be at most 65535, not {self.port}")
         if not self.api_key.isascii() or not self.api_key.isprintable() or " " in self.api_key:

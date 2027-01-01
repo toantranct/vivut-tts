@@ -16,7 +16,7 @@ def breaths(voice: str, pause: float, spoken: float, strength: float | None = 1.
 @pytest.mark.parametrize("voice", HABITS)
 def test_a_voice_breathes_in_long_pauses_and_not_in_short_ones(voice):
     assert share(voice, 0.15, 2.0) < 0.06
-    assert share(voice, 0.15, 2.0) < share(voice, 0.25, 2.0) < share(voice, 0.5, 2.0)
+    assert share(voice, 0.15, 2.0) < share(voice, 0.22, 2.0) < share(voice, 0.5, 2.0)
     assert share(voice, 0.5, 2.0) == share(voice, 5.0, 2.0)
     assert share(voice, 0.4, 5.0) >= share(voice, 0.4, 1.0)
     assert len(breaths(voice, 0.5, 2.0)) == pytest.approx(2000 * share(voice, 0.5, 2.0), abs=100)

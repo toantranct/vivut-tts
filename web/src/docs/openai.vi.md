@@ -6,7 +6,7 @@ description: OpenAI sẽ ngừng cung cấp tts-1, tts-1-hd và gpt-4o-mini-tts 
 
 Máy chủ ViVút nhận cùng định dạng yêu cầu với endpoint `/v1/audio/speech` của OpenAI. Chương trình đang đọc tiếng Việt bằng API của OpenAI chỉ cần đổi `base_url`.
 
-OpenAI sẽ ngừng cung cấp các model `tts-1`, `tts-1-hd` và `gpt-4o-mini-tts` vào **ngày 6/1/2027**. ViVút chỉ đọc **tiếng Việt**, không thay thế được các model này cho ngôn ngữ khác.
+OpenAI sẽ ngừng cung cấp các model `tts-1`, `tts-1-hd` và `gpt-4o-mini-tts` vào **ngày 6/1/2027**. Bản nhẹ của ViVút chỉ đọc **tiếng Việt**, [ViVút Pro](/docs/pro/#server) đọc **tiếng Việt và tiếng Anh**. ViVút không thay thế được các model này cho ngôn ngữ khác.
 
 ## Đổi địa chỉ máy chủ {#switch}
 
@@ -33,8 +33,8 @@ Biến này áp dụng cho mọi lời gọi tới OpenAI. Chỉ dùng khi chư�
 
 | Tham số | ViVút hỗ trợ |
 |---|---|
-| `model` | `vivut-1.0`. Cũng nhận `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts` |
-| `input` | Văn bản tiếng Việt, tối đa 4.096 ký tự |
+| `model` | `vivut-1.0`, với ViVút Pro là `vivut-pro-1.0`. Cũng nhận `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts` |
+| `input` | Văn bản tiếng Việt, với ViVút Pro có thể có tiếng Anh, tối đa 4.096 ký tự |
 | `voice` | Giọng của ViVút, hoặc tên giọng của OpenAI theo bảng dưới |
 | `response_format` | `mp3`, `opus`, `aac`, `flac`, `wav`, `pcm`. Định dạng AAC cần cài thêm `pip install "vivut[aac]"` |
 | `speed` | Từ 0,25 đến 4 |
@@ -43,12 +43,12 @@ Biến này áp dụng cho mọi lời gọi tới OpenAI. Chỉ dùng khi chư�
 
 Tên giọng của OpenAI được đổi sang giọng của ViVút:
 
-| Giọng của OpenAI | Giọng của ViVút |
-|---|---|
-| `alloy`, `marin`, `nova` | Mai Anh, nữ, miền Bắc |
-| `coral`, `sage`, `shimmer` | Kim Thanh, nữ, miền Nam |
-| `ash`, `cedar`, `onyx` | Đức Trí, nam, miền Bắc |
-| `ballad`, `echo`, `fable`, `verse` | Adam, nam, miền Nam |
+| Giọng của OpenAI | Giọng của bản nhẹ | Giọng của ViVút Pro |
+|---|---|---|
+| `alloy`, `marin`, `nova` | Mai Anh, nữ, miền Bắc | Bảo Trang, nữ, miền Bắc |
+| `coral`, `sage`, `shimmer` | Kim Thanh, nữ, miền Nam | Kim Oanh, nữ, miền Nam |
+| `ash`, `cedar`, `onyx` | Đức Trí, nam, miền Bắc | Tiến Đạt, nam, miền Bắc |
+| `ballad`, `echo`, `fable`, `verse` | Adam, nam, miền Nam | Gia Huy, nam, miền Nam |
 
 OpenAI không công bố giới tính của các giọng. Bảng này do dự án tự xếp theo cảm nhận khi nghe.
 
@@ -56,7 +56,7 @@ OpenAI không công bố giới tính của các giọng. Bảng này do dự á
 
 | Nội dung | Với ViVút |
 |---|---|
-| Ngôn ngữ | Chỉ đọc tiếng Việt. Từ tiếng Anh trong câu được đọc gần đúng |
+| Ngôn ngữ | Bản nhẹ chỉ đọc tiếng Việt, từ tiếng Anh trong câu được đọc gần đúng. ViVút Pro đọc tiếng Việt và tiếng Anh |
 | Giọng đọc | Khác giọng của OpenAI. [Nghe thử](/docs/voices/) trước khi chuyển |
 | Chi phí, dữ liệu | Không có phí theo ký tự. Văn bản không rời khỏi máy chủ của bạn |
 | Vận hành | Bạn tự quản lý máy chủ, xem [Triển khai máy chủ](/docs/server/) |

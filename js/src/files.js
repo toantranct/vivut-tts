@@ -42,16 +42,17 @@ export function provide(files) {
 export const provided = (name) => own.get(name);
 
 /** The addresses of all data files. */
-export function addresses(baseUrl) {
+export function addresses(baseUrl, places = PLACES) {
   const folder = folderOf(baseUrl);
   if (!folder && own.size) return {};
-  return Object.fromEntries(Object.entries(PLACES).map(([name, place]) => [name, folder ? folder + name : place().href]));
+  return Object.fromEntries(Object.entries(places).map(([name, place]) => [name, folder ? folder + name : place().href]));
 }
 
 /** A module of Node, Deno and Bun. That it is no plain `import` keeps it out of web sites. */
 export const onServer = (name) => import(/* @vite-ignore */ /* webpackIgnore: true */ name);
 
-async function bytesOf(url, onBytes) {
+/** All bytes of a file. If its `size` is known, there is never more than one copy of them. */
+export async function bytesOf(url, onBytes, size = 0) {
   if (url.startsWith('file:')) {
     const { readFile } = await onServer('node:fs/promises');
     const bytes = await readFile(new URL(url)).catch((error) => {
@@ -69,20 +70,26 @@ async function bytesOf(url, onBytes) {
   } catch (error) {
     throw new Error(`${url} could not be loaded: ${error.message}. Is the network there, and does the server allow this page to use it (CORS)?`, { cause: error });
   }
-  if (!answer.ok) throw new Error(`${url} could not be loaded: ${answer.status} ${answer.statusText}. If the data files are elsewhere, say so with { baseUrl }.`);
+  if (!answer.ok) throw new Error(`${url} could not be loaded: ${answer.status} ${answer.statusText}. If the data files are elsewhere, say so with { baseUrl }.`, { cause: { code: answer.status } });
   if (!answer.body?.getReader) {
     const bytes = new Uint8Array(await answer.arrayBuffer());
     onBytes?.(bytes.length);
     return bytes;
   }
   const chunks = [], reader = answer.body.getReader(), broken = (error) => {
-    throw new Error(`${url} broke off after ${chunks.reduce((n, c) => n + c.length, 0)} bytes: ${error.message}. Is the network there?`, { cause: error });
+    throw new Error(`${url} broke off after ${length} bytes: ${error.message}. Is the network there?`, { cause: error });
   };
+  const all = new Uint8Array(size);
+  let length = 0;
   for (let next; !(next = await reader.read().catch(broken)).done;) {
-    chunks.push(next.value);
+    if (length + next.value.length <= size) all.set(next.value, length);
+    else chunks.push(next.value);
+    length += next.value.length;
     onBytes?.(next.value.length);
   }
-  const bytes = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  if (size && !chunks.length) return length < size ? all.slice(0, length) : all;
+  if (size) throw new Error(`${url} is longer than the ${size} bytes that it should have.`);
+  const bytes = new Uint8Array(length);
   chunks.reduce((at, c) => (bytes.set(c, at), at + c.length), 0);
   return bytes;
 }
@@ -92,12 +99,12 @@ async function bytesOf(url, onBytes) {
  * the files that are needed before the first word, in bytes. `total` comes from a list, because a server
  * that compresses does not tell it.
  */
-export function loader(urls, onProgress) {
-  const total = NEEDED.reduce((n, name) => n + SIZES[name], 0);
+export function loader(urls, onProgress, needed = NEEDED, sizes = SIZES, fetched = (url, onBytes) => bytesOf(url, onBytes)) {
+  const total = needed.reduce((n, name) => n + sizes[name], 0);
   let loaded = 0;
   const count = (n) => {
     loaded = Math.min(loaded + n, total); // or more, if the browser has unpacked them
     onProgress({ loaded, total });
   };
-  return (name) => (!urls[name] && own.has(name) ? own.get(name) : bytesOf(urls[name], onProgress && NEEDED.includes(name) ? count : undefined));
+  return (name) => (!urls[name] && own.has(name) ? own.get(name) : fetched(urls[name], onProgress && needed.includes(name) ? count : undefined, name));
 }

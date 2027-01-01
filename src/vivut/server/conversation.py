@@ -9,7 +9,8 @@ The client sends JSON:
     {"type": "cancel"}                          be silent at once, also about what was still to come
     {"type": "played", "id": "1", "samples": 24000}   how much of an utterance has been heard ("seconds" is fine, too)
     {"type": "start", "voice": "adam"}          begins an utterance in another way: id, voice, mood, speed, pitch,
-                                                instructions, format, sample_rate. Without it the address decides:
+                                                instructions, format, sample_rate, and with ViVút Pro also pace,
+                                                liveliness and seed. Without it the address decides:
                                                 /v1/stream?voice=mai-anh&mood=vui&format=pcm
 
 The server sends JSON, and the sound between "start" and "end" as binary messages:
@@ -48,12 +49,13 @@ from .encode import LOWEST_RATE, Unsupported, check, new_encoder
 from .errors import Refused
 from .jobs import Places
 from .manner import understand
-from .names import MODEL, mood_id
+from .names import mood_id
 from .service import Service, report
 from .speaker import FASTEST, SLOWEST, clean, encoded
 
 FORMATS = ("pcm", "mulaw", "alaw", "wav", "mp3", "opus", "flac", "aac")
 SETTINGS = ("id", "voice", "mood", "speed", "pitch", "instructions", "format", "sample_rate")
+WISHES = {"pace": (-3, 3), "liveliness": (-3, 3), "seed": (0, 2**53)}  # what only ViVút Pro has
 LONGEST = 20_000  # characters of one utterance
 LONGEST_INSTRUCTIONS = 4096  # as in OpenAI's interface
 MOST_WAITING = 100  # utterances of one connection
@@ -133,6 +135,11 @@ class Utterance:
             number_of("sample_rate", LOWEST_RATE if self.format in ("mulaw", "alaw") else speaker.rate, 8000, 48000)
         )
         self.voice = voice.id
+        wishes: dict[str, Any] = {name: number_of(name, 0, *limits) for name, limits in WISHES.items() if ask.get(name) is not None}
+        if "seed" in wishes:
+            if wishes["seed"] != int(wishes["seed"]):
+                raise Refused("invalid", f"seed must be a whole number, not {wishes['seed']}.", field="seed")
+            wishes["seed"] = int(wishes["seed"])
         try:
             check(self.format, self.rate)
             self.live = speaker.tts.live(
@@ -140,11 +147,13 @@ class Utterance:
                 mood=self.mood or None,
                 speed=min(max(speed, SLOWEST), FASTEST),
                 pitch=number_of("pitch", 0.0, -10.0, 10.0),
+                **wishes,
             )
         except Unsupported as e:
             raise Refused("invalid", str(e), field="format") from None
         except ValueError as e:
-            raise Refused("invalid", str(e), field="mood") from None
+            field = next((name for name in wishes if name in str(e)), "mood")
+            raise Refused("invalid", str(e), field=field) from None
         self.listener, self.first = listener, 0  # what had been sent before it
         self.made = 0  # samples at 24 kHz
         self.pieces = Words(service.jobs.places)
@@ -195,7 +204,7 @@ class Conversation:
 
     def __init__(self, socket: WebSocket, service: Service):
         self.socket, self.service = socket, service
-        self.usual = {k: v for k, v in socket.query_params.items() if k in SETTINGS}
+        self.usual = {k: v for k, v in socket.query_params.items() if k in (*SETTINGS, *WISHES)}
         self.listener = Listener(service.speaker.rate)
         self.open: Utterance | None = None  # that gets the words
         self.now: Utterance | None = None  # that is being made
@@ -209,7 +218,7 @@ class Conversation:
         speaker = self.service.speaker
         await self.tell(
             "ready",
-            model=MODEL,
+            model=speaker.model,
             sample_rate=speaker.rate,
             formats=FORMATS,
             voices=[
@@ -283,11 +292,12 @@ class Conversation:
                 self._end()
         elif kind == "start":
             self._end()
-            unknown = [k for k in data if k not in SETTINGS and k != "type"]
+            known = (*SETTINGS, *(WISHES if self.service.speaker.pro else ()))
+            unknown = [k for k in data if k not in (*known, "type")]
             if unknown:
                 raise Refused(
                     "invalid",
-                    f"Unknown setting '{unknown[0][:64]}'. There are: {', '.join(SETTINGS)}.",
+                    f"Unknown setting '{unknown[0][:64]}'. There are: {', '.join(known)}.",
                     field=unknown[0][:64],
                 )
             self._begin(data)

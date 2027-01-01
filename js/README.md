@@ -133,6 +133,32 @@ await normalize('Giá 1,5tr/tháng');   // the text after normalization
 
 The complete list is in the [API reference](https://vivut.org/en/docs/reference/#javascript).
 
+## ViVút Pro
+
+A larger model with livelier voices, which reads Vietnamese and English in one text:
+
+```js
+const tts = await ViVut.load({ edition: 'pro' });
+tts.play('[vui] Chiều nay team mình có meeting, see you at 5 pm!', { voice: 'gia-huy' });
+```
+
+Everything else is used in the same way: `speak`, `stream` and `play`, LLM streams, the tags and the parameters above. Differences:
+
+| Parameter | Description |
+|---|---|
+| `voice` | `bao-trang` (female, North, default), `tien-dat` (male, North), `kim-oanh` (female, South), `gia-huy` (male, South) |
+| `seed` | A whole number. On the same device, the same text, parameters and seed always give the same reading, if the text is given whole and not piece by piece. Without it, every reading is a new one |
+| `pace` | How fast the voice reads by its own choice, from -3 to 3. Default 0. `speed` stretches what has been read |
+| `liveliness` | How much the voice goes up and down, from -3 to 3. Default 0 |
+| `strength` | Strength of the `mood`, from 0 (none) to 1.5. Default 1 |
+| `phrasing` | The share of the pauses without a comma that is made, from 0 to 1 (default) |
+
+- **Reading of a text:** `await normalize(text, { edition: 'pro' })` says the numbers of an English sentence in English.
+- **Command line and AI assistants:** `npx vivut "Họp lúc 3h, see you there!" --edition pro` and `npx -y vivut mcp --edition pro`. With the second one, assistants can also read English aloud.
+- **Files:** the package contains only the code. The model, 5.9 MB, is downloaded from Hugging Face the first time, checked, and kept in the browser's cache or, on a server, in the
+  user's cache folder (`VIVUT_CACHE` chooses another one). The audio for tags takes 0.19 MB per voice. To serve the files yourself, use `baseUrl` and put them into its folder `pro`; what is not there comes from Hugging Face.
+- **Without WebAssembly SIMD:** ViVút Pro does not run in plain JavaScript. `load` then fails before the download, with the `code` `'NO_SIMD'`; load the light edition instead.
+
 ## Environments and configuration
 
 | Environment | Versions |
@@ -146,7 +172,7 @@ The complete list is in the [API reference](https://vivut.org/en/docs/reference/
 - **Speed:** creating one second of audio takes about 0.006 seconds on one CPU thread (GitHub's `ubuntu-latest`, Intel Xeon 6973P-C, Node.js 24, December 2026). In real browsers on GitHub's Linux machines, Chrome 159 creates audio 180 times faster than real time and Firefox 162 173 times, Safari 27 on a virtual Mac (M1) 64 times; from the click to the sound it took 0.12 to 0.13 seconds. `npm run bench` in
   the [repository](https://github.com/toantranct/vivut-tts/tree/main/js) measures your computer.
 - **Without WebAssembly SIMD:** ViVút switches to plain JavaScript, which is ten times slower or more. `tts.engine` tells which one is in use.
-- **Content-Security-Policy:** allow `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. If the package comes from a CDN, `worker-src` needs `blob:` too, otherwise the voice runs in the thread of the page.
+- **Content-Security-Policy:** allow `script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'`. If the package comes from a CDN, `worker-src` needs `blob:` too, otherwise the voice runs in the thread of the page. ViVút Pro also needs `https://huggingface.co https://*.hf.co` in `connect-src`, unless you serve its files yourself.
 - **Next.js on the server, when built with `--webpack`:** in `next.config.mjs`, set `serverExternalPackages: ['vivut']` and
   `outputFileTracingIncludes: { '/**': ['./node_modules/vivut/src/*.bin'] }`. Turbopack needs no configuration.
 - **Nuxt, in server routes:** the build does not include the data files. In `nuxt.config.ts`, set
@@ -157,7 +183,7 @@ The complete list is in the [API reference](https://vivut.org/en/docs/reference/
 
 ## Limits and licence
 
-ViVút reads Vietnamese only; there is no English version. English words inside a Vietnamese sentence are read approximately.
+The light edition reads Vietnamese only. English words inside a Vietnamese sentence are read approximately. ViVút Pro also reads English sentences.
 
 The voices are synthetic. Do not use them to impersonate people or to deceive.
 

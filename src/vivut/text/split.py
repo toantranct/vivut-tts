@@ -6,7 +6,7 @@ import logging
 import re
 import unicodedata
 import warnings
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -169,9 +169,9 @@ def _normalize(text: str) -> str:
         return f"{_normalize(text[:middle])} {_normalize(text[middle:])}"
 
 
-def read_pieces(text: str) -> Iterator[tuple[str, list[str], bool]]:
+def read_pieces(text: str, normalize: Callable[[str], str] = _normalize) -> Iterator[tuple[str, list[str], bool]]:
     """A text in the pieces that are normalized in one go: what is written, its sentences as they are said, and
-    whether it begins a line."""
+    whether it begins a line. ``normalize`` is for texts with other rules, see bilingual.py."""
     text = text.encode("utf-8", "ignore").decode("utf-8")  # half an emoji is not valid Unicode
     text = "\n".join(text.splitlines())
     # A line break inside a sentence, as in text copied from a PDF or an e-mail.
@@ -179,7 +179,7 @@ def read_pieces(text: str) -> Iterator[tuple[str, list[str], bool]]:
     for line in text.split("\n"):
         for i, piece in enumerate(_pieces(line)):
             # Numbers and abbreviations are words now: a full stop is the end of a sentence.
-            sentences = re.split(r"(?<=[.!?])\s+", _normalize(piece))
+            sentences = re.split(r"(?<=[.!?])\s+", normalize(piece))
             yield piece, [s for s in sentences if any(c.isalnum() for c in s)], i == 0
 
 

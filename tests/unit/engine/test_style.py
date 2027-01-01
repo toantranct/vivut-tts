@@ -218,6 +218,27 @@ def test_real_habits(voice):
     np.testing.assert_array_equal(out, Manner(path, Style(breaths=True), dim=4, rate=24000).add_breaths(speech))
 
 
+def test_a_voice_that_waits_until_it_has_breathed_in(voice):
+    """How often it does that depends on how long it has spoken, and not on how long the recordings are."""
+    np.savez(voice.with_name("sounds.npz"), **{f"kimoanh/hit_tho_{n}": np.full(48000, n, np.int16) for n in range(1, 13)})
+    voice = voice.rename(voice.with_name("kimoanh.bin"))
+    assert manner(voice).breath() is None  # nobody has asked for it
+    m, times = manner(voice, breaths=True), {}
+    for seconds in (1, 4):
+        took = 0
+        for _ in range(200):
+            m.add_breaths(np.full(24000 * seconds, 0.1, np.float32))
+            took += (breath := m.breath()) is not None
+            if breath is not None:
+                assert len(breath) == 48000 and m._since == 0
+            m._since = 0
+        times[seconds] = took
+    assert 10 < times[1] < 0.7 * times[4] < 140
+    quiet = np.concatenate([np.zeros(6000, np.float32), np.full(2400, 0.1, np.float32)])
+    m.breath()
+    np.testing.assert_array_equal(m.add_breaths(quiet), quiet)  # it has decided about this pause
+
+
 @pytest.mark.parametrize("wrong", [{"strength": 1.6}, {"strength": -1}])
 def test_limits(wrong):
     with pytest.raises(ValueError, match="between"):

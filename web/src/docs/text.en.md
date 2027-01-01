@@ -56,6 +56,8 @@ Some spellings can be read in more than one way. For example, `15/3` can be the 
 
 If the result is not what you want, write that part out in words in the input text, for example `ngày mười lăm tháng ba`. Words that are already spelled out are kept.
 
+[ViVút Pro](/docs/pro/) reads the numbers of an English sentence in English. To preview that, use `normalize(text, edition="pro")` in Python or `normalize(text, { edition: "pro" })` in JavaScript.
+
 ## Accuracy {#score}
 
 ViVút reads every word correctly in {{n.text.right}} of {{n.text.of}} test sentences ({{n.text.percent}}%). The project wrote this test set itself. The rules of ViVút were improved with {{n.text.development}} sentences of the same kind, which the other programs have never seen, so the results favour ViVút.

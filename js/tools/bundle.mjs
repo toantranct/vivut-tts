@@ -40,7 +40,8 @@ export const manifest = {
 /** Put everything that belongs into the bundle into a folder. */
 export async function stage(folder) {
   mkdirSync(folder, { recursive: true });
-  for (const part of ['node', 'src', 'LICENSE', 'NOTICE']) await cp(join(home, part), join(folder, part), { recursive: true });
+  // Without ViVút Pro: the server has no way to ask for it.
+  for (const part of ['node', 'src', 'LICENSE', 'NOTICE']) await cp(join(home, part), join(folder, part), { recursive: true, filter: (path) => !/src[\\/]pro$/.test(path) });
   await cp(join(home, 'assets/icon.png'), join(folder, 'icon.png'));
   writeFileSync(join(folder, 'package.json'), `${JSON.stringify({ name, version, license, type: 'module' }, null, 2)}\n`);
   writeFileSync(join(folder, 'index.js'), "import { serve } from './node/mcp.js';\n\nserve();\n");

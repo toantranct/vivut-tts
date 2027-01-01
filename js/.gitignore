@@ -1,0 +1,3 @@
+# The model and the recordings of ViVút Pro: tools/build_pro_model.py makes them, and Hugging Face has them for the package.
+/src/pro/model.bin
+/src/pro/sounds-*.bin

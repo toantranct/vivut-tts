@@ -6,6 +6,8 @@ description: Clarity and speed of ViVút compared with other Vietnamese speech s
 
 This page compares the clarity and speed of ViVút with other Vietnamese speech systems. The measurements were made on {{date}}. The programs are in the [repository]({{repository}}).
 
+All tables below are about the light edition. ViVút Pro was measured separately, see [ViVút Pro](#pro).
+
 ## Clarity {#clarity}
 
 Method:
@@ -107,8 +109,21 @@ One listener and so few sentences do not allow a conclusion.
 
 For moods, the same listener recognized {{n.moods.heard}} of {{n.moods.of}} sentences. Guessing gives about {{n.moods.guess}}, so moods are marked as experimental.
 
+## ViVút Pro {#pro}
+
+[ViVút Pro](/docs/pro/) was measured on {{pro_date}}. Whisper large-v3 transcribed {{n.pro.mixed.sentences}} sentences with both Vietnamese and English in them. The table shows the share of misheard words:
+
+| Edition | Vietnamese words | English words |
+|---|---|---|
+| ViVút Pro | {{n.pro.mixed.vietnamese.pro:1}}% | {{n.pro.mixed.english.pro:1}}% |
+| Light edition | {{n.pro.mixed.vietnamese.light:1}}% | {{n.pro.mixed.english.light:1}}% |
+
+**For text in Vietnamese only, the light edition is the clearer one.** On one CPU thread of an {{n.pro.work.cpu}}, the light edition takes {{n.pro.work.light:1}} ms to create one second of audio, and ViVút Pro takes {{n.pro.work.pro:1}} ms.
+
+Whisper also helped to sort the training data, so the results may favour ViVút Pro. The conditions, a listening test with only one listener and further numbers are on the page [ViVút Pro](/docs/pro/#measurements).
+
 ## Known weaknesses {#weak}
 
 - {{n.hard.failed}} of {{n.hard.of}} difficult sentences are read wrongly, most of them single syllables on their own.
 - Of the four voices, Kim Thanh is the least natural compared with the corresponding voice of VieNeu-TTS.
-- The same text with the same parameters is always read in the same way.
+- The light edition always reads the same text with the same parameters in the same way. With ViVút Pro, [every reading is different](/docs/pro/#seed).

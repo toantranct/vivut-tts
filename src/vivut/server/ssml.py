@@ -62,6 +62,7 @@ class Line(NamedTuple):
     joined: bool = False  # it goes on in the middle of a sentence of the line before
     beep: float = 0.0  # seconds of a tone instead of the words
     marks: tuple[tuple[int, str], ...] = ()  # how many characters of the text come before it, its name
+    wishes: tuple[tuple[str, float], ...] = ()  # pace, liveliness and seed, which ViVút Pro has
 
 
 def seconds(text: str) -> float:

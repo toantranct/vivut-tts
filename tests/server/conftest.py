@@ -66,7 +66,7 @@ def tts():
 
 @pytest.fixture(scope="session")
 def serve(tts):
-    """serve(api_key="...", queue=0) -> a context with a server that has these settings."""
+    """serve(api_key="...", queue=0) -> a context with a server that has these settings. It speaks with ``other``, if given."""
     import uvicorn
 
     from vivut.server import Settings, create_app
@@ -74,9 +74,9 @@ def serve(tts):
     from vivut.server.protocol import PatientProtocol
 
     @contextlib.contextmanager
-    def run(**settings: Any):
+    def run(other: Any = None, **settings: Any):
         port = free_port()
-        app = create_app(Settings(port=port, **settings), tts)
+        app = create_app(Settings(port=port, **settings), other or tts)
         protocol = type("Protocol", (PatientProtocol,), {"SECONDS": settings.get("slow", 10.0)})
         server = uvicorn.Server(uvicorn.Config(app, port=port, http=protocol, log_config=None, access_log=False,
                                                timeout_keep_alive=30, timeout_graceful_shutdown=2, ws_per_message_deflate=False))

@@ -19,13 +19,24 @@ Turn Vietnamese text into speech on this computer, without a network.
   --phrasing 0..1       short pauses added to long sentences, 0 (off) to 1 (default: a
                         level of the voice)
   --mood NAME           mood, experimental, see: vivut voices
+  -e, --edition NAME    "light" is in the package (default); "pro", ViVút Pro, also reads
+                        English and is fetched once, 6 MB
   --version, -h, --help
+
+only for ViVút Pro:
+  --strength NUMBER     strength of the mood, 0 to 1.5 (default: 1)
+  --pace NUMBER         how fast it reads by itself, -3 to 3 (default: 0, as usual for
+                        the voice)
+  --liveliness NUMBER   how much its voice goes up and down, -3 to 3 (default: 0)
+  --seed NUMBER         a whole number; the same one gives the same reading (default:
+                        another one every time)
 
 examples:
   vivut "Xin chào!"                             play it
   vivut "Xin chào!" -o chao.wav --voice adam    write a file
   some-language-model | vivut -                 read text while it is still arriving
   vivut - -o truyen.wav < truyen.txt            read the text in a file
+  vivut "Họp lúc 3h, see you there!" -e pro
 
 commands:
   vivut voices                                  list the voices
@@ -45,11 +56,15 @@ Others take this configuration:
 
   { "mcpServers": { "vivut": { "command": "npx", "args": ["-y", "vivut", "mcp"] } } }
 
+With "--edition", "pro" after "mcp", or VIVUT_EDITION=pro in its environment, ViVút Pro speaks,
+which reads Vietnamese and English. It is fetched once, 6 MB.
+
 More: https://vivut.org/en/docs/ai/
 `;
 const OPTIONS = {
   out: { type: 'string', short: 'o' }, voice: { type: 'string', short: 'v' }, speed: { type: 'string', short: 's' }, pitch: { type: 'string', short: 'p' },
   phrasing: { type: 'string' }, mood: { type: 'string' }, version: { type: 'boolean' }, help: { type: 'boolean', short: 'h' },
+  edition: { type: 'string', short: 'e' }, strength: { type: 'string' }, pace: { type: 'string' }, liveliness: { type: 'string' }, seed: { type: 'string' },
 };
 
 /** A wrong way to call the command. */
@@ -58,11 +73,17 @@ class Usage extends Error {}
 const tell = (text) => process.stderr.write(`${text}\n`);
 
 /** Like in Python, a word that begins with a dash and has a space in it is a text: "- Anh đi đâu đấy?" */
-const isText = (word) => /^-.*\s/.test(word) && !/^(-[ovsp]|--(out|voice|speed|pitch|phrasing|mood)=)/.test(word);
+const isText = (word) => /^-.*\s/.test(word) && !/^(-[ovsp]|--(out|voice|speed|pitch|phrasing|mood|edition|strength|pace|liveliness|seed)=)/.test(word);
+
+/** "--pitch -3": what begins with a dash is no value for parseArgs, unless it is told so with a "=". */
+const joined = (args) => args.reduce((all, word) => {
+  const last = all.at(-1), name = { '-p': '--pitch' }[last] ?? last;
+  return /^-[\d.]/.test(word) && /^--(pitch|pace|liveliness)$/.test(name) && !all.includes('--') ? [...all.slice(0, -1), `${name}=${word}`] : [...all, word];
+}, []);
 
 function read(args) {
   try {
-    const { values, positionals } = parseArgs({ args: args.map((word) => (isText(word) ? `\0${word}` : word)), options: OPTIONS, allowPositionals: true }); // no word can have a \0 of its own
+    const { values, positionals } = parseArgs({ args: joined(args).map((word) => (isText(word) ? `\0${word}` : word)), options: OPTIONS, allowPositionals: true }); // no word can have a \0 of its own
     if (values.out) values.out = values.out.replace('\0', '');
     return { values, positionals: positionals.map((word) => word.replace('\0', '')) };
   } catch (error) {
@@ -79,6 +100,23 @@ function number(name, value) {
   if (value === undefined) return undefined;
   if (value.trim() === '' || Number.isNaN(Number(value))) throw new Usage(`--${name} needs a number such as 1.2, not "${value}"`);
   return Number(value);
+}
+
+let loading = false;
+
+/** The voices of an edition. The model of ViVút Pro may have to be fetched for that, which can take a while: who looks at the screen is told. */
+async function load(edition = 'light') {
+  const { ViVut } = await import('../src/index.js'), { isTTY } = process.stderr, begun = performance.now();
+  let told = false;
+  loading = true;
+  const tts = await ViVut.load({ edition, onProgress({ loaded, total }) {
+    if (!isTTY || (!told && performance.now() - begun < 500)) return;
+    told = true;
+    process.stderr.write(`\rViVút Pro: ${Math.round((100 * loaded) / total)}% of ${(total / 1e6).toFixed(1)} MB`);
+  } });
+  loading = false;
+  if (told) process.stderr.write('\n');
+  return tts;
 }
 
 /** What arrives at the standard input, as soon as it arrives. Windows PowerShell has its own ideas about letters. */
@@ -121,15 +159,19 @@ async function pipe(stream) {
 }
 
 async function speak(args) {
-  const { values: { out, voice, mood, ...rest }, positionals } = read(args);
+  const { values: { out, voice, mood, edition, ...rest }, positionals } = read(args);
   if (rest.help) return process.stdout.write(HELP);
   if (rest.version) return process.stdout.write(`vivut ${JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version}\n`);
   if (out && out !== '-' && extname(out).toLowerCase() !== '.wav') {
     throw new Usage('this command writes WAV files: choose a name that ends in .wav. For mp3, flac, ogg and opus there is the Python package: pip install "vivut[audio]"');
   }
-  const how = Object.entries({ voice, mood, speed: number('speed', rest.speed), pitch: number('pitch', rest.pitch), phrasing: rest.phrasing === 'auto' ? undefined : number('phrasing', rest.phrasing) });
+  if (rest.phrasing === 'auto') delete rest.phrasing;
+  const numbers = ['speed', 'pitch', 'phrasing', 'strength', 'pace', 'liveliness', 'seed'].map((name) => [name, number(name, rest[name])]);
+  const how = Object.fromEntries([['voice', voice], ['mood', mood], ...numbers].filter(([, value]) => value !== undefined));
+  const only = edition !== 'pro' && ['strength', 'pace', 'liveliness', 'seed'].find((name) => name in how);
+  if (only) throw new Usage(`--${only} is only for ViVút Pro: add --edition pro`);
   const text = textOf(positionals, 'said? For example: vivut "Xin chào!"'), leave = new AbortController();
-  const open = async () => (await (await import('../src/index.js')).ViVut.load()).stream(text, { ...Object.fromEntries(how.filter(([, value]) => value !== undefined)), signal: leave.signal });
+  const open = async () => (await load(edition)).stream(text, { ...how, signal: leave.signal });
   async function* sound() {
     const stream = await open(), first = await stream.next();
     if (first.done) throw new Error('There is nothing to read in the text.');
@@ -141,6 +183,7 @@ async function speak(args) {
     interrupted = true;
     leave.abort();
     playing?.stop();
+    if (loading) process.exit(130); // a download would go on to its end
   });
   try {
     if (out && out !== '-') {
@@ -158,29 +201,34 @@ async function speak(args) {
   }
 }
 
-async function voices() {
-  const { ViVut } = await import('../src/index.js');
-  const { voices: all } = await ViVut.load();
+async function voices(args) {
+  const { voices: all } = await load(read(args).values.edition);
   for (const { id, name, gender, region } of all) console.log(`${id.padEnd(12)}${name.padEnd(12)}${gender.padEnd(8)}${region}`);
   const moods = [...new Set(all.flatMap((voice) => voice.moods))];
   if (moods.length) console.log(`moods (experimental): ${moods.join(', ')}`);
 }
 
 async function normalize(args) {
-  const { positionals } = read(args);
+  const { values: { edition }, positionals } = read(args);
   let text = textOf(positionals, 'shown? For example: vivut normalize "Giá 1,5tr/tháng"');
   if (typeof text !== 'string') {
     let all = '';
     for await (const piece of text) all += piece;
     text = all;
   }
-  console.log(await (await import('../src/index.js')).normalize(text));
+  console.log(await (await import('../src/index.js')).normalize(text, { edition }));
 }
 
 const COMMANDS = {
   voices,
   normalize,
-  mcp: async () => (await import('../node/mcp.js')).serve(),
+  async mcp(args) {
+    const { values } = parseArgs({ args, options: { edition: OPTIONS.edition }, allowPositionals: true, strict: false }); // what it does not know has never mattered here
+    if (values.edition === true) throw new Usage('--edition needs a value');
+    const edition = values.edition || process.env.VIVUT_EDITION || 'light';
+    if (!['light', 'pro'].includes(edition)) throw new Usage(`unknown edition "${edition}". Available: light, pro`);
+    (await import('../node/mcp.js')).serve({ edition });
+  },
   serve() {
     throw new Usage('the REST server is part of the Python package: pip install "vivut[server]"');
   },

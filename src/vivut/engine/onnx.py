@@ -72,43 +72,26 @@ def _require_ort() -> Any:
     return onnxruntime
 
 
-class OnnxBackend(ChunkedBackend):
-    """Speaks with a model that training/export_onnx.py has written.
+class Graph:
+    """A graph in ONNX Runtime.
 
     One object is enough for all threads of a program. A process that was forked from this one makes
-    a session of its own when it first speaks.
+    a session of its own when it first needs it.
     """
 
     def __init__(
-        self,
-        model_path: str | Path,
-        vocab_path: str | Path,
-        sample_rate: int = SAMPLE_RATE,
-        providers: list[str] | None = None,
-        num_threads: int | None = None,
+        self, model_path: str | Path, num_threads: int | None = None, providers: list[str] | None = None, arena: bool = True
     ):
-        """``num_threads``: 1 by default. More of them read a long text up to a third faster, for three times
-        the work, and the first sound does not come sooner. There are never more than cores that may be used."""
+        """``num_threads``: 1 by default. There are never more than cores that may be used. ``arena``: whether memory is
+        kept from one run to the next, which is not worth it for the smallest graphs."""
         if num_threads is not None and (not isinstance(num_threads, int) or num_threads < 1):
             raise ValueError(f"The number of threads must be a whole number, at least 1, not {num_threads!r}.")
-        self.model_path = str(model_path)
-        self.vocab_path = Path(vocab_path)
-        self.sample_rate = sample_rate
+        self.model_path, self._arena = str(model_path), arena
         threads = min(num_threads, usable_cores()) if num_threads and num_threads > 1 else 1
         self._options = providers or ["CPUExecutionProvider"], threads
         self._lock, self._inherited = threading.Lock(), []
         with without_chatter() if sys.platform == "linux" and "onnxruntime" not in sys.modules and _alone() else nullcontext():
             self._open()
-        inputs = {i.name: i for i in self._session.get_inputs()}
-        self._zeros = {
-            name: np.zeros([d if isinstance(d, int) else 1 for d in i.shape], np.int64 if "int64" in i.type else np.float32)
-            for name, i in inputs.items() if name not in _FIXED_INPUTS}
-        for zeros in self._zeros.values():
-            zeros.flags.writeable = False
-        self._output_names = [o.name for o in self._session.get_outputs()]
-        size = inputs["voice_vec"].shape[-1]
-        self.voice_dim = size if isinstance(size, int) else 224
-        self.controls = frozenset(i.name for i in self._session.get_overridable_initializers())
 
     def _open(self) -> None:
         ort, (providers, threads) = _require_ort(), self._options
@@ -116,6 +99,8 @@ class OnnxBackend(ChunkedBackend):
         if PACKED.encode() in model:
             options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
         options.intra_op_num_threads, options.inter_op_num_threads = threads, 1
+        if not self._arena:
+            options.enable_cpu_mem_arena = False
         # Otherwise all threads keep spinning for half a second after every call.
         options.add_session_config_entry("session.force_spinning_stop", "1")
         options.log_severity_level = 3  # there is a warning about the optional input at every load
@@ -130,6 +115,34 @@ class OnnxBackend(ChunkedBackend):
                     self._inherited.append(self._session)  # to close it would mean to wait for these threads
                     self._open()
         return self._session
+
+
+class OnnxBackend(Graph, ChunkedBackend):
+    """Speaks with a model that training/export_onnx.py has written."""
+
+    def __init__(
+        self,
+        model_path: str | Path,
+        vocab_path: str | Path,
+        sample_rate: int = SAMPLE_RATE,
+        providers: list[str] | None = None,
+        num_threads: int | None = None,
+    ):
+        """``num_threads``: 1 by default. More of them read a long text up to a third faster, for three times
+        the work, and the first sound does not come sooner."""
+        self.vocab_path = Path(vocab_path)
+        self.sample_rate = sample_rate
+        super().__init__(model_path, num_threads, providers)
+        inputs = {i.name: i for i in self._session.get_inputs()}
+        self._zeros = {
+            name: np.zeros([d if isinstance(d, int) else 1 for d in i.shape], np.int64 if "int64" in i.type else np.float32)
+            for name, i in inputs.items() if name not in _FIXED_INPUTS}
+        for zeros in self._zeros.values():
+            zeros.flags.writeable = False
+        self._output_names = [o.name for o in self._session.get_outputs()]
+        size = inputs["voice_vec"].shape[-1]
+        self.voice_dim = size if isinstance(size, int) else 224
+        self.controls = frozenset(i.name for i in self._session.get_overridable_initializers())
 
     def _init_states(self) -> dict[str, np.ndarray]:
         return dict(self._zeros)

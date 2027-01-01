@@ -39,6 +39,12 @@ HABITS = {
     "vm_duc_tri": Habit(-8.6, 16.7, 0.46, 0.29, 0.04, 2.0),
     "vf_kim_thanh": Habit(-7.9, 27.5, 0.30, 0.54, 0.05, 0.5),
     "vm_adam": Habit(-9.4, 22.8, 0.34, 0.67, 0.05, 2.0),
+    # The voices of ViVút Pro, from 147,266 pauses of their teacher. Three of them breathe less than twice a minute there, so
+    # that nobody would notice it: with these strengths it is 4 to 7 times (style.py: Manner.breath).
+    "baotrang": Habit(-10.5, 25.5, 0.26, 0.47, 0.03, 8.0),
+    "tiendat": Habit(-7.4, 27.6, 0.24, 0.37, 0.03, 1.0),
+    "kimoanh": Habit(-9.8, 27.7, 0.24, 0.52, 0.10, 4.0),
+    "giahuy": Habit(-10.3, 15.1, 0.40, 1.21, 0.03, 8.0),
 }
 AFTER_WORD = 0.02  # seconds that stay free after the last word; a recording begins softly
 LOUDER = 0.1  # how far up in the sorted recordings, per natural logarithm of the speech before

@@ -6,6 +6,8 @@ description: Độ rõ và tốc độ của ViVút so với các hệ thống �
 
 Trang này so sánh độ rõ và tốc độ của ViVút với các hệ thống đọc tiếng Việt khác. Các phép đo được thực hiện ngày {{date}}. Chương trình đo nằm trong [kho mã nguồn]({{repository}}).
 
+Mọi bảng dưới đây đo bản nhẹ. ViVút Pro được đo riêng, xem [phần ViVút Pro](#pro).
+
 ## Độ rõ {#clarity}
 
 Cách đo:
@@ -107,8 +109,21 @@ Một người nghe và ít câu như vậy chưa đủ để kết luận.
 
 Với cảm xúc, người nghe này nhận đúng {{n.moods.heard}}/{{n.moods.of}} câu. Đoán ngẫu nhiên cũng đúng khoảng {{n.moods.guess}} câu, nên cảm xúc được ghi là tính năng thử nghiệm.
 
+## ViVút Pro {#pro}
+
+[ViVút Pro](/docs/pro/) được đo ngày {{pro_date}}. Whisper large-v3 chép lại {{n.pro.mixed.sentences}} câu có cả tiếng Việt và tiếng Anh. Bảng ghi tỷ lệ từ bị nghe sai:
+
+| Phiên bản | Từ tiếng Việt | Từ tiếng Anh |
+|---|---|---|
+| ViVút Pro | {{n.pro.mixed.vietnamese.pro:1}}% | {{n.pro.mixed.english.pro:1}}% |
+| Bản nhẹ | {{n.pro.mixed.vietnamese.light:1}}% | {{n.pro.mixed.english.light:1}}% |
+
+**Với văn bản chỉ có tiếng Việt, bản nhẹ rõ hơn.** Trên một luồng CPU {{n.pro.work.cpu}}, bản nhẹ mất {{n.pro.work.light:1}} ms để tạo một giây âm thanh, ViVút Pro mất {{n.pro.work.pro:1}} ms.
+
+Whisper cũng được dùng để lọc dữ liệu huấn luyện, nên kết quả có thể thiên về phía ViVút Pro. Điều kiện đo, bài nghe thử chỉ có một người nghe và các số liệu khác nằm ở trang [ViVút Pro](/docs/pro/#measurements).
+
 ## Hạn chế đã biết {#weak}
 
 - {{n.hard.failed}}/{{n.hard.of}} câu khó bị đọc sai, phần lớn là âm tiết đứng riêng.
 - Trong bốn giọng, Kim Thanh kém tự nhiên nhất so với giọng tương ứng của VieNeu-TTS.
-- Cùng một văn bản và cùng tham số luôn cho cùng một cách đọc.
+- Bản nhẹ luôn đọc cùng một văn bản với cùng tham số theo cùng một cách. ViVút Pro [mỗi lần đọc một khác](/docs/pro/#seed).

@@ -5,7 +5,7 @@ description: ViVút dùng giấy phép Apache 2.0, cho phép sử dụng thươn
 ---
 # Giấy phép và ghi công
 
-ViVút dùng [giấy phép Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) cho mã nguồn, model và bốn giọng đọc. Bạn được sử dụng, sửa đổi và phân phối lại, kể cả cho mục đích thương mại, với điều kiện giữ lại giấy phép và tệp `NOTICE`.
+ViVút dùng [giấy phép Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) cho mã nguồn, model và giọng đọc của cả hai phiên bản. Bạn được sử dụng, sửa đổi và phân phối lại, kể cả cho mục đích thương mại, với điều kiện giữ lại giấy phép và tệp `NOTICE`.
 
 ## Dự án và dữ liệu được sử dụng {#built-on}
 
@@ -13,6 +13,7 @@ ViVút dùng [giấy phép Apache 2.0](https://www.apache.org/licenses/LICENSE-2
 |---|---|---|
 | [Chotu-TTS](https://github.com/KingNish24/chotu-tts) của KingNish | Apache 2.0 | Mã nguồn và model ban đầu, được phát triển tiếp thành ViVút |
 | [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) v3 Turbo của Phạm Nguyễn Ngọc Bảo | Apache 2.0 | Đọc các câu trong dữ liệu huấn luyện và tạo các đoạn tiếng cười, tiếng thở, bằng các giọng có sẵn của model |
+| [ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS) 0.1.5 của ZeroWeight AI | MIT | Bốn giọng có sẵn của model đọc các câu mà từ đó bốn giọng của [ViVút Pro](/docs/pro/#origin) được học. ZeroTTS tạo âm thanh bằng MOSS-Audio-Tokenizer-Nano của OpenMOSS (Apache 2.0) |
 | [sea-g2p](https://github.com/pnnbao97/sea-g2p) của Phạm Nguyễn Ngọc Bảo | Apache 2.0 | Đổi văn bản thành âm vị |
 | VoxCPM2 của OpenBMB | Apache 2.0 | Làm mẫu cho giọng có cảm xúc khi huấn luyện |
 | [Tatoeba](https://tatoeba.org) | CC BY 2.0 FR | Câu huấn luyện |

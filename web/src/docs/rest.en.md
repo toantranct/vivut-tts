@@ -13,7 +13,7 @@ pip install "vivut[server]"
 vivut serve
 ```
 
-The server runs at `http://127.0.0.1:8040` and only accepts requests from the same computer by default. To open it to other machines, set an API key or run several processes, see [Deploying the server](/docs/server/).
+The server runs at `http://127.0.0.1:8040` and only accepts requests from the same computer by default. To open it to other machines, set an API key or run several processes, see [Deploying the server](/docs/server/). To read English as well, run `vivut serve --edition pro`, see [ViVút Pro](/docs/pro/#server).
 
 ## Endpoints {#endpoints}
 
@@ -55,12 +55,13 @@ Use the OpenAI library and set `base_url` to the address of the ViVút server:
 
 | Parameter | Required | Description |
 |---|---|---|
-| `model` | yes | `vivut-1.0`. OpenAI model names such as `tts-1` and `gpt-4o-mini-tts` are accepted too |
+| `model` | yes | `vivut-1.0`, with ViVút Pro `vivut-pro-1.0`. OpenAI model names such as `tts-1` and `gpt-4o-mini-tts` are accepted too |
 | `input` | yes | Text to read, at most 4,096 characters. Change the limit with the environment variable `VIVUT_MAX_CHARS` |
-| `voice` | yes | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` or [an OpenAI voice name](/docs/openai/#same) |
+| `voice` | yes | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` or [an OpenAI voice name](/docs/openai/#same). ViVút Pro has [four other voices](/docs/pro/#voices) |
 | `response_format` | no | `mp3` (default), `opus`, `aac`, `flac`, `wav`, `pcm`. AAC needs `pip install "vivut[aac]"` |
 | `speed` | no | From 0.25 to 4. Default 1 |
 | `stream_format` | no | `audio` (default) or `sse` |
+| `seed`, `pace`, `liveliness` | no | ViVút Pro only, see [Parameters](/docs/pro/#options) |
 
 The server returns audio as soon as the first chunk is ready. It does not wait for the whole text.
 
@@ -107,7 +108,7 @@ Use the WebSocket when text arrives gradually, for example from a language model
 
 | Message | Description |
 |---|---|
-| `{"type": "start", "voice": "adam", …}` | Start an utterance with its own settings: `voice`, `speed`, `pitch`, `format`, `sample_rate`. Optional |
+| `{"type": "start", "voice": "adam", …}` | Start an utterance with its own settings: `voice`, `speed`, `pitch`, `format`, `sample_rate`, with ViVút Pro also `seed`, `pace`, `liveliness`. Optional |
 | `{"type": "text", "text": "…"}` | The next part of the text |
 | `{"type": "flush"}` | Read everything sent so far without waiting for more text |
 | `{"type": "end"}` | End of the text of this utterance |

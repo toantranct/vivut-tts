@@ -46,7 +46,7 @@ function whole(data, n) {
 }
 
 /** Places in the memory, given out before there is any. `fill(F, k)` writes the weights into it, with the kernels if it wants. */
-class Plan {
+export class Plan {
   size = 8;
   fill = [];
   states = []; // the places of what has to be remembered from one call to the next
@@ -139,7 +139,7 @@ class Plan {
 }
 
 /** A part of the model, with the memory `F` and the kernels `k` once the plan is complete. */
-class Part {
+export class Part {
   bind(F, k, spare) {
     Object.assign(this, { F, k, spare });
   }
@@ -576,7 +576,7 @@ class Vocoder extends Part {
 const SENTENCE = ['shade', 'speed', 'up', 'ids', 'ended', 'start', 'stop', 'settled', 'read', 'lasts', 'starts', 'rows', 'now', 'within',
   'expanded', 'decoded', 'heard', 'quiet'];
 
-class Engine extends Part {
+export class Engine extends Part {
   constructor(plan, info) {
     super();
     const p = info.predictor;

@@ -7,6 +7,7 @@ like those of its services. According to the same pages, OpenAI shuts down its o
 What is different here:
 
 * ``mood`` is one more parameter. ``instructions`` choose a mood and a speed by the rules in manner.py.
+* With ViVút Pro there are also ``pace``, ``liveliness`` and ``seed``, as in the Python package.
 * The numbers of tokens in ``usage`` are estimates: a token for each word and mark, and 20 for a second of sound.
 """
 
@@ -26,7 +27,7 @@ from .encode import Unsupported, bytes_per_second, check, new_encoder
 from .errors import Json, Refused
 from .jobs import Stop
 from .manner import understand
-from .names import CREATED, MODEL, OPENAI_MODELS, OPENAI_VOICES, is_speech_model, mood_id
+from .names import CREATED, OPENAI_MODELS, OPENAI_VOICES, is_speech_model, mood_id
 from .service import Speech, read_json, service_of
 from .speaker import Counter, check_script, clean, encoded, kept
 
@@ -41,6 +42,7 @@ FORMATS = {
     "pcm": "audio/pcm",
 }
 PARAMETERS = ("model", "input", "voice", "instructions", "response_format", "speed", "stream_format", "mood")
+WISHES = ("pace", "liveliness", "seed")  # for ViVút Pro
 _TYPES = {
     "invalid": "invalid_request_error",
     "not found": "invalid_request_error",
@@ -137,6 +139,16 @@ def _speed(body: dict[str, Any]) -> float:
     return float(value)
 
 
+def _wishes(body: dict[str, Any]) -> tuple[tuple[str, float], ...]:
+    """What only ViVút Pro knows. The package says which numbers are possible."""
+    given = [(name, body[name]) for name in WISHES if body.get(name) is not None]
+    for name, value in given:
+        if isinstance(value, bool) or not isinstance(value, int if name == "seed" else (int, float)):
+            kind = "an integer" if name == "seed" else "a decimal"
+            raise _wrong(name, "invalid_type", f"Invalid type for '{name}': expected {kind}, but got {_kind(value)} instead.")
+    return tuple(given)
+
+
 def no_model(name: str) -> Refused:
     return Refused(
         "not found",
@@ -158,7 +170,7 @@ async def speech(request: Request) -> Response:
     """POST /v1/audio/speech"""
     service, body = service_of(request), await read_json(request)
     for name in body:
-        if name not in PARAMETERS:
+        if name not in PARAMETERS + WISHES:
             raise _wrong(name[:64], "unknown_parameter", f"Unknown parameter: '{name[:64]}'.")
     model = _text(body, "model", required=True)
     if not is_speech_model(model):
@@ -189,13 +201,15 @@ async def speech(request: Request) -> Response:
     events = _choice(body, "stream_format", ("sse", "audio"), "audio") == "sse"
     manner = understand(_text(body, "instructions", LONGEST))
     mood = mood_id(_text(body, "mood")) if body.get("mood") else manner.mood if manner.mood in voice.moods else ""
+    wishes = _wishes(body)
     line = service.speaker.line(
-        text, voice=voice, mood=mood, speed=min(max(_speed(body) * manner.speed, SLOWEST), FASTEST)
+        text, voice=voice, mood=mood, speed=min(max(_speed(body) * manner.speed, SLOWEST), FASTEST), wishes=wishes
     )
     try:
-        service.speaker.tts.live(voice=voice, mood=mood or None)
+        service.speaker.tts.live(voice=voice, mood=mood or None, **dict[str, Any](wishes))
     except ValueError as e:
-        raise _wrong("mood", "invalid_value", str(e)) from None
+        about = next((name for name, _ in wishes if name in str(e)), "mood")
+        raise _wrong(about, "invalid_value", str(e)) from None
     # The head of a FLAC file has its length, and readers such as soundfile fail without it. It is for archives, so it is
     # sent when it is complete. All others leave piece by piece.
     whole = kind == "flac"
@@ -257,7 +271,7 @@ def _model(name: str) -> dict[str, Any]:
 async def models(request: Request) -> Response:
     """GET /v1/models: ours, and the names of OpenAI that it answers to."""
     query = request.query_params
-    names = [MODEL, *OPENAI_MODELS]
+    names = [service_of(request).speaker.model, *OPENAI_MODELS]
     if (order := query.get("order", "desc")) not in ("asc", "desc"):
         raise _wrong(
             "order", "invalid_value", f"Invalid value: '{order[:64]}'. Supported values are: 'asc', and 'desc'."

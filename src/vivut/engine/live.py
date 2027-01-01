@@ -220,6 +220,7 @@ class _Sentence(NamedTuple):
     complete: bool
     mood: str = ""
     sounds: Sequence[tuple[int, str]] = ()  # how many words come before it, its name
+    stop: int = 0  # the voice pauses after so many words, although more of them are there
 
 
 class LiveSpeech:
@@ -249,8 +250,7 @@ class LiveSpeech:
                  style: Style | None = None, markdown: bool = True, phrasing: float | None = 0.0,
                  pitch: float = 0.0):
         """``trim`` leaves out the silence before the first word, ``markdown`` removes Markdown."""
-        if not is_vietnamese_voice(voice):
-            raise ValueError(f"Live speech needs a Vietnamese voice (vf_* or vm_*), not {voice!r}.")
+        self._check(voice)
         self.backend, self.speed, self.pitch = backend, check_speed(speed), pitch
         self.made = 0  # samples
         self._spoken: list[Spoken] = []  # where every word begins and ends, if the model tells
@@ -285,8 +285,33 @@ class LiveSpeech:
         self._paused = 0
         self._gap = 0.0  # silence before the next chunk, in seconds
         self._late = False  # the listener already waits in silence
-        self._hurry = self._plenty = False  # how much the next words are needed
+        self._hurry = self._plenty = False  # how much the next words are needed,
+        self._followed = False  # if ``follow`` knows that
         self._patience = 0.0  # how long the listener may wait for the next words, in seconds
+
+    # How a text is read. The Pro edition does this in another way, see live_reader.py
+
+    def _check(self, voice: str) -> None:
+        if not is_vietnamese_voice(voice):
+            raise ValueError(f"Live speech needs a Vietnamese voice (vf_* or vm_*), not {voice!r}.")
+
+    def _certain(self, text: str) -> int:
+        return certain(text)
+
+    def _split(self, text: str) -> list[str]:
+        return _split(text)
+
+    def _tokens(self, sentence: str) -> tuple[list[int], list[int]]:
+        return _tokens(sentence, self.backend.vocab_path)
+
+    def _said_for(self, sentence: str) -> int | None:
+        """How many words the voice says for a sentence; None if ``find_words`` can count them."""
+        return None
+
+    @property
+    def _read_words(self) -> int:
+        """So many words have been read, and nothing can change them any more."""
+        return self._words
 
     @property
     def tags(self) -> Tags:
@@ -350,12 +375,12 @@ class LiveSpeech:
         first = self._behind[0] + sum(len(s.ends) for s in before)
         text, rest = self._open
         if end := _SENTENCE_END.match(rest):
-            text = self._add_pauses(_split(_closed(text + rest[: end.end()]))[-1])
-            ids, ends = _tokens(text, self.backend.vocab_path)
+            text = self._add_pauses(self._split(_closed(text + rest[: end.end()]))[-1])
+            ids, ends = self._tokens(text)
             ids, _ = light_commas(ids, self._vocab, self._phrasing[0])
             last = sentences[-1]._replace(text=text, ids=ids, ends=ends, complete=True)
         else:
-            last = self._phrase(sentences[-1], self._words - first, max(self._paused - first, 0), rest)
+            last = self._phrase(sentences[-1], self._read_words - first, max(self._paused - first, 0), rest)
         if last:
             yield from self._speak([*before, last])
             self._stopped, self._paused = True, self._words
@@ -375,6 +400,7 @@ class LiveSpeech:
             return (self.made - played()) / self.backend.sample_rate
 
         made, due, idle, news = 0, 0.0, True, 0  # idle: nothing can be said before more text comes
+        self._followed = True
         came = usual = 0.0  # when the last text came; ``due`` if more of it comes
         while True:
             try:
@@ -443,8 +469,8 @@ class LiveSpeech:
     def words(self) -> list[Word]:
         """The words that have been said, as they were written, and where they are in the sound, in seconds."""
         parts = self._parts(re.sub(r"\n+$", "\n", self._marked()))
-        pieces = ((part.text, _split(_closed(part.text))) for part in parts)
-        return find_words(pieces, self._spoken, self.backend)
+        pieces = ((part.text, self._split(_closed(part.text))) for part in parts)
+        return find_words(pieces, self._spoken, self.backend, self._said_for)
 
     # Text
 
@@ -480,7 +506,7 @@ class LiveSpeech:
 
     def _length(self, text: str) -> int:
         """How many words are spoken for a part."""
-        return sum(len(_tokens(sentence, self.backend.vocab_path)[1]) for sentence in _split(_closed(text)))
+        return sum(len(self._tokens(sentence)[1]) for sentence in self._split(_closed(text)))
 
     def _count(self, text: str) -> int:
         """How many words are spoken for a marked text."""
@@ -544,22 +570,22 @@ class LiveSpeech:
             complete = final or n < len(parts) - 1
             end = len(part)
             if not complete:
-                end = certain(part)
+                end = self._certain(part)
                 self._open = part[:end], part[end:]
             places = [(min(self._length(part[:at]), self._length(part[:end])), name)
                       for at, name in sounds if at <= end]
             first = 0
-            for i, text in enumerate(sentences := _split(part if complete else _closed(part[:end]))):
+            for i, text in enumerate(sentences := self._split(part if complete else _closed(part[:end]))):
                 known = complete or i < len(sentences) - 1
                 settled = self._add_pauses(text, known)
                 # The words after the settled ones are only there because they can change a reading.
                 text = " ".join([settled, *text.split()[len(settled.split()) :]])
-                ids, ends = _tokens(text, self.backend.vocab_path)
+                ids, ends = self._tokens(text)
                 last = first + len(ends)
                 # A sound between two sentences of a part belongs to the first of them.
                 here = [(k - first, name) for k, name in places if first < k <= last or k == first == 0]
                 if not known:  # without the mark after the last word, which is not certain
-                    n = len(_tokens(settled, self.backend.vocab_path)[1])
+                    n = len(self._tokens(settled)[1])
                     ids, ends = ids[: ends[n - 1] - (2 if n == len(ends) else 1)], ends[: n - 1]
                 ids, end = light_commas(ids, self._vocab, self._phrasing[0], final=known)
                 if end < len(ids):
@@ -575,7 +601,7 @@ class LiveSpeech:
         ``said`` words have been spoken, and the phrase began with the word ``begin``.
         """
         comma, space = self._vocab[","], self._vocab[" "]
-        ids, ends = _tokens(s.text, self.backend.vocab_path)  # also what is not settled
+        ids, ends = self._tokens(s.text)  # also what is not settled
         ids, _ = light_commas(ids[:-2], self._vocab, self._phrasing[0], final=False)
         s = s._replace(ids=ids, ends=ends[:-1])
         ids = [*s.ids, comma if re.match(r"\W*[,;:–—-]", rest) else space]
@@ -761,8 +787,9 @@ class LiveSpeech:
             self._frames[end] = self._frames.get(at, 0) + len(audio) // self._hop
         return self._frames[end]
 
-    def _out(self, audio: np.ndarray, words: int) -> np.ndarray:
-        """A chunk with the silence before it, written down for ``heard`` and ``words``."""
+    def _out(self, audio: np.ndarray, words: int, speech: bool = False) -> np.ndarray:
+        """A chunk with the silence before it, written down for ``heard`` and ``words``. It is ``speech`` if it has words,
+        or a part of one."""
         rate, whole = self.backend.sample_rate, len(audio)
         if self._trim:
             loud = np.flatnonzero(np.abs(audio) > 0.01)
@@ -778,4 +805,4 @@ class LiveSpeech:
                 self._log.append((self.made, self._words))
         self._gap, self._late, self._patience = 0.0, False, -RESERVE
         audio = np.concatenate([silence, audio])
-        return self._manner.add_breaths(audio) if words else audio
+        return self._manner.add_breaths(audio) if words or speech else audio

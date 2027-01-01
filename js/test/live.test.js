@@ -5,7 +5,7 @@ import { Turn } from '../src/engine.js';
 import { certain, Language, LiveSpeech } from '../src/live.js';
 import { plain, Tags } from '../src/tags.js';
 import { TextFrontend, unpack } from '../src/text/text.js';
-import { file, join, same, say, theCore } from './helpers.js';
+import { file, join, listen, same, say, theCore } from './helpers.js';
 
 const core = await theCore();
 const ANSWER = 'Chào bạn. Giá vàng hôm nay là 85,5 triệu đồng một lượng, tăng 2% so với ngày 25/12! Ở TP. HCM thì mình chưa rõ ' +
@@ -194,35 +194,6 @@ test('when the text stops, a pause is made at the best place', () => {
     assert.equal(live.heard(live.made), tidy(text + rest));
   }
 });
-
-/** `follow` for a text that comes at given times, with a listener who hears every piece at once. */
-async function listen(live, events, tell = () => {}) {
-  let now = 0, end = 0, waited = 0;
-  tell(() => now);
-  const chunks = [], left = [...events], come = () => left.length && left[0][0] <= now;
-  const get = async (seconds) => {
-    if (!come()) {
-      if (left[0][0] > now + seconds) {
-        now += seconds + 1e-6;
-        return undefined;
-      }
-      now = left[0][0];
-    }
-    let text = '';
-    let empty = false;
-    while (come() && left[0][1] !== null) {
-      text += left[0][1];
-      empty = left.shift()[1] === '';
-    }
-    return text || (empty ? '' : null);
-  };
-  for await (const audio of live.follow(get, () => live.made - Math.max(end - now, 0) * 24000, () => now)) {
-    if (chunks.length) waited += Math.max(now - end, 0);
-    end = Math.max(end, now) + audio.length / 24000;
-    chunks.push(audio);
-  }
-  return { audio: join(chunks), waited };
-}
 
 test('a language model that stalls makes the voice pause, and nothing is lost or said twice', async () => {
   const words = LONG.split(' ').map((w) => `${w} `), whole = await say(core, LONG, {}, 1000);

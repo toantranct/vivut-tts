@@ -4,7 +4,7 @@ description: Mở máy chủ ViVút ra mạng với khoá API và HTTPS, chạy 
 ---
 # Triển khai máy chủ
 
-Trang này hướng dẫn mở máy chủ ViVút ra mạng, chạy như một dịch vụ và chỉnh các giới hạn. Máy chủ chỉ dùng CPU, cần khoảng {{n.python.memory}} MB bộ nhớ cho mỗi tiến trình và không ghi dữ liệu ra đĩa.
+Trang này hướng dẫn mở máy chủ ViVút ra mạng, chạy như một dịch vụ và chỉnh các giới hạn. Máy chủ chỉ dùng CPU, cần khoảng {{n.python.memory}} MB bộ nhớ cho mỗi tiến trình với bản nhẹ, và không ghi dữ liệu ra đĩa.
 
 ## Mở ra mạng và đặt khoá API {#open}
 
@@ -78,6 +78,26 @@ Bật dịch vụ:
 sudo systemctl enable --now vivut
 ```
 
+## Chạy ViVút Pro {#pro}
+
+[ViVút Pro](/docs/pro/) đọc cả tiếng Việt và tiếng Anh. Mỗi máy chủ chạy một phiên bản:
+
+```sh
+vivut serve --edition pro
+```
+
+Ở lần khởi động đầu tiên, máy chủ tải model, {{n.pro.python_mb}} MB, và giữ trong thư mục đệm của người dùng đang chạy máy chủ. Để tải trước, chạy `vivut download pro` bằng cùng người dùng đó.
+
+Với tệp dịch vụ systemd ở trên, thêm ba dòng vào phần `[Service]`. `CacheDirectory` tạo thư mục `/var/cache/vivut` mà dịch vụ được phép ghi:
+
+```ini
+Environment=VIVUT_EDITION=pro
+Environment=VIVUT_CACHE=/var/cache/vivut
+CacheDirectory=vivut
+```
+
+Khi máy chủ không có mạng, chép model sang như trong [hướng dẫn cho máy không có mạng](/docs/pro/#offline) và đặt `VIVUT_MODEL` thành đường dẫn của thư mục đó.
+
 ## Gắn vào ứng dụng Starlette hoặc FastAPI {#mounted}
 
 Máy chủ là một ứng dụng ASGI, gắn được vào một đường dẫn của ứng dụng có sẵn:
@@ -106,7 +126,7 @@ Với event loop mặc định của Python trên Windows, chỉ cần vài ch�
 
 ## Biến môi trường {#settings}
 
-Hầu hết biến có tuỳ chọn cùng tên ở dòng lệnh, xem `vivut serve --help`. Riêng khoá API chỉ đọc từ biến môi trường.
+Hầu hết biến có tuỳ chọn cùng tên ở dòng lệnh, xem `vivut serve --help`. Riêng khoá API và `VIVUT_CACHE` chỉ đọc từ biến môi trường.
 
 | Biến | Mặc định | Mô tả |
 |---|---|---|
@@ -119,11 +139,14 @@ Hầu hết biến có tuỳ chọn cùng tên ở dòng lệnh, xem `vivut serv
 | `VIVUT_QUEUE` | 100 | Số yêu cầu được xếp hàng. Yêu cầu tiếp theo nhận mã 429 |
 | `VIVUT_PATIENCE` | 15 giây | Thời gian chờ tối đa trong hàng, sau đó trả về mã 429 |
 | `VIVUT_MAX_CHARS` | 4.096 ký tự (OpenAI), 5.000 byte (Google Cloud), 8.000 ký tự (Gemini) | Độ dài tối đa của văn bản trong một yêu cầu |
-| `VIVUT_VOICE` | `mai-anh` | Giọng dùng khi yêu cầu không chọn giọng |
+| `VIVUT_VOICE` | `mai-anh`, với ViVút Pro là `bao-trang` | Giọng dùng khi yêu cầu không chọn giọng |
+| `VIVUT_EDITION` | `light` | Phiên bản, `light` hoặc `pro` |
+| `VIVUT_MODEL` | không có | Thư mục chứa model khác, hoặc model của ViVút Pro trên máy không có mạng |
+| `VIVUT_CACHE` | thư mục đệm của người dùng | Nơi giữ model của ViVút Pro |
 
 ## Ước tính công suất {#capacity}
 
-Trên một máy ảo của GitHub ({{n.speed.cpu}}), ViVút mất khoảng {{n.python.work}} ms để tạo một giây âm thanh bằng một luồng CPU. Trên máy ảo chậm nhất trong [phép đo](/docs/measurements/#github), con số này là khoảng {{n.python.slowest}} ms.
+Trên một máy ảo của GitHub ({{n.speed.cpu}}), ViVút mất khoảng {{n.python.work}} ms để tạo một giây âm thanh bằng một luồng CPU. Trên máy ảo chậm nhất trong [phép đo](/docs/measurements/#github), con số này là khoảng {{n.python.slowest}} ms. ViVút Pro cần khoảng gấp đôi thời gian của bản nhẹ.
 
 Để biết công suất thực tế, chạy chương trình đo trong [mã nguồn]({{repository}}) ngay trên máy chủ sẽ triển khai:
 
@@ -146,4 +169,4 @@ Mỗi tiến trình nhận một số kết nối nhất định cùng lúc. Vư
 
 ## Dữ liệu và nhật ký {#privacy}
 
-Máy chủ không gửi dữ liệu ra ngoài, không lưu văn bản và âm thanh. Nhật ký chỉ ghi đường dẫn, mã trả về, số byte và thời gian xử lý của mỗi yêu cầu.
+Máy chủ không gửi văn bản và âm thanh ra ngoài, cũng không lưu lại. Nhật ký chỉ ghi đường dẫn, mã trả về, số byte và thời gian xử lý của mỗi yêu cầu.

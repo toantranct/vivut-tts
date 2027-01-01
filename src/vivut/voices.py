@@ -1,6 +1,7 @@
 """The voices of a model, their moods and sounds, under all the names that people have for them."""
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -18,6 +19,13 @@ def slug(name: str) -> str:
 MOODS = {slug(tag): tag for tag in ("vui", "ân cần", "buồn", "ngạc nhiên", "gấp", "bực")}
 SOUNDS = {slug(tag): tag for tag in ("cười", "thở dài", "hắng giọng", "hít thở")}
 NEUTRAL = slug("bình thường")
+# The voices of ViVút Pro, by their names in its files. This is the only place where they have others.
+PRO = {
+    "baotrang": ("Bảo Trang", "female", "north"),
+    "tiendat": ("Tiến Đạt", "male", "north"),
+    "kimoanh": ("Kim Oanh", "female", "south"),
+    "giahuy": ("Gia Huy", "male", "south"),
+}
 ENGLISH = {"happy": "vui", "caring": "an_can", "sad": "buon", "surprised": "ngac_nhien", "urgent": "gap", "annoyed": "buc",
            "neutral": NEUTRAL}
 
@@ -56,13 +64,31 @@ def read_voices(folder: Path) -> list[Voice]:
     return voices
 
 
+def pro_voices(folder: Path = Path()) -> list[Voice]:
+    """The voices of ViVút Pro that the model in a folder has; all of them without one. They share their moods."""
+    has, moods = list(PRO), list(MOODS)
+    if folder != Path():
+        has = json.loads(files.local_file(folder, "mouth.json").read_text(encoding="utf-8"))["voices"]
+        moods = json.loads((folder / "moods.json").read_text(encoding="utf-8")) if (folder / "moods.json").exists() else ()
+    can = tuple(m.replace("_", "-") for m in MOODS if m in moods)
+    return [Voice(id=slug(name).replace("_", "-"), name=name, gender=gender, region=region, moods=can, _file=folder / "voices" / f"{key}.bin")
+            for key, (name, gender, region) in PRO.items() if key in has]
+
+
 def find_voice(voices: list[Voice], name: str | Voice) -> Voice:
     """The voice that is meant; ValueError if there is none."""
-    wanted = _plain(str(name))
-    for voice in voices:
-        if wanted in (_plain(voice.id), slug(voice.name)):
-            return voice
-    raise ValueError(f"Unknown voice {str(name)!r}. Available: {', '.join(v.id for v in voices)}")
+    def among(these: list[Voice]) -> Voice | None:
+        return next((v for v in these if _plain(str(name)) in (_plain(v.id), slug(v.name), v._file.stem)), None)
+
+    if voice := among(voices):
+        return voice
+    hint = ""
+    if among(pro_voices()):
+        hint = ' That one belongs to ViVút Pro: ViVut(edition="pro").'
+    elif among(read_voices(files.MODEL)):
+        hint = " That one belongs to the light edition: ViVut()."
+    raise ValueError(f"Unknown voice {str(name)!r}. Available: {', '.join(v.id for v in voices)}.{hint}" if hint
+                     else f"Unknown voice {str(name)!r}. Available: {', '.join(v.id for v in voices)}")
 
 
 def find_mood(voice: Voice, name: str | None) -> str:

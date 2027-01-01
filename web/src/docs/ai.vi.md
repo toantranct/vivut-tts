@@ -35,6 +35,16 @@ Sau đó thay `npx -y vivut mcp` bằng `vivut mcp` trong cấu hình của tr�
 
 Plugin của Claude Code, plugin của Codex và tệp `vivut.mcpb` có sẵn MCP server, không dùng `npx`.
 
+### Đọc cả tiếng Anh với ViVút Pro {#pro}
+
+MCP server mặc định dùng bản nhẹ, chỉ đọc tiếng Việt. Để trợ lý đọc được cả tiếng Anh, thêm `--edition pro` vào cuối lệnh trong cấu hình của trợ lý:
+
+```sh
+npx -y vivut mcp --edition pro
+```
+
+Biến môi trường `VIVUT_EDITION=pro` có cùng tác dụng. Ở lần đọc đầu tiên, MCP server tải [ViVút Pro](/docs/pro/), khoảng {{pro_mb}} MB, từ Hugging Face.
+
 ## Công cụ của MCP server {#tools}
 
 | Công cụ | Tham số | Mô tả |
@@ -170,7 +180,7 @@ Trên Linux, MCP server dùng chương trình phát âm thanh đầu tiên hoạ
 
 | Nội dung | Phạm vi |
 |---|---|
-| Mạng | Không kết nối. Nội dung trò chuyện, gồm cả văn bản cần đọc, vẫn được gửi đến nhà cung cấp của trợ lý |
+| Mạng | Không kết nối, trừ khi tải ViVút Pro ở lần dùng đầu tiên. Nội dung trò chuyện, gồm cả văn bản cần đọc, vẫn được gửi đến nhà cung cấp của trợ lý |
 | Tệp | Chỉ ghi tệp `.wav` tại đường dẫn mà trợ lý yêu cầu qua `save_speech`. Không ghi đè tệp có sẵn nếu không có `overwrite: true`. Trên macOS, tạo tệp tạm để phát và xoá sau khi phát |
 | Chương trình | Chỉ chạy chương trình phát âm thanh của hệ điều hành: PowerShell trên Windows, `afplay` trên macOS, `paplay`, `aplay`, `pw-cat`, `ffplay` hoặc `play` trên Linux |
 | Thời gian chạy | Do trợ lý khởi động và dừng cùng trợ lý |

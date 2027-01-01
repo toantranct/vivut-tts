@@ -8,6 +8,29 @@
   "browser_runs": 6,
   "moods": { "heard": 5, "of": 22, "guess": 4 },
   "hard": { "failed": 7, "of": 307 },
+  "pro": {
+    "note": "ViVút Pro, from docs/pro.md, MODEL_CARD_PRO.md and js/README.md. The size of its download in a browser is read from the files of the package. teacher: ZeroTTS 0.1.5",
+    "date": "2026-12-31",
+    "python_mb": 15.4, "javascript_mb": 5.9, "sounds_mb": 0.19,
+    "work": { "cpu": "Intel Core i7-13700F", "light": 5.0, "pro": 9.6 },
+    "live": { "least": 4, "most": 6 },
+    "pace": { "step": 4, "end": 13 },
+    "liveliness": { "less": 22, "more": 28 },
+    "breaths": { "least": 3, "most": 11 },
+    "mixed": { "sentences": 240, "vietnamese": { "pro": 3.4, "light": 2.9, "teacher": 4.1 }, "english": { "pro": 3.2, "light": 12.4, "teacher": 4.8 } },
+    "vietnamese": { "sentences": 513, "pro": 2.25, "light": 1.98, "teacher": 2.63 },
+    "odd": { "of": 1000, "pro": 1.0, "light": 0.5, "teacher": 3.9 },
+    "listening": {
+      "mixed": { "light": { "pro": 7, "equal": 1, "other": 0 }, "teacher": { "pro": 5, "equal": 2, "other": 1 } },
+      "vietnamese": { "light": { "pro": 4, "equal": 1, "other": 1 }, "teacher": { "pro": 2, "equal": 5, "other": 1 } },
+      "paragraphs": { "light": { "pro": 2, "equal": 0, "other": 0 }, "teacher": { "pro": 1, "equal": 1, "other": 1 } },
+      "moods": { "light": { "pro": 6, "equal": 0, "other": 0 } },
+      "published": { "equal": 7, "of": 8 }
+    },
+    "named": { "neutral": 1, "of": 6 },
+    "team": { "pro": 18, "light": 14, "of": 32 },
+    "sentences": { "new": 14836, "paragraphs": 1040 }
+  },
   "text": { "of": 351, "categories": 27, "development": 637, "right": 332, "percent": 94.6, "low": 91.7, "high": 96.5, "base": 241, "base_percent": 68.7, "base_low": 63.6, "base_high": 73.3 },
   "systems": [
     { "id": "voxcpm", "name": "VoxCPM2", "about": { "vi": "đọc tiếp một câu mẫu, đo trên GPU", "en": "continuing a clip, measured on a GPU" }, "size": { "vi": "2 tỷ tham số", "en": "2 B weights" }, "whisper": { "quiet": [3.5, 2.1, 5.0], "noise": [9.8, 7.7, 12.0] }, "pho": { "quiet": [1.6, 0.8, 2.4], "noise": [6.0, 4.1, 8.0] }, "undecided": { "whisper": [], "pho": ["noise"] } },

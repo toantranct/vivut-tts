@@ -44,7 +44,7 @@ from .google_common import (
     with_manner,
 )
 from .jobs import Stop
-from .names import GEMINI_MODELS, LANGUAGE, MODEL, is_speech_model
+from .names import GEMINI_MODELS, LANGUAGE, MODELS, is_speech_model
 from .openai_api import tokens
 from .service import Service, Speech, read_json, service_of
 from .speaker import Counter, check_script, clean, encoded, kept
@@ -220,7 +220,8 @@ def _generate(service: Service, name: str, body: dict[str, Any]) -> tuple[list[L
             "generation_config.response_modalities",
         )
     speech = config.get("speech_config", {})
-    check_language(speech.get("language_code", ""), "generation_config.speech_config.language_code")
+    language = speech.get("language_code", "")
+    check_language(language, "generation_config.speech_config.language_code", service.speaker.pro)
     parts = []
     for part in contents[0].get("parts", []):
         if "inline_data" in part or "file_data" in part:
@@ -270,7 +271,11 @@ async def generate(request: Request) -> Response:
     def answer(data: bytes, counter: Counter, last: bool) -> bytes:
         part = {"inlineData": {"mimeType": media, "data": SOUND}}
         candidate: dict[str, Any] = {"content": {"parts": [part], "role": "model"}, "index": 0}
-        out: dict[str, Any] = {"candidates": [candidate], "modelVersion": MODEL, "responseId": number}
+        out: dict[str, Any] = {
+            "candidates": [candidate],
+            "modelVersion": service.speaker.model,
+            "responseId": number,
+        }
         if last:
             candidate["finishReason"] = "STOP"
             heard, said = sum(tokens(line.text) for line in lines), round(25 * counter.samples / service.speaker.rate)
@@ -447,7 +452,7 @@ def _interact(service: Service, body: dict[str, Any]) -> Response:
             "speech_config"
         ]
     for s in speakers:
-        check_language(s.get("language", ""), "generation_config.speech_config")
+        check_language(s.get("language", ""), "generation_config.speech_config", service.speaker.pro)
     cast = {s["speaker"]: s.get("voice", "") for s in speakers if s.get("speaker")} if len(speakers) > 1 else {}
     one = speakers[0].get("voice", "") if speakers and not cast else ""
     if not cast:  # one voice reads everything, whoever says it
@@ -597,7 +602,7 @@ def _about_model(name: str) -> dict[str, Any]:
         "name": f"models/{name}",
         "baseModelId": name,
         "version": "1.0",
-        "displayName": "ViVut-1.0",
+        "displayName": "ViVut-Pro-1.0" if name == MODELS["pro"] else "ViVut-1.0",
         "description": "Vietnamese speech, made by this server.",
         "inputTokenLimit": LONGEST,
         "outputTokenLimit": 16384,
@@ -605,9 +610,9 @@ def _about_model(name: str) -> dict[str, Any]:
     }
 
 
-async def models(_: Request) -> Response:
+async def models(request: Request) -> Response:
     """GET /v1beta/models"""
-    return Json({"models": [_about_model(n) for n in (MODEL, *GEMINI_MODELS)]})
+    return Json({"models": [_about_model(n) for n in (service_of(request).speaker.model, *GEMINI_MODELS)]})
 
 
 async def model(request: Request) -> Response:

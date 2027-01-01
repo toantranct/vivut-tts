@@ -263,19 +263,19 @@ export async function findKernels(wish = '', compiled = null) {
       const start = async (size) => {
         const memory = new WebAssembly.Memory({ initial: Math.ceil((4 * size) / 65536) });
         const { exports } = await WebAssembly.instantiate(module, { m: { m: memory } });
-        return { F: new Float32Array(memory.buffer), exports };
+        return { F: new Float32Array(memory.buffer), exports, memory };
       };
       const x64 = isX64(await start(8));
       return {
         kind,
         short: way ? way === 'short' : x64,
         async make(size) {
-          const { F, exports } = await start(size), plain = plainKernels(F);
+          const { F, exports, memory } = await start(size), plain = plainKernels(F);
           exports.choose(x64 ? 0 : 1);
           // Four numbers at a time. A model whose sizes do not allow that is rather slow than wrong.
           const fours = (name) => (...args) => (args.at(-1) % 4 ? plain : exports)[name](...args);
           const some = ['norm', 'add', 'silu', 'gelu', 'conv', 'without', 'remember'];
-          return { F, kernels: { ...exports, ...Object.fromEntries(some.map((name) => [name, fours(name)])) } };
+          return { F, memory, kernels: { ...exports, ...Object.fromEntries(some.map((name) => [name, fours(name)])) } };
         },
       };
     } catch (error) {

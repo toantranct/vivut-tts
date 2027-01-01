@@ -12,21 +12,32 @@ import { cleaned, loadText } from './text/text.js';
 
 const PRACTICE = ['Xin chào các bạn, hôm nay trời đẹp quá!', 'Ngày 5/3 mình mua iPhone giá 5 triệu.', 'Hẹn 8h30, gọi 0912 345 678.'];
 
-export class Core {
-  /** `get(name)` gives (a promise of) the bytes of a data file; `step` is called after every part of the work. */
-  static async load(get, kernels, step = () => {}) {
-    const files = new Map(NEEDED.map((name) => [name, Promise.resolve(get(name))])); // all at the same time
-    for (const file of files.values()) file.catch(() => {}); // it is waited for below
-    const open = async (name, read) => {
-      const bytes = await files.get(name);
+/** Gets data files, all at the same time: `files` has a promise of the bytes of each, and `open(name, read)` gives what `read` makes of them. */
+export function opener(names, get, step) {
+  const files = new Map(names.map((name) => [name, Promise.resolve(get(name))]));
+  for (const file of files.values()) file.catch(() => {}); // it is waited for when it is opened
+  return {
+    files,
+    async open(name, read) {
+      let bytes = await files.get(name);
+      const size = bytes.byteLength;
       try {
-        const result = await read(await unzip(bytes));
+        files.delete(name);
+        bytes = await unzip(bytes); // nobody needs both
+        const result = await read(bytes);
         step();
         return result;
       } catch (error) {
-        throw new Error(`${name} cannot be used (${bytes.byteLength} bytes): ${error.message} Was it cut on its way, or is it of another version?`, { cause: error });
+        throw new Error(`${name} cannot be used (${size} bytes): ${error.message} Was it cut on its way, or is it of another version?`, { cause: error });
       }
-    };
+    },
+  };
+}
+
+export class Core {
+  /** `get(name)` gives (a promise of) the bytes of a data file; `step` is called after every part of the work. */
+  static async load(get, kernels, step = () => {}) {
+    const { files, open } = opener(NEEDED, get, step);
     let hasModel = false;
     files.get('model.bin').then(() => (hasModel = true), () => {});
     // The model takes the longest on its way from a server, and the processor has nothing to do meanwhile. So the kernels are
@@ -62,9 +73,16 @@ export class Core {
     this.voices = [...this.manners.values()].map(({ about }) => about);
   }
 
+  practice = ['Xin chào các bạn!', 'Hẹn 8h30 ngày 15/3/2025.', 'Giá 1.500.000đ, giảm 10%.', 'Cao 1m70, nặng 65kg.', 'Gọi 0912 345 678.', 'Bạn khoẻ không?'];
+
+  /** What speaks a text while it is being written. */
+  listen(turn, manner, options) {
+    return new LiveSpeech(turn, this.language, manner, options);
+  }
+
   /** The first sentences take ten times as long as the others, and so do the first numbers. In short steps, for whoever comes meanwhile. */
   *warmUp() {
-    for (const text of ['Xin chào các bạn!', 'Hẹn 8h30 ngày 15/3/2025.', 'Giá 1.500.000đ, giảm 10%.', 'Cao 1m70, nặng 65kg.', 'Gọi 0912 345 678.', 'Bạn khoẻ không?']) {
+    for (const text of this.practice) {
       const speech = new Speech(this, { voice: this.voices[0].id }, text);
       speech.live.finish(text).next();
       speech.stop();
@@ -108,7 +126,7 @@ export class Speech {
     this.patient = patient;
     this.turn = new Turn(core.engine);
     const tagged = text === null || Boolean(options.mood) || hasTags(this.text);
-    this.live = new LiveSpeech(this.turn, core.language, manner, { markdown: text === null, tagged, ...options });
+    this.live = core.listen(this.turn, manner, { markdown: text === null, tagged, ...options });
   }
 
   /** Whether nobody wants more of it. */

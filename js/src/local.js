@@ -4,8 +4,9 @@ import { Core, Speech } from './core.js';
 import { addresses, loader, provided } from './files.js';
 
 export class Local {
-  static async load({ baseUrl, onProgress, kernels, files = {} }) {
-    const get = loader(addresses(baseUrl), onProgress), core = await Core.load((name) => files[name] ?? get(name), kernels);
+  static async load({ baseUrl, onProgress, kernels, files = {}, edition = {} }) {
+    const get = (edition.loader ?? loader)((edition.addresses ?? addresses)(baseUrl), onProgress);
+    const core = await ((await edition.core?.()) ?? Core).load((name) => files[name] ?? get(name), kernels);
     // Not in small workers, which are paid by the millisecond, and not in a page, which would stand still.
     if (!provided('model.bin') && !globalThis.document) for (const _ of core.warmUp()) await breather();
     return new Local(core);

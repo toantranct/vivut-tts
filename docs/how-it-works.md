@@ -1,6 +1,7 @@
 # How ViVút works
 
-Text becomes sound in three steps. Each of them is small, and each works on a stream.
+Text becomes sound in three steps. Each of them is small, and each works on a stream. This is the light edition; [ViVút Pro](pro.md) has a second network that decides
+how a sentence is read, and the third step in common with it.
 
 ## 1. From writing to sounds
 

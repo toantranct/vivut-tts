@@ -59,6 +59,25 @@ REST API tương thích với API của OpenAI, Google Cloud Text-to-Speech và 
 - Thẻ trong văn bản cho tiếng cười, tiếng thở dài và khoảng nghỉ: `[cười]`, `[thở dài]`, `[nghỉ 2s]`.
 - Thời điểm bắt đầu và kết thúc của từng từ, phụ đề `.srt` và `.vtt`.
 
+## ViVút Pro
+
+Một model thứ hai, lớn hơn, cho cùng gói cài đặt. Bản này đọc được tiếng Việt và tiếng Anh trong cùng một văn bản, và tự quyết định cách đọc từng câu, nên giọng lên xuống, nhanh chậm và ngắt nghỉ giống người hơn.
+
+```python
+from vivut import ViVut
+
+tts = ViVut(edition="pro")
+tts.speak("Chiều nay team mình họp lúc 3h, see you there!", voice="tien-dat").save("hop.wav")
+```
+
+- Lần dùng đầu tiên sẽ tải model từ Hugging Face, 15,4 MB, rồi giữ lại trên máy. Sau đó không cần mạng nữa. Lệnh `vivut download pro` tải trước.
+- Bốn giọng riêng: `bao-trang` (nữ, miền Bắc), `tien-dat` (nam, miền Bắc), `kim-oanh` (nữ, miền Nam), `gia-huy` (nam, miền Nam).
+- Mỗi lần đọc một khác, trừ khi có `seed`. `pace` và `liveliness` để xin một cách đọc khác. Thẻ, cảm xúc, streaming và máy chủ dùng như cũ.
+- Trong 240 câu có cả hai thứ tiếng mà model chưa từng học, Whisper large-v3 nghe sai 3,2% từ tiếng Anh và 3,4% từ tiếng Việt; với bản nhẹ là 12,4% và 2,9%. Whisper cũng được dùng để lọc dữ liệu huấn luyện, nên kết quả có thể thiên về ViVút Pro. Trong bài nghe giấu tên 8 cặp câu như vậy, một người nghe là thành viên của dự án chọn ViVút Pro (một phiên bản trước) thay vì bản nhẹ 7 lần, 1 cặp ngang nhau.
+- Bản này tốn công gấp đôi bản nhẹ, 9,6 ms cho mỗi giây tiếng trên một luồng của Core i7-13700F, và với tiếng Việt thuần thì bản nhẹ vẫn rõ hơn.
+
+Xem thêm: [docs/pro.md](docs/pro.md) (tiếng Anh).
+
 ## Dùng để làm gì
 
 - Chatbot, trợ lý ảo và tổng đài trả lời bằng giọng nói
@@ -94,11 +113,11 @@ Cách đo, khoảng tin cậy và các hệ thống khác: [Kết quả đo](htt
 
 ## Giới hạn
 
-- Chỉ đọc tiếng Việt, không có phiên bản tiếng Anh. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng.
+- Chỉ đọc tiếng Việt, từ tiếng Anh trong câu tiếng Việt được đọc gần đúng. ViVút Pro đọc được cả hai thứ tiếng, không đọc tiếng khác.
 - Không hát, không sao chép giọng nói của người khác.
 - Thẻ cảm xúc như `[vui]`, `[buồn]` là tính năng thử nghiệm: trong bài nghe đầu tiên, người nghe nhận đúng 5/22 câu.
 - Âm tiết đứng riêng khó nghe hơn khi nằm trong câu.
-- Cùng một văn bản và cùng tham số luôn cho cùng một cách đọc.
+- Cùng một văn bản và cùng tham số luôn cho cùng một cách đọc; với ViVút Pro thì chỉ khi có `seed`.
 - Gói Python không chạy trên Alpine Linux và hệ điều hành 32 bit, chưa được thử trên Windows dùng chip ARM.
 
 Không dùng ViVút để mạo danh hoặc lừa đảo. Cho người nghe biết đây là giọng tổng hợp khi thông tin đó quan trọng với họ.
@@ -153,6 +172,6 @@ Câu bị đọc sai: gửi qua [mẫu báo lỗi](../../issues/new?template=mis
 
 ## Giấy phép
 
-Apache 2.0, cho phép sử dụng thương mại. ViVút được phát triển từ [Chotu-TTS](https://github.com/KingNish24/chotu-tts) của KingNish. Dữ liệu huấn luyện và các đoạn tiếng cười, tiếng thở được tạo bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) của Phạm Nguyễn Ngọc Bảo. Danh sách đầy đủ nằm trong tệp [NOTICE](NOTICE).
+Apache 2.0, cho phép sử dụng thương mại. ViVút được phát triển từ [Chotu-TTS](https://github.com/KingNish24/chotu-tts) của KingNish. Dữ liệu huấn luyện và các đoạn tiếng cười, tiếng thở được tạo bằng [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) của Phạm Nguyễn Ngọc Bảo. Các giọng của ViVút Pro học từ tiếng đọc của [ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS) của ZeroWeight AI. Danh sách đầy đủ nằm trong tệp [NOTICE](NOTICE).
 
 OpenAI, Google Cloud và Gemini là nhãn hiệu của chủ sở hữu tương ứng. ViVút không liên kết với các công ty này.

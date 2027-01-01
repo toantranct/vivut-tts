@@ -11,6 +11,7 @@ import numpy as np
 
 from ..text.phrasing import LIGHT_COMMA
 from ..text.split import LOOKAHEAD_TOKENS, is_vietnamese_voice, load_vocab, split_vi_text, text_to_phoneme_ids
+from ..voices import PRO
 from .style import Style, VoiceFiles, has_tags
 
 SAMPLE_RATE = 24000
@@ -33,7 +34,7 @@ def check_speed(speed: float) -> float:
 
 def wants_style(text: str, voice: str, style: Style | None) -> bool:
     """Whether there is more to do than reading: a style, or a tag such as [vui] in the text."""
-    return is_vietnamese_voice(voice) and (style is not None or has_tags(text))
+    return (is_vietnamese_voice(voice) or voice in PRO) and (style is not None or has_tags(text))
 
 
 class Clock:

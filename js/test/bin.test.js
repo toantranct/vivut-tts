@@ -52,6 +52,10 @@ test('a text may begin with a dash, as in dialogues', async () => {
     assert.ok(readFileSync(out).equals((await tts.speak(text)).toWav('bytes')));
   }
   assert.equal(await words('normalize', '-5 độ C'), await words('normalize', '--', '-5 độ C'));
+  for (const pitch of [['--pitch', '-3'], ['-p', '-3'], ['--pitch=-3'], ['-p-3']]) { // and so may a number
+    assert.deepEqual(await run(['Vâng.', ...pitch, '-o', out]).then(({ code, err }) => [code, err.split(': ')[0]]), [0, out], pitch);
+    assert.ok(readFileSync(out).equals((await tts.speak('Vâng.', { pitch: -3 })).toWav('bytes')));
+  }
   assert.equal((await run([TEXT, '-o', '- của tôi.wav'], { cwd: folder })).code, 0);
   assert.ok(existsSync(join(folder, '- của tôi.wav')));
 });

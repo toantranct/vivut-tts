@@ -1,7 +1,8 @@
-"""How fast the Python package is here: python benchmarks/speed/python.py [--json FILE]
+"""How fast the Python package is here: python benchmarks/speed/python.py [--edition pro] [--json FILE]
 
 start    a program that has just begun: import, ready to speak, first sound. Each number is the best and the
-         middle of several fresh processes.
+         middle of several fresh processes. Then, in a program that runs already, the first sound of texts that
+         have 5, 15 and 40 words.
 work     processor time for one second of speech, with the text part: whole texts, texts in chunks, and the
          answer of a language model that writes 60 pieces of text per second (its time is simulated).
 memory   of the whole process, and how much more it is after all of this.
@@ -42,6 +43,12 @@ Bạn có thể nhắc lại giúp mình được không?
 ChatGPT do OpenAI làm ra, còn mình thì chạy ngay trên máy của bạn.
 Tháng trước, doanh thu tăng 12,5% so với cùng kỳ năm ngoái.
 Trời mưa to quá nên đường phố ngập hết cả, xe cộ không đi được.""".split("\n")
+LENGTHS = {
+    5: "Hôm nay trời đẹp quá!",
+    15: "Mình nghĩ là bạn nên nghỉ ngơi một chút, rồi hãy làm tiếp việc này.",
+    40: "Khi trời vừa hửng sáng, những người dân trong làng đã thức dậy, chuẩn bị đồ ăn cho gia đình rồi cùng nhau ra đồng gặt lúa, vì năm "
+        "nay thời tiết thuận lợi nên ai cũng mong có một vụ mùa bội thu.",
+}
 
 
 class Answer:
@@ -147,26 +154,46 @@ def best_work(speak, seconds: float) -> dict[str, float]:
     return {"wall_ms": 1000 * min(wall), "work_ms": 1000 * min(work)}
 
 
-def measure(threads: int, starts: int, seconds: float) -> dict:
+def first_sound(tts, text: str) -> float:
+    """Milliseconds, the text part included: how a sentence is read is remembered, so that is forgotten before."""
+    from vivut.engine import live, live_reader
+
+    for remembered in (live._split, live._tokens, live._with_pauses, live_reader._sentences_of, live_reader._read):
+        remembered.cache_clear()
+    a = time.perf_counter()
+    chunks = tts.stream(text)
+    next(chunks)
+    b = time.perf_counter()
+    chunks.close()
+    return 1000 * (b - a)
+
+
+def measure(threads: int, starts: int, seconds: float, edition: str = "light", model: str | None = None) -> dict:
     from vivut import ViVut, __version__
+    from vivut.text.bilingual import phonemize_words, split_mixed
     from vivut.text.split import split_vi_text
+
+    options = {"threads": threads, **({"model": model} if model else {"edition": edition})}
 
     out: dict = {
         "date": datetime.date.today().isoformat(), "cpu": cpu_name(), "cores": os.cpu_count(), "system": platform.platform(),
         "python": platform.python_version(), "vivut": __version__, **{name: version(name) for name in ("onnxruntime", "numpy", "sea-g2p")},
-        "threads": threads, "load_before": load(),
+        "threads": threads, "edition": "", "load_before": load(),
     }
-    runs = [subprocess.run([sys.executable, "-c", START % f"threads={threads}"], capture_output=True, text=True, check=True).stdout.split()
+    start = START % ", ".join(f"{k}={v!r}" for k, v in options.items())
+    runs = [subprocess.run([sys.executable, "-c", start], capture_output=True, text=True, check=True).stdout.split()
             for _ in range(starts + 1)][1:]  # the first one reads the files from the disk
     for name, values in zip(("import", "ready", "first_sound", "first_sound_of_an_answer"), zip(*runs)):
         numbers = [1000 * float(v) for v in values]
         out[name] = {"best_ms": min(numbers), "median_ms": statistics.median(numbers)}
 
     before = memory()
-    tts = ViVut(threads=threads)
-    out["memory_mb"] = memory() - before
+    tts = ViVut(**options)
+    out["memory_mb"], out["edition"] = memory() - before, tts.edition
     speech = sum(len(tts.speak(s).samples) for s in SENTENCES)
     out["seconds_of_speech"] = speech / 24000
+    waits = {n: sorted(first_sound(tts, text) for _ in range(40)) for n, text in LENGTHS.items()}
+    out["first_sound_by_words"] = {n: {"best_ms": w[0], "median_ms": statistics.median(w)} for n, w in waits.items()}
     out["whole"] = best_work(lambda: sum(len(tts.speak(s).samples) for s in SENTENCES), seconds)
     out["chunks"] = best_work(lambda: sum(len(c) for s in SENTENCES for c in tts.stream(s)), seconds)
     turn = itertools.count(1)
@@ -179,7 +206,11 @@ def measure(threads: int, starts: int, seconds: float) -> dict:
 
     def text_only() -> int:
         for s in SENTENCES:
-            list(split_vi_text(s, tts._engine.vocab_path))
+            if tts.edition == "pro":
+                for sentence in split_mixed(s):
+                    phonemize_words(sentence, normalized=True)
+            else:
+                list(split_vi_text(s, tts._engine.vocab_path))
         return speech
 
     out["text"] = best_work(text_only, seconds / 4)
@@ -189,12 +220,14 @@ def measure(threads: int, starts: int, seconds: float) -> dict:
 
 def show(m: dict) -> None:
     print(f"{m['cpu']}, {m['cores']} logical cores, {m['system']}\n"
-          f"Python {m['python']}, vivut {m['vivut']}, onnxruntime {m['onnxruntime']}, {m['threads']} thread(s), {m['date']}, "
+          f"Python {m['python']}, vivut {m['vivut']}, {m['edition']} edition, onnxruntime {m['onnxruntime']}, {m['threads']} thread(s), {m['date']}, "
           f"computer {m['load_before']:.0%} busy before and {m['load_after']:.0%} after\n")
     print(f"{'start':34}{'best':>9}{'middle':>9}")
     for name, key in (("import", "import"), ("ready to speak", "ready"), ("first sound of a text", "first_sound"),
                       ("first sound of an answer", "first_sound_of_an_answer")):
         print(f"  {name:32}{m[key]['best_ms']:6.1f} ms{m[key]['median_ms']:6.1f} ms")
+    for n, wait in m["first_sound_by_words"].items():
+        print(f"  {f'first sound, {n} words, running':32}{wait['best_ms']:6.1f} ms{wait['median_ms']:6.1f} ms")
     print(f"\n{'for one second of speech':34}{'work':>9}{'time':>9}{'faster than speech':>21}")
     for name, key in (("whole texts", "whole"), ("in chunks", "chunks"), ("answer of a language model", "answer"), ("the text part alone", "text")):
         print(f"  {name:32}{m[key]['work_ms']:6.2f} ms{m[key]['wall_ms']:6.2f} ms{1000 / m[key]['wall_ms']:18.0f} x")
@@ -203,12 +236,14 @@ def show(m: dict) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--edition", default="light", choices=["light", "pro"])
+    parser.add_argument("--model", metavar="FOLDER", help="a model that is somewhere else")
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--starts", type=int, default=10, help="fresh processes (default: 10)")
     parser.add_argument("--seconds", type=float, default=4, help="for each kind of work (default: 4)")
     parser.add_argument("--json", metavar="FILE", help="write the numbers into a file as well")
     args = parser.parse_args()
-    numbers = measure(args.threads, args.starts, args.seconds)
+    numbers = measure(args.threads, args.starts, args.seconds, args.edition, args.model)
     show(numbers)
     if args.json:
         with open(args.json, "w", encoding="utf-8") as f:

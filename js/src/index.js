@@ -16,29 +16,35 @@ import { SoundStream } from './stream.js';
 
 export { Audio };
 
-const VERSION = '1.0.2'; // tools/version.mjs writes it
+const VERSION = '1.1.0'; // tools/version.mjs writes it
 const heard = new WeakMap(); // output -> what was last played there
 
 export class ViVut {
   #backend;
   #defaults;
+  #edition;
   #playing = new Set(); // on all outputs
   #closed = false;
 
   /** Use `ViVut.load()`. */
-  constructor(backend, defaults) {
+  constructor(backend, defaults, edition) {
     this.#backend = backend;
     this.#defaults = defaults;
+    this.#edition = edition;
   }
 
   /**
    * Load the voice. `voice` is for all that is said without one, `baseUrl` the folder of the data files if
    * they are not next to this module, `worker` whether the work is done in a Worker (in browsers it is).
+   * `edition` "pro" is ViVút Pro: larger, livelier, for Vietnamese and English in one text.
    */
-  static async load({ voice, worker, baseUrl, onProgress, kernels, patience, ...rest } = {}) {
+  static async load({ voice, edition: name = 'light', worker, baseUrl, onProgress, kernels, patience, ...rest } = {}) {
     unlock();
-    noOthers(rest, 'voice, baseUrl, worker and onProgress, as in { voice: "adam" }');
-    const setup = { baseUrl, onProgress, kernels, patience }, inPage = typeof document !== 'undefined' && typeof Worker === 'function';
+    noOthers(rest, 'voice, edition, baseUrl, worker and onProgress, as in { voice: "adam" }');
+    known(name);
+    const edition = name === 'pro' ? (await import('./pro/edition.js')).PRO : { resolve };
+    edition.check?.({ kernels });
+    const setup = { baseUrl, onProgress, kernels, patience, edition }, inPage = typeof document !== 'undefined' && typeof Worker === 'function';
     let backend = null;
     if (worker ?? inPage) {
       try {
@@ -50,17 +56,22 @@ export class ViVut {
     }
     backend ??= await (await import('./local.js')).Local.load(setup);
     try {
-      resolve(backend.voices, { voice });
+      edition.resolve(backend.voices, { voice });
     } catch (error) {
       backend.end();
       throw error;
     }
-    return new ViVut(backend, { voice });
+    return new ViVut(backend, { voice }, { ...edition, name });
   }
 
   /** All who can speak: `{ id, name, gender, region, moods }`. */
   get voices() {
     return this.#backend.voices.map((voice) => ({ ...voice, moods: [...voice.moods] }));
+  }
+
+  /** "light" or "pro". */
+  get edition() {
+    return this.#edition.name;
   }
 
   /** What does the work here: "relaxed-simd" (the fastest), "simd" or "javascript". Good to know in a report. */
@@ -77,7 +88,7 @@ export class ViVut {
     if (this.#closed) throw new Error('This ViVut was closed. ViVut.load() gives you another one.');
     if (signal && typeof signal.addEventListener !== 'function') throw new TypeError('signal must be an AbortSignal, such as controller.signal.');
     const texts = typeof text === 'string' ? null : new Texts(text);
-    const wanted = resolve(this.#backend.voices, { ...this.#defaults, ...options });
+    const wanted = this.#edition.resolve(this.#backend.voices, { ...this.#defaults, ...options });
     return new SoundStream(this.#backend.open(wanted, texts ? null : text), texts, this.sampleRate, { signal, left });
   }
 
@@ -127,15 +138,20 @@ export class ViVut {
   }
 }
 
-let language = null;
+const languages = {}; // of the editions
 
-/** A text as it is read: numbers, dates, units and abbreviations in words. */
-export async function normalize(text) {
+/** A text as it is read: numbers, dates, units and abbreviations in words. ViVút Pro says those of an English sentence in English. */
+export async function normalize(text, { edition = 'light' } = {}) {
   if (typeof text !== 'string') throw new TypeError(`normalize needs a string, not ${text === null ? 'null' : typeof text}.`);
+  known(edition);
   const { loadLanguage } = await import('./language.js');
-  language ??= loadLanguage().catch((error) => {
-    language = null;
+  languages[edition] ??= loadLanguage(edition).catch((error) => {
+    delete languages[edition];
     throw error;
   });
-  return (await language).normalize(text);
+  return (await languages[edition]).normalize(text);
+}
+
+function known(edition) {
+  if (!['light', 'pro'].includes(edition)) throw new RangeError(`Unknown edition "${edition}". Available: light, pro.`);
 }

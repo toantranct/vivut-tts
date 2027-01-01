@@ -25,12 +25,15 @@ import './text/tables.js';
 import './text/text.js';
 import './text/words.js';
 
-const VERSION = '1.0.2'; // tools/version.mjs writes it
+const VERSION = '1.1.0'; // tools/version.mjs writes it
 const AHEAD = 20; // seconds of sound that are made before the listener needs them
 const QUIET = 1000; // milliseconds without a wish after which there is time to practise
 const speeches = new Map(); // id -> { speech, resume }
 const files = new Map(); // name -> { bytes, arrive }, a promise and what keeps it: the page sends every file as soon as it has it
-let core;
+let core, edition = { load: Core.load, needed: NEEDED };
+
+/** Another edition does the work: see pro/worker.js. */
+export const use = (other) => (edition = other);
 
 function file(name) {
   if (!files.has(name)) {
@@ -73,11 +76,11 @@ async function speak({ id, options, text }) {
 
 const actions = {
   async load({ urls, kernels }) {
-    const get = loader(urls); // for the recordings that a text may want later
+    const get = (edition.loader ?? loader)(urls); // for the recordings that a text may want later
     try {
-      core = await Core.load((name) => (NEEDED.includes(name) ? file(name).bytes : get(name)), kernels, () => postMessage({ type: 'step' })); // the page wants signs of life
+      core = await edition.load((name) => (edition.needed.includes(name) ? file(name).bytes : get(name)), kernels, () => postMessage({ type: 'step' })); // the page wants signs of life
       files.clear(); // that is 1.3 MB
-      postMessage({ type: 'ready', voices: core.voices, sampleRate: core.sampleRate, kernels: core.engine.kind });
+      postMessage({ type: 'ready', voices: core.voices, sampleRate: core.sampleRate, kernels: core.engine.kind, memory: core.engine.F.byteLength });
       // Whoever has just pressed a button speaks at once, and practising would only be in the way.
       await new Promise((resolve) => setTimeout(resolve, QUIET));
       for (const practice = core.warmUp(); !speeches.size && !practice.next().done;) await breather();

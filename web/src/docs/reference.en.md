@@ -14,25 +14,29 @@ For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
 | Parameter | Value | Description |
 |---|---|---|
 | `text` | string or stream | The text to read. Accepts a string, an iterable of strings, the [stream of an LLM](/docs/streaming/) and, in JavaScript, the result of `fetch` or a promise of any of these |
-| `voice` | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` | The voice. Also accepts a full name such as `"Mai Anh"` or an item of `tts.voices` |
+| `voice` | `mai-anh`, `duc-tri`, `kim-thanh`, `adam`; with ViVút Pro: `bao-trang`, `tien-dat`, `kim-oanh`, `gia-huy` | The voice. Also accepts a full name such as `"Mai Anh"` or an item of `tts.voices` |
 | `speed` | 0.5 to 2 | Speed of reading. Default 1 |
 | `pitch` | -10 to 10 | Pitch in semitones. Default 0 |
-| `phrasing` | 0 to 1 | How many short pauses are added to long sentences where there is no punctuation. 0 turns them off. By default, each voice uses a level of its own |
+| `phrasing` | 0 to 1 | How many short pauses are added to long sentences where there is no punctuation. 0 turns them off. By default, each voice uses a level of its own, and ViVút Pro uses 1 |
 | `breaths` | `True`, `False` | Adds breaths to some of the pauses. Default `False`. Python only |
 | `signal` | `AbortSignal` | Stops reading on the signal. JavaScript only |
 | `mood` | see [Moods](/docs/voices/#moods) | Mood, an experimental feature |
-| `strength` | 0 to 1.5 | Strength of the mood. Default 1. Python only |
+| `strength` | 0 to 1.5 | Strength of the mood. Default 1. In JavaScript only with ViVút Pro |
+| `seed` | whole number from 0 | The same number gives the same reading. Without it, [every reading is different](/docs/pro/#seed). ViVút Pro only |
+| `pace` | -3 to 3 | How fast the voice reads by its own choice. Default 0. ViVút Pro only |
+| `liveliness` | -3 to 3 | How much the voice goes up and down. Default 0. ViVút Pro only |
 
 ## Python {#python}
 
 ### Create a ViVut object {#python-init}
 
-`ViVut(voice, *, model, threads)` creates an object to share across the whole program. All parameters are optional. `model` and `threads` have to be passed by name, for example `ViVut("adam", threads=4)`.
+`ViVut(voice, *, edition, model, threads)` creates an object to share across the whole program. All parameters are optional. `edition`, `model` and `threads` have to be passed by name, for example `ViVut("adam", threads=4)`.
 
 | Parameter | Description |
 |---|---|
 | `voice` | Default voice |
-| `model` | Folder of another model |
+| `edition` | `"light"` is the light edition, the default. `"pro"` is [ViVút Pro](/docs/pro/) |
+| `model` | Folder of another model, or of the model of ViVút Pro [on a computer without a network](/docs/pro/#offline) |
 | `threads` | CPU threads for each text. Default 1, at most the number of cores that the program may use |
 
 ### Methods and properties {#python-methods}
@@ -45,8 +49,9 @@ For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
 | `tts.live(…)` | For voice assistants. Pass text with `feed`, `finish` and `pause`. `heard` tells what has been heard, `words` the time of every word |
 | `tts.voices` | List of voices. Each one is a `Voice` with `id`, `name`, `gender`, `region`, `moods` |
 | `tts.voice` | Default voice |
+| `tts.edition` | The edition in use, `"light"` or `"pro"` |
 | `tts.sample_rate` | Sample rate, always 24000 |
-| `normalize(text)` | Function of the `vivut` package. Returns the text after normalization |
+| `normalize(text, edition)` | Function of the `vivut` package. Returns the text after normalization. With `edition="pro"`, the numbers of an English sentence are written out in English |
 
 ### Audio {#python-audio}
 
@@ -63,11 +68,12 @@ For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
 
 ### ViVut.load {#javascript-load}
 
-`await ViVut.load({ voice, baseUrl, worker, onProgress })` loads the model and returns an object to share across the whole page. All options are optional.
+`await ViVut.load({ voice, edition, baseUrl, worker, onProgress })` loads the model and returns an object to share across the whole page. All options are optional.
 
 | Option | Description |
 |---|---|
 | `voice` | Default voice |
+| `edition` | `"light"` is the light edition, the default. `"pro"` is [ViVút Pro](/docs/pro/#javascript) |
 | `baseUrl` | Folder of the data files, if they are not next to the code of the package |
 | `worker` | `false` computes in the main thread of the page. By default, browsers use a Worker |
 | `onProgress` | Progress callback that receives `loaded` and `total` in bytes |
@@ -80,10 +86,11 @@ For `speak`, `stream`, `astream` (Python) and `play` (JavaScript).
 | `tts.stream(text, options)` | Creates the audio in chunks, read with `for await`. Each chunk is a `Float32Array` with `words` and `work` (processing time in ms). Call `stop()` to end it |
 | `tts.play(text, options)` | Plays the audio, only in browsers. A new call stops the one before it. To read several texts one after the other, pass a list in which each text ends with `\n` |
 | `tts.voices` | List of voices with `id`, `name`, `gender`, `region`, `moods` |
+| `tts.edition` | The edition in use, `"light"` or `"pro"` |
 | `tts.sampleRate` | Sample rate, always 24000 |
 | `tts.engine` | How the audio is computed: `relaxed-simd`, `simd`, or `javascript` without WebAssembly |
 | `tts.close()` | Frees the memory. The object cannot be used afterwards |
-| `await normalize(text)` | Function of the `vivut` package. Returns the text after normalization |
+| `await normalize(text, { edition })` | Function of the `vivut` package. Returns the text after normalization. `edition` as in Python |
 
 ### play {#play}
 
@@ -128,6 +135,8 @@ and returns an object:
 | `ValueError` | `RangeError` | Unknown voice, or a value outside the allowed range. The message lists the valid values |
 | `TypeError` | `TypeError` | Wrong parameter name, or `text` is not text |
 | `RuntimeError` | `Error` | The LLM reports an error in its stream, for example when it is overloaded. In Python also when the computer cannot play audio |
+| `ConnectionError` | `Error` | The model of ViVút Pro could not be downloaded |
+| none | `Error` whose `code` is `NO_SIMD` | ViVút Pro [cannot run](/docs/pro/#simd), because there is no WebAssembly SIMD |
 | `PermissionError` | none | The file to be written is open in another program |
 | original error | original error | The text source fails, for example when the connection is lost. ViVút reads everything it has received before it raises the error |
 

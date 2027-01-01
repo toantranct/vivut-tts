@@ -6,7 +6,7 @@ description: Cài đặt ViVút và tạo giọng nói tiếng Việt bằng Pyt
 
 ViVút chuyển văn bản tiếng Việt thành giọng nói trên CPU của máy bạn. Model nằm sẵn trong gói cài đặt, không cần khoá API, GPU hay kết nối mạng khi chạy.
 
-ViVút chỉ đọc tiếng Việt. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng.
+Bản nhẹ, phiên bản mặc định, chỉ đọc tiếng Việt; từ tiếng Anh trong câu được đọc gần đúng. Với văn bản có tiếng Anh, dùng phiên bản thứ hai là [ViVút Pro](/docs/pro/).
 
 Nghe thử: [Chào bạn, mình đang nói ngay trong trình duyệt của bạn.](say:)
 
@@ -159,6 +159,7 @@ API tương thích với OpenAI, Google Cloud Text-to-Speech và Gemini. Với t
 
 - [Dùng với trợ lý AI](/docs/ai/): MCP server, skill và prompt cài đặt.
 - [Giọng đọc](/docs/voices/): danh sách giọng, tốc độ, cao độ, tiếng cười, khoảng nghỉ, phụ đề.
+- [ViVút Pro](/docs/pro/): phiên bản đọc cả tiếng Việt và tiếng Anh.
 - [Chuẩn hoá văn bản](/docs/text/): cách đọc số, ngày giờ, đơn vị và chữ viết tắt.
 - [Streaming từ LLM](/docs/streaming/): OpenAI, Gemini, Anthropic, Vercel AI SDK và model chạy trên máy.
 - [Tham chiếu API](/docs/reference/): mọi hàm và tham số của gói Python và JavaScript.

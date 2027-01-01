@@ -4,7 +4,7 @@ description: Bốn giọng đọc miền Bắc và miền Nam của ViVút, tham
 ---
 # Giọng đọc
 
-ViVút có bốn giọng đọc: hai giọng miền Bắc và hai giọng miền Nam. Tốc độ và cao độ được chỉnh bằng tham số. Tiếng cười và khoảng nghỉ được thêm bằng thẻ trong văn bản.
+Bản nhẹ của ViVút có bốn giọng đọc: hai giọng miền Bắc và hai giọng miền Nam. ViVút Pro có [bốn giọng khác](/docs/pro/#voices). Tốc độ và cao độ được chỉnh bằng tham số. Tiếng cười và khoảng nghỉ được thêm bằng thẻ trong văn bản.
 
 Bấm vào các câu mẫu trên trang này để nghe.
 

@@ -15,23 +15,31 @@ stays fast and everybody can change it. One build script puts the frame around t
 | `src/prompts/*.md` | what the button "Sao chép prompt cho AI" copies, one file for each way to install and language |
 | `src/llms.md` | `/llms.txt`: what assistants should know. The build adds the list of pages; every page is also served as Markdown (`/docs/rest.md`), and all together as `/llms-full.txt` |
 | `src/examples/` | the examples of the pages as files that can be run |
-| `src/data/numbers.json` | all measured numbers, with date and conditions: change them only here. The size of the web model is read from its files |
+| `src/data/numbers.json` | all measured numbers, with date and conditions: change them only here. Those of ViVút Pro are in its part `pro`. The size of the web models is read from their files |
 | `src/data/benchmark.json` | what the systems of the comparison are, and how clear they are |
 | `src/data/browsers.json` | how fast the voice is in real browsers, from the logs of the workflow "browsers", by the same tool. The first page leaves the place out as long as the list is empty |
 | `src/data/github.json` | how fast they are, on the machines of GitHub. Never written by hand: start the workflow "speed", then `gh run view RUN --log > speed.log` and `node tools/github.mjs speed.log`. The big tables show `ubuntu-latest`, so all systems have to be in it |
 | `src/js/`, `src/css/` | what the browser gets, as it is. Colours, type and spaces come from `src/css/tokens.css`: the site has a light theme (the default) and a dark one of its own, the logo and the pictures use `../brand/tokens.css` |
 | `src/_headers`, `src/sw.js` | security policy and caching; the service worker that lets the page speak without a network |
 
-If the package in this worktree is incomplete, set `VIVUT_JS` to the local JavaScript package directory for both the build and the checks.
+If the package in this worktree is incomplete, set `VIVUT_JS` to the local JavaScript package directory for both the build and the checks. `VIVUT_SITE` names another folder for the
+built site, and `VIVUT_PYTHON` another Python for the checks than that of `../.venv`.
 
 **After the voice model has changed:** `npm run melodies`, then `npm run build`. It measures again what is drawn before anybody has pressed a button (the first sentence and
 the six tones, `src/data/melodies.json`), and stops if a word of the first sentence is not spoken.
 
+**ViVút Pro** is fetched when somebody chooses it in the player or presses one of its sentences in the documentation, and not before. Its model and recordings, 6.5 MB, are not in the
+repository. If they are in `../js/src/pro` when the site is built, and are those that `sizes.js` there names, they become a part of the site. Without them the package gets them from Hugging Face,
+which redirects to `*.hf.co`: `connect-src` in `src/_headers` allows both. The last line of the build says which of the two it is. The service worker (`src/sw.js`) keeps the model under its SHA-256 in
+the cache that the package uses, so nobody downloads it again when the site changes, and it keeps the code of ViVút Pro only for those who have the model.
+
 **Before Docker is shown:** the pages leave it out until somebody has built `docker/Dockerfile` and used the image. Then set `docker: true` in `site.config.mjs`.
 
-**Checks:** `npm run check` looks at every link, anchor, title and both languages, lets the voice say all sentences of the first page, and runs every example of the pages
+**Checks:** `npm test` drives the player in a headless Chrome with both editions, also without a network and when a download fails; its ViVút Pro is a small one with random numbers.
+`npm run check` looks at every link, anchor, title and both languages, lets the voice say all sentences of the first page, and runs every example of the pages
 against the real packages. For the JavaScript examples of the language models it needs their libraries somewhere:
-`npm install --prefix /tmp/clients openai @anthropic-ai/sdk @google/genai ai`, then `npm run check -- --modules /tmp/clients/node_modules`.
+`npm install --prefix /tmp/clients openai @anthropic-ai/sdk @google/genai ai`, then `npm run check -- --modules /tmp/clients/node_modules`. The examples for ViVút Pro need its
+model: in Python that of `vivut download pro`, in JavaScript the one in `../js/src/pro`. Without a model they are skipped.
 
 ## Going online
 
@@ -39,6 +47,8 @@ The site is on Cloudflare Pages, project `vivut`. A new version, from a clean co
 
     npm ci && npm run build
     npx wrangler pages deploy dist/site --project-name vivut --branch main
+
+A clean copy does not have the model of ViVút Pro. Either copy `model.bin` and `sounds-*.bin` into its `js/src/pro` before the build, or make sure that they are on Hugging Face already.
 
 With a project that is connected to Git instead, enter in the dashboard (Workers & Pages, Create, Pages, Connect to Git):
 
@@ -59,6 +69,9 @@ be on PyPI and npm and the repository has to be public, or else the commands and
 
 - **Installation and playback.** The opening section puts the install tabs, command and shortest example beside the player. At 56rem and below they stack.
   The command stays visible on phones. Its native disclosure opens the example and guide. The Python and JavaScript examples start open on wide screens.
+- **Two editions.** The light one stays the default. The line below the choice says what ViVút Pro costs, then how far it is, and then that every reading is another one. It is read aloud by
+  screen readers when it changes, the running numbers are not. The voices come from `tts.voices`, and whoever listened to a man of the South gets one again. When ViVút Pro cannot be had, the choice
+  goes back to the light edition and the line says why. The text of the visitor is never touched. The rule for moods in `site.config.mjs` holds for both editions.
 - **Sections.** The four facts lead to the six tones, uses, streaming example, assistants, measurements and limits. The streaming code sits beside the simulated reply.
   The home header stays in view when there is room. On phones the menu links to each section. The manual has its own sticky navigation.
 - **Keep the examples runnable.** The short examples live in `src/examples/quick.*`. Starting the server and sending a request from a second terminal have separate copy buttons.

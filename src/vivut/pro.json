@@ -1,0 +1,17 @@
+{
+ "address": "https://huggingface.co/qtoan23/ViVut-Pro-1.0/resolve/8512cba61bd02ce0b7a694b0297b97b291d1ed36/",
+ "files": {
+  "moods.json": {"bytes": 760, "sha256": "2b4d35e4c3ab0f276cd923ce36dd1150764946ab6b67256af4d9351739524ba3"},
+  "mouth.json": {"bytes": 231, "sha256": "894e7b75ac2eb083ebc38e76bb8a7e2ebf6f2d982f455e2ee17b36f54caabe51"},
+  "mouth.onnx": {"bytes": 3832545, "sha256": "c16c7cb9d7f81083b6467f3bf7a1f5b2c88141ac4c9223ee0e88e856d4311099"},
+  "reader.json": {"bytes": 846, "sha256": "25c97bc266ce47728c1c7a472b66e48baabb33a1903ee1361dc32abaaee3c949"},
+  "reader_encoder.onnx": {"bytes": 5323351, "sha256": "e957601d78bfd21d5f86bf94c91f9f9e44a0e4b190d89a270bbcbf3407f32118"},
+  "reader_step.onnx": {"bytes": 3518357, "sha256": "d1d9e32d38809bb6b13d9283d518d62b4c774b0a3d1db864b56126d5d556e058"},
+  "vocab.json": {"bytes": 1183, "sha256": "a041d4cd624bff7a5b3c52ae455338315d5be087fa65c9ab371f5b1be060f46a"},
+  "voices/baotrang.bin": {"bytes": 896, "sha256": "b4254f9218188fb5fb32bc455fe4372428b70396af8fbb61e3dff43c205dd7e3"},
+  "voices/giahuy.bin": {"bytes": 896, "sha256": "8d62d6088a7b289ee8329b4199c8ca832715a9d1c7340d117158be03272931cd"},
+  "voices/kimoanh.bin": {"bytes": 896, "sha256": "0d15354a9363f133b9de1661e74be6af87b025b7e6e74ed185c4fd93f4b99fa5"},
+  "voices/sounds.npz": {"bytes": 2711475, "sha256": "eb9bec70536b3b9646fe7b9f0012ac98ede907e0a06385673b95658b62f1633b"},
+  "voices/tiendat.bin": {"bytes": 896, "sha256": "3ba9de571f500d72014b69713018223365e908dd56740f7f1a11d92d7e7fe8a7"}
+ }
+}

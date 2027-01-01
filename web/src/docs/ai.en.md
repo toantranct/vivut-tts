@@ -35,6 +35,16 @@ Then write `vivut mcp` instead of `npx -y vivut mcp` in the configuration of the
 
 The plugins for Claude Code and Codex and the file `vivut.mcpb` contain the MCP server and do not use `npx`.
 
+### Read English as well, with ViVút Pro {#pro}
+
+By default, the MCP server uses the light edition, which reads Vietnamese only. To let the assistant read English as well, add `--edition pro` to the end of the command in the configuration of the assistant:
+
+```sh
+npx -y vivut mcp --edition pro
+```
+
+The environment variable `VIVUT_EDITION=pro` does the same. When it reads for the first time, the MCP server downloads [ViVút Pro](/docs/pro/), about {{pro_mb}} MB, from Hugging Face.
+
 ## Tools of the MCP server {#tools}
 
 | Tool | Parameters | Description |
@@ -170,7 +180,7 @@ On Linux, the MCP server uses the first audio player that works. To choose anoth
 
 | Topic | Scope |
 |---|---|
-| Network | No connections. The conversation, including the text to be read, still goes to the provider of the assistant |
+| Network | No connections, except to download ViVút Pro when it is first used. The conversation, including the text to be read, still goes to the provider of the assistant |
 | Files | Only writes `.wav` files, at the path that the assistant asks for with `save_speech`. Replaces an existing file only with `overwrite: true`. On macOS, creates temporary files for playback and deletes them after playing |
 | Programs | Only starts the audio player of the operating system: PowerShell on Windows, `afplay` on macOS, `paplay`, `aplay`, `pw-cat`, `ffplay` or `play` on Linux |
 | Lifetime | Started by the assistant, and ends with the assistant |

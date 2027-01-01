@@ -23,15 +23,15 @@ def test_public_names():
     def names(thing):
         return [n for n in vars(thing) if not n.startswith("_")]
 
-    assert names(ViVut) == ["voice", "voices", "sample_rate", "speak", "stream", "astream", "live"]
+    assert names(ViVut) == ["voice", "voices", "edition", "sample_rate", "speak", "stream", "astream", "live"]
     assert set(names(Audio)) == {"sample_rate", "join", "duration", "words", "to_bytes", "save", "play"}
     assert [f for f in Voice.__dataclass_fields__ if f[0] != "_"] == ["id", "name", "gender", "region", "moods"]
     assert Word._fields == ("text", "start", "end")
-    options = ["voice", "speed", "pitch", "phrasing", "breaths", "mood", "strength"]
+    options = ["voice", "speed", "pitch", "phrasing", "breaths", "mood", "strength", "pace", "liveliness", "seed"]
     for name, first in (("speak", ["text"]), ("stream", ["text"]), ("astream", ["text"]), ("live", [])):
         how = inspect.signature(getattr(ViVut, name))
-        assert list(how.parameters)[1:][: len(first) + 7] == first + options
-        assert all(p.kind is p.KEYWORD_ONLY for p in list(how.parameters.values())[1 + len(first) : 8 + len(first)])
+        assert list(how.parameters)[1:][: len(first) + len(options)] == first + options
+        assert all(p.kind is p.KEYWORD_ONLY for p in list(how.parameters.values())[1 + len(first) : 1 + len(first) + len(options)])
     for thing in (ViVut, Audio, Voice, normalize):  # everything has a type and is explained
         for name, part in [("", thing), *((n, getattr(thing, n)) for n in vars(thing) if n[0] != "_" and callable(getattr(thing, n)))]:
             assert inspect.getdoc(part), name

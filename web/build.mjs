@@ -7,7 +7,7 @@
  * src/css is what the browser gets.
  *
  * Two languages in one file: "[[tiếng Việt||English]]". Pages of documentation are one file each.
- * Another place for the package: VIVUT_JS=path node build.mjs
+ * Another place for the package: VIVUT_JS=path node build.mjs. Another one for the site: VIVUT_SITE=path
  */
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -23,7 +23,7 @@ import { clarityTable, fence, markdownOf, speedTable } from './src/markdown.mjs'
 import config from './site.config.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url)), SRC = join(ROOT, 'src');
-const DIST = join(ROOT, 'dist', 'new'); // it takes the place of dist/site when all has gone well
+const SITE = process.env.VIVUT_SITE ?? join(ROOT, 'dist', 'site'), DIST = `${SITE}-new`; // it takes the place of the other one when all has gone well
 const LANGUAGES = ['vi', 'en'];
 const read = (...path) => readFileSync(join(...path), 'utf8');
 const files = (folder) => readdirSync(folder, { recursive: true }).map(String).filter((f) => statSync(join(folder, f)).isFile()).map((f) => f.replaceAll('\\', '/')).sort();
@@ -43,7 +43,14 @@ rmSync(DIST, { recursive: true, force: true });
 // the version: a browser that had some files of an older build and took the others from a newer one stayed silent.
 const packageDir = process.env.VIVUT_JS ?? join(ROOT, '../js');
 const voice = JSON.parse(read(packageDir, 'package.json'));
-const packageFiles = files(join(packageDir, 'src')).map((file) => `src/${file}`);
+// The model and the recordings of ViVút Pro are too large for the package, which knows them by their SHA-256. If they are here, they
+// become a part of the site. Without them a browser gets them where the package gets them, from Hugging Face (see src/_headers).
+const { FILES: LARGE, TEXT } = await import(pathToFileURL(join(packageDir, 'src/pro/sizes.js')));
+const isPro = (file) => file.startsWith('src/pro/'), isLarge = (file) => isPro(file) && file.slice(8) in LARGE;
+const found = Object.keys(LARGE).filter((name) => existsSync(join(packageDir, 'src/pro', name)));
+const hasPro = Object.entries(LARGE).every(([name, { sha256 }]) => found.includes(name) && createHash('sha256').update(readFileSync(join(packageDir, 'src/pro', name))).digest('hex') === sha256);
+if (found.length && !hasPro) console.warn(`The large files of ViVút Pro in ${join(packageDir, 'src/pro')} are not all there, or not those of src/pro/sizes.js: the site goes without them.`);
+const packageFiles = files(join(packageDir, 'src')).map((file) => `src/${file}`).filter((file) => hasPro || !isLarge(file));
 const packageHash = createHash('sha256');
 for (const file of packageFiles) packageHash.update(file).update(readFileSync(join(packageDir, file)));
 const packagePath = `/vivut/${voice.version}-${packageHash.digest('hex').slice(0, 10)}`;
@@ -70,23 +77,24 @@ const assetPath = `/assets/${hash.digest('hex').slice(0, 10)}`;
 for (const [name, data] of assets) write(`${assetPath}/${name}`, data);
 
 // Pages
-const site = { ...config, logo: read(brand, 'logo-inline.svg').trim(), version: voice.version, assets: assetPath, package: `${packagePath}/${voice.main.replace('./', '')}` };
+const site = { ...config, logo: read(brand, 'logo-inline.svg').trim(), version: voice.version, assets: assetPath, package: `${packagePath}/${voice.main.replace('./', '')}`, pro: hasPro && `${packagePath}/src/` };
 const data = Object.fromEntries(readdirSync(join(SRC, 'data')).map((file) => [file.replace('.json', ''), JSON.parse(read(SRC, 'data', file))]));
 const numbers = data.numbers, NEEDED = ['model.bin', 'voices.bin', 'text.bin'];
 const webBytes = NEEDED.reduce((n, name) => n + statSync(join(packageDir, 'src', name)).size, 0);
 /** About what a server sends while somebody waits. */
 const compressed = (bytes) => brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length;
-// What a page downloads before the first word: the data, and the scripts of the package as they are sent.
-const download = webBytes + packageFiles.filter((file) => file.endsWith('.js')).reduce((n, file) => n + compressed(readFileSync(join(packageDir, file))), 0);
+// What a page downloads before the first word: the data, and the scripts of the package as they are sent. And what ViVút Pro adds to that.
+const scripts = (wanted) => packageFiles.filter((file) => file.endsWith('.js') && wanted(file)).reduce((n, file) => n + compressed(readFileSync(join(packageDir, file))), 0);
+const download = webBytes + scripts((file) => !isPro(file)), more = LARGE['model.bin'].bytes + TEXT.bytes + scripts(isPro);
 // Our models are as large as their files are now.
 data.benchmark.systems.find(({ id }) => id === 'vivut-js').files_mb = webBytes / 1e6;
 data.benchmark.systems.find(({ id }) => id === 'vivut').files_mb = statSync(join(ROOT, '../src/vivut/assets/vivut-1.0.onnx')).size / 1e6;
 // Speed has only one source, the comparison: "{{n.python.work}}" is milliseconds of work for a second of speech, "slowest" on the slowest machine.
 measured(data.benchmark, data.github);
 for (const [name, id] of [['python', 'vivut'], ['javascript', 'vivut-js']]) {
-  const { rtf, first_sound_ms: first, memory_mb: memory } = data.benchmark.systems.find((system) => system.id === id);
+  const { rtf, first_sound_ms: first, memory_mb: memory, files_mb: size } = data.benchmark.systems.find((system) => system.id === id);
   const slowest = Math.max(...data.github.flatMap(({ systems }) => systems.filter((system) => system.id === id).map((system) => system.rtf)));
-  numbers[name] = { work: Math.round(rtf * 1000), slowest: Math.round(slowest * 1000), first, memory };
+  numbers[name] = { work: Math.round(rtf * 1000), slowest: Math.round(slowest * 1000), first, memory, size: Number(size.toFixed(1)) };
 }
 numbers.speed = { sentences: data.benchmark.sentences, cpu: data.benchmark.cpu };
 // All systems whose clarity was measured, also those without a measurement of speed.
@@ -94,13 +102,14 @@ const everybody = { systems: [...data.benchmark.systems.filter(({ misheard }) =>
 /** Who cannot be told apart from ViVút: "whisper" or "pho" for that recognizer, "any" for at least one of the two; "quiet" or "noise". */
 const equal = (ear, condition, lang) => new Intl.ListFormat(lang === 'vi' ? 'vi' : 'en-GB').format(everybody.systems
   .filter(({ undecided = {} }) => (ear === 'any' ? ['whisper', 'pho'] : [ear]).some((one) => undecided[one]?.includes(condition))).map(nameOf));
-/** Numbers and dates as people write them in a language; "{{n.python.work}}" is a number of numbers.json. */
+/** Numbers and dates as people write them in a language; "{{n.python.work}}" is a number of numbers.json, "{{n.pro.work.light:1}}" one with a digit behind the point. */
 const spoken = (text, lang) => text
-  .replace(/\{\{n\.([\w.]+)\}\}/g, (_, path) => path.split('.').reduce((o, key) => o[key], numbers).toLocaleString(lang))
-  .replaceAll('{{date}}', new Date(`${numbers.date}T12:00`).toLocaleDateString(lang === 'vi' ? 'vi' : 'en-GB', lang === 'vi' ? {} : { day: 'numeric', month: 'long', year: 'numeric' }))
-  .replace(/\{\{(repository|model|email|security)\}\}/g, (_, name) => config[name])
+  .replace(/\{\{n\.([\w.]+)(?::(\d))?\}\}/g, (_, path, digits = 0) => path.split('.').reduce((o, key) => o[key], numbers).toLocaleString(lang, { minimumFractionDigits: digits }))
+  .replace(/\{\{(\w+_)?date\}\}/g, (_, part) => new Date(`${(part ? numbers[part.slice(0, -1)] : numbers).date}T12:00`).toLocaleDateString(lang === 'vi' ? 'vi' : 'en-GB', lang === 'vi' ? {} : { day: 'numeric', month: 'long', year: 'numeric' }))
+  .replace(/\{\{(repository|model|pro|email|security)\}\}/g, (_, name) => config[name])
   .replace(/\{\{equal:(whisper|pho|any):(quiet|noise)\}\}/g, (_, ear, condition) => equal(ear, condition, lang))
-  .replaceAll('{{web_mb}}', (download / 1e6).toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }));
+  .replaceAll('{{web_mb}}', (download / 1e6).toLocaleString(lang, { maximumFractionDigits: 1, minimumFractionDigits: 1 }))
+  .replaceAll('{{pro_mb}}', Math.round(more / 1e6));
 const pages = [];
 function page(path, lang, { title, description, body, kind, scripts = [], file }) {
   const url = lang === 'vi' ? path : `/en${path}`;
@@ -183,7 +192,10 @@ write('/sw.js', read(SRC, 'sw.js')
   .replace("'%VOICE%'", JSON.stringify(packagePath))
   .replace("['%SHELL%']", JSON.stringify(shell))
   .replace("['%ALL_PAGES%']", JSON.stringify(pages.map(({ url }) => url)))
-  .replace("['%VOICE_FILES%']", JSON.stringify(packageFiles.map((file) => `${packagePath}/${file}`))));
+  .replace("['%VOICE_FILES%']", JSON.stringify(packageFiles.filter((file) => !isPro(file)).map((file) => `${packagePath}/${file}`)))
+  // Of ViVút Pro all that is needed before the first word. A recording is kept when somebody has heard it.
+  .replace("['%PRO_FILES%']", JSON.stringify(packageFiles.filter((file) => isPro(file) && !file.includes('/sounds-')).map((file) => `${packagePath}/${file}`)))
+  .replace("'%LARGE%'", JSON.stringify(Object.fromEntries(Object.entries(LARGE).map(([name, { sha256 }]) => [`${packagePath}/src/pro/${name}`, `/vivut-pro/${sha256}`])))));
 // The Markdown of a page says of itself that the page is the original.
 const originals = manual.map(({ file, lang, path }) => `${file}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${config.url}${lang === 'en' ? '/en' : ''}${path}>; rel="canonical"\n`);
 write('/_headers', `${read(SRC, '_headers').trimEnd()}\n\n${originals.join('\n')}`);
@@ -214,18 +226,17 @@ write('/site.webmanifest', JSON.stringify({
   ],
 }));
 
-const finished = join(ROOT, 'dist', 'site');
-rmSync(finished, { recursive: true, force: true, maxRetries: 5 });
-renameSync(DIST, finished);
+rmSync(SITE, { recursive: true, force: true, maxRetries: 5 });
+renameSync(DIST, SITE);
 
 // How heavy the first view is, as a browser gets it.
 const sent = (path) => {
-  const bytes = readFileSync(join(finished, path));
+  const bytes = readFileSync(join(SITE, path));
   return /\.(html|css|js|json|svg)$/.test(path) ? compressed(bytes) : bytes.length;
 };
 const first = ['/index.html', `${assetPath}/css/site.css`, ...['demo', 'score', 'pitch', 'speed', 'voice', 'tones', 'writing', 'code', 'offline', 'old', 'theme'].map((name) => `${assetPath}/js/${name}.js`),
-  ...[...assets.keys()].filter((name) => name.endsWith('.woff2')).map((name) => `${assetPath}/${name}`)].filter((path) => existsSync(join(finished, path)));
+  ...[...assets.keys()].filter((name) => name.endsWith('.woff2')).map((name) => `${assetPath}/${name}`)].filter((path) => existsSync(join(SITE, path)));
 const sizes = first.map((path) => [relative(assetPath, path).replaceAll('\\', '/'), sent(path)]);
 console.log(sizes.map(([name, size]) => `${(size / 1000).toFixed(1).padStart(7)} KB  ${name}`).join('\n'));
 console.log(`${(sizes.reduce((n, [, size]) => n + size, 0) / 1000).toFixed(1).padStart(7)} KB  first view, compressed`);
-console.log(`${pages.length} pages, the voice is vivut ${voice.version} (${(packageFiles.reduce((n, file) => n + statSync(join(packageDir, file)).size, 0) / 1e6).toFixed(1)} MB)`);
+console.log(`${pages.length} pages, the voice is vivut ${voice.version} (${(packageFiles.reduce((n, file) => n + statSync(join(packageDir, file)).size, 0) / 1e6).toFixed(1)} MB), ViVút Pro comes from ${hasPro ? 'the site itself' : 'Hugging Face'}`);

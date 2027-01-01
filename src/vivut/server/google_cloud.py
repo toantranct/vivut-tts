@@ -203,7 +203,7 @@ def _synthesize(service: Service, body: dict[str, Any], beta: bool) -> Response:
     else:
         gender = voice.get("ssml_gender", "").lower()
         chosen = service.speaker.names.by_gender(gender) if gender in ("male", "female") else service.speaker.voice
-    check_language(voice.get("language_code", ""), "voice.language_code")
+    check_language(voice.get("language_code", ""), "voice.language_code", service.speaker.pro)
     encoding = config.get("audio_encoding", ENCODINGS[0])
     if encoding not in _KINDS or encoding == "MP3_64_KBPS" and not beta:
         raise invalid(
@@ -257,16 +257,17 @@ def _synthesize(service: Service, body: dict[str, Any], beta: bool) -> Response:
 
 async def voices(request: Request) -> Response:
     """GET /v1/voices and /v1beta1/voices"""
-    names = service_of(request).speaker.names
+    speaker = service_of(request).speaker
+    names, spoken = speaker.names, [LANGUAGE, *(["en-US"] if speaker.pro else [])]
     code = request.query_params.get("languageCode", request.query_params.get("language_code", "")).lower()
-    if code and code not in (LANGUAGE.lower(), "vi"):
+    if code and not any(code in (one.lower(), one[:2]) for one in spoken):
         return Json({})  # a list without entries, as Google writes it
     numbers = "enum-encoding=int" in request.url.query  # its own client libraries want this
     return Json(
         {
             "voices": [
                 {
-                    "languageCodes": [LANGUAGE],
+                    "languageCodes": spoken,
                     "name": names.cloud(v),
                     "naturalSampleRateHertz": 24000,
                     "ssmlGender": GENDERS.index(v.gender.upper()) if numbers else v.gender.upper(),

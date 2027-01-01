@@ -1,7 +1,7 @@
 /** The engine in a Worker, seen from the page. If the Worker dies, it is started again. */
 import { addresses, folderOf, loader, NEEDED } from './files.js';
 
-const VERSION = '1.0.2'; // tools/version.mjs writes it
+const VERSION = '1.1.0'; // tools/version.mjs writes it
 const PATIENCE = 8000; // milliseconds without an answer after which a Worker counts as dead: it answers within 0.1 s
 const SILENT = 'The Worker of ViVut does not answer. Try again, that starts a new one.';
 
@@ -20,11 +20,12 @@ function startFrom(address) {
   return worker;
 }
 
+const own = () => new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); // bundlers know just this form
+
 /** Ways to start the Worker, the best one first. `folder` is where the package is, if the caller says so. */
-const ways = (folder) => [...(folder ? [() => startFrom(`${folder}worker.js`)] : []), () => {
+const ways = (folder, { file = 'worker.js', start = own }) => [...(folder ? [() => startFrom(folder + file)] : []), () => {
   const here = import.meta.url;
-  if (here?.startsWith('http') && !near(here)) return startFrom(new URL('worker.js', here).href);
-  return new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); // bundlers know just this form
+  return here?.startsWith('http') && !near(here) ? startFrom(new URL(file, here).href) : start();
 }];
 
 /**
@@ -48,9 +49,9 @@ function watch(patience, late, ask = () => {}) {
  * A Worker that has said hello, or an error that tells why there is none. `data` is a promise of all that it
  * needs: that is far more than its code, so when it is here, the Worker has to be there soon.
  */
-async function startWorker(folder, data, patience) {
+async function startWorker(folder, data, patience, edition) {
   let reason;
-  for (const way of ways(folder)) {
+  for (const way of ways(folder, edition)) {
     let worker, clock, over = false;
     try {
       worker = way();
@@ -100,9 +101,9 @@ export class Remote {
   #fail = null; // while the Worker gets ready: what to do with an error
   #setup;
 
-  static async load({ baseUrl, onProgress, kernels, patience = PATIENCE, version }) {
+  static async load({ baseUrl, onProgress, kernels, patience = PATIENCE, version, edition = {} }) {
     if (version !== VERSION) throw otherVersion('index.js', version);
-    const remote = new Remote({ folder: folderOf(baseUrl), urls: addresses(baseUrl), kernels, onProgress, patience });
+    const remote = new Remote({ folder: folderOf(baseUrl), urls: (edition.addresses ?? addresses)(baseUrl), kernels, onProgress, patience, edition });
     await remote.#start();
     remote.#setup.onProgress = null; // a Worker that takes the place of this one is nobody's progress
     return remote;
@@ -122,13 +123,13 @@ export class Remote {
   }
 
   async #load() {
-    const { folder, urls, kernels, onProgress, patience } = this.#setup, get = loader(urls, onProgress);
+    const { folder, urls, kernels, onProgress, patience, edition } = this.#setup, get = (edition.loader ?? loader)(urls, onProgress);
     // The data comes while the Worker is still starting: that saves a phone several trips to the server.
-    const files = NEEDED.map(async (name) => [name, await get(name)]), data = Promise.all(files);
+    const files = (edition.needed ?? NEEDED).map(async (name) => [name, await get(name)]), data = Promise.all(files);
     data.catch(() => {}); // it is waited for below
     let worker;
     try {
-      worker = await startWorker(folder, data, patience);
+      worker = await startWorker(folder, data, patience, edition);
     } catch (error) {
       if (error.code === 'NO_WORKER') error.files = Object.fromEntries(await data); // if there is no data, that is the error to tell
       throw error;

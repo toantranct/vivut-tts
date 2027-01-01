@@ -4,7 +4,7 @@ description: Open the ViVút server to a network with an API key and HTTPS, run 
 ---
 # Deploying the server
 
-This page explains how to open the ViVút server to a network, run it as a service and set its limits. The server uses only the CPU, needs about {{n.python.memory}} MB of memory per process and writes no data to disk.
+This page explains how to open the ViVút server to a network, run it as a service and set its limits. The server uses only the CPU, needs about {{n.python.memory}} MB of memory per process with the light edition, and writes no data to disk.
 
 ## Open to a network and set an API key {#open}
 
@@ -78,6 +78,26 @@ Enable the service:
 sudo systemctl enable --now vivut
 ```
 
+## Run ViVút Pro {#pro}
+
+[ViVút Pro](/docs/pro/) reads both Vietnamese and English. Each server runs one edition:
+
+```sh
+vivut serve --edition pro
+```
+
+At the first start, the server downloads the model, {{n.pro.python_mb}} MB, and keeps it in the cache folder of the user who runs the server. To download it beforehand, run `vivut download pro` as the same user.
+
+With the systemd service above, add three lines to the part `[Service]`. `CacheDirectory` creates the folder `/var/cache/vivut`, to which the service may write:
+
+```ini
+Environment=VIVUT_EDITION=pro
+Environment=VIVUT_CACHE=/var/cache/vivut
+CacheDirectory=vivut
+```
+
+If the server has no network, copy the model to it as described for [computers without a network](/docs/pro/#offline) and set `VIVUT_MODEL` to the path of that folder.
+
 ## Mount in a Starlette or FastAPI app {#mounted}
 
 The server is an ASGI application and can be mounted at a path of an existing app:
@@ -106,7 +126,7 @@ With the default event loop of Python on Windows, a few dozen connections that a
 
 ## Environment variables {#settings}
 
-Most variables have a command-line option of the same name, see `vivut serve --help`. The API key is only read from the environment.
+Most variables have a command-line option of the same name, see `vivut serve --help`. The API key and `VIVUT_CACHE` are only read from the environment.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -119,11 +139,14 @@ Most variables have a command-line option of the same name, see `vivut serve --h
 | `VIVUT_QUEUE` | 100 | Requests that may wait in the queue. The next one gets status 429 |
 | `VIVUT_PATIENCE` | 15 seconds | Longest wait in the queue, then status 429 |
 | `VIVUT_MAX_CHARS` | 4,096 characters (OpenAI), 5,000 bytes (Google Cloud), 8,000 characters (Gemini) | Longest text in one request |
-| `VIVUT_VOICE` | `mai-anh` | Voice used when a request does not choose one |
+| `VIVUT_VOICE` | `mai-anh`, with ViVút Pro `bao-trang` | Voice used when a request does not choose one |
+| `VIVUT_EDITION` | `light` | The edition, `light` or `pro` |
+| `VIVUT_MODEL` | none | Folder of another model, or of the model of ViVút Pro on a computer without a network |
+| `VIVUT_CACHE` | cache folder of the user | Where the model of ViVút Pro is kept |
 
 ## Estimate capacity {#capacity}
 
-On a virtual machine of GitHub ({{n.speed.cpu}}), ViVút takes about {{n.python.work}} ms on one CPU thread to create one second of audio. On the slowest virtual machine in the [measurement](/docs/measurements/#github), it takes about {{n.python.slowest}} ms.
+On a virtual machine of GitHub ({{n.speed.cpu}}), ViVút takes about {{n.python.work}} ms on one CPU thread to create one second of audio. On the slowest virtual machine in the [measurement](/docs/measurements/#github), it takes about {{n.python.slowest}} ms. ViVút Pro takes about twice as long as the light edition.
 
 To find out the real capacity, run the measuring program from the [source code]({{repository}}) on the server where ViVút will be deployed:
 
@@ -146,4 +169,4 @@ For more connections, use more processes with `--workers`, or put a proxy in fro
 
 ## Data and logs {#privacy}
 
-The server sends no data to the outside and stores neither text nor audio. The log only contains the path, status code, number of bytes and processing time of each request.
+The server sends neither text nor audio to the outside and stores neither of them. The log only contains the path, status code, number of bytes and processing time of each request.

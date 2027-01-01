@@ -8,17 +8,21 @@ Trang này liệt kê các giới hạn của ViVút, câu hỏi thường gặp
 
 ## Giới hạn {#limits}
 
-- Chỉ đọc tiếng Việt, với bốn giọng có sẵn.
-- Từ và tên nước ngoài trong câu tiếng Việt được đọc gần đúng.
+- Bản nhẹ chỉ đọc tiếng Việt, [ViVút Pro](/docs/pro/) đọc tiếng Việt và tiếng Anh. Mỗi phiên bản có bốn giọng có sẵn.
+- Với bản nhẹ, từ và tên nước ngoài trong câu tiếng Việt được đọc gần đúng.
 - Không hát, không sao chép giọng nói của người khác.
 - Cảm xúc là tính năng [thử nghiệm](/docs/voices/#moods).
 - Âm tiết đứng riêng khó nghe hơn khi nằm trong câu.
-- Cùng một văn bản và cùng tham số luôn cho cùng một cách đọc.
-- Giọng đọc kém sinh động hơn các model lớn.
+- Bản nhẹ luôn đọc cùng một văn bản với cùng tham số theo cùng một cách. ViVút Pro [mỗi lần đọc một khác](/docs/pro/#seed).
+- Giọng của bản nhẹ kém sinh động hơn các model lớn.
 
 ## Có đọc được tiếng Anh không? {#languages}
 
-Không. ViVút chỉ đọc tiếng Việt và không có phiên bản tiếng Anh. Từ tiếng Anh trong câu tiếng Việt được đọc gần đúng.
+Có, với [ViVút Pro](/docs/pro/), phiên bản đọc tiếng Việt và tiếng Anh trong cùng một văn bản. Bản nhẹ chỉ đọc tiếng Việt, từ tiếng Anh trong câu được đọc gần đúng. ViVút không đọc ngôn ngữ khác.
+
+## Nên dùng bản nhẹ hay ViVút Pro? {#editions}
+
+Với văn bản chỉ có tiếng Việt, dùng bản nhẹ: giọng rõ hơn, chỉ cần khoảng một nửa thời gian xử lý và không phải tải thêm model. Với văn bản có tiếng Anh, dùng ViVút Pro. Xem [Chọn phiên bản](/docs/pro/#choose).
 
 ## Có mất phí không? {#price}
 
@@ -26,7 +30,7 @@ Không. ViVút dùng giấy phép Apache 2.0, cho phép sử dụng thương m�
 
 ## Có cần kết nối mạng không? {#network}
 
-Gói Python, gói JavaScript trong Node.js và máy chủ có sẵn model, không gọi ra mạng khi chạy. Trong trình duyệt, model được tải một lần. Sau lần truy cập đầu tiên, trang vivut.org vẫn tạo được giọng nói khi không có mạng.
+Gói Python, gói JavaScript trong Node.js và máy chủ có sẵn model, không gọi ra mạng khi chạy. Trong trình duyệt, model được tải một lần. Model của ViVút Pro được tải từ Hugging Face khi dùng lần đầu rồi giữ lại. Sau lần truy cập đầu tiên, trang vivut.org vẫn tạo được giọng nói khi không có mạng.
 
 ## Văn bản có được gửi đi đâu không? {#privacy}
 
@@ -38,7 +42,7 @@ Trình duyệt trên điện thoại từ khoảng năm 2023 có đủ tính nă
 
 ## Vì sao lần phát đầu tiên chậm hơn? {#first-time}
 
-Lần đầu, trình duyệt phải tải ViVút ({{web_mb}} MB, gồm cả mã). Từ lần sau, âm thanh bắt đầu sau vài chục mili giây. Trong chương trình của bạn, gọi `ViVut.load()` khi mở trang để model sẵn sàng trước khi cần đọc.
+Lần đầu, trình duyệt phải tải ViVút ({{web_mb}} MB, gồm cả mã; ViVút Pro thêm khoảng {{pro_mb}} MB). Từ lần sau, âm thanh bắt đầu sau vài chục mili giây. Trong chương trình của bạn, gọi `ViVut.load()` khi mở trang để model sẵn sàng trước khi cần đọc.
 
 ## Văn bản được dài tối đa bao nhiêu? {#length}
 
@@ -52,7 +56,7 @@ Dùng `normalize` để xem văn bản sau khi chuẩn hoá và viết phần đ
 
 ## Có thêm giọng khác không? {#more-voices}
 
-Hiện chỉ có bốn giọng. Giọng mới, nếu có, được thông báo trong [kho mã nguồn]({{repository}}).
+Hiện mỗi phiên bản có bốn giọng. Giọng mới, nếu có, được thông báo trong [kho mã nguồn]({{repository}}).
 
 ## Liên hệ {#contact}
 

@@ -2,14 +2,15 @@
  * Checks the built site and runs every example of src/examples: node tools/check.mjs [--pages] [--only NAME] [--modules FOLDER]
  * (--pages: no examples; --only: just the examples with this in their name)
  *
- * The examples run against the real packages: vivut for Python from ../.venv, vivut for JavaScript from ../js, the server
+ * The examples run against the real packages: vivut for Python from ../src with the Python of ../.venv (or VIVUT_PYTHON), vivut for JavaScript from ../js, the server
  * of `vivut serve`, and the libraries of OpenAI, Google and Anthropic as far as they are installed (for JavaScript in the
  * node_modules of --modules). Only the services of the language models and the sound card are stand-ins, see fakes/.
+ * What needs ViVút Pro is skipped when its model is not here and cannot be fetched.
  */
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { providers } from './fakes/providers.mjs';
 import { counted } from '../src/texts.mjs';
@@ -18,7 +19,8 @@ const WEB = dirname(dirname(fileURLToPath(import.meta.url))), ROOT = dirname(WEB
 const PACKAGE = process.env.VIVUT_JS ?? join(ROOT, 'js');
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
 const only = option('--only'), modules = option('--modules') ?? join(ROOT, 'js/node_modules');
-const PYTHON = [join(ROOT, '.venv/Scripts/python.exe'), join(ROOT, '.venv/bin/python')].find(existsSync) ?? 'python3';
+const PYTHON = process.env.VIVUT_PYTHON ?? [join(ROOT, '.venv/Scripts/python.exe'), join(ROOT, '.venv/bin/python')].find(existsSync) ?? 'python3', SOURCE = join(ROOT, 'src');
+const NO_MODEL = /The model of ViVút Pro could not be fetched|https:\/\/huggingface\.co\S+ could not be loaded/;
 let wrong = 0, skipped = 0;
 const say = (state, what, more = '') => {
   if (state === 'WRONG') wrong++;
@@ -154,16 +156,17 @@ function scores() {
   else say('fine', `the score of the text benchmark is that of its raw results (${text.right} of ${text.of})`);
 }
 
-/** The first sentence of the site, and all that is offered to try: every word has to be spoken. */
+/** The first sentence of the site, and all that is offered to try: every word has to be spoken, by each edition that offers it. */
 async function sentences() {
   const { ViVut } = await import(pathToFileURL(join(PACKAGE, 'src/index.js')));
-  const tts = await ViVut.load(), html = readFileSync(join(SITE, 'index.html'), 'utf8');
-  const texts = [/<textarea[^>]*>([^<]*)/.exec(html)[1], /<p [^>]*id="answer"[^>]*>([^<]*)/.exec(html)[1],
-    ...[...html.matchAll(/<button (?![^>]*class="ai")[^>]*data-text="([^"]*)"/g)].map((m) => m[1])];
-  for (const text of texts) {
+  const light = await ViVut.load(), pro = await ViVut.load({ edition: 'pro' }).catch((error) => error), html = readFileSync(join(SITE, 'index.html'), 'utf8');
+  if (pro instanceof Error) say(NO_MODEL.test(pro) ? 'skipped' : 'WRONG', 'the samples for ViVút Pro', String(pro.message));
+  const texts = [[/<textarea[^>]*>([^<]*)/.exec(html)[1]], [/<p [^>]*id="answer"[^>]*>([^<]*)/.exec(html)[1], 'light'],
+    ...[...html.matchAll(/<button (?![^>]*class="ai")(?:[^>]*data-edition="(\w+)")?[^>]*data-text="([^"]*)"/g)].map(([, edition, text]) => [text, edition])];
+  for (const [text, tts] of texts.flatMap(([text, edition]) => [light, pro].filter((tts) => tts.edition && (edition ?? tts.edition) === tts.edition).map((tts) => [text, tts]))) {
     const { words } = await tts.speak(text), written = text.replace(/\[[^\]]*\]/g, ' ').split(/\s+/).filter(Boolean).join(' ');
     const spoken = words.map((w) => w.text).join(' ');
-    say(spoken === written ? 'fine' : 'WRONG', `all words are spoken: ${written.slice(0, 60)}`, spoken === written ? '' : `\n        spoken: ${spoken.slice(0, 300)}`);
+    say(spoken === written ? 'fine' : 'WRONG', `all words are spoken (${tts.edition}): ${written.slice(0, 60)}`, spoken === written ? '' : `\n        spoken: ${spoken.slice(0, 300)}`);
   }
 }
 
@@ -198,7 +201,7 @@ async function names() {
   const types = readFileSync(join(ROOT, 'js/index.d.ts'), 'utf8').replace(/\/\*[^]*?\*\//g, '');
   const javascript = [...types.matchAll(/^  (?:static |readonly |private )*(\w+)\??[(:]/gm)].map((m) => m[1]).filter((name) => !['constructor', 'text', 'start', 'end', 'loaded', 'total'].includes(name));
   const program = 'import inspect, vivut\nfrom vivut import ViVut, Audio, Voice\nnames = [n for c in (ViVut, Audio) for n in dir(c) if n[0] != "_"] + [n for n in Voice.__annotations__ if n[0] != "_"] + list(inspect.signature(ViVut).parameters)\nfor f in (ViVut.speak, ViVut.stream, ViVut.astream): names += inspect.signature(f).parameters\nprint(*sorted(set(names) - {"self", "text", "join"} | {n for n in vivut.__all__ if n[0] != "_"}))';
-  const { code, out } = await run(PYTHON, ['-c', program]);
+  const { code, out } = await run(PYTHON, ['-c', program], { env: { PYTHONPATH: SOURCE } });
   if (code) return say('skipped', 'the names of the Python package', out.trim().split('\n').at(-1));
   for (const [where, list] of [['JavaScript', javascript], ['Python', out.trim().split(/\s+/)]]) {
     const missing = [...new Set(list)].filter((name) => !words.has(name));
@@ -231,22 +234,27 @@ async function examples() {
   }
   writeFileSync(join(folder, 'package.json'), '{ "type": "module" }');
 
-  const port = 18040 + Math.floor(Math.random() * 1000), server = spawn(PYTHON, ['-m', 'vivut', 'serve', '--port', String(port)], { stdio: 'ignore' });
-  const here = `http://127.0.0.1:${port}`;
-  let serving = false;
-  for (let i = 0; i < 60 && !serving && server.exitCode === null; i++) {
-    serving = await fetch(`${here}/health`).then((answer) => answer.ok, () => false);
-    if (!serving) await new Promise((resolve) => setTimeout(resolve, 250));
-  }
+  const names = readdirSync(join(WEB, 'src/examples')).filter((name) => !only || name.includes(only));
+  const wantsPro = (name) => /vivut-pro/.test(example(name)), servers = [];
+  const serve = async (...more) => {
+    const port = 18040 + Math.floor(Math.random() * 1000), server = spawn(PYTHON, ['-m', 'vivut', 'serve', '--port', String(port), ...more], { stdio: 'ignore', env: { ...process.env, PYTHONPATH: SOURCE } });
+    servers.push(server);
+    for (let i = 0; i < 60 && server.exitCode === null; i++) {
+      if (await fetch(`http://127.0.0.1:${port}/health`).then((answer) => answer.ok, () => false)) return port;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    return null;
+  };
+  const [light, pro] = await Promise.all([serve(), names.some(wantsPro) ? serve('--edition', 'pro') : null]); // the ports
 
   const env = {
-    PYTHONPATH: FAKES, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8', OPENAI_API_KEY: 'none', OPENAI_BASE_URL: `${llm.address}/v1`, ANTHROPIC_API_KEY: 'none',
+    PYTHONPATH: [FAKES, SOURCE].join(delimiter), PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8', OPENAI_API_KEY: 'none', OPENAI_BASE_URL: `${llm.address}/v1`, ANTHROPIC_API_KEY: 'none',
     ANTHROPIC_BASE_URL: llm.address, GEMINI_API_KEY: 'none', GOOGLE_GEMINI_BASE_URL: llm.address, NODE_NO_WARNINGS: '1', LC_ALL: 'C.UTF-8',
   };
-  const place = (code) => code.replaceAll('http://127.0.0.1:11434', llm.address).replaceAll('127.0.0.1:8040', `127.0.0.1:${port}`);
   const check = async (name) => {
-    const code = place(example(name)), kind = name.split('.').at(-1), needsServer = /127\.0\.0\.1:8040/.test(example(name));
-    if (needsServer && !serving) return say('skipped', name, 'the server does not start');
+    const port = wantsPro(name) ? pro : light, code = example(name).replaceAll('http://127.0.0.1:11434', llm.address).replaceAll('127.0.0.1:8040', `127.0.0.1:${port}`);
+    const kind = name.split('.').at(-1), here = `http://127.0.0.1:${port}`;
+    if (!port && /127\.0\.0\.1:8040/.test(example(name))) return say('skipped', name, `the server${wantsPro(name) ? ' with ViVút Pro' : ''} does not start`);
     let result;
     if (kind === 'py') {
       writeFileSync(join(folder, name), code.replace(/^#.*---8<---.*$/gm, ''));
@@ -280,17 +288,17 @@ async function examples() {
       const body = /'(\{[^']*\})'/.exec(code)[1], right = Buffer.from(await (await fetch(`${here}/v1/audio/speech`, { method: 'POST', body })).arrayBuffer());
       if (!existsSync(join(own, 'chao.mp3')) || !readFileSync(join(own, 'chao.mp3')).equals(right)) result = { code: 1, out: `The file is not what the server says to this request.\n${result.out}` };
     } else return say('skipped', name, 'nothing that can be run here');
+    if (result.code && NO_MODEL.test(result.out)) return say('skipped', name, 'the model of ViVút Pro is not here');
     const sound = Number(/HEARD ([\d.]+)/.exec(result.out)?.[1] ?? NaN), mute = sound === 0 && /\.stream\(|\.play\(|astream|WebSocket|stream\?/.test(code) && !/load\.js|normalize/.test(name);
     const good = result.code === 0 && !mute;
     say(good ? 'fine' : 'WRONG', name, good ? (sound ? `${sound} s` : result.out.trim().replace(/\s+/g, ' ').slice(0, 100)) : `\n${mute ? 'It made no sound.\n' : ''}${result.out.trim().slice(-1500)}`);
   };
-  const names = readdirSync(join(WEB, 'src/examples')).filter((name) => !only || name.includes(only));
   // A handler that is only set when the voice is there loses every click before that, without a word.
   for (const name of names) if (/\.onclick = /.test(example(name)) && /await ViVut\.load\(/.test(example(name))) say('WRONG', name, 'a click before the voice is loaded is lost');
   try {
     for (let i = 0; i < names.length; i += 4) await Promise.all(names.slice(i, i + 4).map(check));
   } finally {
-    server.kill();
+    for (const server of servers) server.kill();
     llm.stop();
     rmSync(folder, { recursive: true, force: true });
   }

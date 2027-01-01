@@ -105,7 +105,7 @@ main:focus { outline: none; }
 .speak svg { fill: currentColor; }
 .speak .halt, .speak[data-state=speaking] .play { display: none; }
 .speak[data-state=speaking] .halt { display: inline; }
-.speak::before, :is(#write, .staff button)[data-state=loading]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: currentColor; transform: scaleX(var(--loaded, 0)); transform-origin: left; }
+.speak::before, :is(#write, #edition, .staff button)[data-state=loading]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: currentColor; transform: scaleX(var(--loaded, 0)); transform-origin: left; }
 .speak:not([data-state=loading])::before { opacity: 0; }
 .speak:active, .second:active { transform: scale(.98); }
 .second[aria-disabled] { cursor: progress; color: var(--ink-soft); }
@@ -166,7 +166,14 @@ main:focus { outline: none; }
 .amount [data-near] { color: var(--voice-ink); }
 .score { display: block; width: 100%; height: 6.75rem; margin-top: var(--space-3); font: var(--size-xs) var(--font-text); }
 .settings { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0 var(--space-3); margin-block: var(--space-4) var(--space-1); border-top: 1px solid var(--line); padding-top: var(--space-2); font-size: var(--size-s); }
-#voice-label { margin-right: auto; font-weight: var(--weight-strong); white-space: nowrap; }
+.settings > span { margin-right: auto; font-weight: var(--weight-strong); white-space: nowrap; }
+/* Which edition reads. While ViVút Pro is being loaded, the line below fills. */
+#edition { position: relative; column-gap: var(--space-5); }
+#edition label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: var(--weight-strong); cursor: pointer; }
+#edition input { appearance: none; width: .875rem; height: .875rem; margin: 0; border: 1px solid var(--control); border-radius: 50%; cursor: inherit; }
+#edition input:checked { border: .25rem solid var(--voice-ink); }
+#edition p { flex: 1 0 100%; color: var(--ink-faint); font-size: var(--size-xs); font-variant-numeric: tabular-nums; }
+#edition[data-state=loading]::after { bottom: calc(-1 * var(--space-4) - 2px); color: var(--voice-ink); }
 .speed { flex: 1 1 11rem; display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); min-width: 0; color: var(--ink-soft); font-size: var(--size-xs); white-space: nowrap; }
 .speed output { min-width: 4ch; text-align: right; color: var(--ink); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
 .speed input { width: 10rem; min-width: 0; height: 2.75rem; margin: 0; accent-color: var(--voice-ink); cursor: pointer; }
@@ -188,6 +195,8 @@ fieldset input:checked + span::before { border: .25rem solid var(--voice-ink); }
 fieldset input:checked + span small { color: var(--ink-soft); }
 fieldset input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 fieldset input:focus-visible + span, .field:focus-within { transition: none; }
+fieldset:disabled { opacity: .6; }
+fieldset:disabled input { cursor: progress; }
 /* Side by side in the proportion 3 to 2; one below the other when the letters are too large for that. */
 .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
 .controls button { flex: 2 1 0; min-width: max-content; padding-inline: var(--space-3); min-height: 3.25rem; }
@@ -217,11 +226,13 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
   #try { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .score { height: 5rem; }
   .player fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #edition p { min-height: 3.3em; } /* two lines, so that nothing moves */
 }
 @container (max-width: 29rem) {
   .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 23rem) {
+  #edition { column-gap: var(--space-3); }
   .write { column-gap: var(--space-2); }
   .write > label, .amount { font-size: var(--size-xs); gap: var(--space-1); }
   .field textarea, .field::after { padding: var(--space-2) var(--space-3); }
@@ -232,6 +243,8 @@ fieldset input:focus-visible + span, .field:focus-within { transition: none; }
   .score { height: 4.5rem; margin-top: var(--space-2); }
 }
 @container (max-width: 18rem) {
+  #edition { justify-content: start; }
+  #edition > span { flex: 1 0 100%; }
   .controls button { font-size: var(--size-xs); gap: var(--space-1); }
   .write > label svg { display: none; }
 }

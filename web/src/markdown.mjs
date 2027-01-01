@@ -51,7 +51,7 @@ export function markdownOf(page, { url, example, speed, chart, prompt }) {
     .replace(/^(###+ .+?) *\{#[\w-]+\}$/gm, '$1')
     // A sentence to listen to, and links
     .replace(/\[((?:[^[\]]|\[[^\]]*\])*)\]\(say:[^)]*\)/g, '"$1"')
-    .replace(/\]\(\/docs\//g, `](${home}/docs/`)
+    .replace(/\]\(\/(docs\/|#)/g, `](${home}/$1`)
     .replace(/\]\(#/g, `](${home}${page.path}#`);
   return `${text.replace(/\u0000(\d+)\u0000/g, (_, n) => kept[n])}\n`;
 }

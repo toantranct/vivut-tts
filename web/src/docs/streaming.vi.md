@@ -68,7 +68,7 @@ Trong Python, thoát khỏi vòng lặp `for` để dừng.
 
 ## Prompt cho câu trả lời được đọc thành tiếng {#prompt}
 
-ViVút chỉ đọc tiếng Việt, và câu trả lời dài có nhiều danh sách không phù hợp để nghe. Thêm vào system prompt:
+Bản nhẹ chỉ đọc tiếng Việt, và câu trả lời dài có nhiều danh sách không phù hợp để nghe. Thêm vào system prompt:
 
 ```text
 Trả lời bằng tiếng Việt. Câu trả lời sẽ được đọc thành tiếng, nên viết câu ngắn như đang nói chuyện.

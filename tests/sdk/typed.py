@@ -33,6 +33,15 @@ async def tasks(tts: ViVut) -> None:
     await tts.astream("Xin chào!").aclose()
 
 
+def pro(folder: str) -> None:
+    tts = ViVut("bao-trang", edition="pro", model=folder, threads=2)
+    edition: str = tts.edition
+    chunks = tts.stream("See you at 5 pm nhé!", pace=1, liveliness=-0.5, seed=7)
+    play(next(chunks))
+    live = tts.live(voice="gia-huy", mood="vui", seed=None)
+    print(edition, live.made, normalize("I need 2 tickets", edition="pro"))
+
+
 def assistant(tts: ViVut) -> None:
     live = tts.live(voice="adam")
     for chunk in live.feed("Xin chào!"):

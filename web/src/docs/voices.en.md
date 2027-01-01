@@ -4,7 +4,7 @@ description: The four voices of ViVút from northern and southern Vietnam, speed
 ---
 # Voices
 
-ViVút has four voices: two from northern and two from southern Vietnam. Speed and pitch are parameters. Laughter and pauses are tags in the text.
+The light edition of ViVút has four voices: two from northern and two from southern Vietnam. ViVút Pro has [four others](/docs/pro/#voices). Speed and pitch are parameters. Laughter and pauses are tags in the text.
 
 Click the sample sentences on this page to hear them.
 

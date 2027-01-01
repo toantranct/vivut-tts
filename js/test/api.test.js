@@ -22,12 +22,13 @@ const never = new Promise(() => {});
 test('the public names', () => {
   assert.deepEqual(Object.keys(vivut).sort(), ['Audio', 'ViVut', 'normalize']);
   const own = (c) => Object.getOwnPropertyNames(c.prototype).filter((n) => n !== 'constructor').sort();
-  assert.deepEqual(own(ViVut), ['close', 'engine', 'play', 'sampleRate', 'speak', 'stream', 'voices']);
+  assert.deepEqual(own(ViVut), ['close', 'edition', 'engine', 'play', 'sampleRate', 'speak', 'stream', 'voices']);
   assert.deepEqual(own(vivut.Audio), ['duration', 'toWav']);
   const stream = tts.stream(''), fields = (x) => Object.keys(x).sort();
   assert.deepEqual([fields(stream), typeof stream.next, typeof stream.return], [['stop'], 'function', 'function']);
   assert.deepEqual(fields(new vivut.Audio(new Float32Array(0), 24000)), ['sampleRate', 'samples', 'words']);
   assert.ok(['relaxed-simd', 'simd', 'javascript'].includes(tts.engine));
+  assert.equal(tts.edition, 'light');
 });
 
 test('the voices', () => {
@@ -86,7 +87,7 @@ test('wrong wishes fail before any sound and say what there is', async () => {
   await assert.rejects(ViVut.load({ voice: 'nobody' }), /Unknown voice/);
   assert.throws(() => tts.stream('a', { rate: 1.2 }), /Unknown option "rate". There are voice, mood, speed, pitch, phrasing and signal/);
   assert.throws(() => tts.stream('a', 'adam'), /Unknown option "0".*as in \{ voice: "adam"/);
-  await assert.rejects(ViVut.load({ lang: 'vi' }), /Unknown option "lang". There are voice, baseUrl, worker and onProgress/);
+  await assert.rejects(ViVut.load({ lang: 'vi' }), /Unknown option "lang". There are voice, edition, baseUrl, worker and onProgress/);
   await assert.rejects(ViVut.load({ worker: true }), /could not start its Worker.*leave out \{ worker: true \}/);
   await assert.rejects(ViVut.load({ baseUrl: new URL('nowhere/', import.meta.url).href }), /model.bin|ENOENT/);
   await assert.rejects(normalize(5), /normalize needs a string, not number/);
@@ -351,7 +352,8 @@ test('what is in the package', () => {
   const names = files.map(({ path }) => path);
   for (const name of ['LICENSE', 'NOTICE', 'README.md', 'README.vi.md', 'index.d.ts', 'src/index.js', 'src/worker.js', 'src/global.js', ...Object.keys(SIZES).map((file) => `src/${file}`)]) assert.ok(names.includes(name), name);
   assert.ok(!names.some((name) => /^(test|tools|bench)\/|\.map$/.test(name)), names.join(' '));
-  assert.ok(unpackedSize < 2.6e6, `${unpackedSize} bytes`);
+  assert.deepEqual(names.filter((name) => /^src\/pro\/.*\.bin$/.test(name)), ['src/pro/text.bin'], 'the model of ViVút Pro is fetched when somebody asks for it');
+  assert.ok(unpackedSize < 2.9e6, `${unpackedSize} bytes`);
 });
 
 test('the words are those of the text: none is added, and a sign belongs to the word before it', async () => {

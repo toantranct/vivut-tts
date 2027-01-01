@@ -80,7 +80,8 @@ path = "src/vivut/_version.py"
 packages = ["src/vivut"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src/vivut", "/tests/sdk", "/tests/unit/engine", "/tests/unit/text", "/tests/server", "/benchmarks/speed", "/README*.md",
+include = ["/src/vivut", "/tests/conftest.py", "/tests/tiny_pro.zip", "/tests/sdk", "/tests/unit/engine", "/tests/unit/text", "/tests/server",
+           "/benchmarks/speed", "/README*.md",
            "/CHANGELOG.md", "/LICENSE", "/NOTICE"]
 
 [tool.hatch.metadata.hooks.fancy-pypi-readme]
@@ -115,12 +116,12 @@ ignore = ["B905"]  # zip of lists that may have different lengths
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["E402"]  # imports after pytest.importorskip
 # These come from the project where the model is trained, as they are.
-"src/vivut/text/{textnorm_vi,textnorm_vi_rules,phrasing}.py" = ["I", "E731", "F541", "UP"]
+"src/vivut/text/{textnorm_vi,textnorm_vi_rules,textnorm_en,phrasing}.py" = ["I", "E731", "F541", "UP"]
 "tests/unit/{data,text,training}/**" = ["I", "E731", "F401", "UP", "B"]
 
 [tool.pyright]
 include = ["src/vivut", "tests/sdk/typed.py"]
-ignore = ["src/vivut/text/textnorm_vi.py", "src/vivut/text/textnorm_vi_rules.py", "src/vivut/text/phrasing.py"]  # as above
+ignore = ["src/vivut/text/textnorm_vi.py", "src/vivut/text/textnorm_vi_rules.py", "src/vivut/text/textnorm_en.py", "src/vivut/text/phrasing.py"]  # as above
 pythonVersion = "3.10"
 typeCheckingMode = "standard"
 

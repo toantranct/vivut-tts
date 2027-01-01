@@ -59,6 +59,25 @@ The REST API is compatible with the APIs of OpenAI, Google Cloud Text-to-Speech 
 - Tags in the text for laughter, sighs and pauses: `[cười]`, `[thở dài]`, `[nghỉ 2s]`.
 - The start and end of every word, and subtitles as `.srt` and `.vtt`.
 
+## ViVút Pro
+
+A second, larger model for the same package. It reads Vietnamese and English in one text, and it decides for itself how a sentence is read, so the voice rises, slows down and pauses more like a person.
+
+```python
+from vivut import ViVut
+
+tts = ViVut(edition="pro")
+tts.speak("Chiều nay team mình họp lúc 3h, see you there!", voice="tien-dat").save("hop.wav")
+```
+
+- The first use fetches the model from Hugging Face, 15.4 MB, and keeps it. After that no network is needed. `vivut download pro` does it beforehand.
+- Four voices of its own: `bao-trang` (female, North), `tien-dat` (male, North), `kim-oanh` (female, South), `gia-huy` (male, South).
+- Every reading is a new one, unless it gets a `seed`. `pace` and `liveliness` ask for another manner. Tags, moods, streaming and the server work as before.
+- In 240 sentences with both languages that it never learned from, Whisper large-v3 misheard 3.2% of the English words and 3.4% of the Vietnamese ones; with the light edition 12.4% and 2.9%. Whisper also helped to sort the training data, so this may favour ViVút Pro. In a blind test with 8 such pairs, one listener, a member of the project, chose an earlier version of ViVút Pro over the light edition 7 times; 1 pair was equal.
+- It needs twice the work of the light edition, 9.6 ms for a second of speech on one thread of a Core i7-13700F, and the light edition stays the clearer one for plain Vietnamese.
+
+More: [docs/pro.md](docs/pro.md).
+
 ## What it is for
 
 - Chatbots, voice assistants and call centres that answer aloud
@@ -94,11 +113,11 @@ Methods, confidence intervals and more systems: [Measurements](https://vivut.org
 
 ## Limits
 
-- Reads Vietnamese only; there is no English version. English words inside a Vietnamese sentence are read approximately.
+- Reads Vietnamese only, and English words inside a Vietnamese sentence approximately. ViVút Pro reads both languages, and no others.
 - Does not sing and does not clone voices.
 - Mood tags such as `[vui]` and `[buồn]` are experimental: in the first listening test, the listener recognized 5 of 22 sentences.
 - A syllable on its own is harder to understand than inside a sentence.
-- The same text with the same parameters is always read in the same way.
+- The same text with the same parameters is always read in the same way; with ViVút Pro only if it gets a `seed`.
 - The Python package does not run on Alpine Linux and 32-bit systems, and has not been tried on Windows on ARM.
 
 Do not use ViVút to impersonate people or to deceive. Tell listeners that the voice is synthetic where this matters to them.
@@ -153,6 +172,6 @@ Misread sentences: use the [issue form](../../issues/new?template=misreading.yml
 
 ## Licence
 
-Apache License 2.0, which allows commercial use. ViVút was developed from [Chotu-TTS](https://github.com/KingNish24/chotu-tts) by KingNish. Its training data and the clips of laughter and breath were created with [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) by Phạm Nguyễn Ngọc Bảo. The complete list is in [NOTICE](NOTICE).
+Apache License 2.0, which allows commercial use. ViVút was developed from [Chotu-TTS](https://github.com/KingNish24/chotu-tts) by KingNish. Its training data and the clips of laughter and breath were created with [VieNeu-TTS](https://github.com/pnnbao97/VieNeu-TTS) by Phạm Nguyễn Ngọc Bảo. The voices of ViVút Pro were learnt from speech of [ZeroTTS](https://github.com/zeroweight-ai/ZeroTTS) by ZeroWeight AI. The complete list is in [NOTICE](NOTICE).
 
 OpenAI, Google Cloud and Gemini are trademarks of their respective owners. ViVút is not affiliated with these companies.

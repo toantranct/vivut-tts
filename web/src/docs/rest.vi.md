@@ -13,7 +13,7 @@ pip install "vivut[server]"
 vivut serve
 ```
 
-Máy chủ chạy tại `http://127.0.0.1:8040` và mặc định chỉ nhận yêu cầu từ chính máy đó. Để mở cho máy khác, đặt khoá API hoặc chạy nhiều tiến trình, xem [Triển khai máy chủ](/docs/server/).
+Máy chủ chạy tại `http://127.0.0.1:8040` và mặc định chỉ nhận yêu cầu từ chính máy đó. Để mở cho máy khác, đặt khoá API hoặc chạy nhiều tiến trình, xem [Triển khai máy chủ](/docs/server/). Để đọc cả tiếng Anh, chạy `vivut serve --edition pro`, xem [ViVút Pro](/docs/pro/#server).
 
 ## Danh sách endpoint {#endpoints}
 
@@ -55,12 +55,13 @@ Dùng thư viện OpenAI và đổi `base_url` sang địa chỉ máy chủ ViV�
 
 | Tham số | Bắt buộc | Mô tả |
 |---|---|---|
-| `model` | có | `vivut-1.0`. Cũng nhận tên model của OpenAI như `tts-1`, `gpt-4o-mini-tts` |
+| `model` | có | `vivut-1.0`, với ViVút Pro là `vivut-pro-1.0`. Cũng nhận tên model của OpenAI như `tts-1`, `gpt-4o-mini-tts` |
 | `input` | có | Văn bản cần đọc, tối đa 4.096 ký tự. Đổi giới hạn bằng biến môi trường `VIVUT_MAX_CHARS` |
-| `voice` | có | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` hoặc [tên giọng của OpenAI](/docs/openai/#same) |
+| `voice` | có | `mai-anh`, `duc-tri`, `kim-thanh`, `adam` hoặc [tên giọng của OpenAI](/docs/openai/#same). ViVút Pro có [bốn giọng khác](/docs/pro/#voices) |
 | `response_format` | không | `mp3` (mặc định), `opus`, `aac`, `flac`, `wav`, `pcm`. Định dạng AAC cần cài thêm `pip install "vivut[aac]"` |
 | `speed` | không | Từ 0,25 đến 4. Mặc định 1 |
 | `stream_format` | không | `audio` (mặc định) hoặc `sse` |
+| `seed`, `pace`, `liveliness` | không | Chỉ có với ViVút Pro, xem [Tham số](/docs/pro/#options) |
 
 Máy chủ trả âm thanh về ngay khi có phần đầu tiên, không chờ tạo xong toàn bộ.
 
@@ -107,7 +108,7 @@ Dùng WebSocket khi văn bản đến dần, ví dụ từ mô hình ngôn ngữ
 
 | Tin nhắn | Mô tả |
 |---|---|
-| `{"type": "start", "voice": "adam", …}` | Bắt đầu một lượt đọc với cài đặt riêng: `voice`, `speed`, `pitch`, `format`, `sample_rate`. Không bắt buộc |
+| `{"type": "start", "voice": "adam", …}` | Bắt đầu một lượt đọc với cài đặt riêng: `voice`, `speed`, `pitch`, `format`, `sample_rate`, với ViVút Pro có thêm `seed`, `pace`, `liveliness`. Không bắt buộc |
 | `{"type": "text", "text": "…"}` | Phần văn bản tiếp theo |
 | `{"type": "flush"}` | Đọc hết phần đã gửi, không chờ thêm văn bản |
 | `{"type": "end"}` | Kết thúc văn bản của lượt đọc |

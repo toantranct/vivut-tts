@@ -186,7 +186,9 @@ export class Score {
 
   /** How far the picture is moved, so that the voice stays in it. */
   place() {
-    const room = this.width, all = this.seconds * this.speed, at = Math.max(this.now, 0) * this.speed;
+    // In a fast sentence the words fall behind their strokes: at the end there has to be room for the last ones, too.
+    const last = this.words.at(-1), room = this.width, at = Math.max(this.now, 0) * this.speed;
+    const all = Math.max(this.seconds * this.speed, last ? last.at + last.wide + this.size : 0);
     if (all <= room + this.size || this.rest) return 0;
     if (this.still.matches) return Math.min(all - room, Math.floor(at / (room * 0.85)) * room * 0.85);
     return between(at - room * 0.45, 0, all - room);

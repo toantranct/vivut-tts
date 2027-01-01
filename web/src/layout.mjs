@@ -35,9 +35,10 @@ export function layout({ site, path, lang, title, description, body, kind, scrip
     offers: { '@type': 'Offer', price: 0, priceCurrency: 'VND' },
     sameAs: [site.repository, site.model],
   };
+  const intact = body.replaceAll('ViVút Pro', 'ViVút\u00a0Pro'); // no line ends in the middle of the name
   const modules = scripts.length ? [...new Set([...scripts, 'js/voice.js', ...(kind === 'home' ? ['js/score.js', 'js/pitch.js', 'js/speed.js'] : [])])] : [];
   return `<!doctype html>
-<html lang="${lang}" data-package="${site.package}">
+<html lang="${lang}" data-package="${site.package}"${site.pro ? ` data-pro="${site.pro}"` : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -101,7 +102,7 @@ ${structured ? `<script type="application/ld+json">${JSON.stringify(structured).
 </div>
 </header>
 <main id="content" tabindex="-1">
-${body}
+${intact}
 </main>
 <footer class="bottom wrap">
   <div><a class="brand" href="${home}">${logo(24)}</a>

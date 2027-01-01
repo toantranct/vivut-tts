@@ -12,9 +12,13 @@ decide where it runs. Looked up on PyPI on 24 December 2026:
 | Windows on ARM | | not directly; an Intel version of Python should do, which nobody has tried yet |
 | Alpine Linux and others with musl, 32-bit systems | | no: use a Debian image, or the JavaScript package |
 
-Python 3.10 gets ONNX Runtime 1.23.2 everywhere. The sound of different versions differs by rounding only.
+Python 3.10 gets ONNX Runtime 1.23.2 everywhere. The sound of different versions differs by rounding only. ViVút Pro needs 1.20 or later, and with it another version can
+give another reading, also with the same `seed`; tried with 1.20.0, 1.23.2, 1.24.4, 1.31.1 and 1.32.0.
 
 To download: 62 MB (macOS) to 77 MB (Linux on Intel), most of it ONNX Runtime (14 to 28 MB) and the dictionary of sea-g2p (28 MB); `vivut` itself is 5.6 MB. On the disk: about 170 MB.
+
+[ViVút Pro](pro.md) fetches 15.4 MB more when it is first used, or with `vivut download pro`. In a container do that while it is built, and set `VIVUT_CACHE` to a folder that the
+program may read; it needs no network afterwards. A container whose files cannot be changed has no other way.
 
 ## Extras
 

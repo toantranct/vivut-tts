@@ -1,6 +1,7 @@
 /**
  * Shows dist/site/ at http://127.0.0.1:8050 the way Cloudflare Pages does: with the headers of _headers,
- * compressed, folders with their index.html, and 404.html for what does not exist. node serve.mjs [port]
+ * compressed, folders with their index.html, and 404.html for what does not exist. node serve.mjs [port] [address]
+ * With an address of this computer in the network, such as 192.168.1.20, phones there can open it, too.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -8,7 +9,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { brotliCompressSync, constants } from 'node:zlib';
 
-const DIST = join(fileURLToPath(import.meta.url), '../dist/site'), port = Number(process.argv[2] ?? 8050);
+const DIST = join(fileURLToPath(import.meta.url), '../dist/site'), port = Number(process.argv[2] ?? 8050), host = process.argv[3] ?? '127.0.0.1';
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
@@ -53,4 +54,4 @@ createServer((request, answer) => {
   for (const { pattern, headers } of rules()) if (pattern.test(pathname)) for (const [name, value] of headers) answer.setHeader(name, name === 'Content-Security-Policy' ? value.replace('; upgrade-insecure-requests', '') : value);
   answer.writeHead(status);
   answer.end(request.method === 'HEAD' ? undefined : body);
-}).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}`));
+}).listen(port, host, () => console.log(`http://${host}:${port}`));

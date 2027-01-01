@@ -2,6 +2,20 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.0 (1 January 2027)
+
+**ViVút Pro**, a second model for the same package: `ViVut(edition="pro")`, `vivut --edition pro`, `vivut serve --edition pro`. The light edition stays the default, and its sound is that of 1.0.2, sample by sample.
+
+- Reads Vietnamese and English in one text, and says the numbers of an English sentence in English: "Họp lúc 3h, see you at 5 pm!"
+- Four voices of its own, learnt from ZeroTTS: Bảo Trang, Tiến Đạt, Kim Oanh, Gia Huy. A second network decides how a sentence is read, so every reading is a new one; `seed` keeps one.
+- New options for it: `pace`, `liveliness` and `seed`, also on the command line and in the server. All others work as before, with tags, moods, laughs, breaths, word times and streaming from a language model.
+- Its model, 15.4 MB, is not in the package. It is fetched from Hugging Face when it is first used, checked and kept; `vivut download pro` does that beforehand, and `model=FOLDER` works without a network.
+- New: `tts.edition`, `normalize(text, edition="pro")`. Voices of the other edition are named in the message when somebody asks for them.
+- JavaScript: `ViVut.load({ edition: 'pro' })` in web pages and on servers, with the same options. Its files, 5.9 MB, are fetched at the first use and kept. `npx vivut TEXT --edition pro` and, for AI assistants,
+  `npx -y vivut mcp --edition pro`, which also reads English. ViVút Pro needs WebAssembly with SIMD and does not run in Cloudflare Workers.
+- JavaScript: a negative number may stand behind its option with a space, `--pitch -3`, as in Python. Before, only `--pitch=-3` worked.
+- [docs/pro.md](docs/pro.md) has the measurements, and what the light edition does better.
+
 ## 1.0.2 (31 December 2026)
 
 Only the reading of some texts changes, in Python and in JavaScript. The voices are those of 1.0.0.

@@ -17,6 +17,8 @@ import time
 from dataclasses import replace
 from typing import Any
 
+from vivut.editions import NAMES
+
 from .settings import Settings
 
 LAST_WORDS = 10  # seconds that streams may still run after Ctrl+C
@@ -35,8 +37,10 @@ def _parser(usual: Settings) -> argparse.ArgumentParser:
     add("--port", type=int, help=f"port; 0 is any free one (default: {usual.port})")
     add(
         "--voice",
-        help="voice used when a request does not choose one: mai-anh, duc-tri, kim-thanh or adam (default: mai-anh)",
+        help="voice used when a request does not choose one: mai-anh, duc-tri, kim-thanh or adam; with ViVút Pro bao-trang, tien-dat, "
+        "kim-oanh or gia-huy (default: the first of them)",
     )
+    add("--edition", choices=NAMES, help='"light" is in the package, "pro" is fetched once, 15 MB (default: light)')
     add(
         "--cors",
         action="append",
@@ -75,7 +79,7 @@ def _parser(usual: Settings) -> argparse.ArgumentParser:
         help="longest text (default: 4096 characters for OpenAI, 5000 bytes for Google Cloud, 8000 characters for "
         "Gemini)",
     )
-    add("--model", metavar="FOLDER", help="folder of another model")
+    add("--model", metavar="FOLDER", help="folder of another model, or of ViVút Pro without a network")
     add("--threads", type=int, metavar="N", help=f"CPU threads for each request (default: {usual.threads})")
     add("--quiet", action="store_true", help="log errors only")
     return p
@@ -134,7 +138,7 @@ def _voice(settings: Settings) -> Any:
     """Loaded before there is any thread: then the package can hold back what ONNX Runtime writes about graphics cards."""
     from vivut import ViVut
 
-    return ViVut(settings.voice or None, model=settings.model or None, threads=settings.threads)
+    return ViVut(settings.voice or None, edition=settings.edition or None, model=settings.model or None, threads=settings.threads)
 
 
 def app_of_a_worker() -> Any:
@@ -252,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         tts = _voice(settings)
         if not settings.port:
             settings = replace(settings, port=_free_port(settings.host))
-    except (ValueError, OSError) as e:  # there is no such voice, model or address
+    except (ValueError, OSError, RuntimeError) as e:  # there is no such voice, model or address, or ONNX Runtime is too old
         print(e, file=sys.stderr)
         return 2
     if callable(reconfigure := getattr(sys.stdout, "reconfigure", None)):

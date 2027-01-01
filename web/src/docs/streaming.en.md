@@ -68,7 +68,7 @@ In Python, leave the `for` loop to stop.
 
 ## Prompt for answers that are read aloud {#prompt}
 
-ViVút reads Vietnamese only, and long answers full of lists do not work well as speech. Add this to the system prompt:
+The light edition reads Vietnamese only, and long answers full of lists do not work well as speech. Add this to the system prompt:
 
 ```text
 Answer in Vietnamese. Your answer will be read aloud, so write short sentences, as in a conversation.

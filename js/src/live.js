@@ -5,7 +5,7 @@
  */
 import { HOP, RATE } from './engine.js';
 import { Recorder } from './sounds.js';
-import { asItIs, dropMarks, isReadable, NEUTRAL, plain, secondsOf, Tags, withoutEnd } from './tags.js';
+import { AROUND, asItIs, dropMarks, isReadable, NEUTRAL, plain, secondsOf, Tags, withoutEnd } from './tags.js';
 import { Pattern } from './text/letters.js';
 import { syllable } from './text/text.js';
 
@@ -30,8 +30,7 @@ const START_WAIT = 0.4, RESERVE = 0.15, PAUSE_WAIT = 1;
 const STALLED = 1.4, NUMBER_WAIT = 5;
 const PLENTY = 1; // with so many seconds left to hear, there is no hurry
 const SETTLE = 600; // after so many new characters, what has been spoken is put aside
-// Seconds of silence before and after a sound, and how much of that a sentence has at its own start and end.
-const AROUND = [['cuoi', 0.25, 0.2], ['tho_dai', 0.35, 0.12], ['', 0.3, 0.28]], EDGE = 0.1;
+const EDGE = 0.1; // seconds of silence around a sound that a sentence has at its own start and end
 const OWN_PAUSE = 0.2; // what the voice is silent for by itself where a phrase ends and the next one begins
 
 const MARKS = /^["'“”‘’()[\]{}«».,;:!?…]+|["'“”‘’()[\]{}«».,;:!?…]+$/g;
@@ -230,6 +229,11 @@ export class Language {
   belongTogether(first, second) {
     return this.text.belongTogether(first, second);
   }
+
+  /** How much of an unfinished text is read in the same way whatever comes next. */
+  certain(text) {
+    return certain(text);
+  }
 }
 
 /**
@@ -278,6 +282,11 @@ export class LiveSpeech {
   /** As this speech has left it, whoever else has used it in the meantime. */
   get engine() {
     return this.turn.engine;
+  }
+
+  /** So many words are settled: nothing can change them any more. */
+  get known() {
+    return this.spoken;
   }
 
   /** Whether there is a tag for a recording in the end of the text together with this. */
@@ -333,7 +342,7 @@ export class LiveSpeech {
     if (end) {
       const spoken = this.addPauses(this.language.split(closed(text + rest.slice(0, end[0].length))).at(-1)), { ids, ends } = this.language.tokens(spoken);
       phrase = { ...last, text: spoken, ids: this.lightCommas(ids)[0], ends, complete: true };
-    } else phrase = this.phrase(last, this.spoken - first, Math.max(this.paused - first, 0), rest);
+    } else phrase = this.phrase(last, this.known - first, Math.max(this.paused - first, 0), rest);
     if (!phrase) return;
     yield* this.speak([...before, phrase]);
     this.stopped = true;
@@ -529,7 +538,7 @@ export class LiveSpeech {
     let i = 0;
     for (const { text: part, pause: before, mood, sounds } of parts) {
       const complete = final || ++i < parts.length;
-      const end = complete ? part.length : certain(part);
+      const end = complete ? part.length : this.language.certain(part);
       if (!complete) this.open = [part.slice(0, end), part.slice(end)];
       const places = sounds.filter(([at]) => at <= end)
         .map(([at, name]) => [Math.min(this.length(part.slice(0, at)), this.length(part.slice(0, end))), name]);

@@ -13,7 +13,7 @@ from starlette.responses import HTMLResponse, Response
 from vivut import Voice, __version__, normalize
 
 from .errors import Json, Refused
-from .names import MODEL, VOICES
+from .names import MODEL
 from .service import read_json, service_of
 from .speaker import clean
 
@@ -32,7 +32,7 @@ async def health(request: Request) -> Response:
         {
             "status": "ok" if ready else "unavailable",
             "version": __version__,
-            "model": MODEL,
+            "model": service.speaker.model if hasattr(service, "speaker") else MODEL,
             "speaking": service.jobs.turns.busy,
             "waiting": service.jobs.turns.waiting,
             "conversations": len(service.conversations),
@@ -52,13 +52,15 @@ async def spoken(request: Request) -> Response:
         raise Refused(
             "invalid", f"The text has {len(text)} characters. The limit is {service.limit(LONGEST)}.", field="text"
         )
-    return Json({"normalized": await service.read(normalize, clean(text))})
+    return Json({"normalized": await service.read(normalize, clean(text), "pro" if service.speaker.pro else "light")})
 
 
 @lru_cache(maxsize=4)
-def _page(language: str) -> str:
-    """The page in one language. In the file both stand side by side: [[tiếng Việt||English]]."""
+def _page(language: str, pro: bool) -> str:
+    """The page in one language. In the file both stand side by side: [[tiếng Việt||English]]. A line that is only true for
+    one edition begins with <li class="light"> or <li class="pro">."""
     text = Path(__file__).with_name("page.html").read_text(encoding="utf-8")
+    text = re.sub(rf'^<li class="{"light" if pro else "pro"}">.*\n', "", text, flags=re.M)
     return re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", lambda m: m[1 if language == "vi" else 2], text, flags=re.S)
 
 
@@ -83,7 +85,7 @@ async def page(request: Request) -> Response:
             "id": v.id,
             "name": v.name,
             "about": _about(v, language),
-            "names": [", ".join(n.split()) for n in VOICES.get(v.id, ("",) * 4)[1:]],
+            "names": [", ".join(n.split()) for n in service.speaker.names.alike.get(v.id, ("",) * 3)],
         }
         for v in service.speaker.names.voices
     ]
@@ -94,8 +96,11 @@ async def page(request: Request) -> Response:
         "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src blob:; "
         "connect-src 'self' ws: wss:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     )
+    page = _page(language, service.speaker.pro)
+    if service.speaker.pro:  # the examples need a voice that there is
+        page = page.replace("mai-anh", voices[0]["id"]).replace("vivut-1.0", service.speaker.model)
     return HTMLResponse(
-        _page(language).replace("{{data}}", data).replace("{{version}}", __version__),
+        page.replace("{{data}}", data).replace("{{version}}", __version__),
         headers={"content-security-policy": policy, "referrer-policy": "no-referrer", "cache-control": "no-cache"},
     )
 
@@ -104,5 +109,7 @@ async def description(request: Request) -> Response:
     """GET /openapi.json"""
     from .openapi import describe
 
-    moods = tuple(dict.fromkeys(m for v in service_of(request).speaker.names.voices for m in v.moods))
-    return Json({**describe(moods), "servers": [{"url": request.scope.get("root_path") or "/"}]})
+    speaker = service_of(request).speaker
+    moods = tuple(dict.fromkeys(m for v in speaker.names.voices for m in v.moods))
+    described = describe(moods, tuple(v.id for v in speaker.names.voices), speaker.model, speaker.pro)
+    return Json({**described, "servers": [{"url": request.scope.get("root_path") or "/"}]})

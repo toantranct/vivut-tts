@@ -8,10 +8,10 @@ from typing import Any
 from vivut import __version__
 
 from . import gemini, google_cloud, openai_api
-from .conversation import FORMATS, SETTINGS
+from .conversation import FORMATS, SETTINGS, WISHES
 from .names import GEMINI_MODELS, MODEL, OPENAI_MODELS, OPENAI_VOICES, VOICES
 
-OURS = list(VOICES)
+OURS = tuple(VOICES)
 SAID = "Xin chào! Hôm nay bạn thế nào?"
 
 
@@ -43,14 +43,21 @@ def _schema_of(kind: Any) -> dict[str, Any]:
     return {} if kind == "any" else {"type": kind}
 
 
-def _speech(moods: tuple[str, ...]) -> dict[str, Any]:
+def _speech(moods: tuple[str, ...], voices: tuple[str, ...], model: str, pro: bool) -> dict[str, Any]:
+    wishes = {
+        "pace": _number(-3, 3, 0, "Not in OpenAI's interface. How fast the voice reads by its own choice."),
+        "liveliness": _number(-3, 3, 0, "Not in OpenAI's interface. How much the voice goes up and down."),
+        "seed": {"type": "integer", "minimum": 0, "description": "Not in OpenAI's interface. The same one gives the same reading."},
+    }
     return _object(
         {
-            "model": _text("Any of these names is the same voice.", examples=[MODEL, *OPENAI_MODELS]),
-            "input": _text("The text, Vietnamese.", minLength=1, maxLength=openai_api.LONGEST),
+            "model": _text("Any of these names is the same voice.", examples=[model, *OPENAI_MODELS]),
+            "input": _text(
+                "The text, Vietnamese" + (", English, or both." if pro else "."), minLength=1, maxLength=openai_api.LONGEST
+            ),
             "voice": {
                 "oneOf": [
-                    _text("Ours, or a name of OpenAI or Google.", examples=[*OURS, *OPENAI_VOICES]),
+                    _text("Ours, or a name of OpenAI or Google.", examples=[*voices, *OPENAI_VOICES]),
                     _object({"id": _text()}, "id"),
                 ]
             },
@@ -62,6 +69,7 @@ def _speech(moods: tuple[str, ...]) -> dict[str, Any]:
             "speed": _number(openai_api.SLOWEST, openai_api.FASTEST, 1, "1 is the normal speed."),
             "stream_format": {"type": "string", "enum": ["audio", "sse"], "default": "audio"},
             **({"mood": _text("Not in OpenAI's interface. Experimental.", enum=list(moods))} if moods else {}),
+            **(wishes if pro else {}),
         },
         "model",
         "input",
@@ -176,8 +184,10 @@ def _in(place: str, name: str, schema: Any = None, description: str = "", exampl
 
 
 @lru_cache(maxsize=4)
-def describe(moods: tuple[str, ...]) -> dict[str, Any]:
-    """``moods`` are those of the model that is in use."""
+def describe(
+    moods: tuple[str, ...], ours: tuple[str, ...] = OURS, name: str = MODEL, pro: bool = False
+) -> dict[str, Any]:
+    """``moods``, ``ours`` (the voices) and ``name`` are those of the model that is in use."""
     binary = {"type": "string", "format": "binary"}
     cloud = {
         "input": {"text": SAID},
@@ -216,7 +226,7 @@ def describe(moods: tuple[str, ...]) -> dict[str, Any]:
         "/v1/audio/speech": _post(
             "OpenAI",
             "Create speech",
-            _speech(moods),
+            _speech(moods, ours, name, pro),
             {"model": "gpt-4o-mini-tts", "voice": "nova", "input": SAID},
             {
                 "description": "The sound, sent while it is being made",
@@ -242,7 +252,7 @@ def describe(moods: tuple[str, ...]) -> dict[str, Any]:
                 _in("query", "after"),
             ],
         ),
-        "/v1/models/{model}": _get("OpenAI", "Retrieve model", [_in("path", "model", example=MODEL)]),
+        "/v1/models/{model}": _get("OpenAI", "Retrieve model", [_in("path", "model", example=name)]),
         "/v1/audio/voices": _get(
             "OpenAI",
             "List the voices",
@@ -328,7 +338,7 @@ def describe(moods: tuple[str, ...]) -> dict[str, Any]:
                 '{"type": "cancel"} makes it silent and tells what has been heard. Also: flush, played, start.',
                 "parameters": [
                     _in("query", n, {"type": "string", "enum": list(FORMATS)} if n == "format" else None)
-                    for n in SETTINGS
+                    for n in (*SETTINGS, *(WISHES if pro else ()))
                     if n != "id"
                 ]
                 + [_in("query", "key", description="The key, for browsers, which cannot send a header here.")],

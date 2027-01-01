@@ -15,10 +15,12 @@ from collections.abc import Sequence
 from vivut import Voice
 
 MODEL = "vivut-1.0"
+MODELS = {"light": MODEL, "pro": "vivut-pro-1.0"}
 CREATED = 1798070400  # 24 December 2026, for the lists of models that want a date
 LANGUAGE = "vi-VN"
 
-# Ours, then OpenAI, then Gemini and "vi-VN-Chirp3-HD-..." of Google Cloud, then its other names "vi-VN-...".
+# Ours, then OpenAI, then Gemini and "vi-VN-Chirp3-HD-..." of Google Cloud, then its other names "vi-VN-...". In another model
+# the first woman takes the names of the first woman here, and so on.
 VOICES = {
     "mai-anh": (
         "female",
@@ -67,7 +69,7 @@ _MOODS = {
     "binh-thuong": "",
 }
 LONGEST = 100  # characters of a name
-_SPEECH_MODELS = re.compile(r"vivut(-1(\.0)?(-nano)?)?|tts-1(-.+)?|gpt-.+-tts(-.+)?|gemini-.*tts(-.+)?")
+_SPEECH_MODELS = re.compile(r"vivut(-pro)?(-1(\.0)?(-nano)?)?|tts-1(-.+)?|gpt-.+-tts(-.+)?|gemini-.*tts(-.+)?")
 
 
 def is_speech_model(name: str) -> bool:
@@ -94,10 +96,13 @@ class Names:
     def __init__(self, voices: Sequence[Voice]):
         self.voices = list(voices)
         own = {plain(v.id): v for v in voices} | {plain(v.name): v for v in voices}
-        self._known = {}
-        for ours, (gender, openai, gemini, cloud) in VOICES.items():
-            voice = own.get(ours) or self.by_gender(gender)
-            for name in (*openai.split(), *gemini.split(), *cloud.split()):
+        self._known, self.alike, place = {}, dict[str, tuple[str, str, str]](), {"female": 0, "male": 0}
+        for ours, (gender, *others) in VOICES.items():
+            same = [v for v in self.voices if v.gender == gender] or self.voices
+            voice = own.get(ours) or same[place[gender] % len(same)]
+            place[gender] += 1
+            self.alike.setdefault(voice.id, (others[0], others[1], others[2]))
+            for name in " ".join(others).split():
                 self._known[name.lower()] = voice
         self._known |= own
 

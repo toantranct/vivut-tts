@@ -10,6 +10,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from conftest import until
 
 from vivut.server.errors import Refused
 from vivut.server.google_common import dialogue, our_tags, split_prompt
@@ -85,7 +86,7 @@ def test_spoiled_requests(server):
     assert 100 < statuses.count(200) < len(statuses) - 100  # both kinds are there
     slowest = max(results, key=lambda r: r[1])
     assert slowest[1] < 45, slowest  # generous, since the computer may be slow and busy
-    assert server.health()["speaking"] == 0
+    assert until(lambda: server.health()["speaking"] == 0)  # an answer is there a moment before its work has ended
 
 
 @pytest.mark.parametrize("data", [

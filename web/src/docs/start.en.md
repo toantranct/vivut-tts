@@ -6,7 +6,7 @@ description: Install ViVút and create Vietnamese speech with Python, the comman
 
 ViVút turns Vietnamese text into speech on the CPU of your own computer. The model is inside the package. It needs no API key, no GPU and no network at run time.
 
-ViVút reads Vietnamese only. English words inside a Vietnamese sentence are read approximately.
+The light edition, which is the default, reads Vietnamese only, and English words in a sentence approximately. For text with English in it, use the second edition, [ViVút Pro](/docs/pro/).
 
 Listen: [Chào bạn, mình đang nói ngay trong trình duyệt của bạn.](say:) (“Hello, I am speaking right inside your browser.”)
 
@@ -159,6 +159,7 @@ The API is compatible with OpenAI, Google Cloud Text-to-Speech and Gemini. With 
 
 - [Use with AI assistants](/docs/ai/): MCP server, skill and prompts for the installation.
 - [Voices](/docs/voices/): list of voices, speed, pitch, laughter, pauses, subtitles.
+- [ViVút Pro](/docs/pro/): the edition that reads both Vietnamese and English.
 - [Text normalization](/docs/text/): how numbers, dates, times, units and abbreviations are read.
 - [Streaming from an LLM](/docs/streaming/): OpenAI, Gemini, Anthropic, the Vercel AI SDK and local models.
 - [API reference](/docs/reference/): all functions and parameters of the Python and JavaScript packages.
