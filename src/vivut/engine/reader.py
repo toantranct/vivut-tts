@@ -33,7 +33,7 @@ import numpy as np
 
 from ..text.textnorm_vi import TONE_IDS, VI_TOKEN_IDS
 from .base import SAMPLE_RATE, wants_style
-from .onnx import Graph, _require_ort
+from .onnx import Graph, _require_ort, quietly
 from .style import VoiceFiles, _recordings, load_voice
 
 VOICED, VOICELESS, BOUNDARY = 0, 1, 2  # kinds of units
@@ -494,6 +494,10 @@ class ReaderBackend:
 
     def __init__(self, folder: str | Path, num_threads: int | None = None):
         """``num_threads`` for the mouth and for the text; one sound is too little work for two threads."""
+        with quietly():
+            self._load(folder, num_threads)
+
+    def _load(self, folder: str | Path, num_threads: int | None) -> None:
         version = _require_ort().__version__
         if tuple(map(int, version.split(".")[:2])) < OLDEST:
             raise RuntimeError(f"ViVút Pro needs ONNX Runtime {OLDEST[0]}.{OLDEST[1]} or later, and this is {version}: pip install -U onnxruntime")

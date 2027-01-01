@@ -276,3 +276,18 @@ def test_the_console_is_left_alone_while_other_threads_run(monkeypatch, tmp_path
     load()
     end.set()
     assert touched == [True, True]
+
+
+def test_vivut_pro_loads_it_quietly_too(monkeypatch):
+    """It asks for the version first, and that already writes the warning."""
+    from vivut.engine import onnx, reader
+
+    done = []
+    monkeypatch.setattr(onnx, "without_chatter", lambda: done.append("quiet") or onnx.nullcontext())
+    monkeypatch.setattr(onnx.sys, "platform", "linux")
+    monkeypatch.setattr(onnx, "_alone", lambda: True)
+    monkeypatch.delitem(onnx.sys.modules, "onnxruntime", raising=False)
+    monkeypatch.setattr(reader, "_require_ort", lambda: done.append("loaded") or (_ for _ in ()).throw(LookupError))
+    with pytest.raises(LookupError):
+        reader.ReaderBackend("folder")
+    assert done == ["quiet", "loaded"]

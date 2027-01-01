@@ -56,6 +56,11 @@ def without_chatter() -> Iterator[None]:
                 os.write(2, rest)
 
 
+def quietly() -> Any:
+    """Around whatever loads ONNX Runtime first."""
+    return without_chatter() if sys.platform == "linux" and "onnxruntime" not in sys.modules and _alone() else nullcontext()
+
+
 def _require_ort() -> Any:
     try:
         import onnxruntime
@@ -90,7 +95,7 @@ class Graph:
         threads = min(num_threads, usable_cores()) if num_threads and num_threads > 1 else 1
         self._options = providers or ["CPUExecutionProvider"], threads
         self._lock, self._inherited = threading.Lock(), []
-        with without_chatter() if sys.platform == "linux" and "onnxruntime" not in sys.modules and _alone() else nullcontext():
+        with quietly():
             self._open()
 
     def _open(self) -> None:
