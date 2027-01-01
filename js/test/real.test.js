@@ -16,7 +16,7 @@ import { start } from './browser/webdriver.mjs';
 
 const { BROWSER, DEVICE, TAP, GITHUB_STEP_SUMMARY } = process.env, wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const TEXT = 'Hôm nay trời đẹp quá, chúng ta cùng đi dạo và kể cho nhau nghe một câu chuyện nhé!', LOUD = 0.003;
-const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; img-src data:; style-src 'self'";
+const CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; img-src data:; style-src 'self'";
 const SITE = fileURLToPath(new URL('../../web/dist/site/', import.meta.url));
 
 let report = null; // what a page has told by itself, the last time
@@ -56,6 +56,17 @@ function heard(sound, least) {
   assert.ok(sound, 'nothing was said');
   assert.ok(sound.loudest > LOUD && sound.sound > 0, `silence: ${sound.loudest}`);
   assert.ok(sound.time > least, `only ${sound.time} s`);
+}
+
+/** ViVút Pro in a page, next to what it does in Node. Another way to round can change a reading a little, but not the words. */
+async function proIsRight({ load, engine, voices, work, seconds, words, same }, said) {
+  const { duration, words: wanted } = await (await ViVut.load({ edition: 'pro' })).speak('Chiều nay lớp mình họp lúc 3h, see you there!', { seed: 1 });
+  assert.deepEqual([voices, words, same], [['bao-trang', 'tien-dat', 'kim-oanh', 'gia-huy'], wanted.map(({ text }) => text).join(' '), true]);
+  assert.ok(Math.abs(seconds / duration - 1) < 0.25, `${seconds} s and not about ${duration} s`);
+  assert.ok(load > 0 && work > 0 && work < 1000, `${work} ms for a second of speech`);
+  assert.notEqual(engine, 'javascript');
+  heard(said, 2.5);
+  assert.equal(said.finished, true);
 }
 
 /** One line in the table of the run on GitHub. */
@@ -127,7 +138,7 @@ test('the voice on an iPhone', iphone, async (t) => {
   const server = await package_();
   t.after(() => server.close());
   let away = false;
-  const { engine, speed, same, early, late, say, long, after, one, two, fetch, hidden, problems, agent, load } = await onIphone(t, `${server.url}/test/browser/real.html?alone`, ({ done }) => done, async ({ hidden }) => {
+  const { engine, speed, same, early, late, say, long, after, one, two, fetch, hidden, problems, agent, load, pro, proSaid } = await onIphone(t, `${server.url}/test/browser/real.html?alone`, ({ done }) => done, async ({ hidden }) => {
     if (away || !(hidden?.words > 2)) return;
     away = true;
     simctl('launch', 'com.apple.Preferences'); // somebody looks into the settings of the telephone
@@ -143,6 +154,7 @@ test('the voice on an iPhone', iphone, async (t) => {
     assert.equal(sound.finished, true);
   }
   assert.deepEqual([say.words, fetch.words, long.finished, one.finished], [19, 19, false, false]);
+  await proIsRight(pro, proSaid);
   assert.ok(after < LOUD, `${after} after stop()`);
   assert.deepEqual(problems, []);
 });
@@ -230,6 +242,13 @@ test(`the voice in ${BROWSER ?? 'a real browser'}`, { skip: BROWSER ? false : 's
     assert.equal(answer.finished, true);
     heard(answer, 3);
     assert.equal(answer.words, 19);
+  });
+  await step('ViVút Pro: from Hugging Face, a text with both languages, a mood and a laugh', async () => {
+    await browser.ask(() => void window.measurePro().catch((error) => window.state.problems.push(String(error))));
+    const pro = await browser.until(() => window.state.pro, 180);
+    assert.ok(pro, 'it was not there within three minutes');
+    await browser.click('#pro');
+    await proIsRight(pro, await browser.until(() => window.state.proSaid?.finished != null && window.state.proSaid));
   });
   await step('nothing went wrong on the way, also under a strict policy', async () => assert.deepEqual(await browser.ask(() => window.state.problems), []));
 

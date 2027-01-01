@@ -86,6 +86,27 @@ async function run() {
     state.ways = Object.fromEntries(['float', 'short'].map((name) => [name, { work: middle(work[name]), best: work[name][0] }]));
     state.same = samples.length === wanted.length ? samples.reduce((most, x, i) => Math.max(most, Math.abs(x - wanted[i])), 0) : `${samples.length} samples and not ${wanted.length}`;
   };
+  /** ViVút Pro: its model comes from Hugging Face, as for everybody. The same seed gives the same sound here, and about that of Node. */
+  let pro;
+  window.measurePro = async () => {
+    const MIXED = 'Chiều nay lớp mình họp lúc 3h, see you there!', begin = performance.now();
+    pro = await ViVut.load({ edition: 'pro' });
+    const seen = { load: performance.now() - begin, engine: pro.engine, voices: pro.voices.map(({ id }) => id) }, work = [], first = [];
+    for (let round = 0; round < 8; round++) {
+      const start = performance.now();
+      let ms = 0, samples = 0;
+      for await (const chunk of pro.stream(MIXED, { seed: round })) {
+        if (!samples) first.push(performance.now() - start);
+        ms += chunk.work;
+        samples += chunk.length;
+      }
+      if (round) work.push((1000 * ms * pro.sampleRate) / samples / 1000);
+    }
+    const [a, b] = [await pro.speak(MIXED, { seed: 1 }), await pro.speak(MIXED, { seed: 1 })], middle = (list) => list.sort((x, y) => x - y)[list.length >> 1];
+    state.pro = { ...seen, work: middle(work), first: middle(first), seconds: a.duration, words: a.words.map(({ text }) => text).join(' '), same: a.samples.length === b.samples.length && a.samples.every((x, i) => x === b.samples[i]) };
+  };
+  const sayPro = () => pro.play('[vui] Chào bạn! See you at 5 pm, hẹn gặp lại nhé. [cười]', { voice: 'gia-huy', seed: 2 });
+  press('pro', (now) => (state.proSaid = follow(sayPro(), now)));
   /**
    * All steps by themselves: each begins with the next touch, wherever it lands, and every half second the server hears
    * what came of them. So no driver is needed, only somebody who touches the page whenever it `wants` that.
@@ -102,6 +123,7 @@ async function run() {
     setInterval(() => fetch('/real/report', { method: 'POST', body: JSON.stringify(state) }), 500);
     for (const { id, style } of document.querySelectorAll('button')) style.cssText = id === 'nothing' ? 'position: fixed; inset: 0; width: 100%; height: 100%' : 'display: none';
     await window.measure();
+    await window.measurePro();
     const early = heard('early', 'Vâng, xin chào các bạn.', performance.now()); // nobody has touched the page yet
     await wait(1000);
     state.silent = !state.early.started; // whether this browser wants a touch first
@@ -123,6 +145,8 @@ async function run() {
     await heard('two', 'Xin chào các bạn.', performance.now());
     now = await touch();
     await heard('fetch', fetch('/real/events'), now);
+    now = await touch();
+    await end((state.proSaid = follow(sayPro(), now)));
     await heard('hidden', long, await touch()); // meanwhile somebody looks at something else
     state.done = true;
   }
