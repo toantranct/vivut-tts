@@ -44,8 +44,8 @@ function file(name) {
   return files.get(name);
 }
 
-/** An error as a message: only its name and its words arrive for sure. */
-const told = (error) => ({ name: error?.name ?? 'Error', message: error?.message ?? String(error) });
+/** An error as a message: only what is plain arrives for sure. */
+const told = (error) => ({ name: error?.name ?? 'Error', message: error?.message ?? String(error), code: typeof error?.code === 'string' ? error.code : undefined });
 
 async function speak({ id, options, text }) {
   const speech = new Speech(core, options, text), entry = { speech, taken: 0, resume: null };

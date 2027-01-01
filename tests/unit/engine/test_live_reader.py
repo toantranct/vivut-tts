@@ -483,7 +483,8 @@ def test_what_the_reader_is_asked_for(toy):
 def test_the_seed_decides_how_a_text_is_read(toy):
     (_, a), (_, b), (_, c) = whole(toy, MIXED), whole(toy, MIXED), whole(toy, MIXED, seed=4)
     np.testing.assert_array_equal(a, b)
-    assert len(a) != len(c) and len(whole(toy, MIXED, seed=None)[1]) != len(whole(toy, MIXED, seed=None)[1])
+    d, e = (whole(toy, MIXED, seed=None)[1] for _ in range(2))
+    assert not np.array_equal(a, c) and not np.array_equal(d, e)  # two readings can have the same length
     twice, _ = whole(toy, "Đi chơi nhé bạn ơi.\nĐi chơi nhé bạn ơi.")
     half = len(twice.said) // 2
     assert twice.said[:half] != twice.said[half:] and [t for t, _ in twice.said[:half] if t not in toy.alphabet.between] == [

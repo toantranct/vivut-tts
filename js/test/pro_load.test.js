@@ -155,6 +155,11 @@ test('in a page: the Worker, the cache of the browser, and laughs', { skip: chro
       assert.deepEqual(asked.splice(0), wanted);
       await page.close();
     }
+    // What only the Worker finds out arrives with its code, so that a page can take the light edition.
+    writeFileSync(`${folder}/pro/worker.js`, `WebAssembly.compile = async () => { throw new WebAssembly.CompileError(); };\n${readFileSync(`${folder}/pro/worker.js`, 'utf8')}`);
+    const page = await browser.open(`${site.url}/`);
+    assert.equal(await page.evaluate(async () => (await import('/index.js')).ViVut.load({ edition: 'pro' }).then(() => 'loaded', ({ code }) => code)), 'NO_SIMD');
+    await page.close();
   } finally {
     await browser.close();
     await site.close();

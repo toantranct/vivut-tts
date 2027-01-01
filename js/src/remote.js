@@ -87,9 +87,9 @@ async function startWorker(folder, data, patience, edition) {
 const otherVersion = (file, version) => Object.assign(new Error(`${file} belongs to version ${version} of ViVut and remote.js to ${VERSION}. A cache ` +
   'has mixed them: load the page again without its cache, and give every version an address of its own, such as /vivut/1.0.0/ or vivut@1.0.0.'), { code: 'VERSION' });
 
-function errorOf({ name, message }) {
+function errorOf({ name, message, code }) {
   const kinds = { TypeError, RangeError };
-  return Object.assign(new (kinds[name] ?? Error)(message), { name });
+  return Object.assign(new (kinds[name] ?? Error)(message), { name, ...(code && { code }) });
 }
 
 export class Remote {
