@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { relative } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as vivut from '../src/index.js';
 import { Core } from '../src/core.js';
@@ -107,6 +107,13 @@ test('the progress of loading', async () => {
   assert.equal(seen.at(-1).loaded, seen.at(-1).total);
   const folder = fileURLToPath(new URL('../src', import.meta.url)); // of the disk, whole or from here on
   for (const baseUrl of [folder, relative(process.cwd(), folder), new URL('../src/', import.meta.url)]) assert.equal((await ViVut.load({ baseUrl })).voices.length, 4);
+  globalThis.location = { href: 'http://localhost:3000/', origin: 'http://localhost:3000' }; // programs that build web sites can have one
+  try {
+    if (process.platform === 'win32') assert.equal((await ViVut.load({ baseUrl: folder })).voices.length, 4);
+    assert.equal((await ViVut.load({ baseUrl: pathToFileURL(folder).href })).voices.length, 4);
+  } finally {
+    delete globalThis.location;
+  }
   const size = seen.at(-1).total / 1e6; // what people are told about it
   for (const name of ['README.md', 'README.vi.md', 'package.json']) {
     const said = Number(/(\d[.,]\d) MB/.exec(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'))[1].replace(',', '.'));
@@ -347,6 +354,7 @@ test('after close() nothing is said, and whoever waits hears why', async () => {
 });
 
 test('what is in the package', () => {
+  for (const name of ['LICENSE', 'NOTICE']) assert.equal(readFileSync(new URL(`../${name}`, import.meta.url), 'utf8'), readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8'), `js/${name} is a copy`);
   const windows = process.platform === 'win32';
   const [{ files, unpackedSize }] = JSON.parse(execFileSync(windows ? 'npm.cmd' : 'npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: fileURLToPath(new URL('..', import.meta.url)), encoding: 'utf8', shell: windows, stdio: ['ignore', 'pipe', 'ignore'] }));
   const names = files.map(({ path }) => path);

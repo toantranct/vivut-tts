@@ -27,7 +27,8 @@ export function folderOf(baseUrl) {
     return here?.includes('/.vite/deps') ? new URL('../../vivut/src/', here).href : null;
   }
   const folder = String(baseUrl).replace(/[^/\\]$/, '$&/');
-  if (globalThis.location || /^[a-z][a-z\d+.-]+:/i.test(folder)) return new URL(folder, globalThis.location?.href).href;
+  const onDisk = /^[a-z]:[\\/]/i.test(folder) && globalThis.process?.versions?.node; // some programs have a location and are no browser
+  if ((globalThis.location && !onDisk) || /^[a-z][a-z\d+.-]+:/i.test(folder)) return new URL(folder, globalThis.location?.href).href;
   // On a server it may be a folder of this machine, also one like C:\voices.
   const slashes = (path) => path.replaceAll('\\', '/'), path = slashes(folder), whole = /^([a-z]:)?\//i.test(path) ? path : `${slashes(process.cwd())}/${path}`;
   return new URL(`file:///${whole.replace(/^\//, '').replace(/[%#?]/g, encodeURIComponent)}`).href;
