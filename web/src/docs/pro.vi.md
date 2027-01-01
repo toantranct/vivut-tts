@@ -194,7 +194,7 @@ So sánh giữa bản nhẹ và các hệ thống khác nằm ở trang [Kết q
 
 ## Giới hạn {#limits}
 
-- Cách đọc là ngẫu nhiên. Trong khoảng một nghìn lượt đọc có một lượt nghe không ổn; đổi `seed` để có cách đọc khác. Với thông báo được phát nhiều lần, nghe trước rồi giữ tệp âm thanh.
+- Cách đọc là ngẫu nhiên. Trong một nghìn lượt đọc có một đến hai lượt nghe không ổn; đổi `seed` để có cách đọc khác. Với thông báo được phát nhiều lần, nghe trước rồi giữ tệp âm thanh.
 - Từ tiếng Anh viết giống từ tiếng Việt có thể bị đọc nhầm ngôn ngữ ở chỗ câu chuyển tiếng, ví dụ từ "diet" trong câu "He said he was on a diet, thế mà…".
 - Chỉ đọc tiếng Việt và tiếng Anh. Không hát, không sao chép giọng nói của người khác.
 - Cảm xúc là tính năng [thử nghiệm](/docs/voices/#moods) ở cả hai phiên bản. Khi có cảm xúc, ViVút Pro nghe tự nhiên hơn bản nhẹ, nhưng chỉ nghe giọng thì chưa nhận ra đó là cảm xúc nào: với lời trung tính, người nghe gọi đúng {{n.pro.named.neutral}}/{{n.pro.named.of}} câu. Nên dùng cảm xúc cho câu có lời phù hợp.

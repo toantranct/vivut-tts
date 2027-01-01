@@ -224,6 +224,11 @@ test('a mood changes how something is read, and its strength how much', async ()
   assert.deepEqual([knobs, higher, wider], [[-3, -1.4286, -3, 3].map((x, i) => (i === 1 ? knobs[1] : x)), -1 + 3 * core.engine.voices[0].effect[2], 1], 'the rest is done to what was read');
   assert.ok(faster < 1 && colour.length === 6);
   assert.deepEqual(wish('', 1), { knobs: [0, 0, 0, 0], faster: 1, higher: 0, wider: 1, colour: null });
+  for (const voice of core.engine.voices) { // two read faster by themselves, and what the knob has no room for is done evenly
+    const hurry = { 'kim-oanh': 2.5, 'gia-huy': 1.5 }[voice.id] ?? 0, [usual, fast, slow] = [0, 3, -3].map((pace) => core.engine.wish(voice, { pace }));
+    assert.deepEqual([usual.knobs[0], fast.knobs[0], slow.knobs[0], usual.faster, slow.faster], [hurry, 3, hurry - 3, 1, 1], voice.id);
+    assert.equal(fast.faster > 1, hurry > 0);
+  }
 });
 
 test('laughs come when a text needs them, and only then', async () => {

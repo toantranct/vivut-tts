@@ -17,9 +17,9 @@
     "pace": { "step": 4, "end": 13 },
     "liveliness": { "less": 22, "more": 28 },
     "breaths": { "least": 3, "most": 11 },
-    "mixed": { "sentences": 240, "vietnamese": { "pro": 3.4, "light": 2.9, "teacher": 4.1 }, "english": { "pro": 3.2, "light": 12.4, "teacher": 4.8 } },
-    "vietnamese": { "sentences": 513, "pro": 2.25, "light": 1.98, "teacher": 2.63 },
-    "odd": { "of": 1000, "pro": 1.0, "light": 0.5, "teacher": 3.9 },
+    "mixed": { "sentences": 240, "vietnamese": { "pro": 3.5, "light": 2.9, "teacher": 4.1 }, "english": { "pro": 3.5, "light": 12.4, "teacher": 4.8 } },
+    "vietnamese": { "sentences": 513, "pro": 2.27, "light": 1.98, "teacher": 2.63 },
+    "odd": { "of": 1000, "pro": 1.5, "light": 0.5, "teacher": 3.9 },
     "listening": {
       "mixed": { "light": { "pro": 7, "equal": 1, "other": 0 }, "teacher": { "pro": 5, "equal": 2, "other": 1 } },
       "vietnamese": { "light": { "pro": 4, "equal": 1, "other": 1 }, "teacher": { "pro": 2, "equal": 5, "other": 1 } },

@@ -196,7 +196,7 @@ The page [Measurements](/docs/measurements/) compares the light edition with oth
 
 ## Limits {#limits}
 
-- The reading is random. About one in a thousand sounds odd; another `seed` gives another reading. For an announcement that is played many times, listen first and keep the audio file.
+- The reading is random. One or two in a thousand sound odd; another `seed` gives another reading. For an announcement that is played many times, listen first and keep the audio file.
 - An English word that is spelled like a Vietnamese one can get the wrong language where a sentence changes between them, for example "diet" in "He said he was on a diet, thế mà…".
 - Reads Vietnamese and English only. Does not sing and does not clone voices.
 - Moods are an [experimental](/docs/voices/#moods) feature of both editions. In a mood, ViVút Pro sounds more natural than the light edition, but the voice alone does not tell which one it is: with words that give no hint, the listener named {{n.pro.named.neutral}} of {{n.pro.named.of}}. Use a mood with words that fit it.

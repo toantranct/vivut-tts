@@ -73,7 +73,7 @@ tts.speak("Chiều nay team mình họp lúc 3h, see you there!", voice="tien-da
 - Lần dùng đầu tiên sẽ tải model từ Hugging Face, 15,4 MB, rồi giữ lại trên máy. Sau đó không cần mạng nữa. Lệnh `vivut download pro` tải trước.
 - Bốn giọng riêng: `bao-trang` (nữ, miền Bắc), `tien-dat` (nam, miền Bắc), `kim-oanh` (nữ, miền Nam), `gia-huy` (nam, miền Nam).
 - Mỗi lần đọc một khác, trừ khi có `seed`. `pace` và `liveliness` để xin một cách đọc khác. Thẻ, cảm xúc, streaming và máy chủ dùng như cũ.
-- Trong 240 câu có cả hai thứ tiếng mà model chưa từng học, Whisper large-v3 nghe sai 3,2% từ tiếng Anh và 3,4% từ tiếng Việt; với bản nhẹ là 12,4% và 2,9%. Whisper cũng được dùng để lọc dữ liệu huấn luyện, nên kết quả có thể thiên về ViVút Pro. Trong bài nghe giấu tên 8 cặp câu như vậy, một người nghe là thành viên của dự án chọn ViVút Pro (một phiên bản trước) thay vì bản nhẹ 7 lần, 1 cặp ngang nhau.
+- Trong 240 câu có cả hai thứ tiếng mà model chưa từng học, Whisper large-v3 nghe sai 3,5% từ tiếng Anh và 3,5% từ tiếng Việt; với bản nhẹ là 12,4% và 2,9%. Whisper cũng được dùng để lọc dữ liệu huấn luyện, nên kết quả có thể thiên về ViVút Pro. Trong bài nghe giấu tên 8 cặp câu như vậy, một người nghe là thành viên của dự án chọn ViVút Pro (một phiên bản trước) thay vì bản nhẹ 7 lần, 1 cặp ngang nhau.
 - Bản này tốn công gấp đôi bản nhẹ, 9,6 ms cho mỗi giây tiếng trên một luồng của Core i7-13700F, và với tiếng Việt thuần thì bản nhẹ vẫn rõ hơn.
 
 Xem thêm: [docs/pro.md](docs/pro.md) (tiếng Anh).

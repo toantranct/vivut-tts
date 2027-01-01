@@ -18,6 +18,8 @@ import { Alphabet, BOUNDARY, LEAST_PAUSE, LONGEST, Score, toUnits, wordRows } fr
 
 const FRAMES = 32, TOKENS = 16; // that go through the layers together, as in ../engine.js
 const MOST = 3; // standard deviations of the voice by which the reader can be asked for more or less than usual
+// Steps of `pace`: their teacher reads 10 to 20% slower than the two voices of the North, and a listener liked them faster.
+const HURRY = { 'kim-oanh': 2.5, 'gia-huy': 1.5 };
 
 const clamp = (x, low, high) => (x < low ? low : x > high ? high : x);
 
@@ -209,7 +211,7 @@ export class ProEngine {
    * semitones, `strength` 1 is what actors did for this mood. The reader does as much of a mood as its knobs can, and the rest is
    * done evenly to what it has read. What one step of a knob really changes, in the units of the moods, is the `effect` of the voice.
    */
-  wish({ effect }, { pace = 0, liveliness = 0, pitch = 0, mood = '', strength = 1 } = {}) {
+  wish({ id, effect }, { pace = 0, liveliness = 0, pitch = 0, mood = '', strength = 1 } = {}) {
     const { moods, reader: { knobs } } = this.info, want = { pace, lively: liveliness }, left = { pace: 0, lively: 0, height: 0 };
     let colour = null;
     if (moods[mood]) {
@@ -221,7 +223,10 @@ export class ProEngine {
       });
       colour = moods[mood].colour.map((x) => strength * x);
     }
-    return { knobs: knobs.map((knob) => clamp(want[knob] ?? 0, -MOST, MOST)), faster: Math.exp(left.pace), higher: pitch + left.height, wider: Math.exp(left.lively), colour };
+    const values = knobs.map((knob) => clamp(want[knob] ?? 0, -MOST, MOST)), at = knobs.indexOf('pace'), steps = values[at] + (HURRY[id] ?? 0);
+    values[at] = Math.min(steps, MOST);
+    left.pace += Math.max(steps - MOST, 0) * effect[at]; // what its knob cannot do is done evenly to what it has read
+    return { knobs: values, faster: Math.exp(left.pace), higher: pitch + left.height, wider: Math.exp(left.lively), colour };
   }
 
   save() {

@@ -413,3 +413,16 @@ def test_the_voices_are_those_that_both_know(tiny_pro, tmp_path):
     about = json.loads(path.read_text(encoding="utf-8"))
     path.write_text(json.dumps({**about, "voices": ["old", None, "tiendat"]}), encoding="utf-8")
     assert list(ReaderBackend(tmp_path / "m").voices) == ["tiendat"]
+
+
+def test_two_voices_are_faster_by_themselves(backend, monkeypatch):
+    """Their teacher reads slowly. What the knob has no room for is done to what was read, and the others stay as they were."""
+    from vivut.engine import reader
+    from vivut.voices import PRO
+
+    assert set(reader.HURRY) == {name for name, (_, _, region) in PRO.items() if region == "south"}
+    monkeypatch.setattr(reader, "HURRY", {"tiendat": 2.5})  # the small model has no voices of the South
+    for voice, hurry in (("tiendat", 2.5), ("baotrang", 0.0)):
+        usual, fastest, slowest = (backend.wish(voice, pace) for pace in (0.0, 3.0, -3.0))
+        assert (usual.knobs[0], fastest.knobs[0], slowest.knobs[0]) == (hurry, 3.0, hurry - 3.0)
+        assert usual.faster == slowest.faster == 1.0 and (fastest.faster > 1.0) == (hurry > 0)

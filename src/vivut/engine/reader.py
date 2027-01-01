@@ -38,6 +38,7 @@ from .style import VoiceFiles, _recordings, load_voice
 
 VOICED, VOICELESS, BOUNDARY = 0, 1, 2  # kinds of units
 SHORT_STOP = 7  # frames; a shorter stop at a boundary without a mark is a long space and not a pause
+HURRY = {"kimoanh": 2.5, "giahuy": 1.5}  # steps of "pace": their teacher reads 10 to 20% slower than the two voices of the North, and a listener liked them faster
 LONGEST = 300  # units of a sentence that is read in one go; the longest of the training had 320
 CRUMB = 24  # frames at the end of a sentence that go with the chunk before them
 LEAST_PAUSE = 12  # frames of a pause that has to be there: 0.15 s
@@ -540,17 +541,22 @@ class ReaderBackend:
         """moods.json tells what a mood changes in natural units: pace, lively and rest are logarithms (of the
         speed, of how far the pitch moves, of the length of the pauses), height is in semitones."""
         want, manner = {"pace": pace, "lively": liveliness}, Wish((), higher=pitch)
+        number = self._numbers[voice]
+        # What one step of each knob really changes, which is less than its standard deviation.
+        effects = self.about["knob_effect"][number] if "knob_effect" in self.about else self.about["knob_scale"][number][1]
         if mood:
-            number, change = self._numbers[voice], self.moods[mood]
+            change = self.moods[mood]
             left = {k: strength * v for k, v in change.items() if k != "colour"}
-            # What one step of each knob really changes, which is less than its standard deviation.
-            effects = self.about["knob_effect"][number] if "knob_effect" in self.about else self.about["knob_scale"][number][1]
             for name, effect in zip(self._knobs, effects):
                 steps = min(max(left[name] / effect, -MOST), MOST)
                 want[name] = want.get(name, 0.0) + steps
                 left[name] -= steps * effect
             manner = Wish((), math.exp(left["pace"]), pitch + left["height"], math.exp(left["lively"]), strength * np.array([change["colour"]], np.float32))
         values = [min(max(want.get(name, 0.0), -MOST), MOST) for name in self._knobs]
+        if hurry := HURRY.get(voice):  # what its knob cannot do is done evenly to what it has read
+            at = self._knobs.index("pace")
+            values[at], more = min(values[at] + hurry, MOST), max(values[at] + hurry - MOST, 0.0)
+            manner = manner._replace(faster=manner.faster * math.exp(more * effects[at]))
         return manner._replace(knobs=(*values, *(float(v != 0) for v in values)))
 
     def silence(self) -> dict[str, np.ndarray]:

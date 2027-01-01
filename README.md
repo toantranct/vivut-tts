@@ -73,7 +73,7 @@ tts.speak("Chiều nay team mình họp lúc 3h, see you there!", voice="tien-da
 - The first use fetches the model from Hugging Face, 15.4 MB, and keeps it. After that no network is needed. `vivut download pro` does it beforehand.
 - Four voices of its own: `bao-trang` (female, North), `tien-dat` (male, North), `kim-oanh` (female, South), `gia-huy` (male, South).
 - Every reading is a new one, unless it gets a `seed`. `pace` and `liveliness` ask for another manner. Tags, moods, streaming and the server work as before.
-- In 240 sentences with both languages that it never learned from, Whisper large-v3 misheard 3.2% of the English words and 3.4% of the Vietnamese ones; with the light edition 12.4% and 2.9%. Whisper also helped to sort the training data, so this may favour ViVút Pro. In a blind test with 8 such pairs, one listener, a member of the project, chose an earlier version of ViVút Pro over the light edition 7 times; 1 pair was equal.
+- In 240 sentences with both languages that it never learned from, Whisper large-v3 misheard 3.5% of the English words and 3.5% of the Vietnamese ones; with the light edition 12.4% and 2.9%. Whisper also helped to sort the training data, so this may favour ViVút Pro. In a blind test with 8 such pairs, one listener, a member of the project, chose an earlier version of ViVút Pro over the light edition 7 times; 1 pair was equal.
 - It needs twice the work of the light edition, 9.6 ms for a second of speech on one thread of a Core i7-13700F, and the light edition stays the clearer one for plain Vietnamese.
 
 More: [docs/pro.md](docs/pro.md).

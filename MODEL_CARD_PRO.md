@@ -65,11 +65,11 @@ Turning text into sounds (numbers, dates, abbreviations, tones, and which word b
 
 | Words misheard by Whisper large-v3, 240 sentences with both languages | Vietnamese words | English words |
 |---|---|---|
-| **ViVút Pro** | 3.4% | 3.2% |
+| **ViVút Pro** | 3.5% | 3.5% |
 | ViVút 1.0 | 2.9% | 12.4% |
 | ZeroTTS 0.1.5, its teacher | 4.1% | 4.8% |
 
-- 513 Vietnamese sentences in four voices, heard by VietASR: ViVút Pro missed 2.25% of the syllables, ViVút 1.0 1.98%, ZeroTTS 2.63%. A reading failed in 1.0, 0.5 and 3.9 of 1,000 clips.
+- 513 Vietnamese sentences in four voices, heard by VietASR: ViVút Pro missed 2.27% of the syllables, ViVút 1.0 1.98%, ZeroTTS 2.63%. A reading failed in 1.5, 0.5 and 3.9 of 1,000 clips.
 - Both recognition models also helped to sort the training data, so the results may favour ViVút Pro.
 - Blind pairs, one listener who belongs to the project. The published model in a mood against ViVút 1.0 in the same one: 6 to 0; against the version of the tests that follow: 7 equal, 1 for the earlier. Earlier versions of this model: sentences with both languages against ViVút 1.0 7 to 0 (1 equal), against ZeroTTS 5 to 1 (2 equal); Vietnamese sentences against ViVút 1.0 4 to 1 (1 equal), against ZeroTTS 2 to 1 (5 equal).
 - Work for one second of speech, one thread of an Intel Core i7-13700F that had other things to do as well: 9.6 ms, ViVút 1.0 5.0 ms.
@@ -77,7 +77,7 @@ Turning text into sounds (numbers, dates, abbreviations, tones, and which word b
 ## Limits
 
 - For plain Vietnamese, ViVút 1.0 is the clearer one and needs half the work.
-- It is a chance reading: about one in a thousand is odd. Listen to what will be played often, and keep the file.
+- It is a chance reading: one or two in a thousand are odd. Listen to what will be played often, and keep the file.
 - Moods are experimental: when the words give no hint, a listener could not tell them by the voice (1 of 6). No other languages, no singing, no cloning of voices.
 - Do not use it to imitate real people or to deceive, and tell listeners that the voice is synthetic where this matters to them.
 

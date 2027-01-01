@@ -2,6 +2,11 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.1.1 (1 January 2027)
+
+- ViVút Pro: Kim Oanh and Gia Huy read faster by themselves, by about 12% and 5% of the time. They had learnt the slow pace of their teacher, and in a blind test the listener preferred the faster reading in 8 pairs,
+  the usual one in 1, and found 3 equal. With these two voices the same `seed` gives another reading than in 1.1.0. `pace: -2.5` and `-1.5` bring the old pace back. The other voices and the light edition are the same, sample by sample.
+
 ## 1.1.0 (1 January 2027)
 
 **ViVút Pro**, a second model for the same package: `ViVut(edition="pro")`, `vivut --edition pro`, `vivut serve --edition pro`. The light edition stays the default, and its sound is that of 1.0.2, sample by sample.

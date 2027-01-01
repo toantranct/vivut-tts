@@ -39,7 +39,7 @@ Everything that the light edition can do is asked for in the same way, with the 
 | | |
 |---|---|
 | `seed` | A whole number. The same text, options and seed give the same reading. Without it every reading is a new one, as when a person says something twice. |
-| `pace` | -3 to 3: how fast the voice reads by its own choice. A step is about 4% of the time: with 3 a text takes 13% less, with -3 13% more. 0 is what is usual for the voice. |
+| `pace` | -3 to 3: how fast the voice reads by its own choice. A step is about 4% of the time: with 3 a text takes 13% less, with -3 13% more. 0 is what is usual for the voice: Kim Oanh and Gia Huy read a little faster than their teacher, since 1.1.1. |
 | `liveliness` | -3 to 3: how much the voice goes up and down. From -3 to 3 the spread of its pitch goes from 22% less to 28% more; the pace stays. |
 
 `speed` (0.5 to 2) stretches what has been read, so use `pace` for a natural hurry and `speed` for an exact factor. `pitch` moves the voice by up to 10 semitones; of the syllables of 120 sentences VietASR missed 1.5% without it, 1.8% with -6, 1.9% with 6, 2.1% with -10 and 2.9% with 10.
@@ -148,12 +148,12 @@ Machines that listen, on sentences that no model of ours has learnt from. This i
 
 | Words misheard by Whisper large-v3, 240 sentences with both languages | Vietnamese words | English words |
 |---|---|---|
-| **ViVút Pro** | 3.4% | 3.2% |
+| **ViVút Pro** | 3.5% | 3.5% |
 | ViVút (light) | 2.9% | 12.4% |
 | ZeroTTS 0.1.5, the teacher | 4.1% | 4.8% |
 
-513 Vietnamese sentences in four voices, heard by VietASR: ViVút Pro missed 2.25% of the syllables, the light edition 1.98%, ZeroTTS 2.63%. A reading failed (words that are missed, far too long or too short) in
-1.0, 0.5 and 3.9 of 1,000 clips.
+513 Vietnamese sentences in four voices, heard by VietASR: ViVút Pro missed 2.27% of the syllables, the light edition 1.98%, ZeroTTS 2.63%. A reading failed (words that are missed, far too long or too short) in
+1.5, 0.5 and 3.9 of 1,000 clips.
 
 Whisper and VietASR also helped to sort the training data: words that they did not hear in the speech of the teacher were left out. So the results may favour ViVút Pro over its teacher.
 
@@ -161,7 +161,7 @@ Whisper and VietASR also helped to sort the training data: words that they did n
 
 ## Limits
 
-- It is a chance reading. One in about a thousand can be odd; with another `seed` it is another one. For an announcement that is played a thousand times, listen once and keep the `seed`, or better the file.
+- It is a chance reading. One or two in a thousand can be odd; with another `seed` it is another one. For an announcement that is played a thousand times, listen once and keep the `seed`, or better the file.
 - An English word that is also a Vietnamese one can get the wrong language where a sentence changes between them, as "diet" in "He said he was on a diet, thế mà ...".
 - Short English words that sound like Vietnamese ones are only understood from the words around them. "team" sounds like "tim" (heart): of 32 readings Whisper understood 18, with the light edition 14.
 - No other languages than Vietnamese and English, no singing, no cloning of voices.
